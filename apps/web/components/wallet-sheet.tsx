@@ -2,7 +2,6 @@
 // The play wallet sheet's body (R5): test funds, positions, motion settings, Export and Import.
 // Loaded on the first open (components/wallet-button.tsx), so it is not part of a page's first
 // load. Closing the sheet unmounts it, which also hides a shown secret key again.
-import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { FAUCET_BUTTON, readyHint, WALLET_PREPARING } from '../lib/wallet-copy'
 import { FeelToggles } from './chrono/feel-toggles'
@@ -72,13 +71,13 @@ export default function WalletSheet(p: {
       {fundNote && <p className="text-13 text-lume-300">{fundNote}</p>}
       <ErrorText error={fundError} />
       {meOn && (
-        <Link
+        <a
           href="/me"
           onClick={p.onClose}
           className="inline-flex min-h-11 items-center text-13 font-semibold text-ink underline-offset-4 hover:underline"
         >
           My Game-day
-        </Link>
+        </a>
       )}
       <section ref={positions} className="scroll-mt-4">
         <h3 className="mb-1 text-13 font-semibold">Positions</h3>

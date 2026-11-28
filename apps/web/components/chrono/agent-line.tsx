@@ -47,8 +47,8 @@ export function AgentLine({ activity, trading }: { activity: GameActivity; tradi
 export function AgentNote() {
   return (
     <p className="mt-6 text-13 text-ink-muted" data-agent-note>
-      When nobody trades, a disclosed Horagon agent moves prices toward the model. It never counts
-      as a fan. <HowLink />
+      Until fans trade, a disclosed Horagon agent sets prices from our win model, within per-game
+      caps, so a price can stand still. It never counts as a fan. <HowLink />
     </p>
   )
 }

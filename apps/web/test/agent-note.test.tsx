@@ -151,7 +151,7 @@ describe('page.tsx renders the agent note only when the claim holds (W9)', () =>
 
   it('the note itself keeps its words and stays a server component', () => {
     expect(read('components', 'chrono', 'agent-line.tsx')).toContain(
-      'When nobody trades, a disclosed Horagon agent moves prices toward the model. It never counts',
+      'Until fans trade, a disclosed Horagon agent sets prices from our win model, within per-game',
     )
     expect(read('lib', 'server', 'first-screen.ts')).not.toMatch(/^['"]use client['"]/m)
   })

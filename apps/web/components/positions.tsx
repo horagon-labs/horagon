@@ -2,7 +2,6 @@
 // Positions of the wallet (all, or one game's). The Claim all run is the wallet's
 // (WalletProvider): every copy of this list shows the same run, and one run at a time.
 import type { MarketStatus } from '@horagon/sdk'
-import Link from 'next/link'
 import { signedUsdc } from '../lib/chrono/controls'
 import { positionStatus } from '../lib/chrono/copy'
 import { explorerTx, sideLabel, usdc } from '../lib/format'
@@ -38,12 +37,12 @@ export function Positions({
           {rows.map((p) => (
             <li key={`${p.market}-${p.side}`} className="flex items-center justify-between py-2">
               <div>
-                <Link
+                <a
                   href={`/game/${p.gameId}`}
                   className="inline-flex min-h-11 items-center font-medium text-ivory-100 underline-offset-2 hover:underline"
                 >
                   {sideLabel(p.side, teams)} · {usdc(p.shares)} shares
-                </Link>
+                </a>
                 <p className="font-mono text-ash-400 tabular-nums">
                   cost {usdc(p.costUsdc)} · value {usdc(p.valueUsdc)}
                   {statusPart(p.marketStatus)}

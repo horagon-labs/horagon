@@ -94,7 +94,7 @@ export function firstScreen(d: FirstScreenData): FirstScreen {
 }
 
 /**
- * W9: AgentNote ("When nobody trades, a disclosed Horagon agent moves prices toward the model")
+ * W9: AgentNote ("Until fans trade, a disclosed Horagon agent sets prices from our win model, within per-game caps")
  * renders only while that claim shows: the story night had reference-agent calls on any of its
  * games, or a listed market (the 24 h list, open or stopped) moved from its open tonight. A flat
  * night with nothing open, or markets still at their opening prices, gets no note.

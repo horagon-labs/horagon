@@ -212,7 +212,7 @@ describe('AgentNote: the line under the board on / (R2b)', () => {
   it('discloses the agent and links /agent', () => {
     const html = renderToStaticMarkup(<AgentNote />)
     expect(html).toContain(
-      'When nobody trades, a disclosed Horagon agent moves prices toward the model. It never counts as a fan.',
+      'Until fans trade, a disclosed Horagon agent sets prices from our win model, within per-game caps, so a price can stand still. It never counts as a fan.',
     )
     expect(html).toMatch(/<a [^>]*href="\/agent"[^>]*>How the agent works<\/a><\/p>$/)
     expect(html.startsWith('<p')).toBe(true)
