@@ -390,8 +390,8 @@ trades one only when the game has tipped off, more than 2 minutes remain before 
 the clock does not read 0:00 in the 4th quarter or overtime (the horn), the model was updated
 in the last 60 seconds and no other wallet has traded that market for 90 seconds. If the pool
 price is more than 0.04 from the model, it buys YES or NO (it never sells) to bring the price to
-0.02 short of the model. It caps a swap at 100 mUSDC, and a market at 2,000 mUSDC and 40 swaps;
-a gap one capped swap cannot close takes several rounds. If the gap grows on the same side after
+0.02 short of the model. It caps a swap at 100 mUSDC, and a market at 2,000 mUSDC and 60 swaps,
+freed over the game (below); a gap one capped swap cannot close takes several rounds. If the gap grows on the same side after
 one of its swaps and no trade by another wallet is stored since, it holds that market for 2
 minutes; if the gap is still wider then, it stops trading that market and pages.
 
@@ -405,6 +405,49 @@ trades and how that count is made. `scripts/count-fans.mjs` stays the official c
 and swaps per class. Apart from it, no team wallet swaps on a live
 market except in smoke tests and rehearsals, and every team wallet is listed and left out of the
 metrics.
+
+<a id="agent-pace"></a>
+
+**How the agent paces itself.** On ET 2026-11-27 the agent ran out of road. In the night's
+featured game, MIA@NYK, it used its 40 swaps by Q3 6:38. NYK then cut a 23-point lead to 2 and
+the model fell to 4.6%, while the price sat at 37.3%, frozen, through the minutes that mattered
+most. It also bought one side, then the other, within 20 to 40 seconds whenever a run moved the
+model. Four rules now shape each game ([`apps/keeper/src/agent/pace.ts`](apps/keeper/src/agent/pace.ts)):
+
+- **A pace on both caps.** The share of its mUSDC and its swaps it may have used grows with the
+  game clock: 10% at tip-off, 55% at the start of Q4, 71% at Q4 5:00, all of it at the horn
+  (`1 - 0.9 * sqrt(time left)`). Budget and swap count move together: pacing the budget alone just
+  ran out of swaps on tiny buys. Each overtime adds 10% to both caps, usable at once. The pool
+  helps here too: its liquidity thins toward `end_ts`, so a late point costs less mUSDC.
+- **A steadier target before Q4.** Until Q4 it aims at an average of the model's last reads (an
+  EMA over 8), so one basket moves it less. From Q4 on it aims at the model itself.
+- **No quick reversals.** It does not buy the side opposite its last buy on a market within
+  120 s (20 s on a 6x Practice replay).
+- **No clock running backwards.** A feed frame that shows Q4 12:00 again after the horn is not
+  traded on.
+
+Each is an `AGENT_*` setting in [`.env.example`](.env.example), and each skip says why in its log
+line (`pace`, `reverse-hold`, `clock-back`). The table below is a deterministic simulation: it
+replays the 20 recorded games of ET 2026-11-27 and 2026-11-25 through the agent's own code, at
+today's market terms (seed 1,000, `end_ts` S + 3h). The rules were tuned on 11-27; 11-25 is the
+holdout. It is a simulation on recorded nights, not a live result: it fills every swap at the
+round's read and has no indexer lag.
+
+| Simulation, ET 11-27 / 11-25                         | Before (40 swaps, unpaced) | Paced           |
+| ---------------------------------------------------- | -------------------------- | --------------- |
+| Mean \|price - model\| in Q4, points                 | 19.7 / 25.0                | 5.9 / 9.1       |
+| Mean \|price - model\| in the last 5 minutes, points | 28.7 / 30.4                | 6.9 / 7.8       |
+| Side switches within 120 s                           | 59 / 43                    | 0 / 0           |
+| Games out of swaps or budget before Q4               | 6 / 6                      | 0 / 0           |
+| Swaps in the last 5 minutes                          | 2 / 0                      | 91 / 74         |
+| mUSDC spent                                          | 19,447 / 17,399            | 16,578 / 14,833 |
+
+MIA@NYK in the simulation: before, out of swaps at Q3 6:18 and none in Q4; paced, 29 swaps and
+1,012 mUSDC left at the start of Q4, 23 swaps in it, a mean Q4 gap of 7.9 points instead of 18.0,
+and the price at 9.6% at the end instead of 40.4%. The cost is a looser first half (a Q2-Q3 gap
+of 6 to 8 points instead of 2 to 6) and a late swing answered up to a minute late while the hold
+runs. `pnpm --filter @horagon/keeper exec tsx scripts/agent-pace.ts --only baseline,agent`
+prints these rows.
 
 ## Who can do what
 

@@ -194,6 +194,11 @@ const NOT_ALERT_WORDS = new Set([
   // check holds a market
   'horn',
   'held',
+  // the reference agent's pace: its skip reasons, and the decision field beside rawModel
+  'pace',
+  'reverse-hold',
+  'clock-back',
+  'model',
   // market and draft states, halt rules
   'featured',
   'proposed',

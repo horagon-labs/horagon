@@ -449,8 +449,8 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
   It reads and sends nothing meanwhile, but goes on writing its heartbeat every round
   (`paused: true` and `pausedUntil` in the `agent` row) and stays alive: a pause never trips the
   stall exit.
-- **Limits** (defaults, all in `.env.example`): at most 100 mUSDC a swap, 2,000 mUSDC and 40
-  swaps per market, one swap per market per 20 s round, nothing within 120 s of a market's
+- **Limits** (defaults, all in `.env.example`): at most 100 mUSDC a swap, 2,000 mUSDC and 60
+  swaps per market (10% more of both for each overtime), one swap per market per 20 s round, nothing within 120 s of a market's
   `end_ts` (S + 3h00m) or while the model is over 60 s old. It never sells. Its spend and swaps
   per market come from the trades table and from its own count, whichever is larger, and one
   round never plans more than the wallet held when the round read it. A round decides every
@@ -459,6 +459,21 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
   the `agent` row) and the markets left wait for the next round's read. Each round starts at the
   market after the last one decided, wrapping around, so the markets late in the list (by
   `end_ts`, then address) get their turn on a busy night.
+- **The pace** (README, "How the agent paces itself"; `apps/keeper/src/agent/pace.ts`). Three
+  skip reasons are its own, each on an `agent skip` line (info in a dry run, debug live):
+  - `pace`: the market is within its caps, but the game clock has not freed more of them yet
+    (10% at tip-off, 55% at the start of Q4, all at the horn by default).
+  - `reverse-hold`: a buy on the side opposite its last one on that market within
+    `AGENT_REVERSE_HOLD_SECS` (120 s). The last buy comes from the trades table, or from its own
+    record while the indexer has not stored it, so a restart keeps the hold.
+  - `clock-back`: the read's game clock is more than 30 game seconds behind the furthest clock
+    read on that market (the frame that shows Q4 12:00 again after the horn).
+  - Before Q4 it aims at an EMA of the model's reads; a line whose target is that EMA carries the
+    keeper's model as `rawModel` beside `model`. The EMA and the furthest clock live in the
+    process: a restart starts both again from the next read.
+  - Spend now gathers in Q4 (about half of each market's 2,000 mUSDC is still unspent when Q4
+    starts). Before a night, check that the wallet holds at least the night's games times
+    `AGENT_MAX_PER_GAME`; a shortfall cuts exactly the last minutes.
 - **The horn.** At the end of Q4 or an overtime, ESPN can show the game still live for up to about
   two minutes before Final, and the model already reads 0 or 1. In Q4 or an overtime the keeper
   reads 0 s only from ESPN's end of a period (`STATUS_END_PERIOD`). A game still in progress there
