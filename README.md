@@ -420,23 +420,25 @@ model. Four rules now shape each game ([`apps/keeper/src/agent/pace.ts`](apps/ke
   ran out of swaps on tiny buys. Each overtime adds 10% to both caps, usable at once. The pool
   helps here too: its liquidity thins toward `end_ts`, so a late point costs less mUSDC.
 - **A steadier target before Q4.** Until Q4 it aims at an average of the model's last reads (an
-  EMA over 8), so one basket moves it less. From Q4 on it aims at the model itself.
+  EMA over 8), so one basket moves it less. The average lags, most after a gap in its reads, so
+  it never buys a side that would move the price away from the model as read. From Q4 on it aims
+  at the model itself.
 - **No quick reversals.** It does not buy the side opposite its last buy on a market within
   120 s (20 s on a 6x Practice replay).
 - **No clock running backwards.** A feed frame that shows Q4 12:00 again after the horn is not
   traded on.
 
 Each is an `AGENT_*` setting in [`.env.example`](.env.example), and each skip says why in its log
-line (`pace`, `reverse-hold`, `clock-back`). The table below is a deterministic simulation: it
-replays the 20 recorded games of ET 2026-11-27 and 2026-11-25 through the agent's own code, at
-today's market terms (seed 1,000, `end_ts` S + 3h). The rules were tuned on 11-27; 11-25 is the
-holdout. It is a simulation on recorded nights, not a live result: it fills every swap at the
-round's read and has no indexer lag.
+line (`pace`, `against-model`, `reverse-hold`, `clock-back`). The table below is a deterministic
+simulation: it replays the 20 recorded games of ET 2026-11-27 and 2026-11-25 through the agent's
+own code, at today's market terms (seed 1,000, `end_ts` S + 3h). The rules were tuned on 11-27;
+11-25 is the holdout. It is a simulation on recorded nights, not a live result: it fills every
+swap at the round's read and has no indexer lag.
 
 | Simulation, ET 11-27 / 11-25                         | Before (40 swaps, unpaced) | Paced           |
 | ---------------------------------------------------- | -------------------------- | --------------- |
-| Mean \|price - model\| in Q4, points                 | 19.7 / 25.0                | 5.9 / 9.1       |
-| Mean \|price - model\| in the last 5 minutes, points | 28.7 / 30.4                | 6.9 / 7.8       |
+| Mean \|price - model\| in Q4, points                 | 19.7 / 25.0                | 5.9 / 8.9       |
+| Mean \|price - model\| in the last 5 minutes, points | 28.7 / 30.4                | 6.9 / 7.6       |
 | Side switches within 120 s                           | 59 / 43                    | 0 / 0           |
 | Games out of swaps or budget before Q4               | 6 / 6                      | 0 / 0           |
 | Swaps in the last 5 minutes                          | 2 / 0                      | 91 / 74         |

@@ -196,6 +196,7 @@ const NOT_ALERT_WORDS = new Set([
   'held',
   // the reference agent's pace: its skip reasons, and the decision field beside rawModel
   'pace',
+  'against-model',
   'reverse-hold',
   'clock-back',
   'model',
