@@ -1,10 +1,12 @@
-// "Last night on the dial" (R10, culture A4): the morning after, on /. The newest ET night before
+// "Last night" (R10, culture A4): the morning after, on /. The newest ET night before
 // tonight's with a final NBA game, up to six of its games, the ones with a story first. The
 // opening price is the model's pre-game % written on chain; the closing price is the last indexed
-// price, which stops at the halt. Pure selection plus a loader; best effort, like the first frame.
-import type { Game } from '@horagon/sdk'
+// price, which stops at the halt, and is printed only when it moved (first-screen spec C14). Pure
+// selection plus a loader; best effort, like the first frame.
+import type { Game, Night, NightGame } from '@horagon/sdk'
 import { etNight } from '@horagon/sdk'
 import { isUpset, winnerOpened } from '@horagon/sdk/study'
+import { etDay } from '../chrono/time'
 import { percent } from '../format'
 import { type BoardClient, INITIAL_TIMEOUT_MS } from './initial'
 
@@ -15,6 +17,8 @@ export const LAST_NIGHT_ROWS = 6
 
 export interface LastNightRow {
   id: string
+  /** The winner market's address: the proof rail opens it on /verify at 375. */
+  market: string
   winner: string
   loser: string
   winScore: number
@@ -23,6 +27,8 @@ export interface LastNightRow {
   openedBps: number
   /** The winner's side of the last indexed price (0..1); null when none was indexed. */
   closed: number | null
+  /** The indexed price differs from the opening one: only then is "closed" said (C14). */
+  moved: boolean
   upset: boolean
   overtime: boolean
   tipoff: string
@@ -44,12 +50,14 @@ function rowOf(g: Game): LastNightRow | null {
   const homeWon = g.homeScore > g.awayScore
   return {
     id: g.id,
+    market: m.pubkey,
     winner: homeWon ? g.home : g.away,
     loser: homeWon ? g.away : g.home,
     winScore: Math.max(g.homeScore, g.awayScore),
     loseScore: Math.min(g.homeScore, g.awayScore),
     openedBps: winnerOpened(m.initialPriceBps, homeWon),
     closed: m.price === null ? null : homeWon ? m.price : 1 - m.price,
+    moved: m.price !== null && Math.round(m.price * 10_000) !== m.initialPriceBps,
     upset: isUpset(m.initialPriceBps, homeWon),
     overtime: g.period >= 5,
     tipoff: g.scheduledTipoff,
@@ -71,6 +79,49 @@ export function nightRows(games: readonly Game[]): { rows: LastNightRow[]; upset
   const all = games.map(rowOf).filter((r): r is LastNightRow => r !== null)
   all.sort(storyOrder)
   return { rows: all.slice(0, LAST_NIGHT_ROWS), upsets: all.filter((r) => r.upset).length }
+}
+
+/** One game of GET /nights as an A4 row: /nights already tells it from the winner's side. */
+const rowOfNight = (g: NightGame): LastNightRow => ({
+  id: g.id,
+  market: g.market,
+  winner: g.winner,
+  loser: g.loser,
+  winScore: Math.max(g.homeScore, g.awayScore),
+  loseScore: Math.min(g.homeScore, g.awayScore),
+  openedBps: g.openedBps,
+  closed: g.closed,
+  moved: g.moved,
+  upset: g.upset,
+  overtime: g.overtime,
+  tipoff: g.scheduledTipoff,
+})
+
+/**
+ * The A4 rows under the story card (first-screen W3): the story night's other games, from the
+ * same GET /nights answer, so a row says "closed" by the same rule the story says "moved" (calls
+ * and half a point). R10 story order; the story's own game dropped; LAST_NIGHT_ROWS games in all.
+ */
+export function rowsOfNight(night: Night, storyId: string): LastNightRow[] {
+  return night.games
+    .filter((g) => g.id !== storyId)
+    .map(rowOfNight)
+    .sort(storyOrder)
+    .slice(0, LAST_NIGHT_ROWS - 1)
+}
+
+/**
+ * The night that just ended (first-screen S5): once every game of the ET night stopped, before the
+ * 06:00 ET rollover, the story tells tonight's games, from the board's own list. Null when none of
+ * them is a final NBA game with a winner market.
+ */
+export function currentNight(games: readonly Game[], nowSecs: number): LastNight | null {
+  const date = etNight(nowSecs)
+  const tonight = games.filter(
+    (g) => etDay(Math.floor(Date.parse(g.scheduledTipoff) / 1000)) === date,
+  )
+  const { rows, upsets } = nightRows(tonight)
+  return rows.length === 0 ? null : { date, rows, upsets }
 }
 
 const etPrevDay = (date: string) =>
@@ -122,16 +173,49 @@ const dayLabel = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
-/** "Last night on the dial · Wed, Nov 25 · 2 upsets". */
-export function lastNightHeader(night: LastNight): string {
-  const day = dayLabel.format(new Date(`${night.date}T12:00:00Z`))
-  const upsets =
-    night.upsets === 0 ? 'no upsets' : `${night.upsets} upset${night.upsets === 1 ? '' : 's'}`
-  return `Last night on the dial · ${day} · ${upsets}`
+/** "Wed, Nov 25" for an ET date (YYYY-MM-DD). */
+export const nightDayLabel = (date: string): string =>
+  dayLabel.format(new Date(`${date}T12:00:00Z`))
+
+/** The ET calendar date of unix second `ts` (no 06:00 rollover, unlike etNight). */
+const etCalendarDate = (ts: number) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ts * 1000))
+
+/** "no upsets", "1 upset", "2 upsets". */
+export const upsetCount = (n: number): string =>
+  n === 0 ? 'no upsets' : `${n} upset${n === 1 ? '' : 's'}`
+
+/**
+ * The strip's eyebrow (first-screen spec C9) in its two parts, the night and its upsets: "Last
+ * night · Wed, Nov 25" only when the night is the ET calendar day before today's; "Tonight · …"
+ * while it is still the ET night (before the 06:00 ET rollover); otherwise "Last game night · Wed,
+ * Nov 25", so a night two days back is never called last night. The culture's "on the dial" is
+ * not the first thing a stranger reads (fresh-eyes note 7). The story card shows the upsets only
+ * where the night's other rows show with it (note 1).
+ */
+export function lastNightHeadParts(
+  night: Pick<LastNight, 'date' | 'upsets'>,
+  nowSecs: number,
+): { head: string; upsets: string } {
+  const day = nightDayLabel(night.date)
+  const upsets = upsetCount(night.upsets)
+  if (night.date === etNight(nowSecs)) return { head: `Tonight · ${day}`, upsets }
+  if (night.date === etPrevDay(etCalendarDate(nowSecs)))
+    return { head: `Last night · ${day}`, upsets }
+  return { head: `Last game night · ${day}`, upsets }
 }
 
-/** "CHI 107–105 CHA · opened 26% · closed 81%"; the closed part only when a price was indexed. */
+/** The eyebrow in one line: "Last game night · Wed, Nov 25 · 2 upsets" (C9). */
+export function lastNightHeader(
+  night: Pick<LastNight, 'date' | 'upsets'>,
+  nowSecs: number,
+): string {
+  const { head, upsets } = lastNightHeadParts(night, nowSecs)
+  return `${head} · ${upsets}`
+}
+
+/** "CHI 107–105 CHA · opened 26%", plus " · closed 81%" only when the price moved (C14). */
 export function lastNightRowText(r: LastNightRow): string {
   const head = `${r.winner} ${r.winScore}–${r.loseScore} ${r.loser} · opened ${percent(r.openedBps / 10_000)}`
-  return r.closed === null ? head : `${head} · closed ${percent(r.closed)}`
+  return r.closed === null || !r.moved ? head : `${head} · closed ${percent(r.closed)}`
 }

@@ -169,63 +169,132 @@ describe('NightDial (spec 3.2, 4.1)', () => {
     expect(night()).not.toContain('data-stale')
   })
 
-  it('counts the games past the 8th ring as +N', () => {
+  // Slice 7 refix 2: the games past the 8th ring were counted as "+3" under "NYK to win 67%",
+  // the shape of C20's "+2 since open", on a board whose NYK row said "−12 since open". A signed
+  // number on / means a move since open and nothing else (one meaning per glyph; spec §1: no
+  // price move the record does not show), so those games are in the rows only.
+  it('writes no signed count for the games past the 8th ring: they are in the rows only', () => {
     const many = Array.from({ length: 10 }, (_, i) =>
       boardItem(game({ id: `g${i}` }), undefined, NOW),
     )
-    expect(night({ items: many })).toContain('data-overflow="2"')
+    const html = night({ items: many })
+    // Eight arcs, eight options; the two past the 8th ring are not on the dial.
+    expect(options(html)).toHaveLength(8)
+    expect(html).not.toContain('data-overflow')
+    // Nothing the dial shows (its sr-only options aside) is a signed number.
+    const shown = html
+      .replace(/<div [^>]*role="option"[^>]*>[^<]*<\/div>/g, '')
+      .replace(/<[^>]+>/g, ' ')
+    expect(shown).toContain('77%')
+    expect(shown).not.toMatch(/[+−]\s*\d/)
+  })
+
+  // Slice 7 refix 1: in S3/S4 (11 games, 8 rings) the readout ran past the hub ring at 375.
+  describe('keeps the readout inside the hub ring', () => {
+    const many = Array.from({ length: 10 }, (_, i) =>
+      boardItem(game({ id: `g${i}` }), undefined, NOW),
+    )
+    const html = night({ items: many })
+    const words =
+      html.match(/<div [^>]*data-readout-words[^>]*>([\s\S]*?)<\/div><\/div>/)?.[1] ?? ''
+
+    it("ends the readout on the state line, the dial's last word", () => {
+      expect(words).toMatch(
+        /<span class="hidden [^"]*font-mono[^"]*">Open until the final buzzer<\/span>$/,
+      )
+    })
+
+    it('sizes the readout by the dial, not the viewport: the state line only on the 26rem dial', () => {
+      // The dial is a size container, so its readout reads the dial's own width.
+      expect(html).toMatch(/role="listbox"[^>]*class="[^"]*@container/)
+      // The two-line state line fits the 26rem (lg) hub only; the rows carry its words below it.
+      expect(words).toMatch(
+        /<span class="hidden [^"]*@min-\[26rem\]:block[^"]*">Open until the final buzzer<\/span>/,
+      )
+      // The matchup from a 20rem dial (375: 343 px); under it the arc's label and the subject
+      // name the team.
+      expect(words).toMatch(/<span class="hidden [^"]*@min-\[20rem\]:block[^"]*">MEM @ CLE<\/span>/)
+      // The number keeps a 28 px line (not 32) and the lines no gap, so five fit the 26rem hub.
+      expect(words).toMatch(/<span class="[^"]*font-mono text-24 leading-7[^"]*">77%<\/span>/)
+      expect(html).not.toMatch(/class="[^"]*gap-[^"]*" data-readout-words/)
+      // The number and whose chance it is show at every size; the 12 px lines keep a 14 px line,
+      // so a three-line state line (overtime) fits the 26rem hub.
+      expect(words).toMatch(/<span class="text-12 leading-3.5 text-brass-400">CLE to win<\/span>/)
+      expect(words.match(/text-12 leading-3.5/g)).toHaveLength(3)
+    })
+
+    // Slice 7 refix 2: with no "+N" under it the lg readout centred 7 px lower, and its widest
+    // line, the state line at the bottom ("tip-off in 14:57", 115 px), came to 0.5 px of the ring.
+    it('lifts the 26rem readout 4 px, so its wide bottom line clears the ring', () => {
+      expect(html).toMatch(
+        /class="[^"]*max-w-\[32%\][^"]*@min-\[26rem\]:pb-2[^"]*" data-readout-words/,
+      )
+    })
+
+    it('leaves the rest face as it was', () => {
+      const rest = night({ items: [], rest: true, emptyText: 'The dial rests until Sat, Nov 28.' })
+      expect(rest).toContain('max-w-[56%]')
+      expect(rest).not.toContain('pb-2')
+      expect(rest).toContain('>The dial rests until Sat, Nov 28.<')
+      expect(rest).not.toContain('data-overflow')
+    })
   })
 })
 
 describe('DialRow (spec 3.2)', () => {
   const cle = boardItem(game(), held, NOW)
-  const row = renderToStaticMarkup(<DialRow item={cle} />)
+  const row = renderToStaticMarkup(<DialRow item={cle} now={NOW} />)
 
   it('is one link to the game, named by the whole sentence', () => {
     expect(row).toContain('href="/game/nba-401810001"')
     expect(row).toContain(`aria-label="${itemLabel(cle)}"`)
   })
 
-  it('shows the mini dial, the score, whose chance, the % in mono 19 px, the latest ET close and your diamond', () => {
+  it('shows the mini dial, the score, whose chance, the % in mono 19 px, the move, the close from sm and your diamond', () => {
     expect(row).toContain('viewBox="0 0 100 100"')
-    expect(row).toContain('78–84 · Q3 4:12')
+    expect(row).toContain(
+      '<span class="whitespace-nowrap">CLE 84–78</span> · <span class="whitespace-nowrap">Q3 4:12</span>',
+    )
     expect(row).toContain('data-subject="true">CLE to win</span>')
-    expect(row).toContain('font-mono text-19 tabular-nums text-lume-300">77%')
+    // Live blue: this market trades now (first-screen spec W4).
+    expect(row).toContain('font-mono text-19 tabular-nums text-live">77%')
     expect(row).not.toContain('¢')
-    expect(row).toContain('latest 10:10 PM ET')
-    expect(row).not.toContain('closes')
+    expect(row).toContain('+27 · opened 50%<span class="hidden sm:inline"> · closes by 10:10 PM ET')
+    expect(row).not.toContain('closes in')
     expect(row).toContain('◆')
   })
 
-  it('shows the latest close while the market trades, and no time once it stopped', () => {
+  it('shows the close while the market trades, and no time once it stopped', () => {
     const rowOf = (g: ReturnType<typeof game>) =>
-      renderToStaticMarkup(<DialRow item={boardItem(g, held, NOW)} />)
+      renderToStaticMarkup(<DialRow item={boardItem(g, held, NOW)} now={NOW} />)
     // Minutes from end_ts, the game still in play: the time stays.
     // In its last five minutes it counts down instead (review §10 item 9).
     const closing = game({ markets: [market({ endTs: NOW + 130 })] })
     expect(rowOf(closing)).toContain('>closes in 2:10<')
-    expect(rowOf(closing)).not.toContain('latest')
+    expect(rowOf(closing)).not.toContain('closes by')
     // Halted at the final buzzer, then proposed: trading is over, and R5 says what comes next.
     for (const status of ['halted', 'proposed'] as const) {
       const html = rowOf(game({ status: 'final', markets: [market({ status })] }))
       expect(html).toContain('>result pending<')
-      expect(html).not.toContain('latest')
+      expect(html).not.toContain('closes by')
     }
     // Past end_ts with the game still in play, or halted mid-game: no time either.
     const late = rowOf(game({ markets: [market({ endTs: NOW - 60 })] }))
     expect(late).toContain('>trading closed<')
-    expect(late).not.toContain('latest')
+    expect(late).not.toContain('closes by')
     const halted = rowOf(game({ markets: [market({ status: 'halted' })] }))
     expect(halted).toContain('>trading halted<')
-    expect(halted).not.toContain('latest')
+    expect(halted).not.toContain('closes by')
   })
 
-  it('shows the tip-off and the opening time before a market exists', () => {
+  it('shows the tip-off, the model number and when it opens before a market exists (C19)', () => {
     const phx = items.find((i) => i.id === 'nba-401810004')
-    const html = phx ? renderToStaticMarkup(<DialRow item={phx} />) : ''
-    expect(html).toContain('tip-off 10:30 PM ET')
-    expect(html).toContain('opens 9:30 PM ET')
-    expect(html).toContain('>—<')
+    const html = phx ? renderToStaticMarkup(<DialRow item={phx} now={NOW} />) : ''
+    expect(html).toContain('>10:30 PM ET<')
+    expect(html.replace(/aria-label="[^"]*"/, '')).not.toContain('tip-off')
+    expect(html).toContain('44%<span class="font-sans text-12 text-ink-muted"> model</span>')
+    expect(html).toContain('>opens in 22 min<')
+    expect(html).not.toContain('—')
     expect(html).not.toContain('◆')
   })
 })

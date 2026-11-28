@@ -5,7 +5,14 @@
 // copy, next/dist/compiled/server-only) fails the build if a client component imports this.
 import 'server-only'
 import { createApp, depsFromEnv } from '@horagon/api'
-import type { Game, PracticeResponse } from '@horagon/sdk'
+import {
+  etNight,
+  type Game,
+  type Night,
+  type NightGame,
+  type PracticeResponse,
+  type RecordResponse,
+} from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
 import { isHoragonError } from '@horagon/sdk/errors'
 import type { AgentBeat } from '../agent'
@@ -17,10 +24,15 @@ import {
   type InitialGame,
   loadBoard,
   loadGame,
+  loadNight,
+  loadRecord,
+  RECORD_TTL_MS,
+  STORY_TTL_MS,
   ttlCache,
   within,
 } from './initial'
 import { type LastNight, loadLastNight } from './last-night'
+import { storyOfNight } from './story'
 
 let app: ReturnType<typeof createApp> | undefined
 
@@ -167,12 +179,14 @@ const lastNights = ttlCache<LastNight | null>(LAST_NIGHT_TTL_MS)
 
 /**
  * "Last night on the dial" for / (R10). Null when there is no such night, or the API was late or
- * failed; only a found night is kept, for 60 s. Never throws.
+ * failed; only a found night is kept, for 60 s, and per ET night: a page asked for again just after
+ * the 06:00 ET rollover (components/tonight-board.tsx) gets the night that has just become last
+ * night, not the one before it. Never throws.
  */
 export function initialLastNight(): Promise<LastNight | null> {
   const now = Math.floor(Date.now() / 1000)
   return lastNights(
-    'last-night',
+    `last-night:${etNight(now)}`,
     async () => {
       try {
         return await loadLastNight(serverClient(), now)
@@ -181,5 +195,53 @@ export function initialLastNight(): Promise<LastNight | null> {
       }
     },
     (n) => n !== null,
+  )
+}
+
+const records = ttlCache<RecordResponse | null>(RECORD_TTL_MS)
+
+/**
+ * The proof rail's counts on / (first-screen W6): only an answer is kept, for 60 s. Null when the
+ * API failed or was slow. Never throws.
+ */
+export function initialRecord(): Promise<RecordResponse | null> {
+  return records(
+    'record',
+    async () => {
+      try {
+        return await loadRecord(serverClient())
+      } catch {
+        // depsFromEnv throws without its environment (a local build): no counts.
+        return null
+      }
+    },
+    (r) => r !== null,
+  )
+}
+
+const stories = ttlCache<{ night: Night; game: NightGame } | null>(STORY_TTL_MS)
+
+/**
+ * The story card's night on / (first-screen W1): GET /nights/{date} for the ET `date`, and the
+ * game it tells (`pickStory`). Only a found story is kept, for 10 min. Null when the night has no
+ * story, or the API failed or was slower than `timeoutMs` (what is left of the first frame's
+ * budget); the card then shows its compact form. Never throws.
+ */
+export function initialStory(
+  date: string,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<{ night: Night; game: NightGame } | null> {
+  return stories(
+    `story:${date}`,
+    async () => {
+      try {
+        const night = await loadNight(serverClient(), date, timeoutMs)
+        return night ? storyOfNight(night) : null
+      } catch {
+        // depsFromEnv throws without its environment (a local build): no story.
+        return null
+      }
+    },
+    (s) => s !== null,
   )
 }

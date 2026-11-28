@@ -175,21 +175,20 @@ describe('loadLastNight: which night (R10)', () => {
   })
 })
 
+// Thu, Nov 26, 10:00 AM ET: Wednesday is the ET calendar day before (first-screen spec C9).
+const THU = at('2026-11-26T15:00:00Z')
+
 describe('the strip copy (R10)', () => {
   it('counts the upsets in the header', () => {
     const base = { date: '2026-11-25', rows: [] }
-    expect(lastNightHeader({ ...base, upsets: 2 })).toBe(
-      'Last night on the dial · Wed, Nov 25 · 2 upsets',
-    )
-    expect(lastNightHeader({ ...base, upsets: 1 })).toBe(
-      'Last night on the dial · Wed, Nov 25 · 1 upset',
-    )
-    expect(lastNightHeader({ ...base, upsets: 0 })).toBe(
-      'Last night on the dial · Wed, Nov 25 · no upsets',
+    expect(lastNightHeader({ ...base, upsets: 2 }, THU)).toBe('Last night · Wed, Nov 25 · 2 upsets')
+    expect(lastNightHeader({ ...base, upsets: 1 }, THU)).toBe('Last night · Wed, Nov 25 · 1 upset')
+    expect(lastNightHeader({ ...base, upsets: 0 }, THU)).toBe(
+      'Last night · Wed, Nov 25 · no upsets',
     )
   })
 
-  it('writes a row as the winner, the score, opened and closed', () => {
+  it('writes a row as the winner, the score, opened and closed (closed once it moved, C14)', () => {
     const [row, bare] = nightRows([
       final('nba-1', ['CHA', 105], ['CHI', 107], 7_400, { price: 0.19 }),
       final('nba-2', ['NYK', 110], ['BOS', 90], 6_000, { price: null }),
@@ -207,11 +206,13 @@ describe('the strip markup (R10)', () => {
     final('nba-1', ['CHA', 105], ['CHI', 107], 7_400, { price: 0.19 }),
     final('nba-2', ['NYK', 110], ['BOS', 90], 6_000, { price: null }),
   ])
-  const html = renderToStaticMarkup(<LastNightStrip night={{ date: '2026-11-25', rows, upsets }} />)
+  const html = renderToStaticMarkup(
+    <LastNightStrip night={{ date: '2026-11-25', rows, upsets }} now={THU} />,
+  )
   const text = html.replace(/<[^>]+>/g, '')
 
   it('shows the header, the UPSET plate and the rows, closed omitted when null', () => {
-    expect(html).toContain('Last night on the dial · Wed, Nov 25 · 1 upset')
+    expect(html).toContain('Last night · Wed, Nov 25 · 1 upset')
     expect(html.match(/>UPSET</g)).toHaveLength(1)
     expect(text).toContain('CHI 107–105 CHA · opened 26% · closed 81%')
     expect(text).toContain('NYK 110–90 BOS · opened 60%')
@@ -226,12 +227,17 @@ describe('the strip markup (R10)', () => {
     expect(read('components', 'last-night.tsx')).not.toContain("'use client'")
   })
 
-  it('renders on / under the board and above the agent note, from the server', () => {
+  it('renders on / from the server: the idle face without a story, else under the board', () => {
+    // First-screen slice 4: the story card is the idle face and its A4 rows come from /nights;
+    // the strip stands in as the face when the story is missing, and follows the board in S3/S4.
     const page = read('app', 'page.tsx')
     const board = page.indexOf('<TonightBoard')
-    const strip = page.indexOf('<LastNightStrip')
-    expect(strip).toBeGreaterThan(board)
-    expect(page.indexOf('<AgentNote />')).toBeGreaterThan(strip)
+    const face = page.indexOf('<LastNightStrip')
+    const under = page.indexOf('<LastNightStrip', board)
+    expect(face).toBeGreaterThan(0)
+    expect(face).toBeLessThan(board)
+    expect(under).toBeGreaterThan(board)
+    expect(page.indexOf('<AgentNote />')).toBeGreaterThan(under)
     expect(read('lib', 'server', 'api.ts')).toMatch(/export function initialLastNight\(\)/)
   })
 })
