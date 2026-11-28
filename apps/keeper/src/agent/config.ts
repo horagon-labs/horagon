@@ -40,6 +40,26 @@ export interface AgentParams {
   maxPerGame: bigint
   minSwap: bigint
   maxSwapsPerGame: number
+  /**
+   * The pace (pace.ts): the share of both per-game caps (budget and swap count) the agent may
+   * have used at tip-off; 1 turns pacing off. The share held back is
+   * (1 - paceHead) * (time left)^paceGamma, released as the game clock (or the market's, when it
+   * closes first) runs out.
+   */
+  paceHead: number
+  paceGamma: number
+  /** Distinct model reads the target's EMA spans before Q4, alpha = 2 / (n + 1); 1: off. */
+  smoothReads: number
+  /** No buy on the side opposite the agent's last one on a market for this long (0: off). */
+  reverseHoldSecs: number
+  /** Each overtime grows both per-game caps by this share of them. */
+  otExtra: number
+  /**
+   * No swap on a read whose game clock is more than this many game seconds behind the furthest
+   * clock read on that market (a feed frame that jumps back). CLOCK_BACK_SECS, not an AGENT_*
+   * variable; null turns it off (the simulation's pre-pace baseline).
+   */
+  clockBackSecs: number | null
   /** Consecutive failed reads or sends before a pause. */
   maxFailures: number
   pauseSecs: number
@@ -73,6 +93,13 @@ export interface AgentConfig {
 
 const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error'] as const
 
+/**
+ * The clock-back guard's margin, in game seconds: a fixed rule. It covers a feed frame that shows
+ * Q4 12:00 again after the horn (seen 18 s after a 0:00 read, the model then far from the
+ * result) while a stoppage that rewinds a few seconds still trades.
+ */
+export const CLOCK_BACK_SECS = 30
+
 /** An empty value counts as unset, so a blank line in the env file keeps the default. */
 const blank = (v: unknown) => (v === '' ? undefined : v)
 const flag = (def: '0' | '1') => z.preprocess(blank, z.enum(['0', '1']).default(def))
@@ -80,6 +107,9 @@ const int = (min: number, max: number, def: number) =>
   z.preprocess(blank, z.coerce.number().int().min(min).max(max).default(def))
 const num = (min: number, max: number, def: number) =>
   z.preprocess(blank, z.coerce.number().min(min).max(max).default(def))
+/** Over 0, up to `max`. */
+const gt0 = (max: number, def: number) =>
+  z.preprocess(blank, z.coerce.number().gt(0).max(max).default(def))
 /** mUSDC, at most 6 decimals. */
 const musdc = (def: number) =>
   z.preprocess(
@@ -109,6 +139,11 @@ const ParamsSchema = z.object({
   AGENT_MAX_PER_SWAP: musdc(100),
   AGENT_MAX_PER_GAME: musdc(2_000),
   AGENT_MAX_SWAPS_PER_GAME: int(1, 1_000, 40),
+  AGENT_PACE_HEAD: num(0, 1, 0.1),
+  AGENT_PACE_GAMMA: gt0(2, 0.5),
+  AGENT_SMOOTH_READS: int(1, 60, 8),
+  AGENT_REVERSE_HOLD_SECS: int(0, 3_600, 120),
+  AGENT_OT_EXTRA: num(0, 1, 0.1),
   AGENT_MIN_SWAP: musdc(1),
   AGENT_MAX_FAILURES: int(1, 100, 5),
   AGENT_PAUSE_SECS: int(60, 86_400, 600),
@@ -170,6 +205,12 @@ function paramsOf(e: z.output<typeof ParamsSchema>): AgentParams {
     maxPerGame: raw(e.AGENT_MAX_PER_GAME),
     minSwap: raw(e.AGENT_MIN_SWAP),
     maxSwapsPerGame: e.AGENT_MAX_SWAPS_PER_GAME,
+    paceHead: e.AGENT_PACE_HEAD,
+    paceGamma: e.AGENT_PACE_GAMMA,
+    smoothReads: e.AGENT_SMOOTH_READS,
+    reverseHoldSecs: e.AGENT_REVERSE_HOLD_SECS,
+    otExtra: e.AGENT_OT_EXTRA,
+    clockBackSecs: CLOCK_BACK_SECS,
     maxFailures: e.AGENT_MAX_FAILURES,
     pauseSecs: e.AGENT_PAUSE_SECS,
     minSolLamports: BigInt(Math.round(e.AGENT_MIN_SOL * 1e9)),
