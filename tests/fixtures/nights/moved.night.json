@@ -127,10 +127,63 @@
         "agent": 12,
         "others": 0
       },
+      "agent": {
+        "swaps": 12,
+        "volumeUsdc": "60",
+        "lastTs": 1795828800,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795820400,
+          "prob": 0.6,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": {
+          "ts": 1795826100,
+          "prob": 0.35,
+          "period": 2,
+          "clockSecs": 360,
+          "winnerScore": 38,
+          "loserScore": 47,
+          "stoodStill": false
+        },
+        "firstLead": {
+          "ts": 1795829700,
+          "prob": 0.7,
+          "period": 4,
+          "clockSecs": 360,
+          "winnerScore": 95,
+          "loserScore": 90,
+          "stoodStill": false
+        },
+        "cap": null,
+        "final": {
+          "ts": 1795830360,
+          "prob": 0.81,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 110,
+          "loserScore": 100,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795830360,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795830360,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "GmaDrppBC7P5ARKV8g3djiwP89vz1jLK23V2GBjuAEGB",
         "status": "proposed",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": null
       }
     }
   ]

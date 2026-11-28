@@ -243,7 +243,14 @@ describe('GET /games/{id}: who traded (R2b)', () => {
     const body = GameDetailSchema.parse(await res.json())
     const t0 = env.market.swap.now
     expect(body.activity).toEqual({
-      agent: { swaps: 2, wallets: 1, volumeUsdc: '140.5', wallet: REFERENCE_AGENT_WALLET },
+      agent: {
+        swaps: 2,
+        wallets: 1,
+        volumeUsdc: '140.5',
+        wallet: REFERENCE_AGENT_WALLET,
+        cappedAt: null,
+        capKind: null,
+      },
       fans: { swaps: 2, wallets: 1, volumeUsdc: '45' },
       others: { swaps: 1, wallets: 1, volumeUsdc: '5' },
       lastFanTradeTs: t0 + 40,
@@ -255,7 +262,7 @@ describe('GET /games/{id}: who traded (R2b)', () => {
     const body = GameDetailSchema.parse(await (await get(`/games/${GAME_ID}`)).json())
     const zero = { swaps: 0, wallets: 0, volumeUsdc: '0' }
     expect(body.activity).toEqual({
-      agent: { ...zero, wallet: REFERENCE_AGENT_WALLET },
+      agent: { ...zero, wallet: REFERENCE_AGENT_WALLET, cappedAt: null, capKind: null },
       fans: zero,
       others: zero,
       lastFanTradeTs: null,

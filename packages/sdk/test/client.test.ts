@@ -277,7 +277,39 @@ describe('HoragonClient.nights (first-screen story)', () => {
     ],
     price: [[1795649410, 0.2819]],
     calls: { fans: 0, fanWallets: 0, agent: 0, others: 0 },
-    resolution: { market: MARKET, status: 'recycled', challengeEndsAt: null },
+    agent: { swaps: 0, volumeUsdc: '0', lastTs: null, cappedAt: null, capKind: null },
+    moments: {
+      open: {
+        ts: 1795649410,
+        prob: 0.2819,
+        period: 0,
+        clockSecs: null,
+        winnerScore: 0,
+        loserScore: 0,
+        stoodStill: false,
+      },
+      low: null,
+      firstLead: null,
+      cap: null,
+      final: {
+        ts: 1795662611,
+        prob: 0.2819,
+        period: 4,
+        clockSecs: null,
+        winnerScore: 113,
+        loserScore: 106,
+        stoodStill: false,
+      },
+    },
+    firstFinalReadTs: 1795662611,
+    haltTs: null,
+    closedAt: { ts: 1795662611, from: 'final-read' },
+    resolution: {
+      market: MARKET,
+      status: 'recycled',
+      challengeEndsAt: null,
+      evidenceHash: 'a'.repeat(64),
+    },
   }
   const night = { date: '2026-11-25', upsets: 1, games: [nightGame] }
 
@@ -288,7 +320,7 @@ describe('HoragonClient.nights (first-screen story)', () => {
     expect(s.calls).toEqual([{ url: 'https://h.test/api/v1/nights/2026-11-25', method: 'GET' }])
   })
 
-  it('refuses a line over 60 points, a low from elsewhere, or a negative count', async () => {
+  it('refuses a line over 60 points, a low from elsewhere, a negative count, or a bad S8 fact', async () => {
     const many = Array.from({ length: 61 }, (_, i) => [1795653794 + i, 0.5])
     for (const bad of [
       { ...nightGame, model: many },
@@ -296,6 +328,10 @@ describe('HoragonClient.nights (first-screen story)', () => {
       { ...nightGame, low: { ...low, from: 'crowd' } },
       { ...nightGame, calls: { ...nightGame.calls, agent: -1 } },
       { ...nightGame, openedBps: 10_001 },
+      { ...nightGame, agent: { ...nightGame.agent, capKind: 'tired' } },
+      { ...nightGame, closedAt: { ts: 1795662611, from: 'guess' } },
+      { ...nightGame, resolution: { ...nightGame.resolution, evidenceHash: 'XYZ' } },
+      { ...nightGame, moments: { ...nightGame.moments, cap: { ts: 1 } } },
     ]) {
       const s = scripted([json({ ...night, games: [bad] })])
       const c = new HoragonClient({ baseUrl: 'https://h.test', fetch: s.fetchImpl, retries: 0 })

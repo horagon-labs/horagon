@@ -69,6 +69,13 @@ export function tokenAccount(
 export class FakeChain {
   accounts = new Map<string, AccountInfo<Buffer>>()
   statuses = new Map<string, SignatureStatus>()
+  /** Slot to block time, for getBlockTime. */
+  blockTimes = new Map<number, number>()
+  /** getSignatureStatuses and getBlockTime calls. */
+  statusCalls = 0
+  blockTimeCalls = 0
+  /** getSignatureStatuses and getBlockTime throw. */
+  statusesFail = false
   simulateErr: unknown = null
   simulateLogs: string[] = []
   simulateFails = false
@@ -106,7 +113,14 @@ export class FakeChain {
         }
       },
       async getSignatureStatuses(sigs: string[]) {
+        self.statusCalls++
+        if (self.statusesFail) throw new Error(RPC_FAILURE)
         return { context: { slot: 1 }, value: sigs.map((s) => self.statuses.get(s) ?? null) }
+      },
+      async getBlockTime(slot: number) {
+        self.blockTimeCalls++
+        if (self.statusesFail) throw new Error(RPC_FAILURE)
+        return self.blockTimes.get(slot) ?? null
       },
       async getGenesisHash() {
         self.genesisCalls++

@@ -139,8 +139,21 @@ export const TradeTallySchema = z.object({
  * team wallets and the bots (the `horagon:bot` memo on any market, or 20 swaps on this game
  * within 300 s); everyone else is a fan. A live display: `scripts/count-fans.mjs` is the count.
  */
+/** Why the reference agent stopped for good on a market (`AgentCapKind` in agent.ts). */
+export const AgentCapKindSchema = z.enum(['swaps', 'budget'])
+
+/**
+ * When the reference agent reached its per-game cap on the winner market: the block time of its
+ * last swap there, once its totals meet the caps of its era (`AGENT_CAP_ERAS`) for the period
+ * the game reached. Null while it is within them, and for a flat stretch inside its band.
+ */
+const AgentCapFields = {
+  cappedAt: UnixSecondsSchema.nullable(),
+  capKind: AgentCapKindSchema.nullable(),
+}
+
 export const GameActivitySchema = z.object({
-  agent: TradeTallySchema.extend({ wallet: PubkeySchema }),
+  agent: TradeTallySchema.extend({ wallet: PubkeySchema, ...AgentCapFields }),
   fans: TradeTallySchema,
   others: TradeTallySchema,
   lastFanTradeTs: UnixSecondsSchema.nullable(),
@@ -497,6 +510,40 @@ export const NightLowSchema = z.object({
 })
 
 /**
+ * One frame of a night's game (first screen v2 §7), from the winner's side: the winner's price
+ * at that moment, and the game then. `period` 0 is before tip-off (the market's open).
+ * `stoodStill`: the reference agent had used its cap and no other wallet had traded since, so
+ * the price had not moved since `NightGame.agent.cappedAt`.
+ */
+export const NightMomentSchema = z.object({
+  ts: UnixSecondsSchema,
+  /** The winner's price, 0..1. */
+  prob: ProbabilitySchema,
+  period: z.number().int().min(0),
+  clockSecs: z.number().int().nonnegative().nullable(),
+  winnerScore: z.number().int().nonnegative(),
+  loserScore: z.number().int().nonnegative(),
+  stoodStill: z.boolean(),
+})
+
+/**
+ * A night game's frames, by pinned rules over its full history (packages/api/src/nights.ts
+ * `nightMoments`); a rule that does not apply gives null, never a picked frame.
+ */
+export const NightMomentsSchema = z.object({
+  /** The market's first indexed price, at the opening price. */
+  open: NightMomentSchema.nullable(),
+  /** The winner's lowest price while the game was on, when at least half a point under the open. */
+  low: NightMomentSchema.nullable(),
+  /** The winner's first lead after the low, when it was not ahead at the low. */
+  firstLead: NightMomentSchema.nullable(),
+  /** `agent.cappedAt`, only when capped. */
+  cap: NightMomentSchema.nullable(),
+  /** The first Final read, at the closing price. */
+  final: NightMomentSchema.nullable(),
+})
+
+/**
  * One final NBA game of a night with its winner market (first-screen story, W1), told from the
  * winner's side: every chance and price below is the winner's, not the home team's.
  */
@@ -536,11 +583,36 @@ export const NightGameSchema = z.object({
     agent: CountSchema,
     others: CountSchema,
   }),
+  /**
+   * The reference agent on the winner market (R2b `gameActivity`): its swaps, volume, last block
+   * time, and when and why it reached its per-game cap (`AgentCapFields`).
+   */
+  agent: z.object({
+    swaps: CountSchema,
+    volumeUsdc: AmountSchema,
+    lastTs: UnixSecondsSchema.nullable(),
+    ...AgentCapFields,
+  }),
+  moments: NightMomentsSchema,
+  /** The keeper's first Final read of the game (where it halts the market); null: none. */
+  firstFinalReadTs: UnixSecondsSchema.nullable(),
+  /** The halt transaction's block time, read on chain once per market; null: unknown. */
+  haltTs: UnixSecondsSchema.nullable(),
+  /**
+   * When trading stopped, and from what: the halt's block time (`halt`), else the first Final
+   * read (`final-read`), so a missing block time degrades to a labelled feed time. Null: neither.
+   */
+  closedAt: z.object({ ts: UnixSecondsSchema, from: z.enum(['halt', 'final-read']) }).nullable(),
   resolution: z.object({
     market: PubkeySchema,
     status: MarketStatusSchema,
     /** As `ResolutionSchema.challengeEndsAt`: only while proposed and the window was read. */
     challengeEndsAt: UnixSecondsSchema.nullable(),
+    /** As `ResolutionSchema.evidenceHash`: the SHA-256 written on chain, 64 hex. */
+    evidenceHash: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .nullable(),
   }),
 })
 
@@ -591,6 +663,8 @@ export type PracticeResponse = z.infer<typeof PracticeResponseSchema>
 export type RecordResponse = z.infer<typeof RecordSchema>
 export type NightPoint = z.infer<typeof NightPointSchema>
 export type NightLow = z.infer<typeof NightLowSchema>
+export type NightMoment = z.infer<typeof NightMomentSchema>
+export type NightMoments = z.infer<typeof NightMomentsSchema>
 export type NightGame = z.infer<typeof NightGameSchema>
 export type Night = z.infer<typeof NightSchema>
 

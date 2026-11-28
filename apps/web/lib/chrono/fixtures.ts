@@ -67,16 +67,32 @@ export function detail(over: Partial<GameDetail> = {}): GameDetail {
   }
 }
 
-/** Who traded the game (R2b): nobody by default; the agent is REFERENCE_AGENT_WALLET. */
-export function activity(over: Partial<GameActivity> = {}): GameActivity {
+type AgentTally = GameActivity['agent']
+
+/**
+ * Who traded the game (R2b): nobody by default; the agent is REFERENCE_AGENT_WALLET, not capped
+ * unless `agent` says so (S8 `cappedAt`, `capKind`).
+ */
+export function activity(
+  over: Partial<Omit<GameActivity, 'agent'>> & {
+    agent?: Omit<AgentTally, 'cappedAt' | 'capKind'> & Partial<AgentTally>
+  } = {},
+): GameActivity {
   const none = { swaps: 0, wallets: 0, volumeUsdc: '0' }
+  const { agent, ...rest } = over
   return {
-    agent: { ...none, wallet: '7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z' },
+    agent: {
+      ...none,
+      wallet: '7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z',
+      cappedAt: null,
+      capKind: null,
+      ...agent,
+    },
     fans: none,
     others: none,
     lastFanTradeTs: null,
     lastAgentTradeTs: null,
-    ...over,
+    ...rest,
   }
 }
 

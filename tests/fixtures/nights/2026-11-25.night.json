@@ -523,10 +523,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795640408,
+          "prob": 0.7291,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795653177,
+          "prob": 0.729099948527949,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 111,
+          "loserScore": 104,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795653177,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795653177,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "BzFpZWEn8L7R3rfpFxnD4fQwfTxj2Z7fG9ZfN8hp9Ru",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "97871b8b8bd8d3fa4641333d22fd2ba171557fa9f5ad2833548597d6c6ee55ba"
       }
     },
     {
@@ -1050,10 +1087,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795647608,
+          "prob": 0.2556,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795660016,
+          "prob": 0.25560006369587795,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 107,
+          "loserScore": 105,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795660016,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795660016,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "BC7fVHWZFaGnTCQJ2BxdgUsdRbCxvLhxRPPyogp8tE3d",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "f584ac3f259bf649fee7c6b872e5e17c53c71e47760ed963a1f2b9066157eef0"
       }
     },
     {
@@ -1577,10 +1651,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795649410,
+          "prob": 0.7648,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795661891,
+          "prob": 0.764799930602196,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 121,
+          "loserScore": 102,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795661891,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795661891,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "4t2csG5RjovHPvc4fC3XKWNuAgc7SLGu4WZqsd4GLKjf",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "6037f58a9ffa85694818edb67615245302f1b4275a36c02ae66e2fc448bccd89"
       }
     },
     {
@@ -2104,10 +2215,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795649410,
+          "prob": 0.2819,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795662611,
+          "prob": 0.28190003916039297,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 113,
+          "loserScore": 106,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795662611,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795662611,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "54WUazC5Dcit8K8mjigTgNQfvEjeFxdUWU7QEDNPaD4G",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "1623a6dbc7aec8fd0bcfa64de9fd34f75868a0174ae0fe580e2896bc97563cd9"
       }
     },
     {
@@ -2631,10 +2779,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795651214,
+          "prob": 0.6177,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795663252,
+          "prob": 0.61770006822097,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 115,
+          "loserScore": 97,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795663252,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795663252,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "7aWpdU8jwdyfyb6KNtQR6bMboDhWyWC6tx1vGzzVU1Hy",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "2ed62542d55fd9cb1877bf74c8040617592a48706edf5418d37238f4b2c399f5"
       }
     },
     {
@@ -3158,10 +3343,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795651214,
+          "prob": 0.3505,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795663501,
+          "prob": 0.35049994452963396,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 104,
+          "loserScore": 97,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795663501,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795663501,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "59z1Jw4eEZzzXkHbeYQziFFheHdnXKuhxdwhwTHLxXun",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "b25ff5d2952f4edbeae67285318366c75bdcbc9425ace5e31a7bca62250388ac"
       }
     },
     {
@@ -3685,10 +3907,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795653011,
+          "prob": 0.7501,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795666065,
+          "prob": 0.750099933428076,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 116,
+          "loserScore": 104,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795666065,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795666065,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "2jHVQnTK34zQp9fhVpBhcd9pVRnoigTBtHn6dunkBc2z",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "bab4f788b62b3249554bfc87de68388ed62a73b06bd68d2dd10948ed094a2e29"
       }
     },
     {
@@ -4212,10 +4471,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795658415,
+          "prob": 0.8065,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795670589,
+          "prob": 0.806499958354522,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 129,
+          "loserScore": 110,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795670589,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795670589,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "AHW9K1oXpFiDPbB9Gu6773wKmuYaBKP9UqpuQuNowdCf",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "81cc726adc846beeb018fa3b69e493813aa9185cc61045350c42cc97c1089af9"
       }
     },
     {
@@ -4739,10 +5035,47 @@
         "agent": 0,
         "others": 0
       },
+      "agent": {
+        "swaps": 0,
+        "volumeUsdc": "0",
+        "lastTs": null,
+        "cappedAt": null,
+        "capKind": null
+      },
+      "moments": {
+        "open": {
+          "ts": 1795658415,
+          "prob": 0.4917,
+          "period": 0,
+          "clockSecs": null,
+          "winnerScore": 0,
+          "loserScore": 0,
+          "stoodStill": false
+        },
+        "low": null,
+        "firstLead": null,
+        "cap": null,
+        "final": {
+          "ts": 1795671704,
+          "prob": 0.491700041632275,
+          "period": 4,
+          "clockSecs": null,
+          "winnerScore": 116,
+          "loserScore": 111,
+          "stoodStill": false
+        }
+      },
+      "firstFinalReadTs": 1795671704,
+      "haltTs": null,
+      "closedAt": {
+        "ts": 1795671704,
+        "from": "final-read"
+      },
       "resolution": {
         "market": "DmxKJwB2GVZ8f2t4DYwrAb6VS9PsCDGRV8itS5hrEago",
         "status": "recycled",
-        "challengeEndsAt": null
+        "challengeEndsAt": null,
+        "evidenceHash": "24fe85a1e3848a3d734dda42336acdadd2365d11e9d173b85afc22b5ea9eff1f"
       }
     }
   ]
