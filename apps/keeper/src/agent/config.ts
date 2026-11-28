@@ -138,7 +138,7 @@ const ParamsSchema = z.object({
   AGENT_SLIPPAGE_BPS: int(1, 1_000, 200),
   AGENT_MAX_PER_SWAP: musdc(100),
   AGENT_MAX_PER_GAME: musdc(2_000),
-  AGENT_MAX_SWAPS_PER_GAME: int(1, 1_000, 40),
+  AGENT_MAX_SWAPS_PER_GAME: int(1, 1_000, 60),
   AGENT_PACE_HEAD: num(0, 1, 0.1),
   AGENT_PACE_GAMMA: gt0(2, 0.5),
   AGENT_SMOOTH_READS: int(1, 60, 8),

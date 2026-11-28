@@ -1,14 +1,21 @@
 // Runs the reference agent's simulation (src/agent/sim.ts) on every recorded game under
 // test/fixtures/agent-sim/ and prints the metrics as markdown: the simulated baseline (decide()
-// at the default AGENT_* parameters), what really happened (the trades read off the recorded
-// prices), and a side-by-side calibration of the two. Reads local files only.
-//   pnpm --filter @horagon/keeper exec tsx scripts/agent-sim.ts [--date 2026-11-27] [--fans ignore] [--phase 10]
+// with the parameters it ran on before pacing, sim.ts PRE_PACE_PARAMS; --paced: today's
+// defaults), what really happened (the trades read off the recorded prices), and a side-by-side
+// calibration of the two. Reads local files only.
+//   pnpm --filter @horagon/keeper exec tsx scripts/agent-sim.ts [--date 2026-11-27] [--fans ignore] [--phase 10] [--paced]
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { type AgentParams, defaultAgentParams } from '../src/agent/config'
-import { realRun, simulateGame, TODAY_TERMS, withMarketTerms } from '../src/agent/sim'
+import {
+  PRE_PACE_PARAMS,
+  realRun,
+  simulateGame,
+  TODAY_TERMS,
+  withMarketTerms,
+} from '../src/agent/sim'
 import { type SimFixture, SimFixtureSchema } from '../src/agent/sim-fixture'
 import {
   formatClock,
@@ -84,24 +91,25 @@ async function main(argv: string[]): Promise<void> {
       date: { type: 'string', multiple: true },
       fans: { type: 'string', default: 'replay' },
       phase: { type: 'string', default: '0' },
+      paced: { type: 'boolean', default: false },
     },
   })
   const fans = values.fans === 'ignore' ? 'ignore' : 'replay'
   const phaseSecs = Number(values.phase)
-  const p = defaultAgentParams()
+  const params = values.paced ? {} : PRE_PACE_PARAMS
+  const p = { ...defaultAgentParams(), ...params }
   const fixtures = loadFixtures(FIXTURE_DIR, values.date)
   const run = (f: SimFixture): Row => ({
     f,
-    m: gameMetrics(f, simulateGame(f, { fans, phaseSecs }), p),
+    m: gameMetrics(f, simulateGame(f, { fans, phaseSecs, params }), p),
   })
   const today = fixtures.map((f) => run(withMarketTerms(f, TODAY_TERMS)))
   const recorded = fixtures.map(run)
   const real = fixtures.map((f) => ({ f, m: gameMetrics(f, realRun(f), p) }))
   const how = `fans: ${fans}, phase ${phaseSecs} s`
-  console.log(
-    section(`Baseline, today's market terms: seed 1,000, end_ts S + 3h (${how})`, today, p),
-  )
-  console.log(section(`Baseline, market terms as recorded (${how})`, recorded, p))
+  const who = values.paced ? 'Paced agent (defaults)' : 'Baseline (before pacing)'
+  console.log(section(`${who}, today's market terms: seed 1,000, end_ts S + 3h (${how})`, today, p))
+  console.log(section(`${who}, market terms as recorded (${how})`, recorded, p))
   console.log(section('Real: the trades read off the recorded prices', real, p))
   console.log(calibration(recorded, real))
 }

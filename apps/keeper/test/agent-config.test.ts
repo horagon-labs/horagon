@@ -77,7 +77,7 @@ describe('loadAgentConfig', () => {
       maxPerSwap: 100n * M,
       maxPerGame: 2_000n * M,
       minSwap: 1n * M,
-      maxSwapsPerGame: 40,
+      maxSwapsPerGame: 60,
       paceHead: 0.1,
       paceGamma: 0.5,
       smoothReads: 8,

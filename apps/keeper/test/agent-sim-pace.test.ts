@@ -11,6 +11,7 @@ import {
 import { loadFixtures } from '../scripts/agent-sim'
 import { defaultAgentParams } from '../src/agent/config'
 import {
+  PRE_PACE_PARAMS,
   type SimRun,
   simulateGame,
   snapshotIndexAt,
@@ -181,9 +182,16 @@ describe('smoothedModel', () => {
 })
 
 describe('pacePolicy', () => {
-  it('neutral, it is decide()', () => {
+  it('neutral, it is decide() as it ran before pacing', () => {
     const f = scripted((period) => (period >= 2 ? 0.7 : 0.5))
-    expect(agent(simulateGame(f, { policy: pacePolicy(NEUTRAL) }))).toEqual(agent(simulateGame(f)))
+    const params = PRE_PACE_PARAMS
+    expect(agent(simulateGame(f, { policy: pacePolicy(NEUTRAL), params }))).toEqual(
+      agent(simulateGame(f, { params })),
+    )
+    // decide()'s own pace rules stay off inside the study's policies, whatever the parameters.
+    expect(agent(simulateGame(f, { policy: pacePolicy(NEUTRAL) }))).toEqual(
+      agent(simulateGame(f, { params: { ...PRE_PACE_PARAMS, maxSwapsPerGame: 60 } })),
+    )
   })
 
   it('paces spend and swaps by game time', () => {
@@ -191,7 +199,7 @@ describe('pacePolicy', () => {
     const f = scripted(() => 0.95)
     const sum = (ts: SimRun['trades']) => ts.reduce((s, t) => s + (t.amountIn ?? 0n), 0n)
     const minute = (run: SimRun) => sum(agent(run).filter((t) => t.ts < T0 + 60))
-    expect(minute(simulateGame(f))).toBe(300n * M)
+    expect(minute(simulateGame(f, { params: PRE_PACE_PARAMS }))).toBe(300n * M)
     const schedule = { kind: 'power', head: 0.1, gamma: 0.5 } as const
     const run = simulateGame(f, { policy: pacePolicy(cfg({ schedule })) })
     let spent = 0n
@@ -266,7 +274,7 @@ describe('pacePolicy', () => {
   it('extends both caps for each overtime', () => {
     // The model runs away in Q1 (the 10 swaps go), then the overtime swings back.
     const f = scripted((period) => (period >= 5 ? 0.2 : 0.99), { periods: 5 })
-    const params = { maxSwapsPerGame: 10 }
+    const params = { ...PRE_PACE_PARAMS, maxSwapsPerGame: 10 }
     const plain = agent(simulateGame(f, { params }))
     expect(plain.length).toBe(10)
     expect(plain.some((t) => t.side === 'no')).toBe(false)
@@ -334,6 +342,31 @@ describe('the chosen pace on the recorded games', () => {
     expect(after.m.quarters.Q4.meanGap ?? 1).toBeLessThan(0.1)
     expect(after.m.clutch.swaps).toBeGreaterThan(5)
     expect(after.m.endPrice).toBeLessThan(0.15)
+  })
+
+  it("is what the agent's own decide() does at the defaults, and the baseline is decide() before pacing", () => {
+    const games = [...fixtures, ...[1, 2, 3].map((seed) => syntheticOvertime(seed))]
+    const shape = (run: SimRun) => agent(run).map((t) => [t.ts, t.side])
+    for (const f of games) {
+      // decide() at the defaults: the chosen policy's trades, at the same rounds on the same
+      // sides; the sizes agree to a few raw units (the pace rounds its shares exactly).
+      const built = simulateGame(f)
+      const study = simulateGame(f, {
+        policy: pacePolicy(CHOSEN),
+        params: { ...PRE_PACE_PARAMS, ...CHOSEN_PARAMS },
+      })
+      expect(shape(built), f.gameId).toEqual(shape(study))
+      for (const [i, t] of agent(built).entries()) {
+        const other = agent(study)[i]?.amountIn ?? 0n
+        const diff = (t.amountIn ?? 0n) - other
+        expect(diff <= 10n && diff >= -10n, f.gameId).toBe(true)
+      }
+      // decide() with the parameters before pacing: the study's baseline, trade for trade.
+      const params = PRE_PACE_PARAMS
+      expect(simulateGame(f, { params }).trades, f.gameId).toEqual(
+        simulateGame(f, { policy: pacePolicy(NEUTRAL), params }).trades,
+      )
+    }
   })
 
   it('trades through an overtime', () => {

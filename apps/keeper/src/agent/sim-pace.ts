@@ -1,6 +1,7 @@
 // Pacing policies for the reference agent, as simulation policies (sim.ts Policy): decide()
 // wrapped with rules that read the game clock, the agent's own trades and the model series.
-// A design aid for the pace study (agent-pace.ts); the agent itself still runs decide() alone.
+// A design aid for the pace study (agent-pace.ts). The chosen policy now lives in decide() itself
+// (pace.ts); here decide() runs with those rules off, so each family is measured on its own.
 //
 // The families, each off by its neutral value:
 // - pace: cumulative spend and swaps may not run ahead of an allowance over elapsed GAME time
@@ -14,26 +15,22 @@
 // - a clock-regression guard: no trade on a read whose game clock runs backwards.
 import type { AgentParams } from './config'
 import { type DecideContext, type Decision, decide, type MarketView } from './decide'
+import { gameElapsed, OT_SECS, QUARTER_SECS, REGULATION_SECS } from './pace'
 import { type Policy, type PolicyPast, snapshotIndexAt } from './sim'
 import type { SimSnapshot } from './sim-fixture'
 
-export const QUARTER_SECS = 720
-export const OT_SECS = 300
-export const REGULATION_SECS = 4 * QUARTER_SECS
+export { gameElapsed, OT_SECS, QUARTER_SECS, REGULATION_SECS }
 export const Q4_START_SECS = 3 * QUARTER_SECS
 /** The last 5 minutes of Q4. */
 export const CLUTCH_CLOCK_SECS = 300
 
-/**
- * Game seconds played at (period, clock): 0 at tip-off, 2,880 at the end of regulation, plus 300
- * per overtime. A missing clock reads as the start of its period. Null before period 1.
- */
-export function gameElapsed(period: number, clockSecs: number | null): number | null {
-  if (period < 1) return null
-  const length = period <= 4 ? QUARTER_SECS : OT_SECS
-  const clock = Math.min(length, Math.max(0, clockSecs ?? length))
-  const start = period <= 4 ? (period - 1) * QUARTER_SECS : REGULATION_SECS + (period - 5) * OT_SECS
-  return start + (length - clock)
+/** decide()'s own pace rules, off: the study's families wrap the decide() of before. */
+const DECIDE_RULES_OFF: Partial<AgentParams> = {
+  paceHead: 1,
+  smoothReads: 1,
+  reverseHoldSecs: 0,
+  otExtra: 0,
+  clockBackSecs: null,
 }
 
 /**
@@ -262,7 +259,7 @@ export function pacePolicy(cfg: PaceConfig): Policy {
     }
     if (model !== null && cfg.floor > 0) model = Math.min(1 - cfg.floor, Math.max(cfg.floor, model))
     // The caps for this round.
-    const params: AgentParams = { ...p, band }
+    const params: AgentParams = { ...p, ...DECIDE_RULES_OFF, band }
     const ots = Math.max(0, view.period - 4)
     const extend = 1 + cfg.otExtra * ots
     const capUsdc = raw(extend, p.maxPerGame)
@@ -295,6 +292,7 @@ export function pacePolicy(cfg: PaceConfig): Policy {
       gameId: d.gameId,
       price: d.price,
       model: d.model,
+      rawModel: d.rawModel,
       gap: d.gap,
       action: 'skip',
       reason,

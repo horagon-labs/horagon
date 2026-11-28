@@ -10,6 +10,11 @@
 // A dry run sends nothing and claims nothing; when the wallet holds less than the agent's spend
 // cap it plans against that cap (a notional balance, `notional: true` on its decision lines), so
 // it shows the swaps a funded live run would size.
+// It paces itself over each game (pace.ts): its caps free with the game clock, it aims at an EMA
+// of the model before Q4, it does not reverse its last buy on a market within
+// AGENT_REVERSE_HOLD_SECS (its last buy read from the trades table, so a restart keeps the hold),
+// and it does not trade a read whose clock ran backwards. The EMA and the furthest clock read
+// live in this process (MarketMemory) and start again from the next read after a restart.
 import {
   type Db,
   getHeartbeat,
@@ -17,6 +22,7 @@ import {
   lastOtherTrades,
   listAgentMarkets,
   walletClaimableMarkets,
+  walletLastBuys,
   walletMarketTotals,
 } from '@horagon/db'
 import {
@@ -39,6 +45,7 @@ import { isMissingAccount } from '../treasury'
 import type { AgentParams } from './config'
 import { type Decision, decide, leagueAllowed, type MarketView } from './decide'
 import { ANOMALY_HOLD_SECS, AnomalyWatch, FailureGuard, Rotation, SpendBook } from './guards'
+import { MarketMemory } from './pace'
 import { agentClaimInstructions, agentSwapInstructions, CLAIM_COMPUTE_UNITS } from './tx'
 
 /** The faucet and the claims run at most this often. */
@@ -135,6 +142,8 @@ const tokenAmount = (info: AccountInfo<Buffer> | null) =>
 export class ReferenceAgent {
   readonly book = new SpendBook()
   readonly watch = new AnomalyWatch()
+  /** The EMA of each market's model and its furthest clock read (pace.ts). */
+  readonly memory = new MarketMemory()
   readonly failures: FailureGuard
   private readonly rotation = new Rotation()
   private readonly hourlyDue = dueEvery(AGENT_HOURLY_SECS)
@@ -299,7 +308,7 @@ export class ReferenceAgent {
     )
   }
 
-  /** The keeper's DB rows, the fan trades and the agent's totals, then the chain. */
+  /** The keeper's DB rows, the fan trades and the agent's totals and last buys, then the chain. */
   private async read(now: number): Promise<Snapshot> {
     const { params, wallet } = this.d
     const leagues = ['NBA', 'PRACTICE'].filter((l) => leagueAllowed(l, params.practice))
@@ -316,6 +325,7 @@ export class ReferenceAgent {
       new Date(sinceSecs * 1000),
     )
     const totals = await walletMarketTotals(this.d.db, wallet.toBase58(), keys)
+    const lastBuys = await walletLastBuys(this.d.db, wallet.toBase58(), keys)
     const [infos, lamports, musdc] = await Promise.all([
       this.accountInfos(keys.map((k) => new PublicKey(k))),
       this.conn.getBalance(wallet, 'confirmed'),
@@ -377,6 +387,12 @@ export class ReferenceAgent {
           )
         }
       }
+      const modelAt = toSecs(row.feedUpdatedAt)
+      const memory = this.memory.observe(
+        row.pubkey,
+        { modelProb: row.modelProb, modelAt, period: row.period, clockSecs: row.clockSecs },
+        params.smoothReads,
+      )
       views.push({
         market: row.pubkey,
         gameId: row.gameId,
@@ -389,16 +405,20 @@ export class ReferenceAgent {
         tipoff: toSecs(row.scheduledTipoff) as number,
         endTs: toSecs(row.endTs) as number,
         modelProb: row.modelProb,
-        modelAt: toSecs(row.feedUpdatedAt),
+        modelAt,
         lastFanTradeAt: fanAt,
         ...this.book.totals(row.pubkey, totals.get(row.pubkey)),
         price,
         pool: account && price !== null ? toPoolState(account) : null,
         disabled: this.watch.disabled(row.pubkey),
         held: this.watch.held(row.pubkey),
+        ...memory,
+        lastSwap: this.book.lastSwap(row.pubkey, lastBuys.get(row.pubkey)),
       })
     }
-    this.watch.forgetExcept(new Set(keys))
+    const listed = new Set(keys)
+    this.watch.forgetExcept(listed)
+    this.memory.forgetExcept(listed)
     return { views, accounts, lamports: BigInt(lamports), musdc }
   }
 
@@ -446,6 +466,8 @@ export class ReferenceAgent {
       gameId: d.gameId,
       price: d.price,
       model: d.model,
+      // The keeper's model as read, when the decision aimed at its EMA (before Q4).
+      ...(d.rawModel !== d.model ? { rawModel: d.rawModel } : {}),
       gap: d.gap,
       dryRun: this.d.dryRun,
       ...(notional ? { notional: true } : {}),
@@ -521,7 +543,7 @@ export class ReferenceAgent {
 
   /** A swap that landed or may land: its spend, and the anomaly check of the next read. */
   private sentSwap(d: Extract<Decision, { action: 'swap' }>, at: number): void {
-    this.book.record(d.market, d.amountIn)
+    this.book.record(d.market, d.amountIn, d.side, at)
     this.watch.expect(d.market, {
       gameId: d.gameId,
       side: d.side,

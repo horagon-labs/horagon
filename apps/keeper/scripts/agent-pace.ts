@@ -6,13 +6,18 @@
 // The candidates, by name prefix: a- b- c- d- e- one family each (pace by game time,
 // hysteresis, smoothing, sizing and caps, other rules); p- the reserve pace combined; g- a grid
 // over the reserve pace; w- a grid over the power pace; x- the chosen policy and each rule
-// taken out or varied. --recorded keeps the market terms as recorded, --practice runs every
-// game as a 6x Practice replay, --overtime runs synthetic games that go to overtime.
+// taken out or varied; agent the agent's own decide() at today's defaults (the chosen policy as
+// built, pace.ts) and agent-pre-pace decide() as it ran before pacing. Every other candidate runs
+// on the agent's parameters before pacing (sim.ts PRE_PACE_PARAMS, 40 swaps), with decide()'s own
+// pace rules off. --recorded keeps the market terms as recorded, --practice runs every game as a
+// 6x Practice replay, --overtime runs synthetic games that go to overtime.
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { cdf } from '@horagon/sdk/math'
 import { type AgentParams, defaultAgentParams } from '../src/agent/config'
 import {
+  baselinePolicy,
+  PRE_PACE_PARAMS,
   type SimRun,
   simulateGame,
   snapshotIndexAt,
@@ -35,6 +40,16 @@ export interface Candidate {
   name: string
   cfg: PaceConfig
   params?: Partial<AgentParams>
+  /**
+   * Run the agent's own decide() on the defaults and `params` (cfg unused), instead of the
+   * study's policy around decide() on the parameters before pacing.
+   */
+  decide?: true
+}
+
+/** The parameters a candidate runs on: the defaults, then the pre-pace ones unless it is decide(). */
+export function candidateParams(c: Candidate): Partial<AgentParams> {
+  return c.decide ? { ...c.params } : { ...PRE_PACE_PARAMS, ...c.params }
 }
 
 export interface PaceGame {
@@ -60,10 +75,10 @@ export interface RunOptions {
 }
 
 export function paceGame(f: SimFixture, c: Candidate, o: RunOptions = {}): PaceGame {
-  const params = { ...defaultAgentParams(), ...c.params }
+  const params = { ...defaultAgentParams(), ...candidateParams(c) }
   const run = simulateGame(f, {
-    policy: pacePolicy(c.cfg),
-    params: c.params,
+    policy: c.decide ? baselinePolicy : pacePolicy(c.cfg),
+    params: candidateParams(c),
     phaseSecs: o.phaseSecs ?? 0,
     fans: o.fans ?? 'replay',
   })
@@ -219,6 +234,9 @@ export const CHOSEN_PARAMS: Partial<AgentParams> = { maxSwapsPerGame: 60 }
 
 export const CANDIDATES: Candidate[] = [
   c('baseline', {}),
+  // The agent's own decide(): at today's defaults, and with the parameters it ran on before.
+  { name: 'agent', cfg: NEUTRAL, decide: true },
+  { name: 'agent-pre-pace', cfg: NEUTRAL, decide: true, params: PRE_PACE_PARAMS },
   // (a) pacing by game time
   c('a-r30-step', { schedule: sched(0.3) }),
   c('a-r40-step', { schedule: sched(0.4) }),
@@ -561,7 +579,7 @@ function main(argv: string[]) {
     console.log('|---|---|---|---|---|---|---|')
     for (const c of list) {
       const rows = games.map((f) => paceGame(f, c))
-      const params = { ...defaultAgentParams(), ...c.params }
+      const params = { ...defaultAgentParams(), ...candidateParams(c) }
       const ot = rows.map((g) => g.m.quarters.OT)
       const left = rows.map((g) => {
         const start = g.f.snapshots.find(([, p]) => p >= 5)?.[0] ?? 0

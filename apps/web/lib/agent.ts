@@ -27,7 +27,17 @@ export const AGENT_PARAMS = {
   /** AGENT_MAX_PER_GAME, mUSDC per market. */
   maxPerGameUsdc: 2_000,
   /** AGENT_MAX_SWAPS_PER_GAME, per market. */
-  maxSwapsPerGame: 40,
+  maxSwapsPerGame: 60,
+  /** AGENT_PACE_HEAD: the share of both limits usable at tip-off (pace.ts). */
+  paceHead: 0.1,
+  /** AGENT_PACE_GAMMA: the share held back is (1 - paceHead) * (time left)^paceGamma. */
+  paceGamma: 0.5,
+  /** AGENT_SMOOTH_READS: before Q4 it aims at an EMA of this many model readings. */
+  smoothReads: 8,
+  /** AGENT_REVERSE_HOLD_SECS: no buy of the other side this long after its last buy. */
+  reverseHoldSecs: 120,
+  /** AGENT_OT_EXTRA: each overtime adds this share to both limits. */
+  otExtra: 0.1,
   /** ANOMALY_HOLD_SECS in apps/keeper/src/agent/guards.ts. */
   anomalyHoldSecs: 120,
   /**

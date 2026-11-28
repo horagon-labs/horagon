@@ -3,14 +3,42 @@
 // pauses it, and where the next round starts.
 import type { Side } from './decide'
 
-/** Spend and swap count per market, as this process sent them. */
-export class SpendBook {
-  private readonly byMarket = new Map<string, { spent: bigint; swaps: number }>()
+/** The agent's newest buy on a market: its side and when, Unix seconds. */
+export interface LastSwap {
+  side: Side
+  at: number
+}
 
-  /** A swap that landed, or may still land: counted either way. */
-  record(market: string, amountIn: bigint): void {
-    const cur = this.byMarket.get(market) ?? { spent: 0n, swaps: 0 }
-    this.byMarket.set(market, { spent: cur.spent + amountIn, swaps: cur.swaps + 1 })
+/** Spend, swap count and newest buy per market, as this process sent them. */
+export class SpendBook {
+  private readonly byMarket = new Map<
+    string,
+    { spent: bigint; swaps: number; last: LastSwap | null }
+  >()
+
+  /**
+   * A swap that landed, or may still land: counted either way. `at` is the round's read (Unix
+   * seconds), at or before the swap.
+   */
+  record(market: string, amountIn: bigint, side: Side, at: number): void {
+    const cur = this.byMarket.get(market) ?? { spent: 0n, swaps: 0, last: null }
+    this.byMarket.set(market, {
+      spent: cur.spent + amountIn,
+      swaps: cur.swaps + 1,
+      last: { side, at },
+    })
+  }
+
+  /**
+   * The newer of this process's last buy and the DB's (the trades table, by block time): the
+   * indexer stores a swap a round or more after it lands, and a restart forgets this process's.
+   */
+  lastSwap(market: string, db?: { side: Side; at: Date }): LastSwap | null {
+    const mine = this.byMarket.get(market)?.last ?? null
+    const theirs = db ? { side: db.side, at: Math.floor(db.at.getTime() / 1000) } : null
+    if (!mine) return theirs
+    if (!theirs) return mine
+    return theirs.at > mine.at ? theirs : mine
   }
 
   /** The larger of the DB's count and this process's, for each of spend and swaps. */

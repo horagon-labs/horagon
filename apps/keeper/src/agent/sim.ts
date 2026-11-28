@@ -13,7 +13,9 @@
 // - the game live from its first snapshot, and the market open until the first Final read (the
 //   keeper halts it there) or end_ts;
 // - the newest trade by another wallet at or before the round, with no indexer delay;
-// - the price and pool after every earlier trade.
+// - the price and pool after every earlier trade;
+// - the agent's own last buy, and the pace's memory of the model's EMA and the furthest clock
+//   read (pace.ts MarketMemory), kept over the rounds' reads as agent.ts keeps them.
 // Left out: the anomaly hold (only another wallet's trade moves the price against the agent's,
 // and a trade by another wallet clears the check), balance and SOL alerts, failed sends, and the
 // seconds a swap takes to land. The wallet's balance never binds unless SimOptions says so.
@@ -37,7 +39,23 @@ import {
   type SkipReason,
   sizeSwap,
 } from './decide'
+import { MarketMemory } from './pace'
 import { FAN_MATCH_SECS, type SimFixture, type SimSnapshot } from './sim-fixture'
+
+/**
+ * The agent as it ran on the recorded nights (ET 2026-11-25 and 2026-11-27), before it paced
+ * itself: 40 swaps a game usable from tip-off, no reversal hold, no smoothing, no overtime
+ * growth and no clock-back guard. The simulation's baseline, and what its calibration against the
+ * real trades runs.
+ */
+export const PRE_PACE_PARAMS: Partial<AgentParams> = {
+  maxSwapsPerGame: 40,
+  paceHead: 1,
+  smoothReads: 1,
+  reverseHoldSecs: 0,
+  otExtra: 0,
+  clockBackSecs: null,
+}
 
 /** What a policy may look back on, besides the round's view. */
 export interface PolicyPast {
@@ -198,6 +216,7 @@ export function simulateGame(f: SimFixture, o: SimOptions = {}): SimRun {
   let lastFanAt: number | null = null
   let spent = 0n
   let rounds = 0
+  const memory = new MarketMemory()
 
   const trade = (who: SimTrade['who'], direction: BuyDirection, amountIn: bigint, at: number) => {
     const q = quoteSwap({ pool, direction, amountIn, now: at })
@@ -232,6 +251,13 @@ export function simulateGame(f: SimFixture, o: SimOptions = {}): SimRun {
     fansUntil(now)
     const i = snapshotIndexAt(f.snapshots, now)
     const snap = i >= 0 ? (f.snapshots[i] as SimSnapshot) : null
+    const read = {
+      modelProb: snap?.[3] ?? null,
+      modelAt: snap?.[0] ?? null,
+      period: snap?.[1] ?? 0,
+      clockSecs: snap?.[2] ?? null,
+    }
+    const last = own.at(-1)
     const view: MarketView = {
       market: f.market.pubkey,
       gameId: f.gameId,
@@ -239,12 +265,12 @@ export function simulateGame(f: SimFixture, o: SimOptions = {}): SimRun {
       kind: 0,
       marketStatus: 'open',
       gameStatus: snap ? 'live' : 'scheduled',
-      period: snap?.[1] ?? 0,
-      clockSecs: snap?.[2] ?? null,
+      period: read.period,
+      clockSecs: read.clockSecs,
       tipoff: f.tipoff,
       endTs: f.market.endTs,
-      modelProb: snap?.[3] ?? null,
-      modelAt: snap?.[0] ?? null,
+      modelProb: read.modelProb,
+      modelAt: read.modelAt,
       lastFanTradeAt: lastFanAt,
       spent,
       swaps: own.length,
@@ -252,6 +278,8 @@ export function simulateGame(f: SimFixture, o: SimOptions = {}): SimRun {
       pool: now < f.market.endTs ? pool : null,
       disabled: false,
       held: false,
+      ...memory.observe(f.market.pubkey, read, params.smoothReads),
+      lastSwap: last ? { side: last.side, at: last.ts } : null,
     }
     const ctx: DecideContext = { now, balance: balance - spent, params }
     const d = policy(view, ctx, { trades: own, snapshots: f.snapshots.slice(0, i + 1) })

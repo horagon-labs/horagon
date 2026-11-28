@@ -27,6 +27,10 @@ const Code = ({ children }: { children: ReactNode }) => (
   <code className="break-all font-mono text-13 text-ink">{children}</code>
 )
 
+const pct = (x: number) => `${Math.round(x * 100)}%`
+/** The share of its limits still held back when Q4 starts: a quarter of regulation left. */
+const HELD_AT_Q4 = (1 - P.paceHead) * 0.25 ** P.paceGamma
+
 /** `beat`: the agent's heartbeat as /health gives it; null or undefined says nothing on mode. */
 export function AgentView({ beat }: { beat: AgentBeat | null | undefined }) {
   const mode = agentModeLine(beat)
@@ -72,10 +76,29 @@ export function AgentView({ beat }: { beat: AgentBeat | null | undefined }) {
         </ul>
       </Section>
 
+      <Section title="How it paces itself">
+        <ul className={LIST}>
+          <li>
+            It may use {pct(P.paceHead)} of its limits at tip-off. The rest frees as the game clock
+            runs, faster near the end, so {pct(HELD_AT_Q4)} is still there when the 4th quarter
+            starts.
+          </li>
+          <li>
+            Before the 4th quarter it aims at an average of the model's last {P.smoothReads}{' '}
+            readings, so one basket moves it less. From the 4th quarter on, it aims at the model
+            itself.
+          </li>
+          <li>
+            It does not buy the other side within {P.reverseHoldSecs / 60} min of its last buy.
+          </li>
+          <li>Each overtime adds {pct(P.otExtra)} to both limits.</li>
+        </ul>
+      </Section>
+
       <Section title="Limits">
         <p>
           {P.maxPerSwapUsdc} mUSDC a swap; {P.maxPerGameUsdc.toLocaleString('en-US')} mUSDC and{' '}
-          {P.maxSwapsPerGame} swaps a market.
+          {P.maxSwapsPerGame} swaps a market, freed over the game as above.
         </p>
       </Section>
 

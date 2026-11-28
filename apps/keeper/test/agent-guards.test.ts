@@ -145,11 +145,29 @@ describe('SpendBook', () => {
   it('takes the larger of its own count and the DB, for spend and swaps apart', () => {
     const b = new SpendBook()
     expect(b.totals('A')).toEqual({ spent: 0n, swaps: 0 })
-    b.record('A', 30n)
-    b.record('A', 20n)
+    b.record('A', 30n, 'yes', 1_000)
+    b.record('A', 20n, 'no', 1_020)
     expect(b.totals('A')).toEqual({ spent: 50n, swaps: 2 })
     expect(b.totals('A', { spent: 10n, swaps: 5 })).toEqual({ spent: 50n, swaps: 5 })
     expect(b.totals('A', { spent: 90n, swaps: 1 })).toEqual({ spent: 90n, swaps: 2 })
+  })
+
+  it('gives the newest buy of its own record and the DB, which survives a restart', () => {
+    const b = new SpendBook()
+    expect(b.lastSwap('A')).toBeNull()
+    // After a restart: the DB's alone.
+    const stored = { side: 'yes' as const, at: new Date(1_005_000) }
+    expect(b.lastSwap('A', stored)).toEqual({ side: 'yes', at: 1_005 })
+    // A buy the indexer has not stored yet is newer than the DB's.
+    b.record('A', 20n, 'no', 1_020)
+    expect(b.lastSwap('A')).toEqual({ side: 'no', at: 1_020 })
+    expect(b.lastSwap('A', stored)).toEqual({ side: 'no', at: 1_020 })
+    // Once stored, the block time (a few seconds after the round's read) is the newer.
+    expect(b.lastSwap('A', { side: 'no', at: new Date(1_026_000) })).toEqual({
+      side: 'no',
+      at: 1_026,
+    })
+    expect(b.lastSwap('B', stored)).toEqual({ side: 'yes', at: 1_005 })
   })
 })
 

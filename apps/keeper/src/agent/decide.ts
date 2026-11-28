@@ -7,8 +7,14 @@
 // winner market (kind 0) resolves YES when the home team wins (`outcomeFor` in the SDK's
 // evidence rules), so for kind 0 the model is the probability of YES, directly comparable to
 // the pool's YES price. The agent trades kind 0 only.
+//
+// The pace (pace.ts): the caps grow with the game clock, before Q4 the agent aims at an EMA of
+// the model's reads, it does not switch sides within AGENT_REVERSE_HOLD_SECS of its last buy on a
+// market, and it does not trade a read whose clock ran backwards.
 import { type PoolState, quoteSwap } from '@horagon/sdk'
+import { PRACTICE_SPEED } from '../practice/runs'
 import type { AgentParams } from './config'
+import { gameElapsed, paceCaps } from './pace'
 
 /** Everything the agent knows about one market this round. */
 export interface MarketView {
@@ -52,6 +58,19 @@ export interface MarketView {
    * store another wallet's trade (guards.ts ANOMALY_HOLD_SECS). Nothing is sent meanwhile.
    */
   held: boolean
+  /**
+   * The EMA of the model's distinct reads on this market (pace.ts MarketMemory), which the agent
+   * aims at before Q4; null before the first.
+   */
+  modelEma: number | null
+  /** The furthest game clock read on this market, in game seconds (pace.ts gameElapsed). */
+  maxElapsed: number | null
+  /**
+   * The agent's newest buy on this market, its side and when (Unix seconds): from the trades
+   * table, or this process's own record while the indexer has not stored it (guards.ts
+   * SpendBook). Null: none.
+   */
+  lastSwap: { side: Side; at: number } | null
 }
 
 export type SkipReason =
@@ -66,11 +85,17 @@ export type SkipReason =
   | 'no-model'
   | 'stale-model'
   | 'fan-trade'
+  /** The read's game clock is more than CLOCK_BACK_SECS behind the furthest one read. */
+  | 'clock-back'
   | 'no-price'
   | 'in-band'
   | 'swap-count'
   | 'game-budget'
+  /** Within the configured caps, but the pace has not freed more of them yet (pace.ts). */
+  | 'pace'
   | 'balance'
+  /** A buy on the side opposite the last one, within AGENT_REVERSE_HOLD_SECS of it. */
+  | 'reverse-hold'
   | 'unreachable'
   | 'below-min'
 
@@ -81,7 +106,13 @@ interface Common {
   market: string
   gameId: string
   price: number | null
+  /**
+   * The model the decision aims at: the EMA of the model's reads before Q4 (while smoothing is
+   * on), else the keeper's model as read.
+   */
   model: number | null
+  /** The keeper's model as read (games.model_prob). */
+  rawModel: number | null
   /** model - price, when both are known. */
   gap: number | null
 }
@@ -126,12 +157,34 @@ function min(first: bigint, ...rest: bigint[]): bigint {
   return least
 }
 
+/**
+ * The model the agent aims at: before Q4, the EMA of the model's reads (AGENT_SMOOTH_READS, 1:
+ * off), so a run of baskets moves the target less than each one moves the model; from Q4 on, the
+ * model itself, when every point counts. A Practice replay runs at 6x and aims at the model.
+ */
+export function aimedModel(v: MarketView, raw: number, p: AgentParams): number {
+  const smooth = p.smoothReads > 1 && v.period < 4 && v.league !== 'PRACTICE'
+  return smooth && v.modelEma !== null ? v.modelEma : raw
+}
+
+/** AGENT_REVERSE_HOLD_SECS, divided by the replay speed on a Practice market. */
+export function reverseHoldSecs(v: MarketView, p: AgentParams): number {
+  return v.league === 'PRACTICE' ? p.reverseHoldSecs / PRACTICE_SPEED : p.reverseHoldSecs
+}
+
 export function decide(v: MarketView, ctx: DecideContext): Decision {
   const { now, params: p } = ctx
   const price = v.price
-  const model = v.modelProb
-  const gap = price !== null && model !== null ? model - price : null
-  const common: Common = { market: v.market, gameId: v.gameId, price, model, gap }
+  const rawModel = v.modelProb
+  const gapOf = (m: number | null) => (price !== null && m !== null ? m - price : null)
+  let common: Common = {
+    market: v.market,
+    gameId: v.gameId,
+    price,
+    model: rawModel,
+    rawModel,
+    gap: gapOf(rawModel),
+  }
   const skip = (reason: SkipReason): Decision => ({ ...common, action: 'skip', reason })
 
   if (v.disabled) return skip('disabled')
@@ -146,23 +199,43 @@ export function decide(v: MarketView, ctx: DecideContext): Decision {
   // result is known, so the agent does not buy from the pool before the keeper halts it.
   if (v.period >= 4 && v.clockSecs === 0) return skip('horn')
   if (now >= v.endTs - p.endBufferSecs) return skip('closing')
-  if (model === null || !Number.isFinite(model) || model < 0 || model > 1) return skip('no-model')
+  if (rawModel === null || !Number.isFinite(rawModel) || rawModel < 0 || rawModel > 1) {
+    return skip('no-model')
+  }
   if (v.modelAt === null || now - v.modelAt > p.modelMaxAgeSecs) return skip('stale-model')
   // 2. Any other wallet traded recently (a fan, or a team or bot wallet: the fan-lag check counts
   // every wallet but the agent's): let that trade set the price.
   if (v.lastFanTradeAt !== null && now - v.lastFanTradeAt <= p.fanLagSecs) {
     return skip('fan-trade')
   }
-  // 3. The gap.
+  // 3. A read whose game clock ran backwards (a feed frame that shows Q4 12:00 again after the
+  // horn, its model far from the result) is not the game as it stands.
+  if (p.clockBackSecs !== null && v.maxElapsed !== null) {
+    const e = gameElapsed(v.period, v.clockSecs)
+    if (e !== null && e < v.maxElapsed - p.clockBackSecs) return skip('clock-back')
+  }
+  // 4. The target model, and the gap to it.
+  const model = aimedModel(v, rawModel, p)
+  const gap = gapOf(model)
+  common = { ...common, model, gap }
   if (price === null || v.pool === null || gap === null) return skip('no-price')
   if (Math.abs(gap) <= p.band) return skip('in-band')
-  // 4. Caps, then the size.
-  if (v.swaps >= p.maxSwapsPerGame) return skip('swap-count')
-  const budgetLeft = p.maxPerGame - v.spent
-  if (budgetLeft < p.minSwap) return skip('game-budget')
+  // 5. Caps: the configured ones (grown for each overtime), then the pace, which frees them with
+  // the game clock, the swap count and the budget together.
+  const caps = paceCaps(v, now, p)
+  if (v.swaps >= caps.capSwaps) return skip('swap-count')
+  if (caps.capUsdc - v.spent < p.minSwap) return skip('game-budget')
+  const budgetLeft = caps.paceUsdc - v.spent
+  if (v.swaps >= caps.paceSwaps || budgetLeft < p.minSwap) return skip('pace')
   if (ctx.balance < p.minSwap) return skip('balance')
   const cap = min(p.maxPerSwap, budgetLeft, ctx.balance)
+  // 6. The side, and no reversal of the agent's last buy on this market within the hold: a run
+  // that swings the model back and forth does not make it buy both sides in a minute.
   const side: Side = gap > 0 ? 'yes' : 'no'
+  const hold = reverseHoldSecs(v, p)
+  if (hold > 0 && v.lastSwap && v.lastSwap.side !== side && now - v.lastSwap.at <= hold) {
+    return skip('reverse-hold')
+  }
   const direction: BuyDirection = side === 'yes' ? 'usdcToYes' : 'usdcToNo'
   const target = model - Math.sign(gap) * p.stopShort
   const size = sizeSwap({ pool: v.pool, direction, target, cap, now, tolerance: p.tolerance })

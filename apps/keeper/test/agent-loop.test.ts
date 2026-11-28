@@ -406,7 +406,8 @@ describe('a live round', () => {
 
   it('counts its own swaps before the indexer does, and trusts the larger count', async () => {
     const { key } = await liveMarket(1)
-    const a = agentWith({ params: { maxSwapsPerGame: 1 } })
+    // Pacing off: a 1-swap cap is all usable from the start.
+    const a = agentWith({ params: { maxSwapsPerGame: 1, paceHead: 1 } })
     await a.round()
     expect(sender.specs).toHaveLength(1)
     // The price did not move (the indexer has not seen the swap either): the cap still holds.
@@ -436,7 +437,7 @@ describe('a live round', () => {
   it('counts a swap that may still land as spent', async () => {
     await liveMarket(1)
     sender.fail = new UnresolvedAttempt('swap nba-1: unresolved after 90 s')
-    const a = agentWith({ params: { maxSwapsPerGame: 1 } })
+    const a = agentWith({ params: { maxSwapsPerGame: 1, paceHead: 1 } })
     const first = await a.round()
     expect(first.failures).toBe(1)
     sender.fail = null
@@ -527,6 +528,102 @@ describe('a live round', () => {
     await a.round()
     expect(warnings()).toHaveLength(3)
     expect(warnings()[2]).toMatchObject({ rounds: 3 })
+  })
+})
+
+describe('the pace', () => {
+  /** An agent swap stored by the indexer, `ago` seconds before the clock. */
+  const stored = (market: string, direction: 'usdcToYes' | 'usdcToNo', ago: number) => ({
+    sig: `stored-${ago}`,
+    ixIndex: 3,
+    market,
+    wallet: agent.publicKey.toBase58(),
+    direction,
+    usdcAmount: 10n * M,
+    usdcDelta: -10n * M,
+    yesDelta: 1n,
+    noDelta: 0n,
+    fee: 0n,
+    slot: 1n,
+    blockTime: new Date((clock - ago) * 1000),
+    botMemo: true,
+  })
+  const lastSkip = () => logs.filter((l) => l.msg === 'agent skip').at(-1)
+
+  it('holds a reversal of its last buy as the trades table stores it, so a restart keeps the hold', async () => {
+    // The model is above the price (a YES buy); the agent bought NO 60 s ago, before a restart.
+    const { key, gameId } = await liveMarket(1)
+    await insertTrades(h.db, [stored(key.toBase58(), 'usdcToNo', 60)])
+    expect(reasons((await agentWith({ dryRun: true }).round()).decisions)).toEqual(['reverse-hold'])
+    expect(lastSkip()).toMatchObject({ gameId, reason: 'reverse-hold' })
+    // 121 s after that buy: free to buy YES.
+    clock += 61
+    await setModel(gameId, 0.7)
+    expect(reasons((await agentWith({ dryRun: true }).round()).decisions)).toEqual(['swap'])
+  })
+
+  it('holds a reversal of its own swap before the indexer stores it', async () => {
+    const { fields, gameId } = await liveMarket(1)
+    const q4 = (secs: number) => ({ period: 4, clockSecs: secs })
+    await writeModel(h.db, gameId, 0.7, clock - 5, 'live', q4(400))
+    sender.onSend = () => movePrice(fields, 0.68)
+    const a = agentWith()
+    expect((await a.round()).sent).toBe(1)
+    // The game swings the other way 20 s later; the trades table holds no swap yet.
+    clock += 20
+    await writeModel(h.db, gameId, 0.5, clock - 5, 'live', q4(385))
+    expect(reasons((await a.round()).decisions)).toEqual(['reverse-hold'])
+    expect(sender.specs).toHaveLength(1)
+  })
+
+  it('aims at the EMA of the model before Q4 and at the model from Q4 on, and logs both', async () => {
+    const { gameId } = await liveMarket(1, { price: 0.6, model: 0.62 })
+    const a = agentWith({ dryRun: true })
+    expect(reasons((await a.round()).decisions)).toEqual(['in-band'])
+    // A basket lifts the model to 0.70: the EMA over 8 reads moves 2/9 of the way, 0.638.
+    clock += 20
+    await setModel(gameId, 0.7)
+    const smoothed = await a.round()
+    expect(reasons(smoothed.decisions)).toEqual(['in-band'])
+    expect(smoothed.decisions[0]?.model).toBeCloseTo(0.62 + (2 / 9) * 0.08, 9)
+    expect(lastSkip()).toMatchObject({ reason: 'in-band', rawModel: 0.7 })
+    // The same read a round later moves it no further.
+    clock += 20
+    expect((await a.round()).decisions[0]?.model).toBeCloseTo(0.62 + (2 / 9) * 0.08, 9)
+    // In Q4 the agent aims at the model itself.
+    await writeModel(h.db, gameId, 0.7, clock - 5, 'live', { period: 4, clockSecs: 600 })
+    const q4 = await a.round()
+    expect(reasons(q4.decisions)).toEqual(['swap'])
+    expect(q4.decisions[0]).toMatchObject({ model: 0.7, rawModel: 0.7 })
+    expect(logs.filter((l) => l.msg === 'agent swap').at(-1)).not.toHaveProperty('rawModel')
+  })
+
+  it('does not trade a read whose game clock ran backwards', async () => {
+    const { gameId } = await liveMarket(1)
+    const a = agentWith({ dryRun: true })
+    expect(reasons((await a.round()).decisions)).toEqual(['swap'])
+    // The next read shows Q3 6:40, 100 game seconds before the Q3 5:00 read.
+    clock += 20
+    await writeModel(h.db, gameId, 0.7, clock - 5, 'live', { period: 3, clockSecs: 400 })
+    expect(reasons((await a.round()).decisions)).toEqual(['clock-back'])
+    expect(lastSkip()).toMatchObject({ gameId, reason: 'clock-back' })
+    // A restart forgets the furthest clock: the guard starts again from the next read.
+    expect(reasons((await agentWith({ dryRun: true }).round()).decisions)).toEqual(['swap'])
+  })
+
+  it('names the pace when the game clock has not freed its caps yet', async () => {
+    // Q3 5:00 with 70 min to end_ts: 46% of the caps, 0 of a 1-swap cap.
+    await liveMarket(1)
+    expect(
+      reasons(
+        (await agentWith({ dryRun: true, params: { maxSwapsPerGame: 1 } }).round()).decisions,
+      ),
+    ).toEqual(['pace'])
+    expect(lastSkip()).toMatchObject({ reason: 'pace' })
+    const off = { maxSwapsPerGame: 1, paceHead: 1 }
+    expect(reasons((await agentWith({ dryRun: true, params: off }).round()).decisions)).toEqual([
+      'swap',
+    ])
   })
 })
 
@@ -728,8 +825,9 @@ describe('the anomaly check', () => {
     sender.onSend = () => movePrice(fields, 0.68)
     const a = agentWith()
     await a.round()
-    // The game swung: the gap is now larger than before the swap, but the price moved toward
-    // the model the swap was sized on.
+    // The game swung on the next feed read: the gap is now larger than before the swap, but the
+    // price moved toward the model the swap was sized on.
+    clock += 20
     await setModel(gameId, 0.95)
     const second = await a.round()
     expect(keys()).toEqual([])

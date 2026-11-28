@@ -121,7 +121,7 @@ describe('AGENT_PARAMS: the agent as built', () => {
   it('has the AGENT_* defaults of apps/keeper/src/agent/config.ts', () => {
     const src = read(AGENT_SRC, 'config.ts')
     const defaults = Object.fromEntries(
-      [...src.matchAll(/^\s*(AGENT_[A-Z_]+): (?:int|num|musdc)\(([^)]*)\),$/gm)].map(
+      [...src.matchAll(/^\s*(AGENT_[A-Z_]+): (?:int|num|musdc|gt0)\(([^)]*)\),$/gm)].map(
         ([, name, args]) => [
           name,
           Number((args ?? '').split(',').at(-1)?.trim().replace(/_/g, '')),
@@ -138,6 +138,11 @@ describe('AGENT_PARAMS: the agent as built', () => {
       maxPerSwapUsdc: defaults.AGENT_MAX_PER_SWAP,
       maxPerGameUsdc: defaults.AGENT_MAX_PER_GAME,
       maxSwapsPerGame: defaults.AGENT_MAX_SWAPS_PER_GAME,
+      paceHead: defaults.AGENT_PACE_HEAD,
+      paceGamma: defaults.AGENT_PACE_GAMMA,
+      smoothReads: defaults.AGENT_SMOOTH_READS,
+      reverseHoldSecs: defaults.AGENT_REVERSE_HOLD_SECS,
+      otExtra: defaults.AGENT_OT_EXTRA,
     }).toEqual({
       intervalSecs: AGENT_PARAMS.intervalSecs,
       fanLagSecs: AGENT_PARAMS.fanLagSecs,
@@ -148,6 +153,11 @@ describe('AGENT_PARAMS: the agent as built', () => {
       maxPerSwapUsdc: AGENT_PARAMS.maxPerSwapUsdc,
       maxPerGameUsdc: AGENT_PARAMS.maxPerGameUsdc,
       maxSwapsPerGame: AGENT_PARAMS.maxSwapsPerGame,
+      paceHead: AGENT_PARAMS.paceHead,
+      paceGamma: AGENT_PARAMS.paceGamma,
+      smoothReads: AGENT_PARAMS.smoothReads,
+      reverseHoldSecs: AGENT_PARAMS.reverseHoldSecs,
+      otExtra: AGENT_PARAMS.otExtra,
     })
   })
 
@@ -289,6 +299,9 @@ describe('/agent: how the reference agent works (R2b)', () => {
   const html = renderToStaticMarkup(<AgentView beat={null} />)
   const text = textOf(html)
   const p = AGENT_PARAMS
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  // The share of the limits held back at the start of Q4: a quarter of regulation left.
+  const heldAtQ4 = (1 - p.paceHead) * 0.25 ** p.paceGamma
 
   it('has its title and description, in its share preview too', () => {
     const description =
@@ -338,6 +351,11 @@ describe('/agent: how the reference agent works (R2b)', () => {
       `${p.maxPerSwapUsdc} mUSDC a swap`,
       `${p.maxPerGameUsdc.toLocaleString('en-US')} mUSDC and ${p.maxSwapsPerGame} swaps a market`,
       `for ${p.anomalyHoldSecs / 60} min`,
+      `${pct(p.paceHead)} of its limits at tip-off`,
+      `${pct(heldAtQ4)} is still there when the 4th quarter starts`,
+      `an average of the model's last ${p.smoothReads} readings`,
+      `within ${p.reverseHoldSecs / 60} min of its last buy`,
+      `${pct(p.otExtra)} to both limits`,
       'never sells',
       'never uses the sponsor',
     ]) {
