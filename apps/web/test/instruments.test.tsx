@@ -171,9 +171,9 @@ describe('the state line sits under the face (review §4.2)', () => {
     )
     const face = html.slice(html.indexOf('role="img"'), html.indexOf('data-state-line'))
     expect(html).toContain(
-      '<p class="mt-2 text-center text-13 text-ash-400" data-state-line="true">Open until the final buzzer</p>',
+      '<p class="mt-2 text-center text-13 text-ash-400" data-state-line="true">Open until our first read of the final</p>',
     )
-    expect(face).not.toContain('Open until the final buzzer</span>')
+    expect(face).not.toContain('Open until our first read of the final</span>')
   })
 
   it('shows the gallery faces at a real size: one column on a phone (§8 risk 3)', () => {

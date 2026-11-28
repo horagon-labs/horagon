@@ -9,7 +9,7 @@ export const PRE_OPEN_SECS = 3_600
 /**
  * The arc's close before a market exists: tip-off + 3 h, the end_ts the keeper sets (its
  * endOffsetSecs, 10,800 since R1), so the arc does not jump when the market is created. The
- * market closes at the final buzzer before that.
+ * market closes at our first read of the final before that.
  */
 export const EST_LENGTH_SECS = 10_800
 /** The face shows [now - 2 h, now + 10 h]: exactly 12 hours, one turn. */
@@ -146,7 +146,7 @@ export const segmentAngles = (s: Pick<Segment, 'from' | 'to'>, now: number) => (
  * closes soonest, in that order, without repeats. The first is the Night dial's centre.
  *
  * "Closes soonest" counts only games that still trade (`trading`, else `isTrading`): a game
- * halted at the final buzzer, or closed, or waiting for or holding its result, or started with no
+ * halted at the final, or closed, or waiting for or holding its result, or started with no
  * market, never holds the centre while another still trades; with none trading, the soonest
  * end_ts ahead stands. A stopped game's arc ends at now (packTracks): the summary carries no halt
  * time to end it at.

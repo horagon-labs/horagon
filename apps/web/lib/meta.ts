@@ -14,8 +14,8 @@ export const SITE_NAME = 'Horagon'
 export const SITE_TITLE = 'Horagon · Game-day NBA markets'
 export const HOME_TITLE = "Horagon · Tonight's NBA games, live"
 export const SITE_DESCRIPTION =
-  'Call NBA games live on Horagon: prices move with every run and stay open until the final ' +
-  `buzzer. ${PLAY_MONEY_NOTICE}`
+  'Call NBA games live on Horagon: one market per game, open until our first read of the ' +
+  `final. ${PLAY_MONEY_NOTICE}`
 
 const LOCAL = 'http://localhost:3000'
 

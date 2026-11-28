@@ -57,7 +57,7 @@ describe('a halted market under a final game reads closed (R1 ruling)', () => {
     expect(dial).not.toContain('stroke-dasharray="3 3"')
     expect(dial).toContain('font-mono tabular-nums text-ash-400')
     expect(stateLine(item.state, buzzer, item.secsLeft, NOW)).toBe(
-      'Stopped at the buzzer · MEM 110–104 CLE',
+      'Closed after our first read of the final · MEM 110–104 CLE',
     )
     const mini = renderToStaticMarkup(
       <MiniDial price={item.price} timeLeft={item.timeLeft} state={item.state} />,
@@ -130,7 +130,7 @@ describe('a halted market under a final game reads closed (R1 ruling)', () => {
       endTs: halted.endTs,
       nowSecs: NOW,
     })
-    expect(check.reason).toBe('Trading closed at the final buzzer.')
+    expect(check.reason).toBe('Trading closed: the game is over.')
   })
 
   it('keeps the amber halt for a game still on the court', () => {

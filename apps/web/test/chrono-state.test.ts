@@ -182,10 +182,12 @@ describe('dialLabel (spec 2.6, R5)', () => {
     sample({ status: 'final', homeScore, awayScore })
 
   it('reads the whole dial in one sentence, subject first', () => {
-    expect(dialLabel(base)).toBe('CLE to win, 77%, model 74%, open until the final buzzer')
+    expect(dialLabel(base)).toBe(
+      'CLE to win, 77%, model 74%, open until our first read of the final',
+    )
     const scheduled = sample({ status: 'scheduled' })
     expect(dialLabel({ ...base, state: 'pre', game: scheduled })).toMatch(
-      /open until the final buzzer$/,
+      /open until our first read of the final$/,
     )
   })
 

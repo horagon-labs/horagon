@@ -17,7 +17,7 @@ import { CrownSheet } from './crown-sheet'
 import { PositionCard } from './position-card'
 import { Pusher } from './pusher'
 
-/** The price at the horn: the last price once trading stopped, before any result. */
+/** The price at the close: the last price once trading stopped, before any result. */
 const horn = (state: GameDial['state'], price: number | null): number | null =>
   state === 'closed' || state === 'proposed' || state === 'challenged' ? price : null
 
@@ -26,7 +26,7 @@ export function GamePositions(p: {
   game: GameDetail
   canSell: boolean
   onSell: (side: Side) => void
-  /** The home side's price at the horn, once trading stopped; null while it trades. */
+  /** The home side's price at the close, once trading stopped; null while it trades. */
   hornPrice?: number | null
 }) {
   const { address, portfolio, startClaims, claiming, claimed, claimError, preparing } = useWallet()

@@ -1,12 +1,12 @@
 import { isHoragonError } from '@horagon/sdk/errors'
-import { BUZZER_CLOSED } from '../lib/chrono/copy'
+import { GAME_OVER_CLOSED } from '../lib/chrono/copy'
 import { explorerTx, shortKey } from '../lib/format'
 import { failedSignature } from '../lib/trade-shared'
 import { SOMETHING_WRONG } from '../lib/wallet-copy'
 
 /**
  * How the words are shown: `countdown`, a live countdown of a RATE_LIMITED wait is on screen;
- * `gameFinal`, the game is over, so a halted market is the close at the final buzzer (R5c).
+ * `gameFinal`, the game is over, so a halted market is the close after the final (R5c).
  */
 export interface ErrorTextOptions {
   countdown?: boolean
@@ -24,7 +24,7 @@ export function errorText(err: unknown, opts: ErrorTextOptions = {}): string {
       if (opts.countdown) return 'Too many requests.'
       return `Too many requests. Try again in ${Math.ceil(err.retryAfterSecs)} s.`
     }
-    if (err.code === 'MARKET_HALTED' && opts.gameFinal) return BUZZER_CLOSED
+    if (err.code === 'MARKET_HALTED' && opts.gameFinal) return GAME_OVER_CLOSED
     return err.hint ? `${err.message} ${err.hint}` : err.message
   }
   return SOMETHING_WRONG

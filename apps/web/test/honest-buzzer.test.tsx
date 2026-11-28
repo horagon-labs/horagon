@@ -20,7 +20,7 @@ import { detail, game, market, NOW, quote } from '../lib/chrono/fixtures'
 import { canTrade, gameDial } from '../lib/chrono/game'
 import { type DialState, dialLabel, stillTrades } from '../lib/chrono/state'
 import { packTracks } from '../lib/chrono/tracks'
-import { BUZZER_CLOSED, checkTrade, type TradeFormInput } from '../lib/trade-form'
+import { checkTrade, GAME_OVER_CLOSED, type TradeFormInput } from '../lib/trade-form'
 import { whenStillOk } from '../lib/trade-shared'
 import { sendDisabled } from '../lib/trade-view'
 import type { Trade } from '../lib/use-trade'
@@ -118,17 +118,17 @@ describe('final means closed (item 1)', () => {
     expect(d.label).toBe('Final, CLE lost, result pending, 77%, model 74%, trading closed')
     expect(d.label).not.toMatch(/open until/)
     expect(stateLine(d.state, atBuzzer, d.secsLeft, NOW)).toBe(
-      'Stopped at the buzzer · MEM 110–104 CLE',
+      'Closed after our first read of the final · MEM 110–104 CLE',
     )
   })
 
   it('refuses the trade with the buzzer line, so Buy is off', () => {
     const check = checkTrade(buyInput({ gameStatus: 'final' }))
-    expect(check).toEqual({ ok: false, quote: false, reason: BUZZER_CLOSED })
-    expect(BUZZER_CLOSED).toBe('Trading closed at the final buzzer.')
+    expect(check).toEqual({ ok: false, quote: false, reason: GAME_OVER_CLOSED })
+    expect(GAME_OVER_CLOSED).toBe('Trading closed: the game is over.')
     expect(sendDisabled('ready', check.ok, null)).toBe(true)
     expect(checkTrade(buyInput({ gameStatus: 'final', marketStatus: 'halted' })).reason).toBe(
-      BUZZER_CLOSED,
+      GAME_OVER_CLOSED,
     )
     expect(checkTrade(buyInput({ gameStatus: 'final', action: 'sell', shares: '5' })).ok).toBe(
       false,
@@ -144,7 +144,7 @@ describe('final means closed (item 1)', () => {
   it('draws Buy disabled under the buzzer line when a send kept the crown on screen', () => {
     const html = crown({ check: checkTrade(buyInput({ gameStatus: 'final' })) }, 'closed')
     expect(html).toMatch(/<button type="button" disabled=""[^>]*class="hold-safe/)
-    expect(html).toContain('Trading closed at the final buzzer.')
+    expect(html).toContain('Trading closed: the game is over.')
   })
 })
 
@@ -196,13 +196,13 @@ describe('no "halted" for a normal close (item 2)', () => {
     const halt = new HoragonError('MARKET_HALTED', 'Trading on this market is halted.', {
       hint: 'Wait for the result, then claim.',
     })
-    expect(errorText(halt, { gameFinal: true })).toBe('Trading closed at the final buzzer.')
+    expect(errorText(halt, { gameFinal: true })).toBe('Trading closed: the game is over.')
     expect(errorText(halt)).toBe(
       'Trading on this market is halted. Wait for the result, then claim.',
     )
     const html = crown({ error: halt, shownError: halt }, 'closed')
     expect(html).toContain('role="alert"')
-    expect(html).toContain('Trading closed at the final buzzer.')
+    expect(html).toContain('Trading closed: the game is over.')
     expect(html).not.toMatch(/halted/i)
     // A halt while the game is on the court keeps its own words.
     const live = crown({ error: halt, shownError: halt }, 'halted', detail({ markets: [halted] }))
@@ -503,7 +503,7 @@ describe('the last post-buzzer words (refix)', () => {
   it('reads the external-LP note as the close once the game is final', () => {
     const final = externalLpNote({ status: 'final' })
     expect(final).not.toMatch(/halt/i)
-    expect(final).toContain('final buzzer')
+    expect(final).toContain('after our first read of the final')
     expect(externalLpNote({ status: 'live' })).toContain('after a halt')
     const r: Resolution = {
       market: open.pubkey,

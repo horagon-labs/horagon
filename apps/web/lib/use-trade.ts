@@ -9,7 +9,7 @@
 //
 // The first send of a page loads the wallet's key code and the signer (R5c). The crown is pending
 // from the hold on, and the trade is checked again, with the game as it is then, just before it
-// is built: a final buzzer during the load stops it (R5c refix).
+// is built: a final during the load stops it (R5c refix).
 import type { GameDetail, MarketSummary, Position, Quote, Side, TradeAction } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
 import { effectiveTime } from '@horagon/sdk/math'
@@ -229,7 +229,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
             setStage,
           ),
       )
-      // Nothing was built: the crown's check line says why (the final buzzer, a halt).
+      // Nothing was built: the crown's check line says why (the final, a halt).
       if (r === null) return
       const quotedOut = r.quote?.amountOut
       // A buy names the side's price before and after it (the quote's YES prices, flipped for away).

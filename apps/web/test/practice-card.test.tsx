@@ -417,7 +417,7 @@ describe('the story card shrinks below lg while Practice leads (S6: variant lg-f
       <StoryCard story={{ night: MOVED_NIGHT, game: MOVED }} now={S2_NOW} variant="lg-full" />,
     )
     expect(moved).toMatch(/<p class="[^"]*hidden[^"]*lg:block[^"]*" data-tally/)
-    expect(moved).toMatch(/<p class="[^"]*hidden[^"]*lg:block[^"]*">At the buzzer the price/)
+    expect(moved).toMatch(/<p class="[^"]*hidden[^"]*lg:block[^"]*">When trading closed, the price/)
   })
 
   it('leaves the full and compact cards as they were', () => {

@@ -56,7 +56,7 @@ describe('keyStep (spec 2.6)', () => {
 describe('itemLabel (spec 2.6)', () => {
   it('reads the score, the dial sentence and your position', () => {
     expect(itemLabel(boardItem(game(), held, NOW))).toBe(
-      'MEM 78, CLE 84. CLE to win, 77%, model 74%, open until the final buzzer. You hold a position',
+      'MEM 78, CLE 84. CLE to win, 77%, model 74%, open until our first read of the final. You hold a position',
     )
   })
 
@@ -90,7 +90,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
     expect(options(html).map((o) => o[1])).toEqual([false, false, true, false, false])
     expect(html).toMatch(/aria-activedescendant="[^"]*-2"/)
     expect(html).toContain('>NYK @ ATL<')
-    expect(html).toContain('Open until the final buzzer')
+    expect(html).toContain('Open until our first read of the final')
   })
 
   it('summarises the game that closes soonest when nothing is selected', () => {
@@ -200,7 +200,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
 
     it("ends the readout on the state line, the dial's last word", () => {
       expect(words).toMatch(
-        /<span class="hidden [^"]*font-mono[^"]*">Open until the final buzzer<\/span>$/,
+        /<span class="hidden [^"]*font-mono[^"]*">Open until our first read of the final<\/span>$/,
       )
     })
 
@@ -209,7 +209,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
       expect(html).toMatch(/role="listbox"[^>]*class="[^"]*@container/)
       // The two-line state line fits the 26rem (lg) hub only; the rows carry its words below it.
       expect(words).toMatch(
-        /<span class="hidden [^"]*@min-\[26rem\]:block[^"]*">Open until the final buzzer<\/span>/,
+        /<span class="hidden [^"]*@min-\[26rem\]:block[^"]*">Open until our first read of the final<\/span>/,
       )
       // The matchup from a 20rem dial (375: 343 px); under it the arc's label and the subject
       // name the team.

@@ -452,12 +452,14 @@ describe('the header chip hides at 0 open positions (C25)', () => {
 
 describe('the hero claims no price move (C1, C3, C4)', () => {
   it('says the final words', () => {
-    expect(HERO_LINE).toBe('Call the winner while the NBA game is on. Open until the final buzzer.')
+    expect(HERO_LINE).toBe(
+      'Call the winner while the NBA game is on. Open until our first read of the final.',
+    )
     expect(HERO_SUB).toBe('Play money on Solana devnet. Free, no sign-up.')
     expect(HERO_STEPS).toEqual([
       'Pick a game.',
       'Back a team: each share pays 1 mUSDC if it wins.',
-      'Watch the price move with the game; claim after the result.',
+      'Watch the price beside the score; claim after the result.',
     ])
   })
 

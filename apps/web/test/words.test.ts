@@ -65,6 +65,14 @@ const REFUSED: Array<[string, RegExp]> = [
   ['tout: hot hand', /\bhot[\s-]hand\b/i],
   ['luck: lucky', /\blucky\b/i],
   ['luck: jinx', /\bjinx(?:es|ed)?\b/i],
+  // First-screen v2 S1 (brief R4, story bible §7): the close is our first read of the final,
+  // never a buzzer; the price can stand still once our bot hits a per-game cap, so it never
+  // "follows the game"; Practice runs in fixed slots; plain words, never a "Technical details".
+  ['truth: buzzer', /\bbuzzers?\b/i],
+  ['truth: follows the game', /\bfollow(?:s|ed|ing)? the game\b/i],
+  ['truth: with every run', /\bwith every run\b/i],
+  ['truth: any hour', /\bany hour\b/i],
+  ['truth: technical details', /\btechnical details\b/i],
 ]
 
 /** The legal lines stay verbatim wherever they are, whatever they say (culture review §4.1). */
@@ -123,6 +131,14 @@ describe('the timekeeper’s words (culture review A1)', () => {
     for (const fine of ['between', 'the clock', 'unlocked', 'learn', 'sharpen', 'overdue']) {
       expect(hits(fine), fine).toEqual([])
     }
+    expect(hits('Open until the final buzzer')).toEqual(['truth: buzzer'])
+    expect(hits('so a quiet market still follows the game')).toEqual(['truth: follows the game'])
+    expect(hits('Prices move with every run.')).toEqual(['truth: with every run'])
+    expect(hits('Practice at any hour')).toEqual(['truth: any hour'])
+    expect(hits('Technical details')).toEqual(['truth: technical details'])
+    for (const fine of ['the game is over', 'a 10–0 run', 'every hour on the hour', 'Details']) {
+      expect(hits(fine), fine).toEqual([])
+    }
     expect(SHOUTS.test(' now!')).toBe(true)
     expect(SHOUTS.test('a !== b')).toBe(false)
     expect(
@@ -130,7 +146,7 @@ describe('the timekeeper’s words (culture review A1)', () => {
     ).toEqual([])
   })
 
-  it.each(SOURCES)('keeps value, tout and luck words and "!" out of %s product strings', (dir) => {
+  it.each(SOURCES)('keeps refused words and "!" out of %s product strings', (dir) => {
     for (const file of productFiles(dir)) {
       const strings = productStrings(file, readFileSync(join(WEB, dir, file), 'utf8'))
       const refused = strings.flatMap((s) =>

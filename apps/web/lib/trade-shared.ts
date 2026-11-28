@@ -12,7 +12,7 @@ export const failedSignature = (err: unknown): string | null => errorSignature(e
 
 /**
  * Loads the signer, then sends only if the trade is still allowed as of now (R5c refix). The first
- * send of a page waits for that load, and the game can reach its final buzzer meanwhile, before
+ * send of a page waits for that load, and the game can reach its final meanwhile, before
  * the keeper's halt reaches the index, when the API would still build. Null when `stillOk` refused:
  * nothing was built, signed or sent.
  */

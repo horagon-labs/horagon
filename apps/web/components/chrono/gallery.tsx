@@ -324,7 +324,7 @@ export function Gallery() {
       <Section title="Board error after three failures">
         <Board games={undefined} health={DOWN} />
       </Section>
-      <Section title="The buzzer, clutch and Practice (R8)">
+      <Section title="The close, clutch and Practice (R8)">
         <A2Gallery />
       </Section>
       <Section title="Game screen">

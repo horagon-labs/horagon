@@ -31,7 +31,7 @@ import {
   stopStep,
 } from '../lib/chrono/stop'
 import { homeWon, storyOf } from '../lib/chrono/story'
-import { BUZZER_CLOSED, checkTrade } from '../lib/trade-form'
+import { checkTrade, GAME_OVER_CLOSED } from '../lib/trade-form'
 
 const MKT = market().pubkey
 
@@ -82,7 +82,7 @@ describe('the horn (stop.ts)', () => {
       endTs: NOW + 600,
       nowSecs: NOW,
     }
-    expect(checkTrade({ ...base, hornFrame: true }).reason).toBe(BUZZER_CLOSED)
+    expect(checkTrade({ ...base, hornFrame: true }).reason).toBe(GAME_OVER_CLOSED)
     expect(checkTrade({ ...base, hornFrame: false }).reason).toBe('Trading is halted.')
     expect(checkTrade(base).reason).toBe('Trading is halted.')
     // Before the halt lands, the horn frame closes the form too: no Buy on a decided game.
@@ -90,7 +90,7 @@ describe('the horn (stop.ts)', () => {
     expect(checkTrade({ ...open, hornFrame: true })).toMatchObject({
       ok: false,
       quote: false,
-      reason: BUZZER_CLOSED,
+      reason: GAME_OVER_CLOSED,
     })
     expect(checkTrade({ ...open, hornFrame: false }).ok).toBe(true)
   })
@@ -162,18 +162,23 @@ describe('the buzzer index and the Buzzer stop (stop.ts)', () => {
   })
 
   it('says strings 14 and 15', () => {
-    expect(STOP_SPOKEN).toBe('Stopped at the buzzer')
+    expect(STOP_SPOKEN).toBe('Trading closed')
     const g = game({ home: 'CHA', away: 'CHI', homeScore: 105, awayScore: 107 })
-    expect(stopLine(g)).toBe('Stopped at the buzzer · CHI 107–105 CHA')
+    // A final game: the dial's own closed line (stateLine v2); the horn frame, before any final
+    // read, says only that trading closed. Never a buzzer (R4).
+    expect(stopLine({ ...g, status: 'final' })).toBe(
+      'Closed after our first read of the final · CHI 107–105 CHA',
+    )
+    expect(stopLine({ ...g, status: 'live' })).toBe('Trading closed · CHI 107–105 CHA')
     const g2 = game({ id: 'nba-1', home: 'CLE', away: 'MEM' })
-    // 3.8 mUSDC for 10 CLE shares: 38%; the horn price had CLE at 71%.
+    // 3.8 mUSDC for 10 CLE shares: 38%; the closing price had CLE at 71%.
     const mine = [position({ gameId: 'nba-1', shares: '10', costUsdc: '3.8' })]
     expect(holderLine(g2, mine, 0.71)).toBe(
-      'You backed CLE at 38%. At the horn the price had CLE at 71%.',
+      'You backed CLE at 38%. When trading closed, the price had CLE at 71%.',
     )
     const away = [position({ gameId: 'nba-1', side: 'away', shares: '10', costUsdc: '6' })]
     expect(holderLine(g2, away, 0.71)).toBe(
-      'You backed MEM at 60%. At the horn the price had MEM at 29%.',
+      'You backed MEM at 60%. When trading closed, the price had MEM at 29%.',
     )
     expect(holderLine(g2, [], 0.71)).toBeNull()
     expect(holderLine(g2, mine, null)).toBeNull()
@@ -245,7 +250,7 @@ describe('clutch time (clutch.ts)', () => {
 
   it('says string 12 and names its switch', () => {
     expect(clutchLine({ ...detail(), ...q4 })).toBe(
-      'Clutch · Q4 1:48 · open until the final buzzer',
+      'Clutch · Q4 1:48 · open until our first read of the final',
     )
     expect(CLUTCH_SWITCH).toBe('Dim the screen in clutch time')
     expect(DEFAULT_FEEL.clutchDim).toBe(true)

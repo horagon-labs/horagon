@@ -1,6 +1,6 @@
 'use client'
-// The dev gallery's R8 part (app/dev/chrono): the stopped face with the buzzer index and each
-// story plate, the Buzzer stop on a button, clutch dim, the ◆ and the move chip, the Practice
+// The dev gallery's R8 part (app/dev/chrono): the stopped face with the close index and each
+// story plate, the stop beat on a button, clutch dim, the ◆ and the move chip, the Practice
 // plate with both counterparty lines. Each face has its reduced-motion twin beside it.
 import { type ReactNode, useState } from 'react'
 import { clutchLine } from '../../lib/chrono/clutch'
@@ -64,7 +64,7 @@ export function A2Gallery() {
       {STORIES.map((story) => (
         <Twins
           key={story}
-          title={`Stopped face · buzzer index · ${story}`}
+          title={`Stopped face · close index · ${story}`}
           render={(reduced) => <StoppedFace story={story} reduced={reduced} />}
         />
       ))}
@@ -74,10 +74,10 @@ export function A2Gallery() {
           onClick={() => setStop((n) => n + 1)}
           className="min-h-11 rounded-full border border-rule px-4 text-13 text-ink"
         >
-          Play the Buzzer stop
+          Play the stop beat
         </button>
         <Twins
-          title="Buzzer stop"
+          title="Stop beat"
           render={(reduced) => <StoppedFace story="Upset" reduced={reduced} stop={stop} />}
         />
       </div>

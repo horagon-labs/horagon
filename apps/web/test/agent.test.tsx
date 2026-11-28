@@ -112,7 +112,7 @@ describe('activityLine (R2b)', () => {
 
   it('says how the agent trades, word for word', () => {
     expect(AGENT_DISCLOSURE).toBe(
-      'A disclosed Horagon agent trades toward the model, and only after 90 s without another trade. It never counts as a fan.',
+      'A disclosed Horagon agent trades toward the model, within per-game caps, so the price can stand still. It never counts as a fan.',
     )
   })
 })
@@ -341,10 +341,13 @@ describe('/agent: how the reference agent works (R2b)', () => {
       `every ${p.intervalSecs} s`,
       `in the last ${p.endBufferSecs / 60} min before`,
       '3 h after tip-off',
-      'The market itself closes at the final buzzer.',
+      'The market itself closes at our first read of the final, a few seconds to minutes after the last play.',
+      'once it reaches one, the price can stand still while the game goes on',
       'at a 0:00 clock in the 4th quarter or overtime',
       `in the last ${p.modelMaxAgeSecs} s`,
-      `in the last ${p.fanLagSecs} s`,
+      `in the last ${p.fanLagSecs} s that it has seen`,
+      "the keeper's stored trades and the market's newest transactions on chain",
+      'A swap it has not seen yet does not hold it back.',
       `over ${p.band}`,
       `${p.stopShort} short of the model`,
       `${p.maxPerSwapUsdc} mUSDC cap`,

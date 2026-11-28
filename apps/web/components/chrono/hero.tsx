@@ -1,18 +1,17 @@
 // The first lines on `/` (R5, first-screen spec C1, C2b, C3, C4): what Horagon is and that it is
 // play money, then from sm up the three steps of a first trade folded under "How it works" (below
 // sm that fold sits under the board's list), small enough that the first game row stays above the
-// fold at 375x812. The line claims a price move ("Prices move with every run.") only when the
-// page says a moved market is on screen (`moved`, see heroMoved).
+// fold at 375x812. The line makes no claim that the price moves with the play: our disclosed
+// agent has per-game caps, so a price can stand still while the game goes on (R4).
 import { MECHANISM_LINE } from '../proof-rail'
 
-export const HERO_LINE = 'Call the winner while the NBA game is on. Open until the final buzzer.'
-export const HERO_LINE_MOVED =
-  'Call the winner while the NBA game is on. Prices move with every run. Open until the final buzzer.'
+export const HERO_LINE =
+  'Call the winner while the NBA game is on. Open until our first read of the final.'
 export const HERO_SUB = 'Play money on Solana devnet. Free, no sign-up.'
 export const HERO_STEPS = [
   'Pick a game.',
   'Back a team: each share pays 1 mUSDC if it wins.',
-  'Watch the price move with the game; claim after the result.',
+  'Watch the price beside the score; claim after the result.',
 ] as const
 
 /**
@@ -44,15 +43,14 @@ export function HowItWorks({ className = '' }: { className?: string }) {
   )
 }
 
-/** `moved`: a moved market is on screen, so the H1 may say prices move (C2b). */
-export function Hero({ moved = false }: { moved?: boolean } = {}) {
+export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="mb-2 space-y-2" data-hero>
       <h1
         id="hero-title"
         className="text-24 leading-[1.875rem] font-medium text-ivory-100 lg:text-[2rem] lg:leading-10"
       >
-        {moved ? HERO_LINE_MOVED : HERO_LINE}
+        {HERO_LINE}
       </h1>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <p className="flex items-center gap-2 text-14 font-medium text-ivory-100">

@@ -12,7 +12,7 @@ export type VerdictGame = Pick<Game, 'home' | 'away' | 'status' | 'homeScore' | 
 export type Verdict =
   /** Before and during the game: the home side's chance to win. */
   | { kind: 'to-win' }
-  /** The final buzzer went, the result is not on-chain yet; `homeWon` from the scoreboard. */
+  /** The game is final, the result is not on-chain yet; `homeWon` from the scoreboard. */
   | { kind: 'final'; homeWon: boolean | null }
   /** The market resolved: `homeWon` from its outcome (YES is the home side). */
   | { kind: 'resolved'; homeWon: boolean }
@@ -55,6 +55,24 @@ export function finalWords(g: VerdictGame, homeWon: boolean | null): string {
 /** The keeper never opened a market for a game that has started (R5c, review finding 5). */
 export const NO_MARKET = 'No market for this game'
 
+/**
+ * stateLine v2 (first-screen v2 §2.3, R4): an open market closes when the keeper first reads the
+ * final, a few seconds to minutes after the last play, and at end_ts at the latest.
+ */
+export const OPEN_UNTIL_FINAL = 'open until our first read of the final'
+/** OPEN_UNTIL_FINAL as a line of its own. */
+export const OPEN_LINE = 'Open until our first read of the final'
+
+/**
+ * A market under a final game (row 12): "Closed after our first read of the final · MEM 110–104
+ * CLE", away first, as the scorebug. No "on chain" and no seconds figure: the web cannot see the
+ * halt land yet (haltTs, S8).
+ */
+export const finalCloseLine = (
+  g: Pick<Game, 'home' | 'away' | 'homeScore' | 'awayScore'>,
+): string =>
+  `Closed after our first read of the final · ${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`
+
 /** The game is on the court or over: a missing market will not open any more. */
 export const started = (g: Pick<Game, 'status'>): boolean => g.status !== 'scheduled'
 
@@ -92,10 +110,10 @@ export function faceCaption(state: DialState, g: VerdictGame, outcome: Outcome |
 
 /**
  * A position's market status in the wallet sheet (R5c, review finding 2): the keeper's halt is
- * the normal close at the final buzzer, so `halted` reads "trading closed". A Position carries no
- * game status to tell that from a halt mid-game; the game page says which one it was. An `open`
- * market says nothing (null, R5c refix): in the seconds between the final buzzer and the halt
- * reaching the index it is no longer open, and the sheet cannot tell.
+ * the normal close after its first read of the final, so `halted` reads "trading closed". A
+ * Position carries no game status to tell that from a halt mid-game; the game page says which one
+ * it was. An `open` market says nothing (null, R5c refix): in the seconds between the final and
+ * the halt reaching the index it is no longer open, and the sheet cannot tell.
  */
 export const positionStatus = (status: MarketStatus): string | null =>
   status === 'open' ? null : status === 'halted' ? 'trading closed' : status
@@ -103,17 +121,17 @@ export const positionStatus = (status: MarketStatus): string | null =>
 /**
  * The ResolutionCard's note when someone besides Horagon provides liquidity: the keeper's halt
  * withdraws only Horagon's share, so the market can still trade on chain. On a final game that
- * halt is the close at the final buzzer (R5c refix), so the note never says "halt" under a dial
- * that says trading closed.
+ * halt is the close after our first read of the final (R5c refix), so the note never says "halt"
+ * under a dial that says trading closed.
  */
 export function externalLpNote(g: Pick<Game, 'status'>): string {
   const who = 'Someone besides Horagon also provides liquidity here.'
   return g.status === 'final'
-    ? `${who} The close at the final buzzer withdraws only Horagon's share, so this market can still trade outside Horagon.`
+    ? `${who} The close after our first read of the final withdraws only Horagon's share, so this market can still trade outside Horagon.`
     : `${who} A halt withdraws only Horagon's share, so this market can still trade after a halt.`
 }
 
-/** The ResolutionCard's link to the halt transaction: at the final buzzer it is the close. */
+/** The ResolutionCard's link to the halt transaction: on a final game it is the close. */
 export const haltLinkLabel = (g: Pick<Game, 'status'>): string =>
   g.status === 'final' ? 'Closed' : 'Halted'
 
@@ -151,8 +169,11 @@ export const MODEL_HINT = 'Model: live win chance from score and clock'
  */
 export const DIAL_LEGEND = '● Needle: the market price · ▲ Model: win chance from score and clock'
 
-/** Why nothing trades once the game is final, open market or halted (R1, R5c). */
-export const BUZZER_CLOSED = 'Trading closed at the final buzzer.'
+/**
+ * Why nothing trades once the game is over (the Final, or the horn frame), open market or halted
+ * (R1, R5c, R4).
+ */
+export const GAME_OVER_CLOSED = 'Trading closed: the game is over.'
 
 /** Where a game's close is read from: its tip-off and its markets (the winner market first). */
 export type CloseGame = Partial<Pick<Game, 'scheduledTipoff' | 'markets'>>

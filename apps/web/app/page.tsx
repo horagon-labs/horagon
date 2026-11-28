@@ -21,7 +21,6 @@ import { LastNightStrip } from '../components/last-night'
 import { ProofRail } from '../components/proof-rail'
 import { IdleFoot, StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
-import { heroMoved } from '../lib/chrono/board'
 import { practiceStrip } from '../lib/chrono/practice'
 import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/meta'
 import {
@@ -95,7 +94,7 @@ export default async function TonightPage() {
   const agentNote = agentNoteHolds(initial.games, initial.now, story?.night)
   return (
     <>
-      <Hero moved={heroMoved(initial.games, initial.now, story?.game.moved ?? false)} />
+      <Hero />
       <ProofRail
         record={record}
         proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null}

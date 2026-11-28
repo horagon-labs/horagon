@@ -71,7 +71,12 @@ export function agentModeLine(beat: AgentBeat | null | undefined): string | null
 /** The rate rule (b) of docs/metrics.md, as BOT_RATE in scripts/count-fans.mjs. */
 export const BOT_RATE = { swaps: 20, seconds: 300 } as const
 
-export const AGENT_DISCLOSURE = `A disclosed Horagon agent trades toward the model, and only after ${AGENT_PARAMS.fanLagSecs} s without another trade. It never counts as a fan.`
+/**
+ * The game page's disclosure (R4): no bare 90 s rule; /agent states that rule with what it can
+ * miss. Per-game caps mean the price can stand still, so it claims no tracking either.
+ */
+export const AGENT_DISCLOSURE =
+  'A disclosed Horagon agent trades toward the model, within per-game caps, so the price can stand still. It never counts as a fan.'
 
 const swaps = (n: number) => `${n} ${n === 1 ? 'swap' : 'swaps'}`
 

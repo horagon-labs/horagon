@@ -2,9 +2,9 @@
 // of this again; the form only saves a round trip and says it in words.
 import type { GameStatus, MarketStatus, TradeAction } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
-import { BUZZER_CLOSED } from './chrono/copy'
+import { GAME_OVER_CLOSED } from './chrono/copy'
 
-export { BUZZER_CLOSED }
+export { GAME_OVER_CLOSED }
 
 export interface TradeFormInput {
   action: TradeAction
@@ -17,7 +17,7 @@ export interface TradeFormInput {
   /** The game's status: a final game trades no more, halted or not yet (R1, R5c). */
   gameStatus?: GameStatus
   /**
-   * The horn frame (lib/chrono/stop.ts): the close at the buzzer (R8), halted or before the
+   * The horn frame (lib/chrono/stop.ts): the close at the horn (R8), halted or before the
    * keeper's halt lands, as a final game.
    */
   hornFrame?: boolean
@@ -37,9 +37,9 @@ export interface TradeCheck {
 const AMOUNT = /^(0|[1-9]\d{0,11})(\.\d{1,6})?$/
 
 export function checkTrade(i: TradeFormInput): TradeCheck {
-  // The final buzzer closes trading, also before the keeper's halt reaches the index (R5c).
-  if (i.gameStatus === 'final') return { ok: false, quote: false, reason: BUZZER_CLOSED }
-  if (i.hornFrame) return { ok: false, quote: false, reason: BUZZER_CLOSED }
+  // The final closes trading, also before the keeper's halt reaches the index (R5c).
+  if (i.gameStatus === 'final') return { ok: false, quote: false, reason: GAME_OVER_CLOSED }
+  if (i.hornFrame) return { ok: false, quote: false, reason: GAME_OVER_CLOSED }
   if (i.marketStatus === 'halted') {
     return { ok: false, quote: false, reason: 'Trading is halted.' }
   }

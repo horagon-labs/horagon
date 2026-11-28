@@ -195,14 +195,14 @@ describe('PositionCard (spec 3.2)', () => {
 
   it('says where the price stood at the horn once trading stopped (culture review string 15)', () => {
     const html = card({ canSell: false, hornPrice: 0.77 })
-    expect(html).toContain('You backed CLE at 71%. At the horn the price had CLE at 77%.')
+    expect(html).toContain('You backed CLE at 71%. When trading closed, the price had CLE at 77%.')
     expect(html).not.toContain('pays')
     const away = card({
       canSell: false,
       hornPrice: 0.77,
       portfolio: portfolio([position({ side: 'away' })]),
     })
-    expect(away).toContain('You backed MEM at 71%. At the horn the price had MEM at 23%.')
+    expect(away).toContain('You backed MEM at 71%. When trading closed, the price had MEM at 23%.')
   })
 
   it('lists the winner market only, with the same live diamond for either side', () => {

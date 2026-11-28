@@ -1,16 +1,15 @@
 // First screen, slice 2 "Proof rail" (first-screen spec §5 C2b, C5, C6, C6m, §6 rail counts and
 // program ids, §7 W6): the mechanism line, both programs linked to the devnet explorer, the real
-// counts from GET /record, and the H1's price claim only when a moved market is on screen.
+// counts from GET /record, and an H1 that claims no price move (first-screen v2 S1, R4).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { HORAGON_PROGRAM_ID, PM_AMM_PROGRAM_ID, type RecordResponse } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { HERO_LINE, HERO_LINE_MOVED, Hero } from '../components/chrono/hero'
+import { HERO_LINE, Hero } from '../components/chrono/hero'
 import { MECHANISM_LINE, ProofRail } from '../components/proof-rail'
-import { heroMoved } from '../lib/chrono/board'
-import { at, game, market, NOW } from '../lib/chrono/fixtures'
+import { game, market } from '../lib/chrono/fixtures'
 import { loadRecord, RECORD_TTL_MS } from '../lib/server/initial'
 import { nightRows } from '../lib/server/last-night'
 
@@ -133,17 +132,11 @@ describe('the proof rail (C5, C6, C6m)', () => {
   })
 })
 
-describe('the hero with the rail (C2b, C5 at 375)', () => {
-  it('claims a price move only through `moved`', () => {
-    expect(HERO_LINE_MOVED).toBe(
-      'Call the winner while the NBA game is on. Prices move with every run. Open until the final buzzer.',
-    )
-    const flat = renderToStaticMarkup(<Hero />)
-    expect(flat).toContain(`>${HERO_LINE}</h1>`)
-    expect(flat).not.toContain('Prices move')
-    expect(renderToStaticMarkup(<Hero moved={false} />)).toBe(flat)
-    const moved = renderToStaticMarkup(<Hero moved />)
-    expect(moved).toContain(`>${HERO_LINE_MOVED}</h1>`)
+describe('the hero with the rail (C5 at 375)', () => {
+  it('claims no price move, whatever the board holds (R4)', () => {
+    const html = renderToStaticMarkup(<Hero />)
+    expect(html).toContain(`>${HERO_LINE}</h1>`)
+    expect(html).not.toMatch(/Prices move|every run|buzzer/)
   })
 
   it('puts the mechanism line after the steps in "How it works" below sm only', () => {
@@ -153,51 +146,6 @@ describe('the hero with the rail (C2b, C5 at 375)', () => {
     expect(text(line)).toBe(MECHANISM_LINE)
     expect(line).toMatch(/class="[^"]*\bsm:hidden\b/)
     expect(how.indexOf('data-how-mechanism')).toBeGreaterThan(how.lastIndexOf('<li'))
-  })
-})
-
-describe('heroMoved: when the H1 may say "Prices move with every run." (C2b)', () => {
-  // NOW is 9:08 PM ET; the fixture game is live in Q3 with its winner market open at 77%.
-  const open = (price: number | null, initialPriceBps = 5_000) =>
-    game({ markets: [market({ price, initialPriceBps })] })
-  const later = game({
-    id: 'nba-401810009',
-    status: 'scheduled',
-    homeScore: 0,
-    awayScore: 0,
-    period: 0,
-    clockSecs: null,
-    scheduledTipoff: new Date((NOW + 5 * 3600) * 1000).toISOString(),
-    markets: [],
-  })
-
-  it('in S3/S4, says so when a listed market moved from its open, and not when none did', () => {
-    expect(heroMoved([open(0.77)], NOW)).toBe(true)
-    expect(heroMoved([open(0.5)], NOW)).toBe(false)
-    expect(heroMoved([open(0.5), later], NOW)).toBe(false)
-    // round(price · 1e4) against the opening bps, as the rows do.
-    expect(heroMoved([open(0.50004)], NOW)).toBe(false)
-    expect(heroMoved([open(0.5001)], NOW)).toBe(true)
-    // An open market with no indexed price has not moved.
-    expect(heroMoved([open(null)], NOW)).toBe(false)
-    // The story's move does not count while a market trades: the board speaks for itself.
-    expect(heroMoved([open(0.5)], NOW, true)).toBe(false)
-  })
-
-  it('with no market open (S1, S2, S5), follows the story alone', () => {
-    expect(heroMoved([later], NOW)).toBe(false)
-    expect(heroMoved([later], NOW, true)).toBe(true)
-    expect(heroMoved([], NOW)).toBe(false)
-    expect(heroMoved([], NOW, true)).toBe(true)
-    expect(heroMoved(undefined, NOW)).toBe(false)
-    expect(heroMoved(undefined, NOW, true)).toBe(true)
-    // A moved market whose game is over and off the 24 h list is not on screen.
-    const old = game({
-      status: 'final',
-      scheduledTipoff: new Date(at('2026-11-23T00:00:00Z') * 1000).toISOString(),
-      markets: [market({ status: 'finalized', price: 0.9, outcome: 'yes' })],
-    })
-    expect(heroMoved([old, later], NOW)).toBe(false)
   })
 })
 
@@ -240,13 +188,11 @@ describe('last night names its winner markets (the 375 rail opens one on /verify
 describe('/ wires the rail (§7 W6)', () => {
   const src = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8')
 
-  it('loads the counts beside the board, renders the rail under the hero, and passes `moved`', () => {
+  it('loads the counts beside the board and renders the rail under a hero that claims no move', () => {
     const page = src('app/page.tsx')
     expect(page).toMatch(/Promise\.all\(\[[^\]]*initialRecord\(\)[^\]]*\]\)/)
-    // Slice 4: the story's own move and market (C2b, C6m), the night's lead game without one.
-    expect(page).toContain(
-      'moved={heroMoved(initial.games, initial.now, story?.game.moved ?? false)}',
-    )
+    // The story's market (C6m), the night's lead game without one. The H1 takes no `moved` (R4).
+    expect(page).toContain('<Hero />')
     expect(page).toContain('proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null}')
     expect(page.indexOf('<Hero')).toBeLessThan(page.indexOf('<ProofRail'))
     expect(page.indexOf('<ProofRail')).toBeLessThan(page.indexOf('<TonightBoard'))

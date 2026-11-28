@@ -4,6 +4,7 @@
 // flashes the ring only when it moved the price by 2 points or more.
 import type { Game } from '@horagon/sdk'
 import { gameClock } from '../format'
+import { OPEN_UNTIL_FINAL } from './copy'
 import type { DialState } from './state'
 
 /** The doubt gate: the price, either side, between 10% and 90%. */
@@ -39,9 +40,9 @@ export function isClutch(i: ClutchInput): boolean {
   return g.period >= 5 || (g.period === 4 && g.clockSecs !== null && g.clockSecs <= CLUTCH_SECS)
 }
 
-/** String 12: "Clutch · Q4 1:48 · open until the final buzzer". */
+/** String 12: "Clutch · Q4 1:48 · open until our first read of the final". */
 export const clutchLine = (g: Parameters<typeof gameClock>[0]): string =>
-  `Clutch · ${gameClock(g)} · open until the final buzzer`
+  `Clutch · ${gameClock(g)} · ${OPEN_UNTIL_FINAL}`
 
 /** The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further. */
 export const springBounce = (dp: number): number =>

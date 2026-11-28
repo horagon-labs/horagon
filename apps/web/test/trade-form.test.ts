@@ -38,7 +38,7 @@ describe('checkTrade', () => {
     expect(check({ marketStatus: 'halted', gameStatus: 'final' })).toEqual({
       ok: false,
       quote: false,
-      reason: 'Trading closed at the final buzzer.',
+      reason: 'Trading closed: the game is over.',
     })
   })
 

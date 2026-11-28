@@ -6,6 +6,7 @@ import {
   finalWords,
   homeWonOnScore,
   liveNumber,
+  OPEN_LINE,
   proposedLine,
   resolutionStatus,
   rowSubject,
@@ -174,11 +175,7 @@ export function statusOf(p: MePosition, g: Game, now: number): StatusWords {
           : 'Trading closed',
       )
     default:
-      return words(
-        m
-          ? `Open until the final buzzer · latest ${etClock(m.endTs)}`
-          : 'Open until the final buzzer',
-      )
+      return words(m ? `${OPEN_LINE} · latest ${etClock(m.endTs)}` : OPEN_LINE)
   }
 }
 

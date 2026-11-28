@@ -237,7 +237,7 @@ describe('the full story card on the moved night (C8, C8t, C10)', () => {
   it('draws the price line and says the buzzer price and who called', () => {
     expect(html.match(/data-tape-price/g)).toHaveLength(2)
     expect(t).toContain('MIA @ NYK · NYK to win▲ Horagon model  — Price')
-    expect(t).toContain('At the buzzer the price had NYK at 81%.')
+    expect(t).toContain('When trading closed, the price had NYK at 81%.')
     expect(t).toContain('14 calls · 2 by fans · 12 by the reference agent')
     expect(html).toMatch(/<a href="\/agent"[^>]*>reference agent<\/a>/)
     expect(html).not.toMatch(LIVE)
@@ -277,7 +277,7 @@ describe('the full story card on the moved night (C8, C8t, C10)', () => {
   // legend shares the caption's row where both fit (in the sans, 8 px apart).
   it('stacks line 2, the tally and the proof flush, the legend beside the caption (§9)', () => {
     expect(html).toMatch(
-      /<p class="[^"]*\bmb-0\b[^"]*">At the buzzer the price had NYK at 81%\.<\/p>/,
+      /<p class="[^"]*\bmb-0\b[^"]*">When trading closed, the price had NYK at 81%\.<\/p>/,
     )
     expect(html).toMatch(/<p class="[^"]*\bmb-0\b[^"]*" data-tally="true">/)
     const caption = html.match(
@@ -549,9 +549,7 @@ describe('/ lays out the first screen per state (§7 page.tsx)', () => {
   })
 
   it('passes the story to the hero, the rail and the board, and the face only while idle', () => {
-    expect(page).toContain(
-      'moved={heroMoved(initial.games, initial.now, story?.game.moved ?? false)}',
-    )
+    expect(page).toContain('<Hero />')
     expect(page).toMatch(
       /proofMarket=\{story\?\.game\.market \?\? night\?\.rows\[0\]\?\.market \?\? null\}/,
     )

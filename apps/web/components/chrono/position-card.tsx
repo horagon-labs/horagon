@@ -1,6 +1,6 @@
 'use client'
 // Your position in this game (spec 3.2): paid, worth now and what it pays if that team wins,
-// with Sell. Once trading stopped it says where the price stood at the horn, and once there is a
+// with Sell. Once trading stopped it says where the price stood at the close, and once there is a
 // result who won, the same way for a win and a loss (culture review strings 15, 18; rule 6). A
 // result for a game that never finished (postponed for good, which resolves NO) names no winner,
 // only that the home side did not win, as the ResolutionCard's line does. Claim all is a
@@ -41,7 +41,7 @@ function entryOf(x: Row): string | null {
   return shares > 0 ? percent(Number(x.costUsdc) / shares) : null
 }
 
-/** The third line: what it pays, where the horn left it, or who won. */
+/** The third line: what it pays, where the close left it, or who won. */
 function standing(
   x: Row,
   teams: { home: string; away: string },
@@ -65,7 +65,7 @@ function standing(
   }
   if (horn !== null && entry !== null) {
     const at = percent(x.side === 'home' ? horn : 1 - horn)
-    return `You backed ${team} at ${entry}. At the horn the price had ${team} at ${at}.`
+    return `You backed ${team} at ${entry}. When trading closed, the price had ${team} at ${at}.`
   }
   return `pays ${usdc(x.shares)} mUSDC if ${team} wins`
 }

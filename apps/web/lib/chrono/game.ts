@@ -43,7 +43,7 @@ export function gameDial(
   const price = needlePrice(state, market, proposed)
   const secsLeft = secsToClose(market, now)
   const tip = Math.floor(Date.parse(game.scheduledTipoff) / 1000)
-  // No time is left once trading stopped (R5c): a close at the final buzzer, before end_ts,
+  // No time is left once trading stopped (R5c): a close at the final read, before end_ts,
   // leaves no ring that reads as time still to trade; nor for a game that started with no market.
   const timeLeft = !stillTrades(state, game, market !== undefined)
     ? 0

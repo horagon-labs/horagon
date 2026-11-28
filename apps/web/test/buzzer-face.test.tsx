@@ -14,6 +14,7 @@ import { DEFAULT_FEEL } from '../lib/chrono/feel'
 import { detail, game, history, market, NOW, position } from '../lib/chrono/fixtures'
 import { gameDial } from '../lib/chrono/game'
 import { polar, priceToAngle } from '../lib/chrono/geometry'
+import { STOP_SPOKEN } from '../lib/chrono/stop'
 
 const WEB = join(import.meta.dirname, '..')
 
@@ -90,7 +91,7 @@ describe('the Buzzer stop on the face (b)', () => {
     // The last price before end_ts, 77%, from the history.
     expect(indexOf(html)?.[2]).toBe('77')
     expect(html).toContain('aria-live="polite"')
-    expect(html).not.toContain('Stopped at the buzzer</p>')
+    expect(html).not.toContain(`${STOP_SPOKEN}</p>`)
   })
 })
 
@@ -171,7 +172,7 @@ describe('clutch dim (c)', () => {
   it('sets data-hour="clutch" and says string 12 in clutch time', () => {
     const html = clutch()
     expect(html).toContain('data-hour="clutch"')
-    expect(html).toContain('Clutch · Q4 1:48 · open until the final buzzer')
+    expect(html).toContain('Clutch · Q4 1:48 · open until our first read of the final')
   })
 
   it('stays day outside the gate', () => {

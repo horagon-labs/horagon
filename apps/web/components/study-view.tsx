@@ -395,10 +395,11 @@ export function StudyView({ snapshot: s }: { snapshot: StudySnapshot }) {
           throws and overtime do not slow it, so the same buy moves the price more as end_ts nears.
         </p>
         <p>
-          The market itself closes at the final buzzer. Over 268 recorded games the median Final
-          came {hm(s.depth.medianFinalMinutes)} after tip-off, with about{' '}
-          {Math.round(medianDepth * 100)}% of the opening depth left. Before the buzzer close,
-          end_ts was {hm(beforeMinutes)} after tip-off, earlier than the median Final.
+          The market itself closes at our first read of the final, a few seconds to minutes after
+          the last play. Over 268 recorded games the median Final came{' '}
+          {hm(s.depth.medianFinalMinutes)} after tip-off, with about {Math.round(medianDepth * 100)}
+          % of the opening depth left. Before that close was added, end_ts was {hm(beforeMinutes)}{' '}
+          after tip-off, earlier than the median Final.
         </p>
         <DepthChart depth={s.depth} />
         <p className="text-13">

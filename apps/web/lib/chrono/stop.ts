@@ -1,18 +1,19 @@
-// The buzzer (culture A2, R8): when trading stopped and how the face says so. Pure: the static
-// buzzer index's price, when a Buzzer stop plays (never on load), and its words, strings 14 and
-// 15 of the culture plan. The keeper halts a market on the first Final read, or on the horn
-// held 10 s (period 4 or later, clock 0, not tied); the web reads either as the close at the
-// buzzer.
+// The close (culture A2, R8): when trading stopped and how the face says so. Pure: the static
+// close index's price, when the stop beat plays (never on load), and its words, strings 14 and
+// 15 of the culture plan. The keeper halts a market on its first read of the final, a few
+// seconds to minutes after the last play, or on the horn held 10 s (period 4 or later, clock 0,
+// not tied); the web reads either as the close (R4: no buzzer claim).
 import type { Game, GameHistory, Position } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
 import { percent } from '../format'
+import { finalCloseLine } from './copy'
 import type { DialState } from './state'
 
-/** The faces after trading stopped: the buzzer index shows on each. */
+/** The faces after trading stopped: the close index shows on each. */
 export const STOPPED_FACES: readonly DialState[] = ['closed', 'proposed', 'challenged', 'resolved']
 export const isStoppedFace = (state: DialState): boolean => STOPPED_FACES.includes(state)
 
-/** The whole Buzzer stop, about 1.6 s, the same for every result. */
+/** The whole stop beat, about 1.6 s, the same for every result. */
 export const STOP_MS = 1_600
 /** The ink ring at r96: 150 ms in, 600 ms out. */
 export const STOP_RING_IN_MS = 150
@@ -23,7 +24,7 @@ export const STOP_NEEDLE_AT_MS = 400
 /** A holder's phone: short, pause, short (Android only, through `buzz`). */
 export const STOP_BUZZ: readonly number[] = [30, 80, 30]
 /** What a screen reader hears when it plays. */
-export const STOP_SPOKEN = 'Stopped at the buzzer'
+export const STOP_SPOKEN = 'Trading closed'
 
 type HornFields = Pick<Game, 'status' | 'period' | 'clockSecs' | 'homeScore' | 'awayScore'>
 
@@ -32,13 +33,13 @@ export const isHornFrame = (g: HornFields): boolean =>
   g.status === 'live' && g.period >= 4 && g.clockSecs === 0 && g.homeScore !== g.awayScore
 
 /**
- * Trading stopped at the buzzer: the Final, or the horn frame, halted or not yet (the keeper
+ * Trading stopped: the Final, or the horn frame, halted or not yet (the keeper
  * holds it 10 s before its halt lands; the dial reads it closed already, as for the Final).
  */
 export const atBuzzer = (g: HornFields): boolean => g.status === 'final' || isHornFrame(g)
 
 /**
- * The buzzer index's price (home side): the last history price at or before trading stopped,
+ * The close index's price (home side): the last history price at or before trading stopped,
  * `stopTs` (end_ts at the latest: no trade lands after the halt), else the current price.
  */
 export function stopPrice(
@@ -64,8 +65,8 @@ export interface StopMemory {
 export const NEW_STOP_MEMORY: StopMemory = { sawOpen: false, played: false }
 
 /**
- * One render's step. A Buzzer stop plays once, only on a page that saw the market trade in this
- * session and then sees the buzzer. A page opened after the buzzer never plays it.
+ * One render's step. The stop beat plays once, only on a page that saw the market trade in this
+ * session and then sees trading stop. A page opened after the close never plays it.
  */
 export function stopStep(
   m: StopMemory,
@@ -76,9 +77,17 @@ export function stopStep(
   return { memory: { sawOpen: m.sawOpen, played: m.played || play }, play }
 }
 
-/** String 14: "Stopped at the buzzer · CHI 107–105 CHA" (away first, as the scorebug). */
-export const stopLine = (g: Pick<Game, 'home' | 'away' | 'homeScore' | 'awayScore'>): string =>
-  `Stopped at the buzzer · ${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`
+/**
+ * String 14, v2: on a final game the dial's own closed line, "Closed after our first read of the
+ * final · CHI 107–105 CHA"; on the horn frame, before any final read, "Trading closed · CHI
+ * 107–105 CHA" (away first, as the scorebug).
+ */
+export const stopLine = (
+  g: Pick<Game, 'status' | 'home' | 'away' | 'homeScore' | 'awayScore'>,
+): string =>
+  g.status === 'final'
+    ? finalCloseLine(g)
+    : `Trading closed · ${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`
 
 /** The holder's largest winner position in this game, if any. */
 function held(positions: readonly Position[] | undefined, gameId: string): Position | undefined {
@@ -112,8 +121,8 @@ export function entryMark(
 }
 
 /**
- * String 15, for a holder: "You backed CLE at 38%. At the horn the price had CLE at 71%." Both
- * numbers are the held side's. Null without a position or a stop price.
+ * String 15, for a holder: "You backed CLE at 38%. When trading closed, the price had CLE at
+ * 71%." Both numbers are the held side's. Null without a position or a stop price.
  */
 export function holderLine(
   g: Pick<Game, 'id' | 'home' | 'away'>,
@@ -124,6 +133,6 @@ export function holderLine(
   const entry = p ? averageEntry(p) : null
   if (!p || entry === null || homeStopPrice === null) return null
   const team = p.side === 'home' ? g.home : g.away
-  const atHorn = p.side === 'home' ? homeStopPrice : 1 - homeStopPrice
-  return `You backed ${team} at ${percent(entry)}. At the horn the price had ${team} at ${percent(atHorn)}.`
+  const atClose = p.side === 'home' ? homeStopPrice : 1 - homeStopPrice
+  return `You backed ${team} at ${percent(entry)}. When trading closed, the price had ${team} at ${percent(atClose)}.`
 }

@@ -5,7 +5,6 @@
 import { readFileSync } from 'node:fs'
 import { type Night, type NightGame, NightSchema } from '@horagon/sdk'
 import { describe, expect, it, vi } from 'vitest'
-import { heroMoved } from '../lib/chrono/board'
 import { loadNight, STORY_TTL_MS } from '../lib/server/initial'
 import { pickStory, STORY_PENDING, storyLines, storyOfNight, tapeModel } from '../lib/server/story'
 
@@ -64,11 +63,10 @@ describe('storyLines on real ET 11-25 data (C7, C8, C11, C12)', () => {
     expect(s.readout).toEqual(['Low point · Q3 5:41 · 63–74', 'MIN to win 7%', 'Horagon model'])
   })
 
-  it('claims no move: no tally, no buzzer price, not moved', () => {
+  it('claims no move: no tally, no closing price, not moved', () => {
     expect(s.moved).toBe(false)
     expect(s.tally).toBeNull()
     expect(`${s.line1} ${s.line2}`).not.toMatch(/price|closed|calls/)
-    expect(heroMoved([], NOW, s.moved)).toBe(false)
   })
 
   it('links the final result to /verify (string 20)', () => {
@@ -83,17 +81,16 @@ describe('storyLines on real ET 11-25 data (C7, C8, C11, C12)', () => {
 describe('storyLines on the synthetic moved night (C8 moved, C8t)', () => {
   const s = storyLines(MOVED, NOW)
 
-  it('tells the buzzer price, the tally and the price low', () => {
+  it('tells the closing price, the tally and the price low', () => {
     expect(s.plate).toBeNull()
     expect(s.line1).toBe('NYK won 110–100')
-    expect(s.line2).toBe('At the buzzer the price had NYK at 81%.')
+    expect(s.line2).toBe('When trading closed, the price had NYK at 81%.')
     expect(s.moved).toBe(true)
     expect(s.tally).toEqual({
       parts: ['14 calls', '2 by fans', '12 by the reference agent'],
       text: '14 calls · 2 by fans · 12 by the reference agent',
     })
     expect(s.readout).toEqual(['Low point · Q2 6:00 · 38–47', 'NYK to win 35%', 'price'])
-    expect(heroMoved([], NOW, s.moved)).toBe(true)
   })
 
   it('counts one call and one fan in the singular', () => {

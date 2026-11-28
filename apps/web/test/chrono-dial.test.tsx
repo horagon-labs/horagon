@@ -11,7 +11,7 @@ const BASE: DialProps = {
   modelProb: 0.74,
   timeLeft: 0.5,
   state: 'live',
-  label: 'CLE to win, 77%, model 74%, open until the final buzzer',
+  label: 'CLE to win, 77%, model 74%, open until our first read of the final',
   caption: 'CLE to win',
 }
 
@@ -59,10 +59,10 @@ describe('Dial (spec 3.2, 4.3)', () => {
   })
 
   it('draws the caption and the detail on a paper box, so a needle passes under the words', () => {
-    const html = dial({ caption: 'CLE to win', detail: 'Open until the final buzzer' })
+    const html = dial({ caption: 'CLE to win', detail: 'Open until our first read of the final' })
     expect(html).toMatch(/<span class="[^"]*bg-surface-raised[^"]*" data-caption="true">/)
     expect(html).toMatch(
-      /<span class="[^"]*bg-surface-raised[^"]*">Open until the final buzzer<\/span>/,
+      /<span class="[^"]*bg-surface-raised[^"]*">Open until our first read of the final<\/span>/,
     )
     // Light only (review §10 D9): no dark backdrop behind the words.
     expect(html).not.toContain('bg-enamel-900')
@@ -195,13 +195,15 @@ describe('dial words', () => {
 
   it('says one line per state, with the copy the app already uses', () => {
     expect(stateLine('closing', live, 252, NOW)).toBe('closes in 4:12')
-    expect(stateLine('live', live, 3730, NOW)).toBe('Open until the final buzzer')
+    expect(stateLine('live', live, 3730, NOW)).toBe('Open until our first read of the final')
     expect(stateLine('closed', live, 0, NOW)).toBe('Trading closed · result pending')
     // The buzzer, then overtime, in the scorer's words (culture review strings 13, 14).
     const stopped = game({ status: 'final', homeScore: 105, awayScore: 107, clockSecs: null })
-    expect(stateLine('closed', stopped, 0, NOW)).toBe('Stopped at the buzzer · MEM 107–105 CLE')
+    expect(stateLine('closed', stopped, 0, NOW)).toBe(
+      'Closed after our first read of the final · MEM 107–105 CLE',
+    )
     expect(stateLine('live', game({ period: 5 }), 3730, NOW)).toBe(
-      'Overtime · open until the final buzzer',
+      'Overtime · open until our first read of the final',
     )
     expect(stateLine('challenged', live, 0, NOW)).toBe('Result under review')
     expect(stateLine('halted', live, 900, NOW)).toBe('Trading halted')

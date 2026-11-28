@@ -147,7 +147,7 @@ describe('each status line, from the dial state', () => {
 
   it('open: until the final buzzer, end_ts at the latest', () => {
     expect(statusOf(mePosition(), g(), NOW)).toMatchObject({
-      line: 'Open until the final buzzer · latest 10:40 PM ET',
+      line: 'Open until our first read of the final · latest 10:40 PM ET',
       result: null,
       state: 'live',
     })
@@ -263,7 +263,7 @@ describe('My Game-day, rendered', () => {
       /If MEM wins: 38\.72 mUSDC \(<span[^>]*>\+18\.72<\/span>\) · If LAC wins: 0 \(<span[^>]*>−20\.00<\/span>\)/,
     )
     expect(html).toContain('Called MEM at model 62% · pending')
-    expect(html).toContain('Open until the final buzzer · latest 10:40 PM ET')
+    expect(html).toContain('Open until our first read of the final · latest 10:40 PM ET')
     // The key block is always open on this page: never inside a <details>.
     expect(html).toContain(
       'This play wallet lives in this browser only. Another browser or phone shows a different wallet. Export the key to keep it; import it to use it elsewhere.',

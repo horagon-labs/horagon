@@ -40,7 +40,9 @@ export function AgentView({ beat }: { beat: AgentBeat | null | undefined }) {
         <h1 className="text-24 font-semibold text-ink">Reference agent</h1>
         <p>
           One disclosed Horagon wallet trades toward the win-probability model, so a market that
-          fans leave quiet still follows the game. It never counts as a fan.
+          fans leave quiet still has a price beside the score. It works within per-game caps: once
+          it reaches one, the price can stand still while the game goes on. It never counts as a
+          fan.
         </p>
       </header>
 
@@ -58,11 +60,16 @@ export function AgentView({ beat }: { beat: AgentBeat | null | undefined }) {
           <li>
             Only live NBA winner markets that are still open: after tip-off, and never in the last{' '}
             {P.endBufferSecs / 60} min before the market's latest close (<Code>end_ts</Code>, 3 h
-            after tip-off). The market itself closes at the final buzzer.
+            after tip-off). The market itself closes at our first read of the final, a few seconds
+            to minutes after the last play.
           </li>
           <li>Never at a 0:00 clock in the {P.hornFromPeriod}th quarter or overtime.</li>
           <li>The model must have been updated in the last {P.modelMaxAgeSecs} s.</li>
-          <li>No other swap on that market, by any wallet, in the last {P.fanLagSecs} s.</li>
+          <li>
+            No swap by another wallet on that market in the last {P.fanLagSecs} s that it has seen:
+            it reads the keeper's stored trades and the market's newest transactions on chain. A
+            swap it has not seen yet does not hold it back.
+          </li>
           <li>The gap between the price and the model must be over {P.band}.</li>
           <li>
             It buys YES or NO, never sells, to bring the price {P.stopShort} short of the model, or

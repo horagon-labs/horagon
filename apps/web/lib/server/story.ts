@@ -78,7 +78,7 @@ export interface StoryLines {
   plate: Story | null
   /** C7. */
   line1: string
-  /** C8: the buzzer price once moved; else the model low, only while the winner trailed. */
+  /** C8: the closing price once moved; else the model low, only while the winner trailed. */
   line2: string | null
   /** C8t, moved only: "14 calls · 2 by fans · 12 by the reference agent". */
   tally: { parts: [string, string, string]; text: string } | null
@@ -89,7 +89,7 @@ export interface StoryLines {
   readout: [string, string, string] | null
   /** C12. */
   proof: StoryProof
-  /** The story says the price moved: the hero may then say so (C2b). */
+  /** The story says the price moved (the card draws its price line and tally). */
   moved: boolean
 }
 
@@ -134,7 +134,7 @@ export function storyLines(g: NightGame, now: number): StoryLines {
   const down = low ? `${low.winnerScore}–${low.loserScore}` : ''
   let line2: string | null = null
   if (g.moved && g.closed !== null) {
-    line2 = `At the buzzer the price had ${g.winner} at ${percent(g.closed)}.`
+    line2 = `When trading closed, the price had ${g.winner} at ${percent(g.closed)}.`
   } else if (low && low.from === 'model' && low.winnerScore < low.loserScore) {
     line2 = `The model had ${g.winner} at ${percent(low.prob)} at ${clockAt(low)}, down ${down}.`
   }

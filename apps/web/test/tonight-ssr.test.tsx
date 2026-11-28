@@ -20,12 +20,14 @@ const page = (initial: InitialBoard) =>
 
 describe('the first frame of / (R5)', () => {
   it('says what Horagon is and the three steps, word for word (first-screen C1, C3, C4)', () => {
-    expect(HERO_LINE).toBe('Call the winner while the NBA game is on. Open until the final buzzer.')
+    expect(HERO_LINE).toBe(
+      'Call the winner while the NBA game is on. Open until our first read of the final.',
+    )
     expect(HERO_SUB).toBe('Play money on Solana devnet. Free, no sign-up.')
     expect(HERO_STEPS).toEqual([
       'Pick a game.',
       'Back a team: each share pays 1 mUSDC if it wins.',
-      'Watch the price move with the game; claim after the result.',
+      'Watch the price beside the score; claim after the result.',
     ])
     const html = renderToStaticMarkup(<Hero />)
     expect(html).toContain('<h1 id="hero-title"')

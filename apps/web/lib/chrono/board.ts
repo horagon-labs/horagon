@@ -63,7 +63,7 @@ export function boardItem(
     state,
     price: needlePrice(state, market),
     // MarketSummary has no startTs: tip-off - 60 min stands in for it (spec 4.1). Once trading
-    // stopped no time is left (R5c): a close at the final buzzer leaves no ring up to end_ts, and
+    // stopped no time is left (R5c): a close at the final read leaves no ring up to end_ts, and
     // a game that started with no market has none either (R5c refix).
     timeLeft: !trading
       ? 0
@@ -182,7 +182,7 @@ export interface RowWords {
  * A row's right-hand lines (R5, first-screen spec C19-C21): whose chance the number is, the
  * number in percent, and a note. Before a market opens: "NYK to win · 79% model · opens in 14 h".
  * While it trades: the move since open beside the opening price, "closes by 12:32 AM ET" from
- * `sm` up, and "closes in 2:10" in its last five minutes. Once the final buzzer went, "CHA lost
+ * `sm` up, and "closes in 2:10" in its last five minutes. Once the game is final, "CHA lost
  * · 74% · result pending"; after the result, "MIN won · opened 28%", plus "closed 81%" only when
  * the price moved. A market that stopped names no time. A game that started with no market says
  * so (R5c).
@@ -299,23 +299,6 @@ export function frameStale(
  * clock a little behind) keeps the key, so the board asks no more for it.
  */
 export const frameKey = (f: Frame): string => `${f.state}:${etNight(f.at)}:${etDay(f.at)}`
-
-/**
- * The H1 may say "Prices move with every run." (first-screen C2b) only when a moved market is on
- * screen. While a listed winner market trades (S3, S4): some listed winner market moved from its
- * open. Otherwise (S1, S2, S5): only the story card's market, `storyMoved`.
- */
-export function heroMoved(
-  games: readonly Game[] | undefined,
-  now: number,
-  storyMoved = false,
-): boolean {
-  const listed = (games ?? [])
-    .filter((g) => isTonight(g, now * 1000))
-    .map((g) => boardItem(g, undefined, now))
-  if (!listed.some(openNow)) return storyMoved
-  return listed.some((i) => i.market !== undefined && movedFromOpen(i.market))
-}
 
 /** What a screen reader hears for one game, on its row link and in the Night dial's list. */
 export function itemLabel(i: BoardItem): string {

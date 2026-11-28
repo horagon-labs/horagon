@@ -1,6 +1,12 @@
 // How each DialState colors a dial (spec 4.3): the time ring, and the face's rim.
 import type { Game, GameHistory } from '@horagon/sdk'
-import { NO_MARKET, started } from '../../lib/chrono/copy'
+import {
+  finalCloseLine,
+  NO_MARKET,
+  OPEN_LINE,
+  OPEN_UNTIL_FINAL,
+  started,
+} from '../../lib/chrono/copy'
 import type { Run } from '../../lib/chrono/runs'
 import { type DialState, isTrading } from '../../lib/chrono/state'
 import { countdown, gameClock, percent } from '../../lib/format'
@@ -116,10 +122,12 @@ type LineGame = Pick<
 
 /**
  * The one line under the number (spec 4.3 "Cách hien"); void reuses gameClock's own words. An
- * open market closes at the final buzzer (the keeper halts it on the first Final), so a live
- * one names no time; in its last 5 min before end_ts it closes at end_ts, and counts down. In the
- * scorer's words (culture review strings 13, 14): "Overtime · open until the final buzzer", and
- * "Stopped at the buzzer · MEM 110–104 CLE" once the game is final.
+ * open market closes at our first read of the final (the keeper halts it then, a few seconds to
+ * minutes after the last play), so a live one names no time; in its last 5 min before end_ts it
+ * closes at end_ts, and counts down. stateLine v2 (first-screen v2 §2.3): "Overtime · open until
+ * our first read of the final", and finalCloseLine's "Closed after our first read of the final ·
+ * MEM 110–104 CLE" once the game is final. It says no "on chain" and no seconds: it cannot see
+ * the halt yet (haltTs, S8).
  */
 export function stateLine(
   state: DialState,
@@ -139,15 +147,11 @@ export function stateLine(
     case 'halted':
       return 'Trading halted'
     case 'closed':
-      return game.status === 'final'
-        ? `Stopped at the buzzer · ${game.away} ${game.awayScore}–${game.homeScore} ${game.home}`
-        : 'Trading closed · result pending'
+      return game.status === 'final' ? finalCloseLine(game) : 'Trading closed · result pending'
     case 'closing':
       return `closes in ${countdown(secsLeft ?? 0, 0)}`
     case 'live':
-      return game.period >= 5
-        ? 'Overtime · open until the final buzzer'
-        : 'Open until the final buzzer'
+      return game.period >= 5 ? `Overtime · ${OPEN_UNTIL_FINAL}` : OPEN_LINE
     case 'pre': {
       // No market: one opens 60 min before tip-off, so a game already started will not get one.
       if (secsLeft === null) return started(game) ? NO_MARKET : 'Opens 60 min before tip-off'

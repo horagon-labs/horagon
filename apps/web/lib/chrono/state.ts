@@ -3,7 +3,15 @@
 import type { Game, MarketSummary, Outcome } from '@horagon/sdk'
 import { effectiveTime } from '@horagon/sdk/math'
 import { percent } from '../format'
-import { dialCaption, NO_MARKET, started, type Verdict, type VerdictGame, verdict } from './copy'
+import {
+  dialCaption,
+  NO_MARKET,
+  OPEN_UNTIL_FINAL,
+  started,
+  type Verdict,
+  type VerdictGame,
+  verdict,
+} from './copy'
 import { spokenDuration } from './time'
 
 export type DialState =
@@ -34,8 +42,8 @@ export const CLOSING_SECS = 300
 
 /**
  * The market still trades: before tip-off, live, or in its last minutes before end_ts. It closes
- * at the final buzzer (R1), end_ts at the latest. Every other state is after trading: closed or
- * halted (at the buzzer too), a result proposed, under review or final, or a void game.
+ * at our first read of the final (R1), end_ts at the latest. Every other state is after trading:
+ * closed or halted (at the final too), a result proposed, under review or final, or a void game.
  */
 export const isTrading = (state: DialState): boolean =>
   state === 'pre' || state === 'live' || state === 'closing'
@@ -65,7 +73,7 @@ export const stillTrades = (state: DialState, game: GameFields, hasMarket: boole
  * postponed for more than 7 days resolves NO (the keeper's postponedResolveSecs), and whoever
  * holds the winning side must still see Claim all.
  *
- * The final buzzer (R1, R5c): the keeper halts a market on the first Final read, so a market
+ * The close at the final (R1, R5c): the keeper halts a market on the first Final read, so a market
  * under a final game is closed, with the final caption, whatever its own status says: before
  * end_ts, and also in the seconds before the keeper's halt reaches the index, so the dial never
  * offers a trade on a known result. The keeper also halts on the horn held 10 s (R8): the horn
@@ -129,7 +137,7 @@ export interface DialLabelInput {
 
 /**
  * The words for the state, after the caption. `kind`: what the caption already said (R5c,
- * review finding 3): after the final buzzer (`final`) it ends with "result pending" for a closed
+ * review finding 3): once the game is final (`final`) it ends with "result pending" for a closed
  * market, so the state words do not say it again.
  */
 function stateWords(i: DialLabelInput, kind: Verdict['kind']): string {
@@ -150,10 +158,9 @@ function stateWords(i: DialLabelInput, kind: Verdict['kind']): string {
       if (i.secsLeft === null) {
         return started(i.game) ? NO_MARKET.toLowerCase() : 'market opens 60 min before tip-off'
       }
-      // An open market closes at the final buzzer; in its last 5 min before end_ts, at end_ts.
-      return i.state === 'closing'
-        ? `closes in ${spokenDuration(i.secsLeft)}`
-        : 'open until the final buzzer'
+      // An open market closes at our first read of the final; in its last 5 min before end_ts,
+      // at end_ts.
+      return i.state === 'closing' ? `closes in ${spokenDuration(i.secsLeft)}` : OPEN_UNTIL_FINAL
   }
 }
 
@@ -171,9 +178,9 @@ function spokenCaption(i: Pick<DialLabelInput, 'state' | 'game' | 'outcome'>): {
 }
 
 /**
- * "CLE to win, 77%, model 74%, open until the final buzzer" (spec 2.6, R5): the subject first,
- * as the dial's caption says it ("Final, CLE lost, result pending" once the game is over). A
- * result or a void game has no live number to read.
+ * "CLE to win, 77%, model 74%, open until our first read of the final" (spec 2.6, R5): the
+ * subject first, as the dial's caption says it ("Final, CLE lost, result pending" once the game
+ * is over). A result or a void game has no live number to read.
  */
 export function dialLabel(i: DialLabelInput): string {
   const caption = spokenCaption(i)
