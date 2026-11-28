@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
-import Link from 'next/link'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 import { ChronoMotion } from '../components/chrono/motion'
-import { Wordmark } from '../components/chrono/wordmark'
+import { HomeMark } from '../components/chrono/wordmark'
 import { PlayMoneyBanner } from '../components/play-money-banner'
 import { WalletProvider } from '../components/wallet'
 import { WalletButton } from '../components/wallet-button'
@@ -51,13 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ChronoMotion>
           <WalletProvider>
             <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5">
-              <Link
-                href="/"
-                aria-label="Horagon, tonight's games"
-                className="flex min-h-11 items-center"
-              >
-                <Wordmark />
-              </Link>
+              <HomeMark />
               <WalletButton />
             </header>
             <main className="mx-auto max-w-6xl px-4 py-4">{children}</main>

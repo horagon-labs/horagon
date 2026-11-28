@@ -3,6 +3,18 @@
 import { MARK_COLORS } from '../../lib/icons'
 import { DialMark } from './dial-mark'
 
+/**
+ * The header's wordmark, a link home on every page (R33): a plain <a>, never next/link, so leaving
+ * /verify loads a new document with its own CSP, and never keeps /verify's wider connect-src.
+ */
+export function HomeMark() {
+  return (
+    <a href="/" aria-label="Horagon, tonight's games" className="flex min-h-11 items-center">
+      <Wordmark />
+    </a>
+  )
+}
+
 export function Wordmark() {
   return (
     <span className="flex items-center gap-2 text-brass-500">

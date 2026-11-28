@@ -1,8 +1,9 @@
 'use client'
 // /verify/[market] (R6 part B): one row per check with both values in full, one verdict line, and
 // the command that hashes the evidence by hand. The checks (lib/verify.ts, with web3.js for the
-// program addresses) load only once this view runs, so the page's first load stays small.
-import Link from 'next/link'
+// program addresses) load only once this view runs, so the page's first load stays small. Every
+// link out of the page is a plain <a>, never next/link (R33): a soft navigation would carry
+// /verify's wider connect-src (https:) into pages where the play key lives.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { DISABLED } from '../lib/chrono/controls'
@@ -80,9 +81,9 @@ export function VerifyView(p: {
       <section className="space-y-4 py-6">
         <h1 className="text-19 font-semibold text-ink">Verify result</h1>
         <p className="text-15 text-ink">No Horagon market has this address.</p>
-        <Link href="/" className={LINK}>
+        <a href="/" className={LINK}>
           Back to tonight's games
-        </Link>
+        </a>
       </section>
     )
   }
@@ -96,9 +97,9 @@ export function VerifyView(p: {
         </h1>
         {target && (
           <p className="text-13">
-            <Link href={`/game/${target.gameId}`} className={LINK}>
+            <a href={`/game/${target.gameId}`} className={LINK}>
               Back to the game
-            </Link>
+            </a>
           </p>
         )}
         <p className="text-13 text-ink-muted">
