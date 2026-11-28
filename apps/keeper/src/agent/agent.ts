@@ -42,6 +42,7 @@ import type { Logger } from 'pino'
 import type { Alerter } from '../alerts'
 import { type SendSpec, UnresolvedAttempt } from '../executor'
 import { dueEvery } from '../loop'
+import { PRACTICE_SPEED } from '../practice/runs'
 import { isMissingAccount } from '../treasury'
 import type { AgentParams } from './config'
 import { type Decision, decide, leagueAllowed, type MarketView } from './decide'
@@ -62,8 +63,25 @@ export const SLOW_READS_MSG = 'agent: rounds cut before their first decision, th
 
 type AgentConnection = Pick<
   Connection,
-  'getMultipleAccountsInfo' | 'getBalance' | 'getTokenAccountBalance'
+  'getMultipleAccountsInfo' | 'getBalance' | 'getTokenAccountBalance' | 'getSignaturesForAddress'
 >
+
+/**
+ * How many of a market's newest signatures the chain check before a swap reads (chainFanTrade):
+ * more than any number of trades that fit in the fan-lag window on one market in practice.
+ */
+export const CHAIN_CHECK_SIGS = 20
+/** The agent's own swap signatures kept, newest last, for the chain check to tell them apart. */
+export const OWN_SIGS_KEPT = 500
+
+/**
+ * The chain check found a transaction on the market, within the fan-lag window, that is not one
+ * of the agent's own swaps: the indexer has not stored it yet, and the agent lets it set the price.
+ */
+export const CHAIN_FAN_MSG =
+  'agent: another transaction on this market within the fan-lag window, not indexed yet; not traded'
+export const CHAIN_CHECK_FAILED_MSG =
+  'agent: the chain check of recent trades on this market failed; not traded this round'
 
 export interface AgentDeps {
   db: Db
@@ -139,6 +157,21 @@ export const DRY_LOW_MUSDC_MSG =
 export const CLOCK_BACK_MSG =
   'agent: a read on this market shows its game clock behind the furthest one read; not traded'
 
+/** A swap decision turned into a skip (the chain check before the send). */
+const asSkip = (
+  d: Extract<Decision, { action: 'swap' }>,
+  reason: Extract<Decision, { action: 'skip' }>['reason'],
+): Decision => ({
+  market: d.market,
+  gameId: d.gameId,
+  price: d.price,
+  model: d.model,
+  rawModel: d.rawModel,
+  gap: d.gap,
+  action: 'skip',
+  reason,
+})
+
 const toSecs = (d: Date | null) => (d ? Math.floor(d.getTime() / 1000) : null)
 const musdcText = (raw: bigint) => (Number(raw) / 1e6).toFixed(2)
 const chunks = <T>(xs: T[], n: number) =>
@@ -165,6 +198,8 @@ export class ReferenceAgent {
   private dryLowLoggedAt: number | null = null
   /** Markets whose first clock-back skip was logged at warn (CLOCK_BACK_MSG). */
   private readonly clockBackWarned = new Set<string>()
+  /** The agent's own swap signatures in this process, oldest first (chainFanTrade). */
+  private readonly ownSigs = new Set<string>()
 
   constructor(private readonly d: AgentDeps) {
     this.failures = new FailureGuard(d.params.maxFailures, d.params.pauseSecs)
@@ -271,7 +306,15 @@ export class ReferenceAgent {
         this.d.log.info({ reason: cut, ageSecs, left: views.length - i }, 'agent round cut short')
         break
       }
-      const decision = decide(view, { now, balance, params: this.d.params })
+      let decision = decide(view, { now, balance, params: this.d.params })
+      // The DB's fan-lag check reads only what the indexer stored, which can lag the chain by
+      // seconds (ET 2026-11-27: the agent swapped 9 s after a fan's swap). Before a buy, the
+      // market's newest signatures on chain: one in the window that is not the agent's own is
+      // another wallet's trade, and the round skips the market as for a stored one.
+      if (decision.action === 'swap') {
+        const found = await this.chainFanTrade(view, now)
+        if (found !== 'none') decision = asSkip(decision, 'fan-trade')
+      }
       report.decisions.push(decision)
       this.rotation.decided(view.market, order)
       this.logDecision(decision, notional)
@@ -405,6 +448,7 @@ export class ReferenceAgent {
         { modelProb: row.modelProb, modelAt, period: row.period, clockSecs: row.clockSecs },
         params.smoothReads,
         now,
+        row.league === 'PRACTICE' ? PRACTICE_SPEED : 1,
       )
       views.push({
         market: row.pubkey,
@@ -555,6 +599,7 @@ export class ReferenceAgent {
         priorityMicroLamports: this.d.priorityMicroLamports,
       })
       this.sentSwap(d, at)
+      if (res.signature) this.ownSig(res.signature)
       this.d.log.info(
         {
           market: d.market,
@@ -573,6 +618,56 @@ export class ReferenceAgent {
       await this.failed('send', err)
       return false
     }
+  }
+
+  private ownSig(sig: string): void {
+    this.ownSigs.add(sig)
+    if (this.ownSigs.size > OWN_SIGS_KEPT) {
+      const oldest = this.ownSigs.values().next().value
+      if (oldest !== undefined) this.ownSigs.delete(oldest)
+    }
+  }
+
+  /**
+   * The market's newest signatures on chain, at confirmed: `other` when one landed within the
+   * fan-lag window of `now` (or has no block time yet) and is not one of the agent's own swaps,
+   * `failed` when the read failed (the round does not trade the market; logged), else `none`.
+   * A failed transaction counts as well: it may be a fan's attempt the agent should wait out.
+   * Signatures of the agent's own swaps from before a restart are not known, so for one fan-lag
+   * window after a restart its own recent swaps hold it off too: the safe side.
+   */
+  private async chainFanTrade(v: MarketView, now: number): Promise<'none' | 'other' | 'failed'> {
+    const since = now - this.d.params.fanLagSecs
+    let sigs: Awaited<ReturnType<AgentConnection['getSignaturesForAddress']>>
+    try {
+      sigs = await this.conn.getSignaturesForAddress(
+        new PublicKey(v.market),
+        { limit: CHAIN_CHECK_SIGS },
+        'confirmed',
+      )
+    } catch (err) {
+      this.d.log.warn(
+        { market: v.market, gameId: v.gameId, error: errorSummary(err).message },
+        CHAIN_CHECK_FAILED_MSG,
+      )
+      return 'failed'
+    }
+    const other = sigs.find(
+      (s) =>
+        !this.ownSigs.has(s.signature) &&
+        (s.blockTime === null || s.blockTime === undefined || s.blockTime >= since),
+    )
+    if (!other) return 'none'
+    this.d.log.info(
+      {
+        market: v.market,
+        gameId: v.gameId,
+        sig: other.signature,
+        blockTime: other.blockTime ?? null,
+      },
+      CHAIN_FAN_MSG,
+    )
+    return 'other'
   }
 
   /** A swap that landed or may land: its spend, and the anomaly check of the next read. */

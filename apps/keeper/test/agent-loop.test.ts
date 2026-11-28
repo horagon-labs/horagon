@@ -20,6 +20,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   type AgentDeps,
   ANOMALY_HELD_MSG,
+  CHAIN_CHECK_FAILED_MSG,
+  CHAIN_FAN_MSG,
   CLOCK_BACK_MSG,
   DRY_LOW_MUSDC_MSG,
   ReferenceAgent,
@@ -403,6 +405,58 @@ describe('a live round', () => {
     expect(reasons((await a.round()).decisions)).toEqual(['swap'])
     await insertTrades(h.db, [trade('FAN', 30, 'fan')])
     expect(reasons((await a.round()).decisions)).toEqual(['fan-trade'])
+  })
+
+  it('steps aside for a trade on chain in the window that the indexer has not stored yet', async () => {
+    const { key } = await liveMarket(1)
+    // ET 2026-11-27: a fan swapped 9 s before the agent, and the indexer had not stored it.
+    chain.signatures.set(key.toBase58(), [
+      { signature: 'fan9s', blockTime: clock - 9 },
+      { signature: 'old', blockTime: clock - 200 },
+    ])
+    const a = agentWith()
+    const report = await a.round()
+    expect(reasons(report.decisions)).toEqual(['fan-trade'])
+    expect(sender.specs).toHaveLength(0)
+    expect(logs.find((l) => l.msg === CHAIN_FAN_MSG)).toMatchObject({ sig: 'fan9s' })
+    // Out of the window: the buy goes ahead.
+    clock += 90
+    await setModel('nba-1', 0.7)
+    expect(reasons((await a.round()).decisions)).toEqual(['swap'])
+    expect(sender.specs).toHaveLength(1)
+  })
+
+  it('takes a signature with no block time yet as recent, and a failed check as no trade', async () => {
+    const { key } = await liveMarket(1)
+    chain.signatures.set(key.toBase58(), [{ signature: 'fresh', blockTime: null }])
+    const a = agentWith()
+    expect(reasons((await a.round()).decisions)).toEqual(['fan-trade'])
+    chain.signatures.clear()
+    chain.fail.signatures = new Error('429 Too Many Requests')
+    expect(reasons((await a.round()).decisions)).toEqual(['fan-trade'])
+    expect(logs.some((l) => l.msg === CHAIN_CHECK_FAILED_MSG)).toBe(true)
+    expect(sender.specs).toHaveLength(0)
+  })
+
+  it('does not step aside for its own swaps on chain', async () => {
+    const { key } = await liveMarket(1)
+    // Pacing off, so a second swap is free at once; the price did not reach the model.
+    const a = agentWith({ params: { paceHead: 1, reverseHoldSecs: 0 } })
+    await a.round()
+    expect(sender.specs).toHaveLength(1)
+    // FakeSender names its first landed send `sig1`: that one is the agent's own.
+    chain.signatures.set(key.toBase58(), [{ signature: 'sig1', blockTime: clock - 2 }])
+    clock += 10
+    await setModel('nba-1', 0.7)
+    const second = await a.round()
+    expect(reasons(second.decisions)).not.toContain('fan-trade')
+    expect(chain.signatureReads).toBeGreaterThanOrEqual(1)
+  })
+
+  it('reads the chain only for a market it would buy on', async () => {
+    await liveMarket(1, { price: 0.5, model: 0.5 })
+    await agentWith().round()
+    expect(chain.signatureReads).toBe(0)
   })
 
   it('counts its own swaps before the indexer does, and trusts the larger count', async () => {

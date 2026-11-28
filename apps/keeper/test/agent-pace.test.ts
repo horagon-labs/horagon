@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { type AgentParams, CLOCK_BACK_SECS, defaultAgentParams } from '../src/agent/config'
 import {
   CLOCK_LEAD_SECS,
+  clockAt,
   gameElapsed,
   MarketMemory,
   nextEma,
   paceAllowance,
   paceCaps,
+  pacedClock,
   paceLeft,
 } from '../src/agent/pace'
 
@@ -247,6 +249,20 @@ describe('MarketMemory', () => {
     expect(m.observe('M1', q3(lead + 40 + CLOCK_LEAD_SECS), 8, NOW + 80).maxElapsed).toBe(lead + 20)
   })
 
+  it('scales the wall by the replay speed, so a 6x Practice clock is taken as read', () => {
+    // Reads 20 wall seconds apart on a replay at 6x: the clock runs 120 game seconds each time.
+    const m = new MarketMemory()
+    expect(m.observe('M1', q3(1_500), 8, NOW, 6).maxElapsed).toBe(1_500)
+    expect(m.observe('M1', q3(1_620), 8, NOW + 20, 6).maxElapsed).toBe(1_620)
+    expect(m.observe('M1', q3(1_740), 8, NOW + 40, 6).maxElapsed).toBe(1_740)
+    // At 1x the same reads would leave the furthest clock behind the replay's.
+    const live = new MarketMemory()
+    live.observe('M1', q3(1_500), 8, NOW)
+    expect(live.observe('M1', q3(1_620), 8, NOW + 20).maxElapsed).toBe(1_520)
+    // Still wall-bounded at 6x: a frame far ahead moves it on by 6 x the wall seconds only.
+    expect(m.observe('M1', read(0.9, NOW + 60, 4, 30), 8, NOW + 60, 6).maxElapsed).toBe(1_860)
+  })
+
   it('forgets the markets no longer read', () => {
     const m = new MarketMemory()
     m.observe('M1', read(0.5, NOW), 8, NOW)
@@ -254,5 +270,35 @@ describe('MarketMemory', () => {
     m.forgetExcept(new Set(['M2']))
     expect(m.observe('M1', read(0.9, NOW + 15), 8, NOW + 20).modelEma).toBe(0.9)
     expect(m.observe('M2', read(0.2, NOW), 8, NOW + 20).modelEma).toBe(0.2)
+  })
+})
+
+describe('clockAt', () => {
+  it('is the inverse of gameElapsed, with the end of regulation at Q4 0.0', () => {
+    expect(clockAt(0)).toEqual({ period: 1, clockSecs: 720 })
+    expect(clockAt(2_175)).toEqual({ period: 4, clockSecs: 705 })
+    expect(clockAt(2_880)).toEqual({ period: 4, clockSecs: 0 })
+    expect(clockAt(2_881)).toEqual({ period: 5, clockSecs: 299 })
+    expect(clockAt(3_180)).toEqual({ period: 5, clockSecs: 0 })
+    expect(clockAt(3_181)).toEqual({ period: 6, clockSecs: 299 })
+    expect(clockAt(-5)).toEqual({ period: 1, clockSecs: 720 })
+    for (const e of [0, 1, 719, 720, 1_441, 2_879, 2_880, 2_990, 3_300, 3_480]) {
+      const c = clockAt(e)
+      expect(gameElapsed(c.period, c.clockSecs)).toBe(e)
+    }
+  })
+})
+
+describe('pacedClock', () => {
+  it('runs on the furthest clock read when the read is ahead of it, else on the read', () => {
+    const g = game(4, 1)
+    expect(pacedClock(g, 2_175)).toEqual({ ...g, period: 4, clockSecs: 705 })
+    expect(pacedClock(g, 2_879)).toBe(g)
+    expect(pacedClock(g, 2_900)).toBe(g)
+    expect(pacedClock(g, null)).toBe(g)
+    expect(pacedClock(game(0, null), 100)).toEqual(game(0, null))
+    // Same caps as the read on a clean game; the ahead frame frees no more than Q4 11:45 does.
+    expect(paceCaps(pacedClock(g, 2_879), NOW, P)).toEqual(paceCaps(g, NOW, P))
+    expect(paceCaps(pacedClock(g, 2_175), NOW, P)).toEqual(paceCaps(game(4, 705), NOW, P))
   })
 })

@@ -15,7 +15,7 @@
 import { type PoolState, quoteSwap } from '@horagon/sdk'
 import { PRACTICE_SPEED } from '../practice/runs'
 import type { AgentParams } from './config'
-import { gameElapsed, paceCaps } from './pace'
+import { gameElapsed, paceCaps, pacedClock } from './pace'
 
 /** Everything the agent knows about one market this round. */
 export interface MarketView {
@@ -103,6 +103,12 @@ export type SkipReason =
   /** Within the configured caps, but the pace has not freed more of them yet (pace.ts). */
   | 'pace'
   | 'balance'
+  /**
+   * Q4 or overtime, and the keeper's model within SETTLED_MODEL of 0 or 1: the game is as good as
+   * decided (or a feed frame reads the clock at its end), and a buy would only push the price to
+   * the edge of the pool.
+   */
+  | 'settled-model'
   /** A buy on the side opposite the last one, within AGENT_REVERSE_HOLD_SECS of it. */
   | 'reverse-hold'
   | 'unreachable'
@@ -153,6 +159,9 @@ export interface DecideContext {
   balance: bigint
   params: AgentParams
 }
+
+/** How near 0 or 1 the model as read is, from Q4 on, for the agent not to buy (settled-model). */
+export const SETTLED_MODEL = 0.001
 
 /** NBA always; PRACTICE only when AGENT_PRACTICE=1. */
 export function leagueAllowed(league: string, practice: boolean): boolean {
@@ -212,6 +221,9 @@ export function decide(v: MarketView, ctx: DecideContext): Decision {
     return skip('no-model')
   }
   if (v.modelAt === null || now - v.modelAt > p.modelMaxAgeSecs) return skip('stale-model')
+  if (v.period >= 4 && (rawModel <= SETTLED_MODEL || rawModel >= 1 - SETTLED_MODEL)) {
+    return skip('settled-model')
+  }
   // 2. Any other wallet traded recently (a fan, or a team or bot wallet: the fan-lag check counts
   // every wallet but the agent's): let that trade set the price.
   if (v.lastFanTradeAt !== null && now - v.lastFanTradeAt <= p.fanLagSecs) {
@@ -235,8 +247,9 @@ export function decide(v: MarketView, ctx: DecideContext): Decision {
   // price away from the keeper's model.
   if ((rawModel - price) * gap <= 0) return skip('against-model')
   // 5. Caps: the configured ones (grown for each overtime), then the pace, which frees them with
-  // the game clock, the swap count and the budget together.
-  const caps = paceCaps(v, now, p)
+  // the game clock, the swap count and the budget together. The pace runs on the read's clock
+  // or the furthest one read, whichever is behind (pace.ts pacedClock).
+  const caps = paceCaps(pacedClock(v, v.maxElapsed), now, p)
   if (v.swaps >= caps.capSwaps) return skip('swap-count')
   if (caps.capUsdc - v.spent < p.minSwap) return skip('game-budget')
   const budgetLeft = caps.paceUsdc - v.spent

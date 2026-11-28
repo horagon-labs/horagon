@@ -254,6 +254,38 @@ describe('decide: the pace', () => {
     // The same clock early in the market's span: the game clock rules, 17 swaps.
     expect(reason(run(far({ period: 2, clockSecs: 360, tipoff: NOW, swaps: 17 })))).toBe('pace')
   })
+
+  it('paces on the furthest clock read when one frame runs ahead of it', () => {
+    // The start of Q4 with the clock carried over as "0.0" (read as 1 s): the frame says 98.3%
+    // of the caps, but the furthest clock read (Q4 11:45, wall-bounded) frees only about 55%.
+    const ahead = { period: 4, clockSecs: 1, maxElapsed: gameElapsed(4, 705) }
+    expect(reason(run(far({ ...ahead, swaps: 33 })))).toBe('pace')
+    expect(reason(run(far({ ...ahead, spent: 1_110n * M })))).toBe('pace')
+    expect(reason(run(far({ ...ahead, swaps: 32 })))).toBe('swap')
+    // A frame claiming overtime at Q4 11:45 does not grow the caps or free them all.
+    const ot = { period: 5, clockSecs: 200, maxElapsed: gameElapsed(4, 705) }
+    expect(reason(run(far({ ...ot, swaps: 40 })))).toBe('pace')
+    // A clean read (the furthest clock is its own): the pace is the read's.
+    const clean = { period: 4, clockSecs: 1, maxElapsed: gameElapsed(4, 1) }
+    expect(reason(run(far({ ...clean, swaps: 57 })))).toBe('swap')
+    // A read behind the furthest (within the clock-back slack) paces on its own clock.
+    const behind = { period: 4, clockSecs: 720, maxElapsed: gameElapsed(4, 700) }
+    expect(reason(run(far({ ...behind, swaps: 33 })))).toBe('pace')
+  })
+
+  it('does not buy from Q4 on when the model as read is within 0.001 of 0 or 1', () => {
+    for (const modelProb of [0, 0.0005, 0.001, 0.999, 1]) {
+      expect(reason(run(far({ period: 4, clockSecs: 1, modelProb, price: 0.5 })))).toBe(
+        'settled-model',
+      )
+      expect(reason(run(far({ period: 5, clockSecs: 100, modelProb, price: 0.5 })))).toBe(
+        'settled-model',
+      )
+    }
+    expect(reason(run(far({ period: 4, clockSecs: 60, modelProb: 0.998 })))).toBe('swap')
+    // Before Q4 the rule does not apply.
+    expect(reason(run(far({ period: 3, clockSecs: 60, modelProb: 0.9995 })))).toBe('swap')
+  })
 })
 
 describe('decide: the reversal hold', () => {

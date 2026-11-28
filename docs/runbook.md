@@ -459,10 +459,15 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
   the `agent` row) and the markets left wait for the next round's read. Each round starts at the
   market after the last one decided, wrapping around, so the markets late in the list (by
   `end_ts`, then address) get their turn on a busy night.
-- **The pace** (README, "How the agent paces itself"; `apps/keeper/src/agent/pace.ts`). Four
+- **The pace** (README, "How the agent paces itself"; `apps/keeper/src/agent/pace.ts`). Five
   skip reasons are its own, each on an `agent skip` line (info in a dry run, debug live):
   - `pace`: the market is within its caps, but the game clock has not freed more of them yet
-    (10% at tip-off, 55% at the start of Q4, all at the horn by default).
+    (10% at tip-off, 55% at the start of Q4, all at the horn by default). The pace runs on the
+    read's clock or the furthest clock read, whichever is behind, so one frame with the clock
+    ahead (a Q4 "0.0" carried over at the start of the period, read as 1 s) frees nothing early.
+  - `settled-model`: Q4 or overtime, and the keeper's model as read is within 0.001 of 0 or 1.
+    The game is as good as decided, or a frame reads the clock at its end; a buy would only push
+    the price to the edge of the pool.
   - `against-model`: before Q4, the EMA calls for a buy that would move the price away from the
     keeper's model as read (that model is at the price, or on the other side of it). The EMA
     lags most after a gap in the reads: a failure pause, failed reads, or a feed silence through
@@ -476,13 +481,23 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
     moves on no faster than the wall since the market's last read, plus 30 s, so one frame with
     the clock ahead (Q4 time during Q3) does not hold the market off while the game catches up.
     The first `clock-back` on a market is also a warn line, with the read's `elapsed` and the
-    furthest clock `maxElapsed` (game seconds): look for it when a market stops trading.
+    furthest clock `maxElapsed` (game seconds): look for it when a market stops trading. On a
+    Practice replay the wall seconds count 6 times, the replay's speed.
   - Before Q4 it aims at an EMA of the model's reads; a line whose target is that EMA carries the
     keeper's model as `rawModel` beside `model`. The EMA and the furthest clock live in the
     process: a restart starts both again from the next read.
   - Spend now gathers in Q4 (about half of each market's 2,000 mUSDC is still unspent when Q4
     starts). Before a night, check that the wallet holds at least the night's games times
     `AGENT_MAX_PER_GAME`; a shortfall cuts exactly the last minutes.
+- **Fan trades on chain.** Before each buy the agent reads the market's 20 newest signatures on
+  chain (confirmed). One within the fan-lag window (`AGENT_FAN_LAG_SECS`, 90 s) that is not one
+  of its own swaps, or with no block time yet, is another wallet's trade the indexer has not
+  stored: the market is skipped as `fan-trade` (info line
+  `agent: another transaction on this market within the fan-lag window, not indexed yet; not traded`).
+  A failed read skips the market for that round too (warn line
+  `agent: the chain check of recent trades on this market failed; not traded this round`); a
+  run of them means the RPC refuses getSignaturesForAddress. Its own swaps from before a restart
+  are not known, so for 90 s after a restart they hold it off as well.
 - **The horn.** At the end of Q4 or an overtime, ESPN can show the game still live for up to about
   two minutes before Final, and the model already reads 0 or 1. In Q4 or an overtime the keeper
   reads 0 s only from ESPN's end of a period (`STATUS_END_PERIOD`). A game still in progress there

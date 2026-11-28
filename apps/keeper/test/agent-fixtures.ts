@@ -159,7 +159,10 @@ export class FakeChain {
   lamports = 1_000_000_000
   /** Raw mUSDC of the agent's ATA; null: the account does not exist. */
   musdc: bigint | null = 5_000_000_000n
-  fail: { balance?: Error; accounts?: Error } = {}
+  fail: { balance?: Error; accounts?: Error; signatures?: Error } = {}
+  /** Newest first, per market (base58): what getSignaturesForAddress returns. */
+  signatures = new Map<string, Array<{ signature: string; blockTime: number | null }>>()
+  signatureReads = 0
   reads = 0
   /** Runs on every account read (a slow RPC moves a fake clock here). */
   onRead: (() => void) | null = null
@@ -184,6 +187,14 @@ export class FakeChain {
         self.onRead?.()
         if (self.fail.accounts) throw self.fail.accounts
         return keys.map((k) => self.accounts.get(k.toBase58()) ?? null)
+      },
+      async getSignaturesForAddress(key: PublicKey, opts?: { limit?: number }) {
+        self.signatureReads++
+        if (self.fail.signatures) throw self.fail.signatures
+        const list = self.signatures.get(key.toBase58()) ?? []
+        return list
+          .slice(0, opts?.limit ?? 1000)
+          .map((x) => ({ ...x, slot: 1, err: null, memo: null, confirmationStatus: 'confirmed' }))
       },
       async getBalance() {
         if (self.fail.balance) throw self.fail.balance

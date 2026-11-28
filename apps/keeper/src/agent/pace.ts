@@ -69,6 +69,33 @@ export function paceAllowance(left: number, period: number, head: number, gamma:
   return 1 - (1 - head) * left ** gamma
 }
 
+/**
+ * The (period, clock) at `elapsed` game seconds, the inverse of gameElapsed. The end of regulation
+ * (2,880) reads as Q4 0.0, not the start of overtime.
+ */
+export function clockAt(elapsed: number): { period: number; clockSecs: number } {
+  const x = Math.max(0, elapsed)
+  if (x <= REGULATION_SECS) {
+    const period = Math.min(4, Math.floor(x / QUARTER_SECS) + 1)
+    return { period, clockSecs: period * QUARTER_SECS - x }
+  }
+  const ot = Math.ceil((x - REGULATION_SECS) / OT_SECS) - 1
+  return { period: 5 + ot, clockSecs: REGULATION_SECS + (ot + 1) * OT_SECS - x }
+}
+
+/**
+ * The clock the pace runs on: the read's, or the furthest clock read on the market when that is
+ * behind it (MarketMemory, which moves on no faster than the wall). One feed frame with the clock
+ * ahead (a Q4 or overtime "0.0" carried over at the start of the period, read as 1 s) then cannot
+ * free the reserve the pace holds for the clutch. On a clean game the furthest clock is the
+ * read's own, so the pace is the same.
+ */
+export function pacedClock(g: PaceClock, maxElapsed: number | null): PaceClock {
+  const e = gameElapsed(g.period, g.clockSecs)
+  if (e === null || maxElapsed === null || maxElapsed >= e) return g
+  return { ...g, ...clockAt(maxElapsed) }
+}
+
 /** The parameters the pace reads (config.ts AgentParams). */
 export interface PaceParams {
   maxPerGame: bigint
@@ -190,8 +217,18 @@ export class MarketMemory {
     }
   >()
 
-  /** One round's read of `market`, read at `now` (the round's time, Unix seconds). */
-  observe(market: string, read: MarketRead, smoothReads: number, now: number): MemoryView {
+  /**
+   * One round's read of `market`, read at `now` (the round's time, Unix seconds). `speed`: game
+   * seconds per wall second at most, 1 for a live game and the replay speed for a Practice
+   * replay, whose clock runs that much faster than the wall.
+   */
+  observe(
+    market: string,
+    read: MarketRead,
+    smoothReads: number,
+    now: number,
+    speed = 1,
+  ): MemoryView {
     const m = this.byMarket.get(market) ?? {
       ema: null,
       emaAt: null,
@@ -204,7 +241,7 @@ export class MarketMemory {
     }
     const e = read.clockSecs === null ? null : gameElapsed(read.period, read.clockSecs)
     if (e !== null) {
-      m.maxElapsed = furthestClock(m.maxElapsed, e, now - (m.clockReadAt ?? now))
+      m.maxElapsed = furthestClock(m.maxElapsed, e, (now - (m.clockReadAt ?? now)) * speed)
       m.clockReadAt = now
     }
     this.byMarket.set(market, m)
