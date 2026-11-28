@@ -313,6 +313,21 @@ describe('simulateGame: the paced agent (decide() at the defaults)', () => {
     expect(late(paced)).toEqual([])
     expect(paced.skips['clock-back']).toBeGreaterThan(0)
   })
+
+  it('is not held off a market by one frame whose clock runs ahead', () => {
+    // Q3 from 5:00 at a model of 0.5; 60 s in, one frame shows Q4 0:30 (935 game seconds ahead of
+    // the game), then the feed goes on in Q3, the model at 0.7.
+    const f = fixture({
+      snapshots: [
+        ...steady(T0 + 5, T0 + 60, 0.5, { period: 3, clock: 300 }),
+        [T0 + 60, 4, 30, 0.5],
+        ...steady(T0 + 75, T0 + 600, 0.7, { period: 3, clock: 230 }),
+      ],
+    })
+    const paced = simulateGame(f)
+    expect(paced.skips['clock-back']).toBeUndefined()
+    expect(agentTrades(paced).filter((t) => t.ts > T0 + 75).length).toBeGreaterThan(0)
+  })
 })
 
 describe('realRun', () => {

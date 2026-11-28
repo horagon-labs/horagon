@@ -278,7 +278,7 @@ export function simulateGame(f: SimFixture, o: SimOptions = {}): SimRun {
       pool: now < f.market.endTs ? pool : null,
       disabled: false,
       held: false,
-      ...memory.observe(f.market.pubkey, read, params.smoothReads),
+      ...memory.observe(f.market.pubkey, read, params.smoothReads, now),
       lastSwap: last ? { side: last.side, at: last.ts } : null,
     }
     const ctx: DecideContext = { now, balance: balance - spent, params }

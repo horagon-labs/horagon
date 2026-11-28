@@ -357,12 +357,12 @@ describe('decide: the smoothed target', () => {
     const memory = new MarketMemory()
     for (let i = 0; i < 20; i++) {
       const read = { modelProb: 0.5, modelAt: NOW - 900 + 15 * i, period: 2, clockSecs: 400 }
-      memory.observe('M1', read, P.smoothReads)
+      memory.observe('M1', read, P.smoothReads, read.modelAt + 5)
     }
     const reasons: string[] = []
     for (let t = 0; t <= 160; t += 20) {
       const read = { modelProb: 0.85, modelAt: NOW + t - 5, period: 2, clockSecs: 300 - t }
-      const memo = memory.observe('M1', read, P.smoothReads)
+      const memo = memory.observe('M1', read, P.smoothReads, NOW + t)
       const v = view({ ...read, ...memo, price: 0.85, lastFanTradeAt: NOW - 95 })
       reasons.push(reason(decide(v, { now: NOW + t, balance: 5_000n * M, params: P })))
     }

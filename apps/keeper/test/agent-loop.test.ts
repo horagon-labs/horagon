@@ -20,6 +20,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   type AgentDeps,
   ANOMALY_HELD_MSG,
+  CLOCK_BACK_MSG,
   DRY_LOW_MUSDC_MSG,
   ReferenceAgent,
   SLOW_READS_MSG,
@@ -609,6 +610,46 @@ describe('the pace', () => {
     expect(lastSkip()).toMatchObject({ gameId, reason: 'clock-back' })
     // A restart forgets the furthest clock: the guard starts again from the next read.
     expect(reasons((await agentWith({ dryRun: true }).round()).decisions)).toEqual(['swap'])
+  })
+
+  it('warns on the first clock-back of a market, with the furthest clock read', async () => {
+    const { fields, gameId, key } = await liveMarket(1)
+    sender.onSend = () => movePrice(fields, 0.68)
+    const a = agentWith()
+    expect((await a.round()).sent).toBe(1)
+    // Two reads at Q3 6:40 (1,760 game seconds), 100 s behind the Q3 5:00 read (1,860).
+    for (let i = 0; i < 2; i++) {
+      clock += 20
+      await writeModel(h.db, gameId, 0.8, clock - 5, 'live', { period: 3, clockSecs: 400 })
+      expect(reasons((await a.round()).decisions)).toEqual(['clock-back'])
+    }
+    // Live, the skip lines are at debug: the first clock-back on the market is also a warning.
+    const warns = logs.filter((l) => l.msg === CLOCK_BACK_MSG)
+    expect(warns).toHaveLength(1)
+    expect(warns[0]).toMatchObject({
+      level: 40,
+      market: key.toBase58(),
+      gameId,
+      period: 3,
+      clockSecs: 400,
+      elapsed: 1_760,
+      maxElapsed: 1_860,
+    })
+  })
+
+  it('is not held off a market by one frame whose clock runs ahead', async () => {
+    const { gameId } = await liveMarket(1)
+    const a = agentWith({ dryRun: true })
+    expect(reasons((await a.round()).decisions)).toEqual(['swap'])
+    // 20 s after the Q3 5:00 read (1,860 game seconds), a frame shows Q4 0:30 (2,850).
+    clock += 20
+    await writeModel(h.db, gameId, 0.7, clock - 5, 'live', { period: 4, clockSecs: 30 })
+    await a.round()
+    // Then the feed is back at Q3 4:40, as the game ran: it trades.
+    clock += 20
+    await writeModel(h.db, gameId, 0.7, clock - 5, 'live', { period: 3, clockSecs: 260 })
+    expect(reasons((await a.round()).decisions)).toEqual(['swap'])
+    expect(logs.filter((l) => l.msg === CLOCK_BACK_MSG)).toEqual([])
   })
 
   it('names the pace when the game clock has not freed its caps yet', async () => {

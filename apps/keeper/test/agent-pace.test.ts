@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { type AgentParams, defaultAgentParams } from '../src/agent/config'
+import { type AgentParams, CLOCK_BACK_SECS, defaultAgentParams } from '../src/agent/config'
 import {
+  CLOCK_LEAD_SECS,
   gameElapsed,
   MarketMemory,
   nextEma,
@@ -170,39 +171,88 @@ describe('MarketMemory', () => {
     period,
     clockSecs,
   })
+  /** A Q3 read at `e` game seconds (Q3 runs from 1,440 to 2,160). */
+  const q3 = (e: number) => read(0.5, NOW, 3, 2_160 - e)
 
   it('moves the EMA once per distinct model read', () => {
     const m = new MarketMemory()
-    expect(m.observe('M1', read(0.5, NOW), 8).modelEma).toBe(0.5)
+    expect(m.observe('M1', read(0.5, NOW), 8, NOW).modelEma).toBe(0.5)
     // The same read again, a round later: no move.
-    expect(m.observe('M1', read(0.5, NOW), 8).modelEma).toBe(0.5)
-    expect(m.observe('M1', read(0.95, NOW + 15), 8).modelEma).toBeCloseTo(0.6, 12)
-    expect(m.observe('M1', read(0.95, NOW + 15), 8).modelEma).toBeCloseTo(0.6, 12)
+    expect(m.observe('M1', read(0.5, NOW), 8, NOW + 20).modelEma).toBe(0.5)
+    expect(m.observe('M1', read(0.95, NOW + 15), 8, NOW + 40).modelEma).toBeCloseTo(0.6, 12)
+    expect(m.observe('M1', read(0.95, NOW + 15), 8, NOW + 60).modelEma).toBeCloseTo(0.6, 12)
     // No model, or an undated or invalid one: the EMA stays.
-    expect(m.observe('M1', read(null, NOW + 30), 8).modelEma).toBeCloseTo(0.6, 12)
-    expect(m.observe('M1', read(0.1, null), 8).modelEma).toBeCloseTo(0.6, 12)
-    expect(m.observe('M1', read(1.5, NOW + 45), 8).modelEma).toBeCloseTo(0.6, 12)
+    expect(m.observe('M1', read(null, NOW + 30), 8, NOW + 80).modelEma).toBeCloseTo(0.6, 12)
+    expect(m.observe('M1', read(0.1, null), 8, NOW + 100).modelEma).toBeCloseTo(0.6, 12)
+    expect(m.observe('M1', read(1.5, NOW + 45), 8, NOW + 120).modelEma).toBeCloseTo(0.6, 12)
     // Each market keeps its own.
-    expect(m.observe('M2', read(0.2, NOW), 8).modelEma).toBe(0.2)
-    expect(new MarketMemory().observe('M1', read(null, null), 8).modelEma).toBeNull()
+    expect(m.observe('M2', read(0.2, NOW), 8, NOW).modelEma).toBe(0.2)
+    expect(new MarketMemory().observe('M1', read(null, null), 8, NOW).modelEma).toBeNull()
   })
 
   it('keeps the furthest game clock read with a clock', () => {
     const m = new MarketMemory()
-    expect(m.observe('M1', read(0.5, NOW, 0, null), 8).maxElapsed).toBeNull()
-    expect(m.observe('M1', read(0.5, NOW, 4, 0), 8).maxElapsed).toBe(2_880)
+    expect(m.observe('M1', read(0.5, NOW, 0, null), 8, NOW).maxElapsed).toBeNull()
+    expect(m.observe('M1', read(0.5, NOW, 4, 0), 8, NOW).maxElapsed).toBe(2_880)
     // The frame that shows Q4 12:00 again after the horn does not lower it.
-    expect(m.observe('M1', read(0.5, NOW, 4, 720), 8).maxElapsed).toBe(2_880)
+    expect(m.observe('M1', read(0.5, NOW, 4, 720), 8, NOW + 18).maxElapsed).toBe(2_880)
     // A read with no clock does not count.
-    expect(m.observe('M2', read(0.5, NOW, 3, null), 8).maxElapsed).toBeNull()
+    expect(m.observe('M2', read(0.5, NOW, 3, null), 8, NOW).maxElapsed).toBeNull()
+  })
+
+  it('lets the furthest clock run ahead of the wall by CLOCK_LEAD_SECS at most', () => {
+    // Reads 20 wall seconds apart.
+    const m = new MarketMemory()
+    expect(m.observe('M1', q3(1_860), 8, NOW).maxElapsed).toBe(1_860)
+    // The clock ran with the wall, then 20 s plus the lead ahead of the last read: both believed.
+    expect(m.observe('M1', q3(1_880), 8, NOW + 20).maxElapsed).toBe(1_880)
+    const lead = 1_880 + 20 + CLOCK_LEAD_SECS
+    expect(m.observe('M1', q3(lead), 8, NOW + 40).maxElapsed).toBe(lead)
+    // One second further is not: the game cannot run faster than the wall, so the furthest clock
+    // moves on by the 20 wall seconds since the last read, and no more.
+    const far = lead + 20 + CLOCK_LEAD_SECS + 1
+    expect(m.observe('M1', q3(far), 8, NOW + 60).maxElapsed).toBe(lead + 20)
+  })
+
+  it('moves the furthest clock with the wall on a frame far ahead, however long it shows', () => {
+    // Q3 5:00, then a frame with Q4 0:30 (2,850 game seconds) for three reads 20 s apart.
+    const m = new MarketMemory()
+    expect(m.observe('M1', read(0.5, NOW, 3, 300), 8, NOW).maxElapsed).toBe(1_860)
+    for (const [i, at] of [NOW + 20, NOW + 40, NOW + 60].entries()) {
+      expect(m.observe('M1', read(0.9, NOW + 20, 4, 30), 8, at).maxElapsed).toBe(
+        1_860 + 20 * (i + 1),
+      )
+    }
+    // The real clock again, Q3 4:00 at 60 s: the clock-back guard sees nothing behind it.
+    expect(m.observe('M1', read(0.5, NOW + 80, 3, 240), 8, NOW + 80).maxElapsed).toBe(1_920)
+  })
+
+  it('never lets one frame ahead make the guard skip a clock that ran with the wall', () => {
+    // The furthest clock is then at most the wall plus the lead past the last read, and a later
+    // read whose clock ran with the wall is at most the lead behind it.
+    expect(CLOCK_LEAD_SECS).toBeLessThanOrEqual(CLOCK_BACK_SECS)
+  })
+
+  it('counts the wall seconds from the last read with a clock', () => {
+    const m = new MarketMemory()
+    m.observe('M1', q3(1_860), 8, NOW)
+    // A read with no clock 20 s later, then one 40 s after the clocked read and 40 s plus the
+    // lead ahead of it: believed.
+    m.observe('M1', read(0.5, NOW, 3, null), 8, NOW + 20)
+    const lead = 1_860 + 40 + CLOCK_LEAD_SECS
+    expect(m.observe('M1', q3(lead), 8, NOW + 40).maxElapsed).toBe(lead)
+    // A clock read that does not raise the furthest one still counts as the last read: the clock
+    // stood still for those 20 s (a stoppage), so 40 s plus the lead in the next 20 is too far.
+    m.observe('M1', q3(lead), 8, NOW + 60)
+    expect(m.observe('M1', q3(lead + 40 + CLOCK_LEAD_SECS), 8, NOW + 80).maxElapsed).toBe(lead + 20)
   })
 
   it('forgets the markets no longer read', () => {
     const m = new MarketMemory()
-    m.observe('M1', read(0.5, NOW), 8)
-    m.observe('M2', read(0.2, NOW), 8)
+    m.observe('M1', read(0.5, NOW), 8, NOW)
+    m.observe('M2', read(0.2, NOW), 8, NOW)
     m.forgetExcept(new Set(['M2']))
-    expect(m.observe('M1', read(0.9, NOW + 15), 8).modelEma).toBe(0.9)
-    expect(m.observe('M2', read(0.2, NOW), 8).modelEma).toBe(0.2)
+    expect(m.observe('M1', read(0.9, NOW + 15), 8, NOW + 20).modelEma).toBe(0.9)
+    expect(m.observe('M2', read(0.2, NOW), 8, NOW + 20).modelEma).toBe(0.2)
   })
 })

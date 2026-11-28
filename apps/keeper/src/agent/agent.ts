@@ -13,8 +13,9 @@
 // It paces itself over each game (pace.ts): its caps free with the game clock, it aims at an EMA
 // of the model before Q4 (never buying against the model as read), it does not reverse its last
 // buy on a market within AGENT_REVERSE_HOLD_SECS (its last buy read from the trades table, so a
-// restart keeps the hold), and it does not trade a read whose clock ran backwards. The EMA and the furthest clock read
-// live in this process (MarketMemory) and start again from the next read after a restart.
+// restart keeps the hold), and it does not trade a read whose clock ran backwards (the first such
+// read on a market is a warning, CLOCK_BACK_MSG). The EMA and the furthest clock read live in
+// this process (MarketMemory) and start again from the next read after a restart.
 import {
   type Db,
   getHeartbeat,
@@ -45,7 +46,7 @@ import { isMissingAccount } from '../treasury'
 import type { AgentParams } from './config'
 import { type Decision, decide, leagueAllowed, type MarketView } from './decide'
 import { ANOMALY_HOLD_SECS, AnomalyWatch, FailureGuard, Rotation, SpendBook } from './guards'
-import { MarketMemory } from './pace'
+import { gameElapsed, MarketMemory } from './pace'
 import { agentClaimInstructions, agentSwapInstructions, CLAIM_COMPUTE_UNITS } from './tx'
 
 /** The faucet and the claims run at most this often. */
@@ -130,6 +131,14 @@ export const ANOMALY_HELD_MSG =
 export const DRY_LOW_MUSDC_MSG =
   'agent: dry run, the wallet holds under AGENT_MIN_MUSDC; no page in a dry run, which plans against its spend cap'
 
+/**
+ * The first `clock-back` skip on a market, at warn with the read's clock and the furthest one
+ * read: a live run logs its skips at debug, and a guard that keeps skipping a market would be
+ * silent otherwise. Later ones on that market log like any skip.
+ */
+export const CLOCK_BACK_MSG =
+  'agent: a read on this market shows its game clock behind the furthest one read; not traded'
+
 const toSecs = (d: Date | null) => (d ? Math.floor(d.getTime() / 1000) : null)
 const musdcText = (raw: bigint) => (Number(raw) / 1e6).toFixed(2)
 const chunks = <T>(xs: T[], n: number) =>
@@ -154,6 +163,8 @@ export class ReferenceAgent {
   private slowWarnedAt: number | null = null
   /** When a dry run last logged DRY_LOW_MUSDC_MSG (at most hourly). */
   private dryLowLoggedAt: number | null = null
+  /** Markets whose first clock-back skip was logged at warn (CLOCK_BACK_MSG). */
+  private readonly clockBackWarned = new Set<string>()
 
   constructor(private readonly d: AgentDeps) {
     this.failures = new FailureGuard(d.params.maxFailures, d.params.pauseSecs)
@@ -264,6 +275,7 @@ export class ReferenceAgent {
       report.decisions.push(decision)
       this.rotation.decided(view.market, order)
       this.logDecision(decision, notional)
+      if (decision.action === 'skip' && decision.reason === 'clock-back') this.warnClockBack(view)
       if (decision.action !== 'swap') continue
       balance -= decision.amountIn
       if (this.d.dryRun) continue
@@ -392,6 +404,7 @@ export class ReferenceAgent {
         row.pubkey,
         { modelProb: row.modelProb, modelAt, period: row.period, clockSecs: row.clockSecs },
         params.smoothReads,
+        now,
       )
       views.push({
         market: row.pubkey,
@@ -419,6 +432,9 @@ export class ReferenceAgent {
     const listed = new Set(keys)
     this.watch.forgetExcept(listed)
     this.memory.forgetExcept(listed)
+    for (const market of this.clockBackWarned) {
+      if (!listed.has(market)) this.clockBackWarned.delete(market)
+    }
     return { views, accounts, lamports: BigInt(lamports), musdc }
   }
 
@@ -484,6 +500,24 @@ export class ReferenceAgent {
     // A dry run logs every decision; a live run logs its swaps and keeps the skips at debug.
     if (this.d.dryRun || d.action === 'swap') this.d.log.info(fields, `agent ${d.action}`)
     else this.d.log.debug(fields, `agent ${d.action}`)
+  }
+
+  /** CLOCK_BACK_MSG, once per market while it is read. */
+  private warnClockBack(v: MarketView): void {
+    if (this.clockBackWarned.has(v.market)) return
+    this.clockBackWarned.add(v.market)
+    this.d.log.warn(
+      {
+        market: v.market,
+        gameId: v.gameId,
+        period: v.period,
+        clockSecs: v.clockSecs,
+        elapsed: gameElapsed(v.period, v.clockSecs),
+        maxElapsed: v.maxElapsed,
+        dryRun: this.d.dryRun,
+      },
+      CLOCK_BACK_MSG,
+    )
   }
 
   /**

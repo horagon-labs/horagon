@@ -64,7 +64,10 @@ export interface MarketView {
    * aims at before Q4; null before the first.
    */
   modelEma: number | null
-  /** The furthest game clock read on this market, in game seconds (pace.ts gameElapsed). */
+  /**
+   * The furthest game clock read on this market, in game seconds (pace.ts gameElapsed), moving on
+   * no faster than the wall plus CLOCK_LEAD_SECS (pace.ts furthestClock).
+   */
   maxElapsed: number | null
   /**
    * The agent's newest buy on this market, its side and when (Unix seconds): from the trades

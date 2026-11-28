@@ -11,7 +11,9 @@
 //   the model as read, since the EMA lags (most after a gap in the reads); from Q4 on, at the
 //   model itself;
 // - the clock-back guard: the furthest game clock read on a market (MarketMemory), so a frame
-//   that shows the clock run backwards is not traded on.
+//   that shows the clock run backwards is not traded on. The furthest clock moves on no faster
+//   than the wall since the market's last read, plus CLOCK_LEAD_SECS, so one frame with the clock
+//   ahead (Q4 time during Q3) cannot hold the market off until the game catches up.
 // decide.ts applies them; agent.ts and the simulation keep the memory.
 
 /** Seconds of a quarter, of an overtime, and of regulation. */
@@ -133,8 +135,37 @@ export interface MarketRead {
 export interface MemoryView {
   /** The EMA of the model's distinct reads so far; null before the first valid one. */
   modelEma: number | null
-  /** The furthest game clock read on the market (gameElapsed), from reads with a clock. */
+  /**
+   * The furthest game clock read on the market (gameElapsed), from reads with a clock, as far as
+   * the wall allows (furthestClock).
+   */
   maxElapsed: number | null
+}
+
+/**
+ * How many game seconds a read's clock may run ahead of the wall seconds since the market's last
+ * read with a clock, for the furthest clock to take it as read: a fixed rule. The keeper writes a
+ * frame on each feed read that changed (every 15 s) and the agent reads it up to an interval
+ * later, so two reads' clocks can be up to a feed period further apart than the reads are. At
+ * most config.ts CLOCK_BACK_SECS (30): then one frame ahead, however far, never makes the guard
+ * skip a later read whose clock ran on with the wall. A read capped here (a feed silence that
+ * ends with the clock far on) leaves the furthest clock behind the game's for a while, which
+ * only makes the guard laxer: on the recorded nights of ET 2026-11-27 and 2026-11-25 it skips
+ * the same reads as without the cap.
+ */
+export const CLOCK_LEAD_SECS = 30
+
+/**
+ * The furthest game clock after a read at `elapsed`, `wallSecs` after the market's last read with
+ * a clock, the furthest being `max` then. The game clock cannot run faster than the wall: a read
+ * within the wall seconds plus CLOCK_LEAD_SECS of `max` is taken as read, and one further ahead
+ * (a feed frame with Q4 time during Q3) moves it on by the wall seconds only, however long that
+ * frame shows. Null `max` (the first read with a clock): the read.
+ */
+export function furthestClock(max: number | null, elapsed: number, wallSecs: number): number {
+  if (max === null || elapsed <= max) return max ?? elapsed
+  const wall = Math.max(0, wallSecs)
+  return elapsed - max <= wall + CLOCK_LEAD_SECS ? elapsed : max + wall
 }
 
 const validModel = (m: number | null): m is number =>
@@ -143,23 +174,39 @@ const validModel = (m: number | null): m is number =>
 /**
  * Per market, in this process: the EMA of the model's distinct reads (a round whose model time is
  * new moves it once; the same read seen again a round later does not) and the furthest game
- * clock read. A restart starts both again from the next read: the EMA at the raw model, the clock
- * at the next read's, which is all the guard needs once the game runs on.
+ * clock read, as far as the wall allows (furthestClock). A restart starts both again from the
+ * next read: the EMA at the raw model, the clock at the next read's, which is all the guard needs
+ * once the game runs on.
  */
 export class MarketMemory {
   private readonly byMarket = new Map<
     string,
-    { ema: number | null; emaAt: number | null; maxElapsed: number | null }
+    {
+      ema: number | null
+      emaAt: number | null
+      maxElapsed: number | null
+      /** The round's time of the last read with a clock, Unix seconds. */
+      clockReadAt: number | null
+    }
   >()
 
-  observe(market: string, read: MarketRead, smoothReads: number): MemoryView {
-    const m = this.byMarket.get(market) ?? { ema: null, emaAt: null, maxElapsed: null }
+  /** One round's read of `market`, read at `now` (the round's time, Unix seconds). */
+  observe(market: string, read: MarketRead, smoothReads: number, now: number): MemoryView {
+    const m = this.byMarket.get(market) ?? {
+      ema: null,
+      emaAt: null,
+      maxElapsed: null,
+      clockReadAt: null,
+    }
     if (validModel(read.modelProb) && read.modelAt !== null && read.modelAt !== m.emaAt) {
       m.ema = nextEma(m.ema, read.modelProb, smoothReads)
       m.emaAt = read.modelAt
     }
     const e = read.clockSecs === null ? null : gameElapsed(read.period, read.clockSecs)
-    if (e !== null) m.maxElapsed = m.maxElapsed === null ? e : Math.max(m.maxElapsed, e)
+    if (e !== null) {
+      m.maxElapsed = furthestClock(m.maxElapsed, e, now - (m.clockReadAt ?? now))
+      m.clockReadAt = now
+    }
     this.byMarket.set(market, m)
     return { modelEma: m.ema, maxElapsed: m.maxElapsed }
   }
