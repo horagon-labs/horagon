@@ -1,7 +1,7 @@
 // Reads of the disclosed reference agent (apps/keeper/src/agent): the markets it may trade, the
 // fan trades that make it step aside, its own spend per market, and the settled markets where it
 // may hold winning shares. The keeper's tick writes the game rows; the indexer fills `trades`.
-import { and, asc, count, eq, gte, inArray, max, ne, notExists, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, inArray, max, ne, notExists, sql } from 'drizzle-orm'
 import type { Db } from './client'
 import { games, markets, redeemsClaims, trades } from './schema'
 
@@ -111,6 +111,39 @@ export async function walletMarketTotals(
     .where(and(eq(trades.wallet, wallet), inArray(trades.market, marketKeys)))
     .groupBy(trades.market)
   for (const r of rows) out.set(r.market, { spent: BigInt(r.spent), swaps: Number(r.swaps) })
+  return out
+}
+
+/**
+ * Per market, a wallet's newest buy: its side (YES for usdcToYes, NO for usdcToNo) and block
+ * time. The reference agent holds a reversal of side for a while after it (decide.ts), across a
+ * restart too. Markets without a buy by the wallet are absent.
+ */
+export async function walletLastBuys(
+  db: Db,
+  wallet: string,
+  marketKeys: string[],
+): Promise<Map<string, { side: 'yes' | 'no'; at: Date }>> {
+  const out = new Map<string, { side: 'yes' | 'no'; at: Date }>()
+  if (marketKeys.length === 0) return out
+  const rows = await db
+    .selectDistinctOn([trades.market], {
+      market: trades.market,
+      direction: trades.direction,
+      at: trades.blockTime,
+    })
+    .from(trades)
+    .where(
+      and(
+        eq(trades.wallet, wallet),
+        inArray(trades.market, marketKeys),
+        inArray(trades.direction, BUYS),
+      ),
+    )
+    .orderBy(trades.market, desc(trades.blockTime), desc(trades.slot))
+  for (const r of rows) {
+    out.set(r.market, { side: r.direction === 'usdcToYes' ? 'yes' : 'no', at: r.at })
+  }
   return out
 }
 

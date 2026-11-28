@@ -10,6 +10,7 @@ import {
   upsertMarket,
   upsertScheduledGames,
   walletClaimableMarkets,
+  walletLastBuys,
   walletMarketTotals,
 } from '../src'
 import { createTestDb } from '../src/testing'
@@ -152,6 +153,24 @@ describe('trade reads', () => {
     expect(totals.get('M2')).toEqual({ spent: 1_000_000n, swaps: 1 })
     expect(totals.has('M9')).toBe(false)
     expect((await walletMarketTotals(h.db, AGENT, [])).size).toBe(0)
+  })
+
+  it("finds a wallet's newest buy per market: its side and block time", async () => {
+    await insertTrades(h.db, [
+      trade('M1', AGENT, '2026-11-27T00:20:00Z', 'usdcToYes'),
+      trade('M1', AGENT, '2026-11-27T00:21:00Z', 'usdcToNo'),
+      // Not a buy, and another wallet's buy: neither counts.
+      trade('M1', AGENT, '2026-11-27T00:22:00Z', 'noToUsdc'),
+      trade('M1', 'FAN', '2026-11-27T00:23:00Z', 'usdcToYes'),
+      trade('M2', AGENT, '2026-11-27T00:22:00Z', 'usdcToYes'),
+      trade('M3', 'FAN', '2026-11-27T00:22:00Z', 'usdcToNo'),
+    ])
+    const last = await walletLastBuys(h.db, AGENT, ['M1', 'M2', 'M3', 'M9'])
+    expect(last.get('M1')).toEqual({ side: 'no', at: new Date('2026-11-27T00:21:00Z') })
+    expect(last.get('M2')).toEqual({ side: 'yes', at: new Date('2026-11-27T00:22:00Z') })
+    expect(last.has('M3')).toBe(false)
+    expect(last.has('M9')).toBe(false)
+    expect((await walletLastBuys(h.db, AGENT, [])).size).toBe(0)
   })
 
   it('lists settled markets the wallet traded and has not claimed', async () => {
