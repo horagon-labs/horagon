@@ -7,6 +7,8 @@ import { MECHANISM_LINE } from '../proof-rail'
 
 export const HERO_LINE =
   'Call the winner while the NBA game is on. Open until our first read of the final.'
+/** HERO_LINE's two sentences, each a line of its own from sm up. */
+export const HERO_SENTENCES = HERO_LINE.split(/(?<=\.) /)
 export const HERO_SUB = 'Play money on Solana devnet. Free, no sign-up.'
 export const HERO_STEPS = [
   'Pick a game.',
@@ -48,9 +50,15 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="mb-2 space-y-2" data-hero>
       <h1
         id="hero-title"
-        className="text-24 leading-[1.875rem] font-medium text-ivory-100 lg:text-[2rem] lg:leading-10"
+        className="text-24 leading-[1.875rem] font-medium text-balance text-ivory-100 lg:text-[2rem] lg:leading-10"
       >
-        {HERO_LINE}
+        {/* From sm up a sentence a line: one balanced block broke "game is / on." (S1 review). */}
+        {HERO_SENTENCES.map((s, i) => (
+          <span key={s} className="sm:block">
+            {i > 0 && ' '}
+            {s}
+          </span>
+        ))}
       </h1>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <p className="flex items-center gap-2 text-14 font-medium text-ivory-100">

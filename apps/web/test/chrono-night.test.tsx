@@ -90,7 +90,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
     expect(options(html).map((o) => o[1])).toEqual([false, false, true, false, false])
     expect(html).toMatch(/aria-activedescendant="[^"]*-2"/)
     expect(html).toContain('>NYK @ ATL<')
-    expect(html).toContain('Open until our first read of the final')
+    expect(html).toContain('Open until we read the final')
   })
 
   it('summarises the game that closes soonest when nothing is selected', () => {
@@ -200,7 +200,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
 
     it("ends the readout on the state line, the dial's last word", () => {
       expect(words).toMatch(
-        /<span class="hidden [^"]*font-mono[^"]*">Open until our first read of the final<\/span>$/,
+        /<span class="hidden [^"]*font-mono[^"]*">Open until we read the final<\/span>$/,
       )
     })
 
@@ -209,8 +209,12 @@ describe('NightDial (spec 3.2, 4.1)', () => {
       expect(html).toMatch(/role="listbox"[^>]*class="[^"]*@container/)
       // The two-line state line fits the 26rem (lg) hub only; the rows carry its words below it.
       expect(words).toMatch(
-        /<span class="hidden [^"]*@min-\[26rem\]:block[^"]*">Open until our first read of the final<\/span>/,
+        /<span class="hidden [^"]*@min-\[26rem\]:block[^"]*">Open until we read the final<\/span>/,
       )
+      // S1 review: the full "Open until our first read of the final" ran to three lines here, an
+      // orphan "final" over the ring; the short form wraps as two balanced lines.
+      expect(words).not.toContain('first read')
+      expect(words).toMatch(/<span class="hidden [^"]*text-balance[^"]*@min-\[26rem\]:block/)
       // The matchup from a 20rem dial (375: 343 px); under it the arc's label and the subject
       // name the team.
       expect(words).toMatch(/<span class="hidden [^"]*@min-\[20rem\]:block[^"]*">MEM @ CLE<\/span>/)

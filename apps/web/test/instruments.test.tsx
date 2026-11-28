@@ -171,7 +171,7 @@ describe('the state line sits under the face (review §4.2)', () => {
     )
     const face = html.slice(html.indexOf('role="img"'), html.indexOf('data-state-line'))
     expect(html).toContain(
-      '<p class="mt-2 text-center text-13 text-ash-400" data-state-line="true">Open until our first read of the final</p>',
+      '<p class="mt-2 text-center text-13 text-balance text-ash-400" data-state-line="true">Open until our first read of the final</p>',
     )
     expect(face).not.toContain('Open until our first read of the final</span>')
   })
@@ -188,7 +188,7 @@ describe('the state line sits under the face (review §4.2)', () => {
 
   it('does the same on the still face and in the gallery', () => {
     expect(renderToStaticMarkup(<NoGame />)).toContain(
-      '<p class="mt-2 text-center text-13 text-ash-400" data-state-line="true">No game here</p>',
+      '<p class="mt-2 text-center text-13 text-balance text-ash-400" data-state-line="true">No game here</p>',
     )
     const gallery = renderToStaticMarkup(<Gallery />)
     expect(gallery).toContain('data-state-line="true">closes in 4:12</p>')

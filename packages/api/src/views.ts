@@ -89,16 +89,16 @@ export function closeRule(
   market: RuleMarket | undefined,
 ): string {
   if (!market) {
-    return 'A market closes at the final buzzer (the keeper halts it on the first Final read), or at the latest at the end time the keeper sets when it creates the market.'
+    return 'A market closes at our first read of the final, a few seconds to minutes after the last play (the keeper halts it then), or at the latest at the end time the keeper sets when it creates the market.'
   }
   const after = spanWords(secs(market.endTs) - secs(g.scheduledTipoff))
   if (market.haltSig) {
     return `This market closed with a halt, before its latest close ${after} after the scheduled tip-off.`
   }
   if (market.status !== 'open' && market.status !== 'halted') {
-    return `This market closed at its end time, ${after} after the scheduled tip-off: it was never halted, so it did not close at the final buzzer.`
+    return `This market closed at its end time, ${after} after the scheduled tip-off: it was never halted, so it did not close at our first read of the final.`
   }
-  return `A market closes at the final buzzer (the keeper halts it on the first Final read), or ${after} after the scheduled tip-off at the latest.`
+  return `A market closes at our first read of the final, a few seconds to minutes after the last play (the keeper halts it then), or ${after} after the scheduled tip-off at the latest.`
 }
 
 /**

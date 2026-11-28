@@ -31,6 +31,13 @@ describe('the first frame of / (R5)', () => {
     ])
     const html = renderToStaticMarkup(<Hero />)
     expect(html).toContain('<h1 id="hero-title"')
+    // S1 review: balanced, so the 1280 heading never leaves "final." alone on its second line.
+    expect(html).toMatch(/<h1 id="hero-title" class="[^"]*text-balance/)
+    // From sm up a sentence a line, so the balanced heading never breaks "game is / on.".
+    expect(html).toContain(
+      '<span class="sm:block">Call the winner while the NBA game is on.</span>',
+    )
+    expect(html).toContain('<span class="sm:block"> Open until our first read of the final.</span>')
     expect(html.match(/<li /g)).toHaveLength(3)
   })
 

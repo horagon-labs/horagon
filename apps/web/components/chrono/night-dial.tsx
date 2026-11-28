@@ -19,7 +19,7 @@ import {
   segmentAngles,
   segments,
 } from '../../lib/chrono/tracks'
-import { STALE_ARC, STALE_CASE, stateLine } from './dial-look'
+import { hubLine, STALE_ARC, STALE_CASE } from './dial-look'
 
 const C = 100
 // The readout's hub, inside ring 7 (r = 37, whose lit stroke edge is 34.5).
@@ -307,7 +307,9 @@ export function NightDial(p: {
           the team. The 12 px lines keep a 14 px line and the number a 28 px one, so a three-line
           state line (overtime) fits the 26rem hub. There the column sits 4 px high (pb-2): its
           widest line is the state line at the bottom ("tip-off in 14:57", 115 px), which centred
-          came to 0.5 px of the ring.
+          came to 0.5 px of the ring. The state line is hubLine's short form, balanced: the full
+          "Open until our first read of the final" ran to three lines here, an orphan "final" and
+          a 122 px middle line over the ring (S1 review).
           The games past the 8th ring are in the rows only, with no count here: "+3" under "NYK to
           win" read as a move since open (C20's "+2 since open"), and a signed number on / means
           that and nothing else.
@@ -332,8 +334,8 @@ export function NightDial(p: {
               {focusWords.subject && (
                 <span className="text-12 leading-3.5 text-brass-400">{focusWords.subject}</span>
               )}
-              <span className="hidden font-mono text-12 leading-3.5 text-ash-400 @min-[26rem]:block">
-                {stateLine(focus.state, focus.game, focus.secsLeft, p.now)}
+              <span className="hidden font-mono text-12 leading-3.5 text-balance text-ash-400 @min-[26rem]:block">
+                {hubLine(focus.state, focus.game, focus.secsLeft, p.now)}
               </span>
             </>
           ) : (

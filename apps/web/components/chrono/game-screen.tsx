@@ -70,7 +70,7 @@ export function Reconnecting({ stale }: { stale: boolean }) {
  */
 export function StateLine({ children }: { children: string }) {
   return (
-    <p className="mt-2 text-center text-13 text-ash-400" data-state-line>
+    <p className="mt-2 text-center text-13 text-balance text-ash-400" data-state-line>
       {children}
     </p>
   )

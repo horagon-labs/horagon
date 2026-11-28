@@ -50,10 +50,10 @@ describe('market rules (M6): the close read from each market', () => {
   const rules = (m: RuleMarket[], windowSecs: number | null = 900) =>
     marketRules(game, m, windowSecs).join(' ')
 
-  it('say when an open market closes: the buzzer, the first Final read, its own end_ts', () => {
+  it('say when an open market closes: our first read of the final, or its own end_ts', () => {
     const text = rules([market()])
     expect(text).toContain(
-      'A market closes at the final buzzer (the keeper halts it on the first Final read), or 3 hours after the scheduled tip-off at the latest.',
+      'A market closes at our first read of the final, a few seconds to minutes after the last play (the keeper halts it then), or 3 hours after the scheduled tip-off at the latest.',
     )
     expect(text).not.toContain('if the game ends before the market closes')
     // A Practice market ends 30 min after its replayed tip-off.
@@ -62,13 +62,14 @@ describe('market rules (M6): the close read from each market', () => {
     )
   })
 
-  it('say a shakedown market closed at its 2 h 10 min end_ts with no halt, not at the buzzer', () => {
+  it('say a shakedown market closed at its 2 h 10 min end_ts with no halt, not at the final', () => {
     const text = rules([market({ status: 'recycled', endTs: tipPlus(7_800) })])
     expect(text).toContain(
-      'This market closed at its end time, 2 h 10 min after the scheduled tip-off: it was never halted, so it did not close at the final buzzer.',
+      'This market closed at its end time, 2 h 10 min after the scheduled tip-off: it was never halted, so it did not close at our first read of the final.',
     )
     expect(text).not.toContain('3 hours')
-    expect(text).not.toContain('closes at the final buzzer')
+    expect(text).not.toContain('closes at our first read')
+    expect(text).not.toContain('buzzer')
   })
 
   it('say a halted market closed with its halt, before its own latest close', () => {

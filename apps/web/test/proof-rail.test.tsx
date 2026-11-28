@@ -135,7 +135,8 @@ describe('the proof rail (C5, C6, C6m)', () => {
 describe('the hero with the rail (C5 at 375)', () => {
   it('claims no price move, whatever the board holds (R4)', () => {
     const html = renderToStaticMarkup(<Hero />)
-    expect(html).toContain(`>${HERO_LINE}</h1>`)
+    const h1 = html.match(/<h1 [^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''
+    expect(h1.replace(/<[^>]+>/g, '')).toBe(HERO_LINE)
     expect(html).not.toMatch(/Prices move|every run|buzzer/)
   })
 

@@ -64,6 +64,15 @@ export const OPEN_UNTIL_FINAL = 'open until our first read of the final'
 export const OPEN_LINE = 'Open until our first read of the final'
 
 /**
+ * The Night dial's hub says the same in fewer words (hubLine): its 133 px column holds about 18
+ * mono characters, so the full line ran to three lines, an orphan "final", and past the hub ring.
+ */
+export const HUB_OPEN_UNTIL_FINAL = 'open until we read the final'
+export const HUB_OPEN_LINE = 'Open until we read the final'
+/** The hub's closed line on a final game; the rows and the game page carry the score. */
+export const HUB_CLOSED_FINAL = 'Closed after we read the final'
+
+/**
  * A market under a final game (row 12): "Closed after our first read of the final · MEM 110–104
  * CLE", away first, as the scorebug. No "on chain" and no seconds figure: the web cannot see the
  * halt land yet (haltTs, S8).

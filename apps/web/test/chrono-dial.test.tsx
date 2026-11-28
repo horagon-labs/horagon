@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Dial, type DialProps } from '../components/chrono/dial'
-import { isBeat, priceDigits, ringClass, stateLine } from '../components/chrono/dial-look'
+import { hubLine, isBeat, priceDigits, ringClass, stateLine } from '../components/chrono/dial-look'
 import { MiniDial } from '../components/chrono/mini-dial'
 import { at, game, NOW } from '../lib/chrono/fixtures'
 import { DIAL_STATES } from '../lib/chrono/state'
@@ -215,5 +215,22 @@ describe('dial words', () => {
     expect(stateLine('pre', game({ status: 'final' }), null, NOW)).toBe('No market for this game')
     expect(stateLine('pre', later, 9000, NOW)).toBe('tip-off in 1:22:00')
     expect(stateLine('pre', later, 9000, at('2026-11-25T03:31:00Z'))).toBe('tip-off soon')
+  })
+
+  // S1 review: the Night dial's 26rem hub holds about 18 mono characters a line.
+  it("says the hub's open and final closed lines short, and every other state as stateLine", () => {
+    expect(hubLine('live', live, 3730, NOW)).toBe('Open until we read the final')
+    expect(hubLine('live', game({ period: 5 }), 3730, NOW)).toBe(
+      'Overtime · open until we read the final',
+    )
+    const stopped = game({ status: 'final', homeScore: 105, awayScore: 107, clockSecs: null })
+    expect(hubLine('closed', stopped, 0, NOW)).toBe('Closed after we read the final')
+    expect(hubLine('closed', live, 0, NOW)).toBe('Trading closed · result pending')
+    expect(hubLine('closing', live, 252, NOW)).toBe('closes in 4:12')
+    expect(hubLine('proposed', stopped, 0, NOW)).toBe('Result proposed')
+    for (const line of [hubLine('live', live, 3730, NOW), hubLine('closed', stopped, 0, NOW)]) {
+      expect(line.length).toBeLessThanOrEqual(30)
+      expect(line).not.toContain('first read')
+    }
   })
 })

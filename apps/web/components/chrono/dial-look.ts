@@ -2,6 +2,9 @@
 import type { Game, GameHistory } from '@horagon/sdk'
 import {
   finalCloseLine,
+  HUB_CLOSED_FINAL,
+  HUB_OPEN_LINE,
+  HUB_OPEN_UNTIL_FINAL,
   NO_MARKET,
   OPEN_LINE,
   OPEN_UNTIL_FINAL,
@@ -159,4 +162,21 @@ export function stateLine(
       return tip > nowSecs ? `tip-off in ${countdown(tip, nowSecs)}` : 'tip-off soon'
     }
   }
+}
+
+/**
+ * stateLine for the Night dial's 26rem hub (S1 review): the open and the final closed lines in
+ * their short forms, "Open until we read the final" (two balanced lines) and "Closed after we
+ * read the final"; every other state as stateLine says it.
+ */
+export function hubLine(
+  state: DialState,
+  game: LineGame,
+  secsLeft: number | null,
+  nowSecs: number,
+): string {
+  if (state === 'live')
+    return game.period >= 5 ? `Overtime · ${HUB_OPEN_UNTIL_FINAL}` : HUB_OPEN_LINE
+  if (state === 'closed' && game.status === 'final') return HUB_CLOSED_FINAL
+  return stateLine(state, game, secsLeft, nowSecs)
 }
