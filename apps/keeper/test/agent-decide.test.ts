@@ -376,9 +376,19 @@ describe('decide: the smoothed target', () => {
     expect(reason(run(view({ modelEma: 0.5, modelProb: 0.6 })))).toBe('against-model')
     expect(reason(run(view({ modelEma: 0.5, modelProb: 0.62 })))).toBe('against-model')
     expect(reason(run(view({ modelEma: 0.7, modelProb: 0.58 })))).toBe('against-model')
-    // The model as read on the EMA's side of the price, even in band: the buy goes ahead.
-    expect(swapOf(run(view({ modelEma: 0.5, modelProb: 0.58 }))).side).toBe('no')
-    expect(swapOf(run(view({ modelEma: 0.7, modelProb: 0.62 }))).side).toBe('yes')
+    // The model as read on the EMA's side of the price but nearer it (the model fell back, the
+    // EMA lags): the target is the model as read, here in band, so no buy past it.
+    expect(run(view({ modelEma: 0.5, modelProb: 0.58 }))).toMatchObject({
+      action: 'skip',
+      reason: 'in-band',
+      model: 0.58,
+    })
+    expect(reason(run(view({ modelEma: 0.7, modelProb: 0.62 })))).toBe('in-band')
+    // Out of band, the buy aims at the model as read, never at the EMA beyond it.
+    const back = swapOf(run(view({ modelEma: 0.8, modelProb: 0.66 })))
+    expect(back).toMatchObject({ side: 'yes', model: 0.66, rawModel: 0.66 })
+    expect(back.target).toBeLessThanOrEqual(0.66)
+    expect(back.expectedPrice).toBeLessThanOrEqual(0.66 + P.tolerance)
     // From Q4 on the target is the model as read: a YES buy, the EMA aside.
     expect(swapOf(run(view({ modelEma: 0.5, period: 4, clockSecs: 600 }))).side).toBe('yes')
   })

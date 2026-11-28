@@ -453,6 +453,22 @@ describe('a live round', () => {
     expect(chain.signatureReads).toBeGreaterThanOrEqual(1)
   })
 
+  it('sends nothing on a snapshot a slow chain check left old, and cuts the round', async () => {
+    await liveMarket(1)
+    await liveMarket(2)
+    const conn = sender.connection as unknown as {
+      getSignaturesForAddress: (...a: unknown[]) => Promise<unknown[]>
+    }
+    conn.getSignaturesForAddress = async () => {
+      clock += 11
+      return []
+    }
+    const report = await agentWith().round()
+    expect(sender.specs).toHaveLength(0)
+    expect(report.cut).toBe('stale')
+    expect(report.decisions).toHaveLength(0)
+  })
+
   it('reads the chain only for a market it would buy on', async () => {
     await liveMarket(1, { price: 0.5, model: 0.5 })
     await agentWith().round()

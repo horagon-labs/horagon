@@ -472,7 +472,8 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
     keeper's model as read (that model is at the price, or on the other side of it). The EMA
     lags most after a gap in the reads: a failure pause, failed reads, or a feed silence through
     a stoppage. The line carries both, `model` (the EMA) and `rawModel`; it clears as the EMA
-    catches up.
+    catches up. When both are on the same side of the price, the target is the nearer of the
+    two, so the EMA never takes a buy past the keeper's model.
   - `reverse-hold`: a buy on the side opposite its last one on that market within
     `AGENT_REVERSE_HOLD_SECS` (120 s). The last buy comes from the trades table, or from its own
     record while the indexer has not stored it, so a restart keeps the hold.

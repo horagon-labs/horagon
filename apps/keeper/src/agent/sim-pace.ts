@@ -263,6 +263,13 @@ export function pacePolicy(cfg: PaceConfig): Policy {
           ? (roundEma ?? model)
           : (smoothedModel(past.snapshots, cfg.smoothing) ?? model)
     }
+    // With the model-as-read rule, a smoothed target never lies past the model as read on the
+    // same side of the price: the nearer of the two (decide.ts aimedModel).
+    if (cfg.withModel && model !== null && view.modelProb !== null && view.price !== null) {
+      const smoothed = model - view.price
+      const read = view.modelProb - view.price
+      if (smoothed * read > 0 && Math.abs(read) < Math.abs(smoothed)) model = view.modelProb
+    }
     if (model !== null && cfg.floor > 0) model = Math.min(1 - cfg.floor, Math.max(cfg.floor, model))
     // The caps for this round.
     const params: AgentParams = { ...p, ...DECIDE_RULES_OFF, band }

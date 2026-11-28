@@ -125,7 +125,8 @@ const shareOfCount = (units: number, share: number) => Math.floor((units * ppb(s
 
 /** This round's caps on a market: the overtime growth, then the pace. */
 export function paceCaps(g: PaceClock, now: number, p: PaceParams): PaceCaps {
-  const ots = Math.max(0, g.period - 4)
+  // At most 4 overtimes count, so one bogus period read cannot grow the caps far.
+  const ots = Math.min(4, Math.max(0, g.period - 4))
   const capUsdc = p.maxPerGame + shareOf(p.maxPerGame, p.otExtra * ots)
   const capSwaps = p.maxSwapsPerGame + shareOfCount(p.maxSwapsPerGame, p.otExtra * ots)
   const allowance = paceAllowance(

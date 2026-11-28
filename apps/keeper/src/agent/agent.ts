@@ -314,6 +314,16 @@ export class ReferenceAgent {
       if (decision.action === 'swap') {
         const found = await this.chainFanTrade(view, now)
         if (found !== 'none') decision = asSkip(decision, 'fan-trade')
+        // A slow chain read can leave the snapshot old: no send on it, and the markets left go
+        // first on the next round's fresh read.
+        else if (this.d.now() - now > this.freshSecs) {
+          report.cut = 'stale'
+          this.d.log.info(
+            { reason: 'stale', ageSecs: this.d.now() - now, left: views.length - i },
+            'agent round cut short',
+          )
+          break
+        }
       }
       report.decisions.push(decision)
       this.rotation.decided(view.market, order)

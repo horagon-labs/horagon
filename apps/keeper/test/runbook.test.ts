@@ -198,6 +198,8 @@ const NOT_ALERT_WORDS = new Set([
   'pace',
   'against-model',
   'reverse-hold',
+  'settled-model',
+  'fan-trade',
   'clock-back',
   'model',
   // the field of the first clock-back warning on a market beside maxElapsed: the read's clock

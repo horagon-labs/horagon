@@ -179,10 +179,26 @@ function min(first: bigint, ...rest: bigint[]): bigint {
  * The model the agent aims at: before Q4, the EMA of the model's reads (AGENT_SMOOTH_READS, 1:
  * off), so a run of baskets moves the target less than each one moves the model; from Q4 on, the
  * model itself, when every point counts. A Practice replay runs at 6x and aims at the model.
+ *
+ * The EMA never takes the target past the model as read: when the price lies between them, or
+ * the EMA is further from the price than the model on the same side (the model just fell back
+ * and the EMA lags), the target is the model as read, the nearer of the two. So smoothing only
+ * ever holds the agent back, and a buy never pushes the price beyond the keeper's model.
  */
-export function aimedModel(v: MarketView, raw: number, p: AgentParams): number {
+export function aimedModel(
+  v: MarketView,
+  raw: number,
+  p: AgentParams,
+  price: number | null = null,
+): number {
   const smooth = p.smoothReads > 1 && v.period < 4 && v.league !== 'PRACTICE'
-  return smooth && v.modelEma !== null ? v.modelEma : raw
+  if (!smooth || v.modelEma === null) return raw
+  const ema = v.modelEma
+  if (price === null) return ema
+  // Same side of the price: the nearer of the two. Opposite sides: the EMA, which the
+  // against-model check then refuses (decide below).
+  if ((ema - price) * (raw - price) <= 0) return ema
+  return Math.abs(ema - price) <= Math.abs(raw - price) ? ema : raw
 }
 
 /** AGENT_REVERSE_HOLD_SECS, divided by the replay speed on a Practice market. */
@@ -236,7 +252,7 @@ export function decide(v: MarketView, ctx: DecideContext): Decision {
     if (e !== null && e < v.maxElapsed - p.clockBackSecs) return skip('clock-back')
   }
   // 4. The target model, and the gap to it.
-  const model = aimedModel(v, rawModel, p)
+  const model = aimedModel(v, rawModel, p, price)
   const gap = gapOf(model)
   common = { ...common, model, gap }
   if (price === null || v.pool === null || gap === null) return skip('no-price')
