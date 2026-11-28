@@ -15,6 +15,7 @@ import {
   withMarketTerms,
 } from '../src/agent/sim'
 import type { SimFixture, SimSnapshot } from '../src/agent/sim-fixture'
+import { gameMetrics } from '../src/agent/sim-metrics'
 
 const T0 = 1_795_824_000
 const P = defaultAgentParams()
@@ -320,8 +321,30 @@ describe('simWindow', () => {
 describe('the baseline on every recorded game', () => {
   const games = loadFixtures()
 
-  it('has the recorded games', () => {
-    expect(games.length).toBeGreaterThanOrEqual(14)
+  it('has the recorded games: 9 on ET 2026-11-25, 11 on ET 2026-11-27, all final', () => {
+    expect(games.filter((f) => f.gameDate === '2026-11-25').length).toBe(9)
+    expect(games.filter((f) => f.gameDate === '2026-11-27').length).toBe(11)
+    for (const f of games) expect(f.finalTs).not.toBeNull()
+  })
+
+  it('sizes the real trades on the rebuilt pool to the volume the API reports', () => {
+    for (const f of games) {
+      const sized = agentTrades(realRun(f)).reduce((a, t) => a + Number(t.amountIn ?? 0n), 0)
+      expect(Math.abs(sized / 1e6 - f.activity.agentVolumeUsdc), f.gameId).toBeLessThan(2)
+      expect(agentTrades(realRun(f)).length, f.gameId).toBe(f.activity.agentSwaps)
+    }
+  })
+
+  it('reproduces the 2026-11-27 featured game: 40 swaps, all spent in Q3, the price left near 37%', () => {
+    const f = games.find((g) => g.gameId === 'nba-401909326')
+    if (!f) throw new Error('fixture missing')
+    const real = gameMetrics(f, realRun(f), P)
+    expect(real).toMatchObject({ swaps: 40, capOut: { cap: 'swaps', period: 3, clockSecs: 398 } })
+    expect(real.endPrice).toBeCloseTo(0.373, 3)
+    const sim = gameMetrics(f, simulateGame(f), P)
+    expect(sim).toMatchObject({ swaps: 40, capOut: { cap: 'swaps', period: 3 } })
+    expect(Math.abs(sim.endPrice - real.endPrice)).toBeLessThan(0.05)
+    expect(Math.abs((sim.spendUsdc ?? 0) - (real.spendUsdc ?? 0))).toBeLessThan(20)
   })
 
   it.each(games.map((f) => [`${f.gameDate} ${f.away}@${f.home}`, f] as const))(

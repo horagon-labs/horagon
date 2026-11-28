@@ -2,8 +2,9 @@
 // API: for every NBA game of each ET date, its detail, its history and its market state, compacted
 // to test/fixtures/agent-sim/<date>/<gameId>.json. Public GETs only: no key, no RPC, no write
 // anywhere but the fixture folder. A game that is not final yet is skipped unless --allow-live.
-//   pnpm --filter @horagon/keeper exec tsx scripts/agent-sim-fixtures.ts --date 2026-11-27 [--date ...] [--allow-live] [--api https://www.horagon.xyz/api/v1]
-import { mkdir, writeFile } from 'node:fs/promises'
+// A game already recorded as final is kept unless --refetch.
+//   pnpm --filter @horagon/keeper exec tsx scripts/agent-sim-fixtures.ts --date 2026-11-27 [--date ...] [--allow-live] [--refetch] [--api https://www.horagon.xyz/api/v1]
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -14,6 +15,7 @@ import {
   ApiMarketStateSchema,
   compactGame,
   type SimFixture,
+  SimFixtureSchema,
 } from '../src/agent/sim-fixture'
 import { stripArgSeparator } from '../src/ops/args'
 
@@ -45,12 +47,22 @@ export function fixtureJson(f: SimFixture): string {
   return `{\n${fields.join(',\n')}\n}\n`
 }
 
+/** A fixture already written for a final game: kept unless --refetch. */
+async function recordedFinal(file: string): Promise<boolean> {
+  try {
+    return SimFixtureSchema.parse(JSON.parse(await readFile(file, 'utf8'))).finalTs !== null
+  } catch {
+    return false
+  }
+}
+
 async function main(argv: string[]): Promise<void> {
   const { values } = parseArgs({
     args: stripArgSeparator(argv),
     options: {
       date: { type: 'string', multiple: true },
       'allow-live': { type: 'boolean', default: false },
+      refetch: { type: 'boolean', default: false },
       api: { type: 'string', default: DEFAULT_API },
     },
   })
@@ -68,6 +80,11 @@ async function main(argv: string[]): Promise<void> {
         console.log(`${date} ${g.id}: ${g.status}, skipped`)
         continue
       }
+      const file = join(dir, `${g.id}.json`)
+      if (!values.refetch && (await recordedFinal(file))) {
+        console.log(`${date} ${g.id}: recorded final already, kept`)
+        continue
+      }
       const game = await getJson(`${api}/games/${g.id}`, ApiGameDetailSchema)
       const history = await getJson(`${api}/games/${g.id}/history`, ApiHistorySchema)
       const winner = game.markets.find((m) => m.kind === 'winner')
@@ -80,9 +97,9 @@ async function main(argv: string[]): Promise<void> {
         gameDate: date,
         fetchedAt: Math.floor(Date.now() / 1000),
       })
-      await writeFile(join(dir, `${g.id}.json`), fixtureJson(f))
+      await writeFile(file, fixtureJson(f))
       console.log(
-        `${date} ${g.id} ${f.away}@${f.home}: ${f.snapshots.length} snapshots, ${f.prices.length} price changes, ${f.activity.agentSwaps} agent swaps, final ${f.finalTs !== null}`,
+        `${date} ${g.id} ${f.away}@${f.home}: ${f.snapshots.length} snapshots, ${f.prices.length - 1} price changes, ${f.activity.agentSwaps} agent swaps, final ${f.finalTs !== null}`,
       )
     }
   }
