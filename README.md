@@ -426,7 +426,8 @@ model. Four rules now shape each game ([`apps/keeper/src/agent/pace.ts`](apps/ke
 - **No quick reversals.** It does not buy the side opposite its last buy on a market within
   120 s (20 s on a 6x Practice replay).
 - **No clock running backwards.** A feed frame that shows Q4 12:00 again after the horn is not
-  traded on.
+  traded on. The clock it remembers never runs faster than the wall, so one frame with the clock
+  ahead cannot hold a market off.
 
 Each is an `AGENT_*` setting in [`.env.example`](.env.example), and each skip says why in its log
 line (`pace`, `against-model`, `reverse-hold`, `clock-back`). The table below is a deterministic

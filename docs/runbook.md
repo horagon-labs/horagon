@@ -472,7 +472,11 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-agent
     `AGENT_REVERSE_HOLD_SECS` (120 s). The last buy comes from the trades table, or from its own
     record while the indexer has not stored it, so a restart keeps the hold.
   - `clock-back`: the read's game clock is more than 30 game seconds behind the furthest clock
-    read on that market (the frame that shows Q4 12:00 again after the horn).
+    read on that market (the frame that shows Q4 12:00 again after the horn). The furthest clock
+    moves on no faster than the wall since the market's last read, plus 30 s, so one frame with
+    the clock ahead (Q4 time during Q3) does not hold the market off while the game catches up.
+    The first `clock-back` on a market is also a warn line, with the read's `elapsed` and the
+    furthest clock `maxElapsed` (game seconds): look for it when a market stops trading.
   - Before Q4 it aims at an EMA of the model's reads; a line whose target is that EMA carries the
     keeper's model as `rawModel` beside `model`. The EMA and the furthest clock live in the
     process: a restart starts both again from the next read.
