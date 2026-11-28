@@ -151,6 +151,11 @@ export interface PaceConfig {
   smoothing: Smoothing
   /** Smooth only before Q4 (the raw model from Q4 on). */
   smoothEarlyOnly: boolean
+  /**
+   * A buy on the smoothed target also needs the model as read beyond the price on its side
+   * (decide.ts `against-model`).
+   */
+  withModel: boolean
   /** Each swap closes this fraction of the gap (1: to the target, AGENT_STOP_SHORT short). */
   follow: number
   /** The target stays within [floor, 1 - floor] (0: off). */
@@ -174,6 +179,7 @@ export const NEUTRAL: PaceConfig = {
   persist: 1,
   smoothing: { kind: 'none' },
   smoothEarlyOnly: false,
+  withModel: false,
   follow: 1,
   floor: 0,
   regressionSecs: null,
@@ -287,7 +293,7 @@ export function pacePolicy(cfg: PaceConfig): Policy {
     else streak = sign === 0 ? 0 : 1
     streakSign = sign
     if (d.action !== 'swap') return d
-    const skip = (reason: 'in-band' | 'stale-model'): Decision => ({
+    const skip = (reason: 'in-band' | 'stale-model' | 'against-model'): Decision => ({
       market: d.market,
       gameId: d.gameId,
       price: d.price,
@@ -297,6 +303,10 @@ export function pacePolicy(cfg: PaceConfig): Policy {
       action: 'skip',
       reason,
     })
+    const read = view.modelProb
+    if (cfg.withModel && read !== null && (read - d.price) * d.gap <= 0) {
+      return skip('against-model')
+    }
     if (streak < cfg.persist) return skip('in-band')
     if (cfg.regressionSecs !== null) {
       const now = gameElapsed(view.period, view.clockSecs)

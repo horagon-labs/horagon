@@ -11,9 +11,9 @@
 // cap it plans against that cap (a notional balance, `notional: true` on its decision lines), so
 // it shows the swaps a funded live run would size.
 // It paces itself over each game (pace.ts): its caps free with the game clock, it aims at an EMA
-// of the model before Q4, it does not reverse its last buy on a market within
-// AGENT_REVERSE_HOLD_SECS (its last buy read from the trades table, so a restart keeps the hold),
-// and it does not trade a read whose clock ran backwards. The EMA and the furthest clock read
+// of the model before Q4 (never buying against the model as read), it does not reverse its last
+// buy on a market within AGENT_REVERSE_HOLD_SECS (its last buy read from the trades table, so a
+// restart keeps the hold), and it does not trade a read whose clock ran backwards. The EMA and the furthest clock read
 // live in this process (MarketMemory) and start again from the next read after a restart.
 import {
   type Db,

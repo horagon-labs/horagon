@@ -9,8 +9,9 @@
 // the pool's YES price. The agent trades kind 0 only.
 //
 // The pace (pace.ts): the caps grow with the game clock, before Q4 the agent aims at an EMA of
-// the model's reads, it does not switch sides within AGENT_REVERSE_HOLD_SECS of its last buy on a
-// market, and it does not trade a read whose clock ran backwards.
+// the model's reads (and never buys against the model as read), it does not switch sides within
+// AGENT_REVERSE_HOLD_SECS of its last buy on a market, and it does not trade a read whose clock
+// ran backwards.
 import { type PoolState, quoteSwap } from '@horagon/sdk'
 import { PRACTICE_SPEED } from '../practice/runs'
 import type { AgentParams } from './config'
@@ -89,6 +90,11 @@ export type SkipReason =
   | 'clock-back'
   | 'no-price'
   | 'in-band'
+  /**
+   * Before Q4, the EMA calls for a buy that would move the price away from the keeper's model as
+   * read: that model is at the price, or on the other side of it.
+   */
+  | 'against-model'
   | 'swap-count'
   | 'game-budget'
   /** Within the configured caps, but the pace has not freed more of them yet (pace.ts). */
@@ -220,6 +226,11 @@ export function decide(v: MarketView, ctx: DecideContext): Decision {
   common = { ...common, model, gap }
   if (price === null || v.pool === null || gap === null) return skip('no-price')
   if (Math.abs(gap) <= p.band) return skip('in-band')
+  // The EMA lags the model, most after a gap in the reads (a failure pause, failed reads, or a
+  // feed silence through a stoppage), and another wallet may have priced the move meanwhile: a
+  // buy also needs the model as read beyond the price on its side, so the agent never pushes the
+  // price away from the keeper's model.
+  if ((rawModel - price) * gap <= 0) return skip('against-model')
   // 5. Caps: the configured ones (grown for each overtime), then the pace, which frees them with
   // the game clock, the swap count and the budget together.
   const caps = paceCaps(v, now, p)

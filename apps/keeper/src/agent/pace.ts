@@ -7,7 +7,9 @@
 //   Late points are also the cheap ones: the pool's liquidity decays with sqrt(time to end_ts);
 // - overtime: each one grows both caps by AGENT_OT_EXTRA, all of it usable;
 // - smoothing: before Q4 the agent aims at an EMA of the model's distinct reads, not each
-//   basket's jump (MarketMemory keeps it); from Q4 on, at the model itself;
+//   basket's jump (MarketMemory keeps it), and never buys a side that moves the price away from
+//   the model as read, since the EMA lags (most after a gap in the reads); from Q4 on, at the
+//   model itself;
 // - the clock-back guard: the furthest game clock read on a market (MarketMemory), so a frame
 //   that shows the clock run backwards is not traded on.
 // decide.ts applies them; agent.ts and the simulation keep the memory.

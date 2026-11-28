@@ -2,7 +2,7 @@ import { outcomeFor, quoteSwap, winProbability } from '@horagon/sdk'
 import { describe, expect, it } from 'vitest'
 import { type AgentParams, defaultAgentParams } from '../src/agent/config'
 import { type Decision, decide, type MarketView, sizeSwap } from '../src/agent/decide'
-import { gameElapsed, paceCaps } from '../src/agent/pace'
+import { gameElapsed, MarketMemory, paceCaps } from '../src/agent/pace'
 import { modelProbability } from '../src/tick'
 import { lZeroFor, poolAt } from './agent-fixtures'
 
@@ -330,8 +330,45 @@ describe('decide: the smoothed target', () => {
     expect(s).toMatchObject({ side: 'yes', model: 0.66, rawModel: 0.7 })
     expect(s.target).toBeCloseTo(0.64, 12)
     expect(Math.abs(s.expectedPrice - 0.64)).toBeLessThanOrEqual(P.tolerance)
-    // The EMA on the other side of the price: a NO buy, though the raw model is above it.
-    expect(swapOf(run(view({ modelEma: 0.5 }))).side).toBe('no')
+  })
+
+  it('never buys a side that moves the price away from the model as read', () => {
+    // The EMA (0.50) under the price (0.60), the keeper's model (0.70) over it: no NO buy.
+    expect(run(view({ modelEma: 0.5 }))).toMatchObject({
+      action: 'skip',
+      reason: 'against-model',
+      model: 0.5,
+      rawModel: 0.7,
+    })
+    // The model as read at the price, or in band on the other side of it: the same.
+    expect(reason(run(view({ modelEma: 0.5, modelProb: 0.6 })))).toBe('against-model')
+    expect(reason(run(view({ modelEma: 0.5, modelProb: 0.62 })))).toBe('against-model')
+    expect(reason(run(view({ modelEma: 0.7, modelProb: 0.58 })))).toBe('against-model')
+    // The model as read on the EMA's side of the price, even in band: the buy goes ahead.
+    expect(swapOf(run(view({ modelEma: 0.5, modelProb: 0.58 }))).side).toBe('no')
+    expect(swapOf(run(view({ modelEma: 0.7, modelProb: 0.62 }))).side).toBe('yes')
+    // From Q4 on the target is the model as read: a YES buy, the EMA aside.
+    expect(swapOf(run(view({ modelEma: 0.5, period: 4, clockSecs: 600 }))).side).toBe('yes')
+  })
+
+  it('after a gap in its reads, does not trade against the model on an EMA from before it', () => {
+    // Q2: 20 reads at 0.50, 15 s apart, then none for AGENT_PAUSE_SECS (a failure pause). The
+    // model is now 0.85, and another wallet set the price there more than 90 s ago.
+    const memory = new MarketMemory()
+    for (let i = 0; i < 20; i++) {
+      const read = { modelProb: 0.5, modelAt: NOW - 900 + 15 * i, period: 2, clockSecs: 400 }
+      memory.observe('M1', read, P.smoothReads)
+    }
+    const reasons: string[] = []
+    for (let t = 0; t <= 160; t += 20) {
+      const read = { modelProb: 0.85, modelAt: NOW + t - 5, period: 2, clockSecs: 300 - t }
+      const memo = memory.observe('M1', read, P.smoothReads)
+      const v = view({ ...read, ...memo, price: 0.85, lastFanTradeAt: NOW - 95 })
+      reasons.push(reason(decide(v, { now: NOW + t, balance: 5_000n * M, params: P })))
+    }
+    // The EMA climbs from 0.578 back to the model, and nothing is bought until it is in band. On
+    // the EMA alone the agent would buy 100 mUSDC of NO at once, 10 points off the model.
+    expect(reasons).toEqual([...Array(8).fill('against-model'), 'in-band'])
   })
 
   it('aims at the raw model from Q4 on, in Practice, with AGENT_SMOOTH_READS=1, or with no EMA', () => {
@@ -356,8 +393,9 @@ describe('decide: the order of the checks', () => {
     expect(reason(run(view({ ...back, modelAt: NOW - 61 })))).toBe('stale-model')
     // The clock before the band.
     expect(reason(run(view({ ...back, modelProb: 0.62 })))).toBe('clock-back')
-    // The band (on the EMA) before the caps.
+    // The band (on the EMA), then the model as read, before the caps.
     expect(reason(run(view({ modelEma: 0.62, swaps: 60 })))).toBe('in-band')
+    expect(reason(run(view({ modelEma: 0.5, swaps: 60 })))).toBe('against-model')
     // The caps before the hold.
     expect(reason(run(view({ swaps: 27, lastSwap: { side: 'no', at: NOW - 30 } })))).toBe('pace')
     // The horn and the closing buffer whatever the pace allows.
