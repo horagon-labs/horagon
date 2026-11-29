@@ -3,6 +3,9 @@
 // A live display in docs/metrics.md order; `node scripts/count-fans.mjs` is the official count.
 import type { TradeRow } from '@horagon/db'
 import {
+  type AgentCapKind,
+  agentCapEra,
+  agentCapKind,
   formatAmount,
   type GameActivity,
   REFERENCE_AGENT_WALLET,
@@ -67,16 +70,67 @@ function bucketOf(
   return 'fans'
 }
 
+/** The swap directions that spend mUSDC: what the agent counts against its budget. */
+const BUYS: ReadonlySet<string> = new Set(['usdcToYes', 'usdcToNo'])
+
+/** The winner market the agent trades, and what its caps depend on: tip-off and the period. */
+export interface CapContext {
+  market: string
+  /** Scheduled tip-off, unix seconds: picks the cap era (AGENT_CAP_ERAS). */
+  tipoff: number
+  /** The period the game reached (5 and up: overtime, which grows the caps from the pace era). */
+  period: number
+}
+
+export interface AgentCap {
+  cappedAt: number | null
+  capKind: AgentCapKind | null
+}
+
+/**
+ * When the agent reached its per-game cap on `cap.market`, as the agent itself counts (the
+ * keeper's walletMarketTotals): its swaps there, and the mUSDC of its buys, against the caps of
+ * the game's era for the period reached. Caps only grow and the agent never trades past them,
+ * so it was capped from its last swap on when its final totals meet them: `cappedAt` is that
+ * swap's block time. Read from totals only, a flat price while the agent sat in its band is
+ * never a cap. Null without a context, an era, or a swap.
+ */
+export function agentCap(
+  rows: readonly TradeRow[],
+  cap: CapContext | undefined,
+  agent: string = REFERENCE_AGENT_WALLET,
+): AgentCap {
+  const none: AgentCap = { cappedAt: null, capKind: null }
+  if (!cap) return none
+  const era = agentCapEra(cap.tipoff)
+  if (!era) return none
+  let swaps = 0
+  let spentRaw = 0n
+  let last: number | null = null
+  for (const r of rows) {
+    if (r.wallet !== agent || r.market !== cap.market) continue
+    swaps++
+    if (BUYS.has(r.direction)) spentRaw += r.usdcAmount
+    const t = secs(r.blockTime)
+    if (last === null || t > last) last = t
+  }
+  if (last === null) return none
+  const kind = agentCapKind(era, cap.period, { swaps, spentRaw })
+  return kind ? { cappedAt: last, capKind: kind } : none
+}
+
 /**
  * The game's swaps by class, each wallet classed once in this order: the agent (its wallet
  * exactly, whatever the memo), another listed team wallet, a bot (a `horagon:bot` swap on any
  * market, or 20 swaps on this game within 300 s), then a fan. Team and bots go to `others`.
- * A null `bot_memo` counts as false.
+ * A null `bot_memo` counts as false. With `cap`, the agent's tally says when it reached its
+ * per-game cap (agentCap).
  */
 export function gameActivity(
   rows: TradeRow[],
   memoWallets: ReadonlySet<string>,
   agent: string = REFERENCE_AGENT_WALLET,
+  cap?: CapContext,
 ): GameActivity {
   const byWallet = new Map<string, TradeRow[]>()
   for (const r of rows) {
@@ -101,7 +155,7 @@ export function gameActivity(
     volumeUsdc: formatAmount(sums[b].volume),
   })
   return {
-    agent: { ...tally('agent'), wallet: agent },
+    agent: { ...tally('agent'), wallet: agent, ...agentCap(rows, cap, agent) },
     fans: tally('fans'),
     others: tally('others'),
     lastFanTradeTs: sums.fans.last,

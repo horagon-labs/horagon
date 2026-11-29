@@ -59,9 +59,10 @@ import type { ApiDeps } from './deps'
 import { disputeWindowReader } from './dispute-window'
 import { claimFaucet } from './faucet'
 import { flagsOf, provideFlags, requireFlags } from './flags'
+import { haltTimeReader } from './halt-time'
 import { agentBeat, healthOpsReader } from './health-ops'
 import { MeQuerySchema, meFor, positionsAndNights } from './me'
-import { nightFor } from './nights'
+import { haltPending, nightFor } from './nights'
 import { practiceFor } from './practice'
 import { ApiError, problemResponse } from './problem'
 import {
@@ -133,6 +134,8 @@ export function createApp(deps: ApiDeps) {
   const marketSet = new MarketSet(deps)
   // One reader per app: the on-chain challenge window, kept 600 s (dispute-window.ts).
   const disputeWindow = disputeWindowReader(deps)
+  // One reader per app: halt block times, each read once and kept (halt-time.ts).
+  const haltTimes = haltTimeReader(deps)
   // The ops numbers of /health: chain and backlog reads kept 45 s (health-ops.ts).
   const healthOps = healthOpsReader(deps)
   const app = new OpenAPIHono<Env>({
@@ -289,7 +292,18 @@ export function createApp(deps: ApiDeps) {
         proposed ? disputeWindow() : Promise.resolve(null),
       ])
       const memo = await walletsWithBotMemo(deps.db, [...new Set(trades.map((t) => t.wallet))])
-      const activity = gameActivity(trades, memo)
+      // The agent trades the winner market only: its cap is counted there (activity.ts agentCap).
+      const winner = g.markets.find((m) => m.kind === 0)
+      const activity = gameActivity(
+        trades,
+        memo,
+        undefined,
+        winner && {
+          market: winner.pubkey,
+          tipoff: Math.floor(g.scheduledTipoff.getTime() / 1000),
+          period: g.period,
+        },
+      )
       c.header('cache-control', cacheShort)
       return c.json(toGameDetail(g, prices, deps.publicUrl, activity, windowSecs), 200)
     },
@@ -538,9 +552,16 @@ export function createApp(deps: ApiDeps) {
       },
     }),
     async (c) => {
-      // The first screen's story: a past night changes only while its results resolve.
-      c.header('cache-control', 's-maxage=600, stale-while-revalidate=600')
-      return c.json(await nightFor(deps.db, c.req.valid('param').date, disputeWindow), 200)
+      // The first screen's story: a past night changes only while its results resolve, or while
+      // a halt's block time is still unread (it shows within a minute of being final).
+      const night = await nightFor(deps.db, c.req.valid('param').date, disputeWindow, haltTimes)
+      c.header(
+        'cache-control',
+        haltPending(night)
+          ? 's-maxage=30, stale-while-revalidate=30'
+          : 's-maxage=600, stale-while-revalidate=600',
+      )
+      return c.json(night, 200)
     },
   )
 

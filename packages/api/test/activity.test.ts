@@ -166,7 +166,8 @@ describe('gameActivity (R2b)', () => {
   ])('$name', (c) => {
     const a = gameActivity(c.rows, new Set(c.memo))
     expect(a).toEqual({
-      agent: { ...c.agent, wallet: AGENT },
+      // No cap context: the cap is not counted (agent-cap tests in night-facts.test.ts).
+      agent: { ...c.agent, wallet: AGENT, cappedAt: null, capKind: null },
       fans: c.fans,
       others: c.others,
       lastAgentTradeTs: c.lastAgent,
@@ -187,7 +188,14 @@ describe('gameActivity (R2b)', () => {
 
   it('takes another agent wallet when given one', () => {
     const a = gameActivity([row('OtherAgent'), row(AGENT)], new Set(), 'OtherAgent')
-    expect(a.agent).toEqual({ swaps: 1, wallets: 1, volumeUsdc: '1', wallet: 'OtherAgent' })
+    expect(a.agent).toEqual({
+      swaps: 1,
+      wallets: 1,
+      volumeUsdc: '1',
+      wallet: 'OtherAgent',
+      cappedAt: null,
+      capKind: null,
+    })
     // The default agent is a listed team wallet when it is not the agent.
     expect(a.others.wallets).toBe(1)
   })

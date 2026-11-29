@@ -1,7 +1,6 @@
 // First-screen story data (spec W1): GET /api/v1/nights/{date}, each final NBA game of one ET
 // date with its winner market, told from the winner's side. Real ET 11-25 data (the public API's
 // answers, tests/fixtures/nights/2026-11-25.json) and a synthetic night whose price moved.
-import { readFileSync } from 'node:fs'
 import {
   type Db,
   insertTrades,
@@ -10,116 +9,20 @@ import {
   upsertMarket,
   upsertScheduledGames,
 } from '@horagon/db'
-import {
-  type Game,
-  type Night,
-  NightSchema,
-  REFERENCE_AGENT_WALLET,
-  type Resolution,
-} from '@horagon/sdk'
+import { type Night, NightSchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
 import { Keypair } from '@solana/web3.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 import { downsample, NIGHT_POINTS, nightGame } from '../src/nights'
 import { makeEnv, type TestEnv } from './helpers'
+import { type RawNight, readCapture, seedCapture } from './night-capture'
 
-interface RawNight {
-  games: Game[]
-  details: Record<string, { resolutions: Resolution[] }>
-  history: Record<
-    string,
-    {
-      snapshots: Array<[number, number, number, number, number | null, number | null]>
-      prices: Record<string, Array<[number, number]>>
-    }
-  >
-}
-
-const RAW = JSON.parse(
-  readFileSync(new URL('../../../tests/fixtures/nights/2026-11-25.json', import.meta.url), 'utf8'),
-) as RawNight
+const RAW = readCapture('2026-11-25')
 
 const date = (secs: number) => new Date(secs * 1000)
 
-/** Inserts in chunks: PGlite takes one statement of a few thousand rows at a time. */
-async function chunked<T>(rows: T[], insert: (part: T[]) => Promise<unknown>) {
-  for (let i = 0; i < rows.length; i += 1_000) await insert(rows.slice(i, i + 1_000))
-}
-
-/** The fixture's games, markets, snapshots and price points, as the keeper wrote them. */
-async function seedRaw(db: Db, raw: RawNight) {
-  for (const g of raw.games) {
-    const m = g.markets.find((x) => x.kind === 'winner')
-    const r = raw.details[g.id]?.resolutions.find((x) => x.kind === 'winner')
-    if (!m || !r) throw new Error(`fixture ${g.id} has no winner market`)
-    await upsertScheduledGames(db, [
-      {
-        id: g.id,
-        league: g.league,
-        externalId: g.id.replace(/^\D+-/, ''),
-        gameDate: '2026-11-25',
-        home: g.home,
-        away: g.away,
-        scheduledTipoff: new Date(g.scheduledTipoff),
-        status: 'scheduled',
-        p0: m.initialPriceBps / 10_000,
-      },
-    ])
-    await updateGameLive(db, g.id, {
-      status: g.status,
-      homeScore: g.homeScore,
-      awayScore: g.awayScore,
-      period: g.period,
-      clockSecs: g.clockSecs,
-      periods: [],
-      modelProb: g.modelProb,
-      feedUpdatedAt: new Date(g.updatedAt),
-    })
-    await upsertMarket(db, {
-      pubkey: m.pubkey,
-      gameId: g.id,
-      kind: 0,
-      marketId: `fixture-${g.id}`,
-      gameMarketPda: r.gameMarket,
-      yesMint: `yes-${m.pubkey}`,
-      noMint: `no-${m.pubkey}`,
-      initialPriceBps: m.initialPriceBps,
-      endTs: date(m.endTs),
-      seedAmount: BigInt(m.seedUsdc) * 1_000_000n,
-      status: m.status,
-      outcome: m.outcome,
-      evidenceHash: r.evidenceHash,
-      createSig: r.createSig,
-      proposeSig: r.proposeSig,
-      finalizeSig: r.finalizeSig,
-      recycleSig: r.recycleSig,
-      proposedAt: r.proposedAt === null ? null : date(r.proposedAt),
-    })
-    const h = raw.history[g.id]
-    if (!h) throw new Error(`fixture ${g.id} has no history`)
-    await chunked(h.snapshots, (part) =>
-      db.insert(schema.gameSnapshots).values(
-        part.map(([ts, homeScore, awayScore, period, clockSecs, modelProb]) => ({
-          gameId: g.id,
-          ts: date(ts),
-          homeScore,
-          awayScore,
-          period,
-          clockSecs,
-          modelProb,
-        })),
-      ),
-    )
-    for (const [market, points] of Object.entries(h.prices)) {
-      await chunked(points, (part) =>
-        db
-          .insert(schema.pricePoints)
-          .values(part.map(([ts, price]) => ({ market, ts: date(ts), price }))),
-      )
-    }
-  }
-}
+const seedRaw = (db: Db, raw: RawNight) => seedCapture(db, raw, '2026-11-25')
 
 const clientOf = (app: ReturnType<typeof createApp>) =>
   new HoragonClient({
