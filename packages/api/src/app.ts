@@ -62,7 +62,7 @@ import { flagsOf, provideFlags, requireFlags } from './flags'
 import { haltTimeReader } from './halt-time'
 import { agentBeat, healthOpsReader } from './health-ops'
 import { MeQuerySchema, meFor, positionsAndNights } from './me'
-import { nightFor } from './nights'
+import { haltPending, nightFor } from './nights'
 import { practiceFor } from './practice'
 import { ApiError, problemResponse } from './problem'
 import {
@@ -552,12 +552,16 @@ export function createApp(deps: ApiDeps) {
       },
     }),
     async (c) => {
-      // The first screen's story: a past night changes only while its results resolve.
-      c.header('cache-control', 's-maxage=600, stale-while-revalidate=600')
-      return c.json(
-        await nightFor(deps.db, c.req.valid('param').date, disputeWindow, haltTimes),
-        200,
+      // The first screen's story: a past night changes only while its results resolve, or while
+      // a halt's block time is still unread (it shows within a minute of being final).
+      const night = await nightFor(deps.db, c.req.valid('param').date, disputeWindow, haltTimes)
+      c.header(
+        'cache-control',
+        haltPending(night)
+          ? 's-maxage=30, stale-while-revalidate=30'
+          : 's-maxage=600, stale-while-revalidate=600',
       )
+      return c.json(night, 200)
     },
   )
 

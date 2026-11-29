@@ -134,11 +134,6 @@ export const TradeTallySchema = z.object({
   volumeUsdc: AmountSchema,
 })
 
-/**
- * Who traded a game (R2b): the reference agent is its wallet exactly; `others` holds the other
- * team wallets and the bots (the `horagon:bot` memo on any market, or 20 swaps on this game
- * within 300 s); everyone else is a fan. A live display: `scripts/count-fans.mjs` is the count.
- */
 /** Why the reference agent stopped for good on a market (`AgentCapKind` in agent.ts). */
 export const AgentCapKindSchema = z.enum(['swaps', 'budget'])
 
@@ -152,6 +147,11 @@ const AgentCapFields = {
   capKind: AgentCapKindSchema.nullable(),
 }
 
+/**
+ * Who traded a game (R2b): the reference agent is its wallet exactly; `others` holds the other
+ * team wallets and the bots (the `horagon:bot` memo on any market, or 20 swaps on this game
+ * within 300 s); everyone else is a fan. A live display: `scripts/count-fans.mjs` is the count.
+ */
 export const GameActivitySchema = z.object({
   agent: TradeTallySchema.extend({ wallet: PubkeySchema, ...AgentCapFields }),
   fans: TradeTallySchema,

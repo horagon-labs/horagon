@@ -85,6 +85,7 @@ describe('S8 on the ET 11-27 capture', () => {
     await seedCapture(env.h.db, RAW, '2026-11-27')
     const res = await app.request('/api/v1/nights/2026-11-27')
     expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('s-maxage=600, stale-while-revalidate=600')
     night = NightSchema.parse(await res.json())
   }, 180_000)
   afterAll(async () => {
@@ -267,6 +268,7 @@ describe('S8 degrade: no halt block time', () => {
   const RAW = readCapture('2026-11-27')
   let env: TestEnv
   let night: Night
+  let cacheControl: string | null = null
 
   beforeAll(async () => {
     env = await makeEnv()
@@ -274,6 +276,7 @@ describe('S8 degrade: no halt block time', () => {
     await seedCapture(env.h.db, RAW, '2026-11-27')
     const res = await createApp(env.deps).request('/api/v1/nights/2026-11-27')
     expect(res.status).toBe(200)
+    cacheControl = res.headers.get('cache-control')
     night = NightSchema.parse(await res.json())
   }, 180_000)
   afterAll(async () => {
@@ -286,6 +289,10 @@ describe('S8 degrade: no halt block time', () => {
       expect(g.closedAt).toEqual({ ts: g.firstFinalReadTs, from: 'final-read' })
     }
     expect(gameOf(night, ATL_BOS).closedAt?.ts).toBe(utc('2026-11-28T03:24:36Z'))
+  })
+
+  it('caches the night briefly while a halt time is unread, so it shows once final', () => {
+    expect(cacheControl).toBe('s-maxage=30, stale-while-revalidate=30')
   })
 })
 

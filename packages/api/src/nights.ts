@@ -364,6 +364,17 @@ export function nightGame(i: NightInput): NightGame | null {
   }
 }
 
+/** Nights served while a halted market's block time is still unread (halt-time.ts retries it). */
+const haltPendingNights = new WeakSet<Night>()
+
+/**
+ * True when `night` (from nightFor) has a halted winner market whose halt block time could not be
+ * read yet: the route caches such a night briefly, so the halt time shows once it is final.
+ */
+export function haltPending(night: Night): boolean {
+  return haltPendingNights.has(night)
+}
+
 /**
  * One ET night (`date`, YYYY-MM-DD): its final NBA games with a winner market, by tip-off. Five
  * reads for the whole night, whatever its size; the challenge window only while a result is
@@ -419,5 +430,7 @@ export async function nightFor(
     })
     return g ? [g] : []
   })
-  return { date, upsets: games.filter((g) => g.upset).length, games }
+  const night: Night = { date, upsets: games.filter((g) => g.upset).length, games }
+  if ([...haltSigs.values()].some((sig) => !halts.has(sig))) haltPendingNights.add(night)
+  return night
 }
