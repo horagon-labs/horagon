@@ -3,16 +3,16 @@
 // holds the newest angle, so the server's first frame, a re-render and a test all read the true
 // price. A move then plays as `.needle-swing` (app/globals.css): an inner group starts turned back
 // to the old angle and runs to 0 on a `linear()` spring sampled in lib/chrono/motion-tokens.ts.
-// The overshoot grows with the size of the move (A2, R8: clutch.ts springBounce picks the
-// curve). Only `transform` animates, on the compositor, with no script per frame. Reduced
-// motion: the needle jumps, and the old and the new needle crossfade in 120 ms. The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing. A move that
-// lands mid-swing starts from the last price, not from the angle drawn: prices come every 3 s and
-// a swing lasts 650 ms, so that is rare, and it costs a step of the swing left, never the price.
+// The overshoot grows with the size of the move (A2, R8: springBounce picks the curve). Only
+// `transform` animates, on the compositor, with no script per frame. Reduced motion: the needle
+// jumps, and the old and the new needle crossfade in 120 ms. The Buzzer stop (`cut`) and a
+// return after more than 10 s away jump with no swing. A move that lands mid-swing starts from
+// the last price, not from the angle drawn: prices come every 3 s and a swing lasts 650 ms, so
+// that is rare, and it costs a step of the swing left, never the price.
 import { type CSSProperties, type ReactNode, useState } from 'react'
-import { springBounce } from '../../lib/chrono/clutch'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { SWEEP } from '../../lib/chrono/geometry'
-import { needleBounce } from '../../lib/chrono/motion-tokens'
+import { needleBounce, springBounce } from '../../lib/chrono/motion-tokens'
 import { justReturned } from '../../lib/chrono/now'
 
 export const rotateAbout = (angle: number, center = 100): string =>

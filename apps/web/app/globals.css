@@ -118,7 +118,7 @@ html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
 }
 
 /* The needle (M4, components/chrono/needle.tsx): the A2 spring, its bounce growing with the size
-   of the move (clutch.ts springBounce), sampled into one linear() per bounce in NEEDLE_BOUNCES at
+   of the move (springBounce), sampled into one linear() per bounce in NEEDLE_BOUNCES at
    NEEDLE_VISUAL_SECS (lib/chrono/motion-tokens.ts; test/needle-spring.test.ts keeps them equal).
    The needle's own transform already holds the new price; the inner group starts turned back to
    the old one and runs to 0, so only transform animates. Reduced motion (the block above) removes

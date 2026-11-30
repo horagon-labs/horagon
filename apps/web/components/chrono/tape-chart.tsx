@@ -23,6 +23,7 @@ import {
 import { useEffect, useRef } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
 import { type MoveBy, type TapeMove, tapeMoves } from '../../lib/chrono/moves'
+import { ROLES } from '../../lib/chrono/roles'
 import { findRuns } from '../../lib/chrono/runs'
 import {
   MARKET_LINE,
@@ -34,7 +35,7 @@ import {
   tapeTime,
 } from '../../lib/chrono/tape'
 import { etClock } from '../../lib/chrono/time'
-import { COLORS, ROLES } from '../../lib/chrono/tokens'
+import { COLORS } from '../../lib/chrono/tokens'
 
 type Target = Parameters<IPrimitivePaneRenderer['draw']>[0]
 

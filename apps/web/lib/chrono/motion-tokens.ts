@@ -7,7 +7,7 @@ export const XFADE_MS = 120
 
 /**
  * The needle's spring, in motion's terms: the A2 rule of the old `useSpring` (culture R8,
- * clutch.ts springBounce), whose bounce grows with the size of the move from 0.15 to 0.30, so its
+ * springBounce below), whose bounce grows with the size of the move from 0.15 to 0.30, so its
  * overshoot is the old spring's own. One change: the visual duration is 0.45 s, not 0.6 s, so
  * every bounce settles (within 0.005 of the price) inside the 650 ms §9 allows; the 0.6 s spring
  * took up to about 830 ms. The overshoot depends on the bounce alone, so it is unchanged.
@@ -19,6 +19,10 @@ export const NEEDLE_VISUAL_SECS = 0.45
  * takes the one nearest its springBounce (needleBounce), within 0.025 of it.
  */
 export const NEEDLE_BOUNCES = [0.15, 0.2, 0.25, 0.3] as const
+
+/** The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further (A2, R8). */
+export const springBounce = (dp: number): number =>
+  Math.min(0.3, 0.15 + 1.5 * Math.abs(Number.isFinite(dp) ? dp : 0))
 
 /** The sampled curve for a bounce from springBounce: the index of the nearest in NEEDLE_BOUNCES. */
 export const needleBounce = (bounce: number): number =>

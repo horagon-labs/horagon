@@ -4,7 +4,8 @@
 // one child is a flex box.
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { arcPath, MAX_ANGLE, MIN_ANGLE, polar, priceToAngle } from '../lib/chrono/geometry'
-import { COLORS, ROLES } from '../lib/chrono/tokens'
+import { ROLES } from '../lib/chrono/roles'
+import { COLORS } from '../lib/chrono/tokens'
 import { MARK_COLORS } from '../lib/icons'
 import { DialMark } from './chrono/dial-mark'
 

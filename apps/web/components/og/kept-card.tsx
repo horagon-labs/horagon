@@ -5,7 +5,7 @@
 // card's own fonts (assets/fonts, served from this site). Server only: a share image ships no JS.
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { FACE_C, type FaceModel, faceModel, rotateAt } from '../../lib/chrono/face'
-import { ROLES } from '../../lib/chrono/tokens'
+import { ROLES } from '../../lib/chrono/roles'
 import { MARK_COLORS } from '../../lib/icons'
 import { CARD_FACE_PX, CARD_SURFACE, type KeptCard } from '../../lib/og-card'
 import { DialMark } from '../chrono/dial-mark'
@@ -13,7 +13,7 @@ import { CARD_NOTICE_STYLE } from '../share-card'
 
 const C = FACE_C
 
-/** The roles of app/globals.css (lib/chrono/tokens.ts ROLES), as SVG and style values. */
+/** The roles of app/globals.css (lib/chrono/roles.ts ROLES), as SVG and style values. */
 const INK = ROLES.ink
 const MUTED = ROLES['ink-muted']
 const PAPER = ROLES.surface

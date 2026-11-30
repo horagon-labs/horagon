@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import manifest from '../app/manifest'
-import { COLORS, type ColorToken, contrast, luminance, ROLES } from '../lib/chrono/tokens'
+import { ROLES } from '../lib/chrono/roles'
+import { COLORS, type ColorToken, contrast, luminance } from '../lib/chrono/tokens'
 import { deltaE2000, over, VISIONS, visionDelta } from './color-science'
 
 const root = join(import.meta.dirname, '..')

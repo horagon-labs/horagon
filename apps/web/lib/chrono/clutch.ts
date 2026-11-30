@@ -45,9 +45,11 @@ export function isClutch(i: ClutchInput): boolean {
 export const clutchLine = (g: Parameters<typeof gameClock>[0]): string =>
   `Clutch · ${gameClock(g)} · ${OPEN_UNTIL_FINAL}`
 
-/** The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further. */
-export const springBounce = (dp: number): number =>
-  Math.min(0.3, 0.15 + 1.5 * Math.abs(Number.isFinite(dp) ? dp : 0))
+/**
+ * The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further. Kept with the
+ * motion tokens, so the needle reads it without this module.
+ */
+export { springBounce } from './motion-tokens'
 
 /** How long the move chip stays. */
 export const CHIP_MS = 3_000

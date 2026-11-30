@@ -20,26 +20,6 @@ export const COLORS = {
 
 export type ColorToken = keyof typeof COLORS
 
-/**
- * The roles by their own names (first-screen v2 §8.1), for what is drawn outside the CSS, where
- * no utility class reaches: the share images (components/og) and the Tape's canvas, which loads
- * on intent (tape-chart.tsx). New code names a role here rather than an old name. Plain values, so
- * a first-load chunk that imports COLORS keeps none of this; test/chrono-tokens.test.ts holds each
- * equal to its COLORS twin.
- */
-export const ROLES = {
-  surface: '#f7f6f2',
-  'surface-raised': '#ffffff',
-  'surface-sunk': '#eeece6',
-  ink: '#17191d',
-  'ink-muted': '#58585a',
-  live: '#0b5fa5',
-  error: '#b3261e',
-  rule: '#84817a',
-  'rule-faint': '#dad7cf',
-  brass: '#8c7650',
-} as const
-
 /** WCAG 2.x relative luminance of a `#rrggbb` color. */
 export function luminance(hex: string): number {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
