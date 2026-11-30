@@ -5,8 +5,12 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 export const FEEL_KEY = 'horagon.feel.v1'
-/** The desktop layout (spec 3.2, 4.1). */
-export const WIDE = '(min-width: 1024px)'
+/**
+ * The desktop layout (spec 3.2, 4.1): Tailwind's own `lg`, 64rem, which a media query reads
+ * against the browser's default font size. 1024 px at 16 px, but 1280 px at 20 px: the script
+ * must ask the question the CSS asks, or a Pusher press would wait for a crown the CSS hides.
+ */
+export const WIDE = '(min-width: 64rem)'
 
 export interface Feel {
   haptics: boolean

@@ -283,4 +283,10 @@ describe('the game page loads the tape and the crown on intent (first-screen v2 
     expect(code).toContain('selected={wide ?')
     expect(block).toContain("const INLINE_SLOT = 'hidden lg:block")
   })
+
+  it("the script's wide test is the CSS's own lg, so a larger default font cannot split them", () => {
+    // In px, a 20 px default font would make the script see a wide screen while lg (64rem =
+    // 1280 px) hides the inline crown: the Pusher would open no sheet and show no crown.
+    expect(read('lib/chrono/feel.ts')).toContain("export const WIDE = '(min-width: 64rem)'")
+  })
 })
