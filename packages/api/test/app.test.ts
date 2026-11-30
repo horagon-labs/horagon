@@ -883,10 +883,16 @@ describe('status, claim, positions, faucet, health', () => {
     if (!op) throw new Error('GET /tx/{signature} is not in the OpenAPI document')
     const schema = (
       op.responses['200'] as {
-        content: { 'application/json': { schema: { properties: Record<string, unknown> } } }
+        content: {
+          'application/json': {
+            schema: { properties: Record<string, unknown>; required?: string[] }
+          }
+        }
       }
     ).content['application/json'].schema
     expect(schema.properties.blockTime).toMatchObject({ type: 'integer', nullable: true })
+    // The server always sends it; only clients read a missing one as null (TxStatusReadSchema).
+    expect(schema.required).toContain('blockTime')
     expect(JSON.stringify(op)).toContain('block time')
   })
 

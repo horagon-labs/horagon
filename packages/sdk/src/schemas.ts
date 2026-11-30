@@ -292,6 +292,16 @@ export const TxStatusSchema = z.object({
     .nullable(),
 })
 
+/**
+ * GET /tx/{signature} as a client reads it. The API always sends `blockTime` (TxStatusSchema, the
+ * OpenAPI document), but the web and the SDK ship apart from the API: an API from before the
+ * field omits it, and that reads as null ("Recorded at slot …"), never as a shape error that would
+ * stop the poll and turn every call unsure.
+ */
+export const TxStatusReadSchema = TxStatusSchema.extend({
+  blockTime: z.number().int().nullable().default(null),
+})
+
 export const PositionSchema = z.object({
   market: PubkeySchema,
   gameId: GameIdSchema,

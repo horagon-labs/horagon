@@ -347,6 +347,23 @@ describe('trade.waitFor', () => {
     expect(Date.now() - t0).toBeLessThan(2000)
   })
 
+  it('reads a status from an API that predates blockTime as null, not as a shape error', async () => {
+    // The web and the SDK ship apart from the API: a body without the field must still parse.
+    const { blockTime: _, ...older } = status('confirmed')
+    const { c, s } = client([json({ ...older, status: 'pending' }), json(older), json(older)])
+    await expect(c.trade.waitFor(SIG, { pollMs: 1 })).resolves.toEqual({
+      ...older,
+      blockTime: null,
+    })
+    expect(s.calls).toHaveLength(2)
+    await expect(c.trade.status(SIG)).resolves.toMatchObject({ blockTime: null })
+  })
+
+  it('still rejects a blockTime of the wrong type', async () => {
+    const { c } = client([json({ ...status('confirmed'), blockTime: 'soon' })])
+    await expect(c.trade.status(SIG)).rejects.toMatchObject({ code: 'NETWORK' })
+  })
+
   it('does not swallow a non-transient error', async () => {
     const { c } = client([json({ detail: 'x' }, 404)])
     await expect(c.trade.waitFor(SIG, { pollMs: 1 })).rejects.toMatchObject({ code: 'NOT_FOUND' })
