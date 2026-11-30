@@ -263,6 +263,7 @@ describe('HoragonClient.nights (first-screen story)', () => {
     scheduledTipoff: '2026-11-26T01:00:00.000Z',
     period: 4,
     market: MARKET,
+    endTs: 1795665600,
     openedBps: 2819,
     closed: 0.2819,
     moved: false,
@@ -307,6 +308,7 @@ describe('HoragonClient.nights (first-screen story)', () => {
     resolution: {
       market: MARKET,
       status: 'recycled',
+      proposedAt: null,
       challengeEndsAt: null,
       evidenceHash: 'a'.repeat(64),
     },

@@ -13,6 +13,7 @@
       "scheduledTipoff": "2026-11-28T00:00:00.000Z",
       "period": 4,
       "market": "GmaDrppBC7P5ARKV8g3djiwP89vz1jLK23V2GBjuAEGB",
+      "endTs": 1795831800,
       "openedBps": 6000,
       "closed": 0.81,
       "moved": true,
@@ -182,6 +183,7 @@
       "resolution": {
         "market": "GmaDrppBC7P5ARKV8g3djiwP89vz1jLK23V2GBjuAEGB",
         "status": "proposed",
+        "proposedAt": 1795832000,
         "challengeEndsAt": null,
         "evidenceHash": null
       }
