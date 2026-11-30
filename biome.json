@@ -16,7 +16,8 @@
       "!idls",
       "!packages/sdk/idl",
       "!**/.next",
-      "!**/next-env.d.ts"
+      "!**/next-env.d.ts",
+      "!.changeset/*.md"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
