@@ -294,3 +294,53 @@ test('no preference: the ring winds by transform, the press scales, an early rel
     .toEqual([{ name: 'chrono-shake', iterations: 1 }])
   await expect(hold).toContainText('Hold until the ring closes, then release')
 })
+
+test('touch: wound, then lifted off the button, is not a call, and its click calls nothing', async ({
+  page,
+}) => {
+  const hold = await readyHold(page)
+  const built: string[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('/tx/trade')) built.push(r.url())
+  })
+  const box = await hold.boundingBox()
+  if (!box) throw new Error('no HoldButton box')
+  const on = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const off = { x: on.x, y: box.y + box.height + 60 }
+  const touch = (type: string, at: { x: number; y: number }, buttons: number) =>
+    hold.evaluate(
+      (b, a) =>
+        b.dispatchEvent(
+          new PointerEvent(a.type, {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            pointerId: 7,
+            pointerType: 'touch',
+            isPrimary: true,
+            button: 0,
+            buttons: a.buttons,
+            detail: a.type === 'click' ? 1 : 0,
+            clientX: a.x,
+            clientY: a.y,
+          }),
+        ),
+      { type, buttons, ...at },
+    )
+  await touch('pointerdown', on, 1)
+  await expect(hold).toHaveAttribute('data-wind', 'full')
+  await expect(hold).toContainText('Release to call BOS')
+  // A finger that slid off without a pan: the browser kept the pointer on the button it went
+  // down on, so the up (off its box) and then the click both come to the button.
+  await touch('pointerup', off, 0)
+  await touch('click', off, 0)
+  await expect(hold).toContainText('Not called')
+  await page.waitForTimeout(700)
+  expect(built).toEqual([])
+  await expect(hold).not.toContainText('again to call')
+  // The same press lifted on the button calls: the rule is the place of the lift.
+  await touch('pointerdown', on, 1)
+  await expect(hold).toHaveAttribute('data-wind', 'full')
+  await touch('pointerup', on, 0)
+  await expect.poll(() => built.length).toBe(1)
+})

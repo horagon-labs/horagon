@@ -218,6 +218,12 @@ export function HoldButton(p: {
         aria-disabled={pending ? true : undefined}
         onPointerDown={(e) => {
           if (off || e.button !== 0) return
+          // A touch or pen pointer is captured by the button it went down on, so it would hear no
+          // leave until the lift: let it go, so sliding off after the wind is a leave (§3.2).
+          const el = e.currentTarget
+          if (e.pointerType !== 'mouse' && el.hasPointerCapture?.(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId)
+          }
           p.onPressStart?.()
           apply({
             kind: 'down',
@@ -226,9 +232,18 @@ export function HoldButton(p: {
           })
           if (state.current.downAt !== null) startTimer()
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
           stopTimer()
-          apply({ kind: 'up', at: performance.now() })
+          // An up the button still hears off its own box (a pointer it kept) is a leave, never
+          // a call: completion happens on the button only (WCAG 2.5.2). 4 px of slack covers the
+          // press's 0.98 scale at the edge.
+          const r = e.currentTarget.getBoundingClientRect()
+          const outside =
+            e.clientX < r.left - 4 ||
+            e.clientX > r.right + 4 ||
+            e.clientY < r.top - 4 ||
+            e.clientY > r.bottom + 4
+          apply({ kind: outside ? 'leave' : 'up', at: performance.now() })
         }}
         onPointerLeave={() => {
           stopTimer()
@@ -304,7 +319,7 @@ export function HoldButton(p: {
         <span className="flex min-w-0 flex-1 flex-col justify-center">
           <span
             key={said || !off ? label : (p.labelKey ?? label)}
-            className="xfade hold-label text-19"
+            className="xfade hold-label text-19 tabular-nums"
           >
             {label}
             {p.tick && pending && (

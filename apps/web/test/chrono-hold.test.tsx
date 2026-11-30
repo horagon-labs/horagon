@@ -245,7 +245,7 @@ describe('HoldButton (first screen v2 §3.2, §3.6)', () => {
     expect(html).toMatch(/class="wind keep-motion[^"]*" data-progress="true"/)
     expect(html).toContain('data-hold-bezel="true"')
     // The label crossfades when it changes.
-    expect(html).toContain('class="xfade hold-label text-19"')
+    expect(html).toContain('class="xfade hold-label text-19 tabular-nums"')
   })
 
   it('keeps the focus while a send is in flight: aria-disabled, not disabled, the ring closed', () => {
