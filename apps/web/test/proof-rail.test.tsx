@@ -7,9 +7,11 @@ import { join } from 'node:path'
 import { HORAGON_PROGRAM_ID, PM_AMM_PROGRAM_ID, type RecordResponse } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { HERO_LINE, Hero } from '../components/chrono/hero'
+import { HowItWorks } from '../components/chrono/hero'
+import { HeroHead } from '../components/first-screen'
 import { MECHANISM_LINE, ProofRail } from '../components/proof-rail'
 import { game, market } from '../lib/chrono/fixtures'
+import { H1_IDLE, H1_OPEN } from '../lib/server/hero'
 import { loadRecord, RECORD_TTL_MS } from '../lib/server/initial'
 import { nightRows } from '../lib/server/last-night'
 
@@ -134,14 +136,19 @@ describe('the proof rail (C5, C6, C6m)', () => {
 
 describe('the hero with the rail (C5 at 375)', () => {
   it('claims no price move, whatever the board holds (R4)', () => {
-    const html = renderToStaticMarkup(<Hero />)
-    const h1 = html.match(/<h1 [^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''
-    expect(h1.replace(/<[^>]+>/g, '')).toBe(HERO_LINE)
-    expect(html).not.toMatch(/Prices move|every run|buzzer/)
+    for (const [state, h1] of [
+      ['later', H1_IDLE],
+      ['live', H1_OPEN],
+    ] as const) {
+      const html = renderToStaticMarkup(<HeroHead state={state} />)
+      const got = html.match(/<h1 [^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''
+      expect(text(got)).toBe(h1)
+      expect(html).not.toMatch(/Prices move|every run|buzzer/)
+    }
   })
 
   it('puts the mechanism line after the steps in "How it works" below sm only', () => {
-    const html = renderToStaticMarkup(<Hero />)
+    const html = renderToStaticMarkup(<HowItWorks />)
     const how = part(html, 'data-how')
     const line = part(how, 'data-how-mechanism')
     expect(text(line)).toBe(MECHANISM_LINE)
@@ -189,18 +196,24 @@ describe('last night names its winner markets (the 375 rail opens one on /verify
 describe('/ wires the rail (§7 W6)', () => {
   const src = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8')
 
-  it('loads the counts beside the board and renders the rail under a hero that claims no move', () => {
+  it('loads the counts beside the board and renders the rail under the board (v2 §7.2, CLS 0)', () => {
     const page = src('app/page.tsx')
-    expect(page).toMatch(/Promise\.all\(\[[^\]]*initialRecord\(\)[^\]]*\]\)/)
+    // Every loader starts at once, side by side, the record's among them.
+    expect(page).toMatch(/const record = initialRecord\(\)/)
     // The story's market (C6m), the night's lead game without one. The H1 takes no `moved` (R4).
-    expect(page).toContain('<Hero />')
+    expect(page).toContain('<FirstScreenFrame')
     expect(page).toContain('proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null}')
-    expect(page.indexOf('<Hero')).toBeLessThan(page.indexOf('<ProofRail'))
-    expect(page.indexOf('<ProofRail')).toBeLessThan(page.indexOf('<TonightBoard'))
+    expect(page.indexOf('<FirstScreenFrame')).toBeLessThan(page.indexOf('<BoardSlot'))
+    // The rail streams after the board, so its late answer moves nothing above it.
+    expect(page.indexOf('<TonightBoard')).toBeLessThan(page.indexOf('<ProofSlot'))
   })
 
   it('keeps the rail and the hero server components, so the program ids ship in HTML only', () => {
-    for (const f of ['components/proof-rail.tsx', 'components/chrono/hero.tsx']) {
+    for (const f of [
+      'components/proof-rail.tsx',
+      'components/chrono/hero.tsx',
+      'components/first-screen.tsx',
+    ]) {
       expect(src(f), f).not.toMatch(/^['"]use client['"]/m)
     }
   })

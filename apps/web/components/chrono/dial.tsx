@@ -2,7 +2,7 @@
 // The dial (spec 3.2, 4.3): price needle, model mark, time ring and state on one face. It only
 // draws; every decision about what to show arrives in props.
 import * as m from 'motion/react-m'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { liveNumber } from '../../lib/chrono/copy'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { arcPath, polar, priceToAngle } from '../../lib/chrono/geometry'
@@ -89,6 +89,8 @@ export interface DialProps {
   chip?: string | null
   /** Overrides the viewer's reduced-motion setting (the gallery's twins). */
   reduced?: boolean
+  /** The game's view-transition name (`dialName`), worn only by the game screen's face. */
+  name?: string
   className?: string
 }
 
@@ -133,6 +135,7 @@ export function Dial(p: DialProps) {
       role="img"
       aria-label={p.label}
       data-state={p.state}
+      style={p.name ? ({ '--vt': p.name } as CSSProperties) : undefined}
       // A container, so the caption can read the face's own width (review §8 risk 3).
       className={`dial dial-${p.state} @container relative aspect-square w-full ${p.className ?? ''}`}
     >

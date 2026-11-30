@@ -34,7 +34,7 @@ import { storyOf } from '../../lib/chrono/story'
 import { AgentLine, WhoMoved } from './agent-line'
 import { useBuzzerStop, useMoveChip } from './buzzer-index'
 import { Dial } from './dial'
-import { runKeyOf, stateLine } from './dial-look'
+import { dialName, runKeyOf, stateLine } from './dial-look'
 import { ResolutionCard } from './resolution-card'
 import { Scorebug } from './scorebug'
 import { StoryPlate } from './story-plate'
@@ -181,6 +181,7 @@ export function GameScreen(p: GameScreenProps) {
               stop={stop}
               entry={entry}
               chip={chip}
+              name={dialName(game.id)}
               className={GAME_DIAL}
             />
             {story && (

@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const WEB_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const DEFAULT_PORT = 3100
@@ -32,11 +32,18 @@ const SYSTEM_KEYS = [
   'LANG',
 ]
 
-/** The server's whole environment: no variable of the caller's shell beyond SYSTEM_KEYS. */
-export function serverEnv(port, base = process.env) {
+/**
+ * The server's whole environment: no variable of the caller's shell beyond SYSTEM_KEYS. With
+ * `upstream` (the first-screen e2e, test/e2e/upstream.mjs) the first frames read API v1 from that
+ * loopback origin, and with `now` the server's clock starts there (test/e2e/fixed-clock.mjs).
+ */
+export function serverEnv(port, base = process.env, { upstream, now } = {}) {
   const env = {}
   for (const k of SYSTEM_KEYS) if (base[k] !== undefined) env[k] = base[k]
+  const clock = pathToFileURL(join(WEB_DIR, 'test', 'e2e', 'fixed-clock.mjs')).href
   return {
+    ...(upstream ? { HORAGON_LOCAL_UPSTREAM: upstream } : {}),
+    ...(now ? { E2E_NOW: now, NODE_OPTIONS: `--import=${clock}` } : {}),
     ...env,
     NODE_ENV: 'production',
     NEXT_TELEMETRY_DISABLED: '1',
@@ -52,13 +59,22 @@ export function serverEnv(port, base = process.env) {
   }
 }
 
-/** Starts `next start` on 127.0.0.1:`port` and resolves once `/` answers. */
-export async function startServer({ port = DEFAULT_PORT, timeoutMs = 60_000 } = {}) {
+/**
+ * Starts `next start` on 127.0.0.1:`port` and resolves once `ready` (default `/`) answers. The
+ * first-screen e2e waits on /icon.svg instead, so no request warms `/`'s caches before it runs.
+ */
+export async function startServer({
+  port = DEFAULT_PORT,
+  timeoutMs = 60_000,
+  upstream,
+  now,
+  ready = '/',
+} = {}) {
   const require = createRequire(join(WEB_DIR, 'package.json'))
   const nextBin = require.resolve('next/dist/bin/next')
   const child = spawn(process.execPath, [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)], {
     cwd: WEB_DIR,
-    env: serverEnv(port),
+    env: serverEnv(port, process.env, { upstream, now }),
     stdio: ['ignore', 'inherit', 'inherit'],
   })
   const url = `http://127.0.0.1:${port}`
@@ -72,7 +88,7 @@ export async function startServer({ port = DEFAULT_PORT, timeoutMs = 60_000 } = 
   while (Date.now() - started < timeoutMs) {
     if (child.exitCode !== null) throw new Error(`next start exited with ${child.exitCode}`)
     try {
-      await fetch(`${url}/`, { signal: AbortSignal.timeout(5_000) })
+      await fetch(`${url}${ready}`, { signal: AbortSignal.timeout(5_000) })
       return { url, stop }
     } catch {
       await new Promise((r) => setTimeout(r, 300))

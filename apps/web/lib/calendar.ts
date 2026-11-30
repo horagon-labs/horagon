@@ -3,6 +3,7 @@
 // the games and the play-money line, and nothing about the person who downloads it. Server only.
 import type { Game } from '@horagon/sdk'
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
+import { PRACTICE_IS, PRACTICE_MINUTES, PRACTICE_NEVER_COUNTS } from './chrono/practice'
 import { etClock, etDay, etDayLabel } from './chrono/time'
 import { gameInterval } from './chrono/tracks'
 
@@ -121,6 +122,59 @@ export async function calendarResponse(
       'content-type': 'text/calendar; charset=utf-8',
       'content-disposition': `attachment; filename="horagon-${date}.ics"`,
       'cache-control': 'public, max-age=300',
+    },
+  })
+}
+
+/**
+ * The next Practice run's .ics (first-screen v2 §7.3, /practice "Add it to your calendar"): one
+ * VEVENT from its tip-off for about PRACTICE_MINUTES, in UTC, with what Practice is and the
+ * play-money line. `game` names the run when it is already listed.
+ */
+export function practiceCalendar(
+  tip: number,
+  now: number,
+  game?: Pick<Game, 'home' | 'away'> | null,
+): string {
+  const what = game ? ` · ${game.away} @ ${game.home}` : ''
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Horagon//Practice//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:practice-${tip}@horagon`,
+    `DTSTAMP:${utc(now)}`,
+    `DTSTART:${utc(tip)}`,
+    `DTEND:${utc(tip + PRACTICE_MINUTES * 60)}`,
+    `SUMMARY:${text(`Horagon practice${what} · ${etClock(tip)}`)}`,
+    `DESCRIPTION:${text(`${PRACTICE_IS}, about ${PRACTICE_MINUTES} min. ${PRACTICE_NEVER_COUNTS}\n\n${PLAY_MONEY_NOTICE}`)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ]
+  return `${lines.map(icsFold).join('\r\n')}\r\n`
+}
+
+/** The Practice route's answer: the .ics of the next tip-off, 404 with none, 503 when down. */
+export function practiceCalendarResponse(
+  next: { tip: number; game: Pick<Game, 'home' | 'away'> | null } | null | undefined,
+  now: number,
+): Response {
+  const plain = (status: number, body: string) =>
+    new Response(body, {
+      status,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  if (next === undefined)
+    return plain(503, 'The practice schedule could not be read. Try again soon.')
+  if (next === null) return plain(404, 'No practice game is on the schedule yet.')
+  return new Response(practiceCalendar(next.tip, now, next.game), {
+    status: 200,
+    headers: {
+      'content-type': 'text/calendar; charset=utf-8',
+      'content-disposition': 'attachment; filename="horagon-practice.ics"',
+      'cache-control': 'no-store',
     },
   })
 }

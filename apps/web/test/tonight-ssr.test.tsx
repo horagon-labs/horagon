@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { HERO_LINE, HERO_STEPS, HERO_SUB, Hero } from '../components/chrono/hero'
+import { HERO_LINE, HERO_STEPS, HowItWorks } from '../components/chrono/hero'
+import { HeroHead } from '../components/first-screen'
 import { TonightBoard } from '../components/tonight-board'
 import { WalletProvider } from '../components/wallet'
 import { evening, NOW } from '../lib/chrono/fixtures'
@@ -13,32 +14,30 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }))
 const page = (initial: InitialBoard) =>
   renderToStaticMarkup(
     <WalletProvider>
-      <Hero />
+      <section data-hero>
+        <HeroHead state="later" />
+      </section>
       <TonightBoard initial={initial} />
     </WalletProvider>,
   )
 
 describe('the first frame of / (R5)', () => {
-  it('says what Horagon is and the three steps, word for word (first-screen C1, C3, C4)', () => {
+  it('keeps the share line and the three steps word for word (first-screen C1, C3, C4)', () => {
     expect(HERO_LINE).toBe(
       'Call the winner while the NBA game is on. Open until our first read of the final.',
     )
-    expect(HERO_SUB).toBe('Play money on Solana devnet. Free, no sign-up.')
     expect(HERO_STEPS).toEqual([
       'Pick a game.',
       'Back a team: each share pays 1 mUSDC if it wins.',
       'Watch the price beside the score; claim after the result.',
     ])
-    const html = renderToStaticMarkup(<Hero />)
+    expect(renderToStaticMarkup(<HowItWorks />).match(/<li /g)).toHaveLength(3)
+  })
+
+  it('opens on the H1, balanced (first-screen v2 §8.2)', () => {
+    const html = renderToStaticMarkup(<HeroHead state="later" />)
     expect(html).toContain('<h1 id="hero-title"')
-    // S1 review: balanced, so the 1280 heading never leaves "final." alone on its second line.
     expect(html).toMatch(/<h1 id="hero-title" class="[^"]*text-balance/)
-    // From sm up a sentence a line, so the balanced heading never breaks "game is / on.".
-    expect(html).toContain(
-      '<span class="sm:block">Call the winner while the NBA game is on.</span>',
-    )
-    expect(html).toContain('<span class="sm:block"> Open until our first read of the final.</span>')
-    expect(html.match(/<li /g)).toHaveLength(3)
   })
 
   it('renders the rows from the server data, never "Setting the dial…"', () => {

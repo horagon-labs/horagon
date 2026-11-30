@@ -1,33 +1,86 @@
-// /practice (R8): the Practice run in flight, else when the next one tips off. Rendered on the
-// server per request from GET /practice: a run on the court (or about to tip off, or just
-// finished) redirects to its game page; otherwise the next tip-off in ET and string 26. With
-// FLAG_PRACTICE off, or the API down, it is the 404 page. Ships no script of its own.
+// /practice (R8; first-screen v2 §7.3, §10, S9): a run on the court (or about to tip off, or just
+// finished) redirects to its game page. Between runs it is "Get ready": the next tip-off, the play
+// money to get now (the 18+ box, then one tap on the faucet), the run in your calendar, and what
+// Practice is. Rendered on the server per request from GET /practice. Only the feature being off
+// (FLAG_PRACTICE, the API's NOT_FOUND) is the 404 page: a failed or slow read renders a state to
+// retry, never a 404 (a cold request once answered 404 before the warm ones redirected).
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { PracticePlate } from '../../components/chrono/practice-plate'
-import { PRACTICE_LINE, practicePage } from '../../lib/chrono/practice'
-import { initialPractice } from '../../lib/server/api'
+import { PracticeReady } from '../../components/practice-ready'
+import {
+  NO_PRACTICE_NEXT,
+  PRACTICE_DOWN,
+  PRACTICE_IS,
+  PRACTICE_LINE,
+  PRACTICE_MINUTES,
+  PRACTICE_NEVER_COUNTS,
+  practicePage,
+} from '../../lib/chrono/practice'
+import { practiceRead } from '../../lib/server/api'
 
 export const metadata: Metadata = {
   title: 'Practice',
   description: `${PRACTICE_LINE}. A recorded NBA game replayed on Solana devnet, one after another, held back around NBA games.`,
 }
 
+const LINK =
+  'inline-flex min-h-11 items-center gap-1.5 text-14 text-ink underline underline-offset-4'
+
 export default async function PracticePage() {
   await connection()
-  const view = practicePage(await initialPractice(), Math.floor(Date.now() / 1000))
-  if (!view) notFound()
-  if ('redirect' in view) redirect(view.redirect)
+  const read = await practiceRead()
+  if (read.kind === 'off') notFound()
+  const now = Math.floor(Date.now() / 1000)
+  const view = read.kind === 'ok' ? practicePage(read.practice, now) : null
+  if (view && 'redirect' in view) redirect(view.redirect)
+  const line = view && 'line' in view ? view.line : null
+  // Only a known next tip-off has a calendar file.
+  const next = read.kind === 'ok' && line !== null && line !== NO_PRACTICE_NEXT
   return (
-    <section className="flex flex-col items-center gap-4 py-12 text-center" data-practice-page>
-      <PracticePlate />
-      <h1 className="text-19 font-semibold text-ink">{view.line}</h1>
-      <p className="text-14 text-ink-muted">{PRACTICE_LINE}</p>
-      <Link href="/" className="text-14 text-ink underline underline-offset-4">
+    <section
+      aria-labelledby="practice-title"
+      className="mx-auto max-w-[34rem] space-y-6 py-8"
+      data-practice-page={read.kind === 'down' ? 'down' : 'ready'}
+    >
+      <div className="space-y-2">
+        <PracticePlate />
+        <h1 id="practice-title" className="text-24 font-medium text-balance text-ink">
+          Get ready
+        </h1>
+        {line ? (
+          <p className="font-mono text-15 text-ink tabular-nums" data-next>
+            {line}
+          </p>
+        ) : (
+          <div className="space-y-1" role="status" data-practice-down>
+            <p className="text-15 text-ink">{PRACTICE_DOWN}</p>
+            {/* A plain <a>: the page asks GET /practice again. */}
+            <a href="/practice" className={LINK}>
+              Try again
+            </a>
+          </div>
+        )}
+      </div>
+      <div className="space-y-3 rounded-card border border-rule-faint bg-surface-raised p-5">
+        <h2 className="text-15 font-medium text-ink">
+          Get your play mUSDC now, so you are ready at tip-off
+        </h2>
+        <PracticeReady />
+      </div>
+      {next && (
+        // A plain <a>: the .ics downloads from its own route.
+        <a href="/practice/calendar" className={LINK} data-practice-calendar>
+          Add it to your calendar
+        </a>
+      )}
+      <p className="text-14 text-ink-muted" data-practice-is>
+        {`What practice is: ${PRACTICE_IS.charAt(0).toLowerCase()}${PRACTICE_IS.slice(1)}, about ${PRACTICE_MINUTES} min. ${PRACTICE_NEVER_COUNTS}`}
+      </p>
+      <a href="/" className={LINK}>
         Back to tonight&apos;s games
-      </Link>
+      </a>
     </section>
   )
 }

@@ -5,10 +5,19 @@
 // with " model" and a ▲ at the end of a dashed model arc on the MiniDial; while the market trades
 // it is Live blue with its move since open (first-screen spec C19, C20). The whole row is one link
 // to the game, named by its visible words (WCAG 2.5.3) and described by the facts they show in part.
-import Link from 'next/link'
+// A plain <a> (M3): the game page loads as its own document, so the browser's cross-document view
+// transition flies the row's dial into the game's dial (`dialName`, app/globals.css). A soft
+// navigation would not fire it, and a browser without it simply navigates. This reverses spec §15
+// ("none": a soft navigation does not fire it) by the approved M3 plan. Its cost, measured on the
+// production build at 390×844 from the board row to the game's H1 (median of 7, warm server):
+// unthrottled, the heading shows in 207 ms (Link: 530) and hydrates in 354 ms (Link: 585); at 4×
+// CPU, 150 ms and 1.6 Mbps, the heading shows in 791 ms (Link: 2,164) and hydrates in 2,795 ms
+// (Link: 2,189). The game page renders per request, so a soft navigation waits for the whole
+// server render, while the document streams its heading first; the full load re-runs hydration.
 import { useId } from 'react'
 import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
+import { dialName } from './dial-look'
 import { MiniDial } from './mini-dial'
 
 /** Live blue means one thing on a row: this market trades now (first-screen spec W4). */
@@ -31,9 +40,9 @@ export function DialRow(p: {
   const score = g.status === 'scheduled' ? null : scoreLine(g)
   const tone = openNow(item) ? LIVE_NUMBER : item.state === 'halted' ? 'text-ink' : 'text-ink-muted'
   return (
-    <Link
-      href={`/game/${encodeURIComponent(g.id)}`}
+    <a
       id={p.first ? 'first-open' : undefined}
+      href={`/game/${encodeURIComponent(g.id)}`}
       aria-describedby={facts}
       data-lit={p.lit ? 'true' : undefined}
       onPointerEnter={() => p.onHover?.(g.id)}
@@ -47,6 +56,7 @@ export function DialRow(p: {
         model={item.market ? null : g.modelProb}
         timeLeft={item.timeLeft}
         state={item.state}
+        name={dialName(g.id)}
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-15 text-ivory-100">
@@ -95,6 +105,6 @@ export function DialRow(p: {
       <span id={facts} hidden>
         {itemFacts(item)}
       </span>
-    </Link>
+    </a>
   )
 }

@@ -2,7 +2,14 @@
 // go into the first HTML, so neither page opens on "Setting the dial…" and a link unfurler or a
 // crawler sees real content. Everything here is best effort: a slow or failing API leaves the
 // value out, and the page's own poll loads it in the browser as before.
-import type { Game, GameDetail, HoragonClient, Night, RecordResponse } from '@horagon/sdk'
+import type {
+  Game,
+  GameDetail,
+  HoragonClient,
+  Night,
+  PracticeResponse,
+  RecordResponse,
+} from '@horagon/sdk'
 import { etNextDay, etNight, isHoragonError } from '@horagon/sdk'
 import { nightOver, type Upcoming, upcomingOf } from '../chrono/board'
 import { isTonight } from '../format'
@@ -170,4 +177,31 @@ export async function loadNight(
   timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<Night | null> {
   return (await within(client.nights(date), timeoutMs)) ?? null
+}
+
+/**
+ * GET /practice as /practice needs it: `ok` with the answer; `off` only when the API says the
+ * feature is off (FLAG_PRACTICE, NOT_FOUND); `down` when it failed, or did not answer within
+ * `timeoutMs`. A cold or slow read is never `off`, so it never renders the 404 page (S9: one
+ * production 404 on a cold request, then 307s once warm).
+ */
+export type PracticeRead =
+  | { kind: 'ok'; practice: PracticeResponse }
+  | { kind: 'off' }
+  | { kind: 'down' }
+
+export async function loadPractice(
+  client: Pick<HoragonClient, 'practice'>,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<PracticeRead> {
+  let off = false
+  const practice = await within(
+    client.practice().catch((err: unknown) => {
+      off = isHoragonError(err) && err.code === 'NOT_FOUND'
+      throw err
+    }),
+    timeoutMs,
+  )
+  if (practice) return { kind: 'ok', practice }
+  return off ? { kind: 'off' } : { kind: 'down' }
 }

@@ -7,6 +7,8 @@ import { defineConfig } from '@playwright/test'
 import { DEFAULT_PORT } from './scripts/lib/serve.mjs'
 
 const port = Number(process.env.E2E_PORT ?? DEFAULT_PORT)
+/** The first-screen spec's own server, with its local upstream (test/e2e/first-screen-server.mjs). */
+const firstScreenPort = port + 1
 
 export default defineConfig({
   testDir: 'test/e2e',
@@ -25,10 +27,19 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'America/New_York',
   },
-  webServer: {
-    command: `node scripts/lib/serve.mjs --port ${port}`,
-    url: `http://127.0.0.1:${port}/`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `node scripts/lib/serve.mjs --port ${port}`,
+      url: `http://127.0.0.1:${port}/`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: `node test/e2e/first-screen-server.mjs --port ${firstScreenPort}`,
+      // Not `/`: the first-screen spec's first request must meet cold caches (its slow loaders).
+      url: `http://127.0.0.1:${firstScreenPort}/icon.svg`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 })

@@ -7,6 +7,7 @@
 // dashed ink arc along the price scale from 0 to the ▲, dashed like the story tape's model line,
 // so each row's dial has its own shape and none reads as an empty clock (fresh-eyes note 4). It
 // sits in the inner band (r33), off the status ring (first-screen v2 §2.2).
+import type { CSSProperties } from 'react'
 import { arcPath, MIN_ANGLE, polar, priceToAngle } from '../../lib/chrono/geometry'
 import type { DialState } from '../../lib/chrono/state'
 import { needleClass, rimClass, rimWidth, ringClass, ringDash, ringShare } from './dial-look'
@@ -21,6 +22,8 @@ export function MiniDial(p: {
   model?: number | null
   timeLeft: number
   state: DialState
+  /** The game's view-transition name (`dialName`), worn only in a board row. */
+  name?: string
   className?: string
 }) {
   // Not open yet: the model's chance on the ring, in place of the time ring. A game that started
@@ -32,6 +35,7 @@ export function MiniDial(p: {
       viewBox="0 0 100 100"
       aria-hidden="true"
       data-state={p.state}
+      style={p.name ? ({ '--vt': p.name } as CSSProperties) : undefined}
       className={`dial-mini dial-${p.state} size-12 shrink-0 ${p.className ?? ''}`}
     >
       <circle
