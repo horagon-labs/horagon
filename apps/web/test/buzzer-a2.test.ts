@@ -1,7 +1,8 @@
 // Culture A2 (R8), the pure parts: stop.ts (the buzzer index, when a Buzzer stop plays, strings
 // 14 and 15, the ◆ at the average entry), clutch.ts (each gate edge, string 12, the spring, the
-// chip, the run flash), story.ts (UPSET, COMEBACK, OVERTIME), the horn read as the close at the
-// buzzer (dial state, trade form), the Feel switch and the haptic pattern.
+// chip, the run flash; the needle's sampled CSS spring is in test/needle-spring.test.ts),
+// story.ts (UPSET, COMEBACK, OVERTIME), the horn read as the close at the buzzer (dial state,
+// trade form), the Feel switch and the haptic pattern.
 import { describe, expect, it } from 'vitest'
 import {
   CLUTCH_SWITCH,

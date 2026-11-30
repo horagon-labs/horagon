@@ -32,6 +32,10 @@ type GameFields = Pick<
   'status' | 'home' | 'away' | 'homeScore' | 'awayScore' | 'modelProb' | 'scheduledTipoff'
 >
 
+/** Where the time ring starts: the market's real start_ts, else tip-off - 60 min. */
+export const ringStart = (game: Pick<Game, 'scheduledTipoff'>, startTs: number | null): number =>
+  startTs ?? Math.floor(Date.parse(game.scheduledTipoff) / 1000) - PRE_OPEN_SECS
+
 export function gameDial(
   game: GameFields,
   market: MarketSummary | undefined,
@@ -42,14 +46,13 @@ export function gameDial(
   const state = deriveDialState(game, market, now)
   const price = needlePrice(state, market, proposed)
   const secsLeft = secsToClose(market, now)
-  const tip = Math.floor(Date.parse(game.scheduledTipoff) / 1000)
   // No time is left once trading stopped (R5c): a close at the final read, before end_ts,
   // leaves no ring that reads as time still to trade; nor for a game that started with no market.
   const timeLeft = !stillTrades(state, game, market !== undefined)
     ? 0
     : market
       ? timeLeftFraction(
-          startTs ?? tip - PRE_OPEN_SECS,
+          ringStart(game, startTs),
           market.endTs,
           effectiveTime(now, market.priceTs ?? 0),
         )

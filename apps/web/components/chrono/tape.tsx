@@ -1,13 +1,16 @@
 'use client'
 // The Tape (spec 3.2, 11.3). lightweight-charts is about 45 kB gzip, so it is not part of the game
 // page's first load: the box first holds a still drawing of the same two lines from the same
-// history, and the chart (tape-chart.tsx) loads on intent, into the same fixed box, so the swap
-// shifts nothing. Intent is the region entering the viewport after the first real scroll input
-// (a wheel, a touch move or a scroll key), or a focus or a press inside it.
+// history (and the same ticks of who moved the price, M4), and the chart (tape-chart.tsx) loads
+// on intent, into the same fixed box, so the swap shifts nothing. Intent is the region entering
+// the viewport after the first real scroll input (a wheel, a touch move or a scroll key), or a
+// focus or a press inside it.
 import { useEffect, useRef, useState } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
+import { type MoveBy, tapeMoves } from '../../lib/chrono/moves'
 import { FeedText, TEAM_MAX } from '../feed-text'
 import { Glyph } from '../glyph'
+import { MoveGlyph, RUG } from './move-glyph'
 import type { TapeChart, TapeProps } from './tape-chart'
 
 /** Keys that scroll the page when nothing else takes them. */
@@ -51,10 +54,16 @@ export function stillPoints(points: readonly Point[], slots: readonly number[]):
     .join(' ')
 }
 
+/** Where a time's slot middle stands across the lines' box, in % (as stillPoints places it). */
+const slotX = (i: number, n: number): string =>
+  `${(((i + 0.5) / Math.max(1, n)) * 100).toFixed(2)}%`
+
 /** The still drawing: the market and model lines with no axis, until the chart has loaded. */
-function StillTape({ history, market }: Pick<TapeProps, 'history' | 'market'>) {
+function StillTape({ history, market, moves }: Pick<TapeProps, 'history' | 'market' | 'moves'>) {
   const s = history ? chartSeries(history, market) : { market: [], model: [] }
   const slots = stillSlots(s.market, s.model)
+  const at = new Map(slots.map((t, i) => [t, i]))
+  const ticks = tapeMoves(moves, slots)
   return (
     <div className="absolute inset-0" aria-hidden="true" data-tape-still>
       <div className={PLOT} data-tape-plot>
@@ -83,10 +92,31 @@ function StillTape({ history, market }: Pick<TapeProps, 'history' | 'market'>) {
             />
           </svg>
         )}
+        {ticks.length > 0 && (
+          // Who moved the price (M4): one tick per swap at the plot's foot, under 0%.
+          <div className={LINES} data-tape-moves={ticks.length}>
+            {ticks.map((t, i) => (
+              <span
+                // The list only grows at its end, and a tick never moves: the index is its key.
+                // biome-ignore lint/suspicious/noArrayIndexKey: append-only, see above
+                key={i}
+                className={`absolute bottom-0 h-2 -translate-x-1/2 ${RUG[t.by]}`}
+                style={{ left: slotX(at.get(t.time) ?? 0, slots.length) }}
+                data-tape-move={t.by}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
 }
+
+const MOVERS: readonly [MoveBy, string][] = [
+  ['agent', 'Our bot'],
+  ['fan', 'Fans'],
+  ['other', 'Others'],
+]
 
 export function Tape(props: TapeProps) {
   const region = useRef<HTMLElement>(null)
@@ -139,10 +169,15 @@ export function Tape(props: TapeProps) {
     return stop
   }, [])
 
+  const movers = MOVERS.filter(([by]) => props.moves?.some((m) => m.by === by))
   return (
     <figure ref={region} data-tape={Chart ? 'chart' : 'still'}>
       <div className="relative h-56 w-full">
-        {Chart ? <Chart {...props} /> : <StillTape history={props.history} market={props.market} />}
+        {Chart ? (
+          <Chart {...props} />
+        ) : (
+          <StillTape history={props.history} market={props.market} moves={props.moves} />
+        )}
       </div>
       <figcaption className="mt-1 flex flex-wrap gap-x-4 font-mono text-12 text-ash-400">
         <span className="text-live">
@@ -151,6 +186,18 @@ export function Tape(props: TapeProps) {
         <span className="text-ink">
           <Glyph name="line-dotted" /> Model
         </span>
+        {movers.length > 0 && (
+          // The ticks' legend, for the shapes drawn (M4). The counts are in the words under the dial.
+          <span data-tape-legend>
+            {movers.map(([by, name], i) => (
+              <span key={by} className="whitespace-nowrap">
+                {i > 0 && ' · '}
+                <MoveGlyph by={by} />
+                {name}
+              </span>
+            ))}
+          </span>
+        )}
         <span>Times in ET</span>
       </figcaption>
     </figure>

@@ -398,3 +398,24 @@ export async function latestStory(): Promise<{
     : null
   return { told, story }
 }
+
+/**
+ * A night's page and share image (M6): its story, `none` only when GET /nights/{date} answered
+ * with no final game to tell, and `unknown` when the read failed or was late, so a page never
+ * says a night has no final game from a read that did not answer (first-screen §10).
+ */
+export async function nightStory(
+  date: string,
+): Promise<{ kind: 'found'; story: NonNullable<Story> } | { kind: 'none' } | { kind: 'unknown' }> {
+  const story = await initialStory(date)
+  if (story) return { kind: 'found', story }
+  let night: Night | null = null
+  try {
+    night = await loadNight(serverClient(), date)
+  } catch {
+    // depsFromEnv throws without its environment (a local build): nothing is known.
+  }
+  if (!night) return { kind: 'unknown' }
+  const told = storyOfNight(night)
+  return told ? { kind: 'found', story: told } : { kind: 'none' }
+}

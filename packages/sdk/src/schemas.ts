@@ -179,6 +179,14 @@ export const GameActivitySchema = z.object({
   outsideAgents: OutsideAgentsSchema.optional(),
   lastFanTradeTs: UnixSecondsSchema.nullable(),
   lastAgentTradeTs: UnixSecondsSchema.nullable(),
+  /**
+   * Every swap on the winner market, oldest first: its block time and who sent it, classed as the
+   * tallies are (`agent` the reference agent, `fan`, `other` for team wallets and bots). The game
+   * page draws one tick per move on its Tape. Absent when the API had no winner market to read.
+   */
+  moves: z
+    .array(z.object({ ts: UnixSecondsSchema, by: z.enum(['agent', 'fan', 'other']) }))
+    .optional(),
 })
 
 /**
@@ -721,6 +729,8 @@ export type MarketSummary = z.infer<typeof MarketSummarySchema>
 export type Game = z.infer<typeof GameSchema>
 export type GameDetail = z.infer<typeof GameDetailSchema>
 export type GameActivity = z.infer<typeof GameActivitySchema>
+/** One swap on a game's winner market and who sent it (`GameActivity.moves`). */
+export type GameMove = NonNullable<GameActivity['moves']>[number]
 export type TradeTally = z.infer<typeof TradeTallySchema>
 export type OutsideAgents = z.infer<typeof OutsideAgentsSchema>
 export type CounterpartyKind = z.infer<typeof CounterpartyKindSchema>

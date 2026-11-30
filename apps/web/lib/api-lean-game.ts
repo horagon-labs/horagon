@@ -79,6 +79,15 @@ const activity = object<Activity>({
   ),
   lastFanTradeTs: nullable(unixSeconds),
   lastAgentTradeTs: nullable(unixSeconds),
+  // Who moved the price, one per winner-market swap (M4): the Tape's ticks.
+  moves: optional(
+    array(
+      object<NonNullable<Activity['moves']>[number]>({
+        ts: unixSeconds,
+        by: oneOf(['agent', 'fan', 'other']),
+      }),
+    ),
+  ),
 })
 
 /** GET /games/{id} (GameDetailSchema). */

@@ -29,7 +29,7 @@ export function WhoMoved({ activity, trading }: { activity: GameActivity; tradin
   const line = whoMoved(activity, trading)
   return (
     <div className="mx-auto max-w-md space-y-0.5 text-center text-ink-muted" data-who-moved>
-      <p className="text-13 text-pretty">{line.lead}</p>
+      <p className="text-13 text-balance">{line.lead}</p>
       <p className="font-mono text-12 tabular-nums">{line.tally}</p>
     </div>
   )

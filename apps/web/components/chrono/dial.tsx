@@ -6,6 +6,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { liveNumber } from '../../lib/chrono/copy'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { arcPath, polar, priceToAngle } from '../../lib/chrono/geometry'
+import { PULSE_LAST_SECS } from '../../lib/chrono/motion-tokens'
 import type { DialState } from '../../lib/chrono/state'
 import {
   isStoppedFace,
@@ -87,6 +88,11 @@ export interface DialProps {
   entry?: number | null
   /** "+5" / "−5" for 3 s after a move of 3 points or more (clutch.ts moveChip). */
   chip?: string | null
+  /**
+   * Seconds of trading left: while closing, the face draws the closing pulse, which doubles its
+   * pace in the last minute. Without it, no pulse.
+   */
+  secsLeft?: number | null
   /** Overrides the viewer's reduced-motion setting (the gallery's twins). */
   reduced?: boolean
   /** The game's view-transition name (`dialName`), worn only by the game screen's face. */
@@ -191,6 +197,22 @@ export function Dial(p: DialProps) {
             strokeDasharray={ringDash(p.state)}
             className={ringClass(p.state, price !== null)}
             data-ring
+          />
+        )}
+        {!p.loading && p.state === 'closing' && p.secsLeft != null && (
+          // The closing pulse (M4) at the ring's end, where the time runs out; globals.css runs
+          // it only without a reduced-motion wish, and it is invisible otherwise. Only the face
+          // that is told the seconds left (the game dial): one pulse on a page, never the crown's.
+          <circle
+            cx={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).x}
+            cy={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).y}
+            r={3.5}
+            fill="none"
+            strokeWidth={1.5}
+            className="deadline-pulse stroke-live"
+            data-deadline={
+              (p.secsLeft ?? Number.POSITIVE_INFINITY) <= PULSE_LAST_SECS ? 'last' : 'near'
+            }
           />
         )}
         <g className={`stroke-ash-400 ${blink}`} data-ticks>

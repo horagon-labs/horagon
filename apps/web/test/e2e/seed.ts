@@ -35,6 +35,21 @@ export const SEED_STATES: readonly SeedState[] = ['live', 'closing', 'pre-tip', 
 
 const iso = (secs: number) => new Date(secs * 1000).toISOString()
 
+/** The seeded moves, oldest first: which of 12 is a fan's (the rest are the agent's). */
+const FAN_MOVES = new Set([3, 7, 10])
+
+/**
+ * 12 moves on the winner market (M4), evenly spread between the market's start (tip-off - 60 min,
+ * as seedMarketState says) and `now`: 9 by the agent and 3 by fans, the counts of `activity`.
+ */
+export function seedMoves(tip: number, now: number): Array<{ ts: number; by: 'agent' | 'fan' }> {
+  const start = tip - 3_600
+  return Array.from({ length: 12 }, (_, i) => ({
+    ts: Math.round(start + ((i + 1) * (now - start)) / 13),
+    by: FAN_MOVES.has(i) ? ('fan' as const) : ('agent' as const),
+  }))
+}
+
 /** One game in `state`, as of `now` (unix seconds). */
 export function seedGame(state: SeedState, now: number): GameDetail {
   const practice = state === 'practice-live'
@@ -42,6 +57,8 @@ export function seedGame(state: SeedState, now: number): GameDetail {
   const live = state !== 'pre-tip'
   const endTs = state === 'closing' ? now + 180 : now + (live ? 2 * 3600 : 4 * 3600)
   const tip = live ? now - 5_400 : now + 1_800
+  const moves = seedMoves(tip, now)
+  const last = (by: 'agent' | 'fan') => moves.filter((m) => m.by === by).at(-1)?.ts ?? null
   const game = {
     id: practice ? PRACTICE_ID : GAME_ID,
     league: practice ? 'PRACTICE' : 'NBA',
@@ -100,8 +117,9 @@ export function seedGame(state: SeedState, now: number): GameDetail {
       },
       fans: { swaps: 3, wallets: 2, volumeUsdc: '30' },
       others: { swaps: 0, wallets: 0, volumeUsdc: '0' },
-      lastFanTradeTs: now - 600,
-      lastAgentTradeTs: now - 120,
+      lastFanTradeTs: last('fan'),
+      lastAgentTradeTs: last('agent'),
+      moves,
     },
   }
   return GameDetailSchema.parse(game)

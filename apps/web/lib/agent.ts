@@ -2,6 +2,7 @@
 // the game page's line of who traded. GameScreen is client code, so this file value-imports
 // nothing from @horagon/sdk: the counts and the agent's wallet come in the game's `activity`.
 import type { GameActivity, Health } from '@horagon/sdk'
+import { lastMover, type MoveBy } from './chrono/moves'
 
 /**
  * The agent's rules in display units. Each is the default in apps/keeper/src/agent/config.ts
@@ -78,11 +79,43 @@ export const AGENT_DISCLOSURE =
   'A disclosed Horagon agent trades toward the model, within per-game caps, so the price can stand still. It never counts as a fan.'
 
 /**
+ * Swaps by who made them, and the moves when the API lists them: a game's `activity`, or a
+ * night game's `calls` (the share image of a final game).
+ */
+export interface MoveCounts {
+  agent: { swaps: number }
+  fans: { swaps: number }
+  others: { swaps: number }
+  moves?: GameActivity['moves']
+}
+
+/**
  * The game page's tally once a fan has traded (spec 5.3): swap counts by who made them, from the
  * game's `activity`. "Moves: our bot 40 · fans 1 · others 0".
  */
-export function activityLine(a: GameActivity): string {
+export function activityLine(a: MoveCounts): string {
   return `Moves: our bot ${a.agent.swaps} · fans ${a.fans.swaps} · others ${a.others.swaps}`
+}
+
+/**
+ * Once fans trade, the lead names who moved the price last (M4), from the newest of the game's
+ * listed moves: the same record the dial's ticks draw. Another team or bot wallet, or no list,
+ * keeps the plain line. Never longer than that line, so a new mover moves nothing under it.
+ */
+export function lastMoveLead(last: MoveBy | null, trading: boolean): string {
+  if (last === 'fan') {
+    return trading
+      ? 'A fan moved this price last. Our disclosed bot trades it too.'
+      : 'A fan made the last move here. Our disclosed bot traded too.'
+  }
+  if (last === 'agent') {
+    return trading
+      ? 'Our disclosed bot moved this price last. Fans trade it too.'
+      : 'Our disclosed bot made the last move here. Fans traded too.'
+  }
+  return trading
+    ? 'Fans and our disclosed bot move this price. Your call moves it too.'
+    : 'Fans and our disclosed bot moved this price.'
 }
 
 /** The two lines right after the game page's price (spec 5.3): who sets it, then the tally. */
@@ -98,14 +131,9 @@ export interface WhoMoved {
  * the market trades (`trading`, canTrade of the dial); a final, halted or resolved game reads
  * closed everywhere, so it invites no one.
  */
-export function whoMoved(a: GameActivity, trading: boolean): WhoMoved {
+export function whoMoved(a: MoveCounts, trading: boolean): WhoMoved {
   if (a.fans.swaps > 0) {
-    return {
-      lead: trading
-        ? 'Fans and our disclosed bot move this price. Your call moves it too.'
-        : 'Fans and our disclosed bot moved this price.',
-      tally: activityLine(a),
-    }
+    return { lead: lastMoveLead(lastMover(a.moves), trading), tally: activityLine(a) }
   }
   const others = a.others.swaps > 0 ? ` · others ${a.others.swaps}` : ''
   const counts = `our bot ${a.agent.swaps} · fans 0${others}`

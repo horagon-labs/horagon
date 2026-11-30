@@ -256,6 +256,14 @@ describe('GET /games/{id}: who traded (R2b)', () => {
       others: { swaps: 1, wallets: 1, volumeUsdc: '5' },
       lastFanTradeTs: t0 + 40,
       lastAgentTradeTs: t0 + 20,
+      // M4: every swap on the winner market, oldest first, in its wallet's class.
+      moves: [
+        { ts: t0 + 10, by: 'agent' },
+        { ts: t0 + 20, by: 'agent' },
+        { ts: t0 + 30, by: 'fan' },
+        { ts: t0 + 40, by: 'fan' },
+        { ts: t0 + 50, by: 'other' },
+      ],
     })
   })
 
@@ -268,6 +276,7 @@ describe('GET /games/{id}: who traded (R2b)', () => {
       others: zero,
       lastFanTradeTs: null,
       lastAgentTradeTs: null,
+      moves: [],
     })
   })
 })

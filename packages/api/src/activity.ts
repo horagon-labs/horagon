@@ -11,6 +11,7 @@ import {
   type CounterpartyKind,
   formatAmount,
   type GameActivity,
+  type GameMove,
   type OutsideAgents,
   REFERENCE_AGENT_WALLET,
   type TradeTally,
@@ -175,8 +176,10 @@ export function gameActivity(
   const sums: Record<Bucket, Sum> = { agent: empty(), fans: empty(), others: empty() }
   const outside = empty()
   const agents: OutsideAgents['agents'] = []
+  const classOf = new Map<string, Bucket>()
   for (const [wallet, list] of byWallet) {
     const bucket = bucketOf(wallet, list, memoWallets, agent)
+    classOf.set(wallet, bucket)
     const s = sums[bucket]
     s.wallets++
     const name = names?.get(wallet)
@@ -213,7 +216,7 @@ export function gameActivity(
     wallets: sums[b].wallets,
     volumeUsdc: formatAmount(sums[b].volume),
   })
-  return {
+  const activity: GameActivity = {
     agent: { ...tally('agent'), wallet: agent, ...agentCap(rows, cap, agent) },
     fans: tally('fans'),
     others: tally('others'),
@@ -231,4 +234,25 @@ export function gameActivity(
     lastFanTradeTs: sums.fans.last,
     lastAgentTradeTs: sums.agent.last,
   }
+  if (cap) activity.moves = gameMoves(rows, cap.market, classOf)
+  return activity
+}
+
+const MOVE_BY = { agent: 'agent', fans: 'fan', others: 'other' } as const
+
+/**
+ * The game page's ticks (M4): every swap on the winner market, oldest first, with who sent it in
+ * the class its wallet took for the tallies. Read from the rows, never from a price change.
+ */
+function gameMoves(
+  rows: readonly TradeRow[],
+  market: string,
+  classOf: ReadonlyMap<string, Bucket>,
+): GameMove[] {
+  const moves: GameMove[] = []
+  for (const r of rows) {
+    const bucket = r.market === market ? classOf.get(r.wallet) : undefined
+    if (bucket) moves.push({ ts: secs(r.blockTime), by: MOVE_BY[bucket] })
+  }
+  return moves.sort((a, b) => a.ts - b.ts)
 }

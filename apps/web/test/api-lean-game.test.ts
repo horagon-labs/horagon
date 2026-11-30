@@ -171,6 +171,18 @@ const withOutsideAgent = (() => {
   return { ...detail, activity: { ...a, outsideAgents } }
 })()
 
+/** The same game with its Tape's ticks (M4): one move per winner-market swap, by who sent it. */
+const withMoves = (() => {
+  const a = detail.activity
+  const at = a.lastFanTradeTs ?? a.lastAgentTradeTs ?? 1_764_000_000
+  const moves = [
+    { ts: at - 60, by: 'agent' as const },
+    { ts: at - 30, by: 'fan' as const },
+    { ts: at, by: 'other' as const },
+  ]
+  return { ...detail, activity: { ...a, moves } }
+})()
+
 describe('the game screen’s guards give zod’s verdict and value (S5)', () => {
   it('accept the saved ET 11-27 and ET 11-25 games, results and who traded them', () => {
     expect(DETAILS.length).toBeGreaterThanOrEqual(11)
@@ -191,6 +203,9 @@ describe('the game screen’s guards give zod’s verdict and value (S5)', () =>
     expect(same(GameDetailSchema, parseGameDetail, { ...detail, rules: ['One rule.'] })).toBe(true)
     // An outside agent traded the game (the agent kit's memo): its part of `others`, kept whole.
     expect(same(GameDetailSchema, parseGameDetail, withOutsideAgent)).toBe(true)
+    // Who moved the price (M4): the guard keeps every move, so the Tape keeps its ticks.
+    expect(same(GameDetailSchema, parseGameDetail, withMoves)).toBe(true)
+    expect(parseGameDetail(withMoves, '').activity.moves).toEqual(withMoves.activity.moves)
   })
 
   it('accept the saved histories, every snapshot and price of both nights', () => {
@@ -232,6 +247,7 @@ describe('the game screen’s guards give zod’s verdict and value (S5)', () =>
     }
     run(GameDetailSchema, parseGameDetail, { ...detail, rules: ['One rule.'] })
     run(GameDetailSchema, parseGameDetail, withOutsideAgent)
+    run(GameDetailSchema, parseGameDetail, withMoves)
     const h = HISTORIES[0] as GameHistory
     run(HistorySchema, parseHistory, {
       ...h,

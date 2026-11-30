@@ -184,6 +184,7 @@ export function GameScreen(p: GameScreenProps) {
               entry={entry}
               chip={chip}
               name={dialName(game.id)}
+              secsLeft={dial.secsLeft}
               className={GAME_DIAL}
             />
             {story && (
@@ -205,7 +206,14 @@ export function GameScreen(p: GameScreenProps) {
         <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:pt-2">
           {who(<AgentLine activity={game.activity} />)}
           {winner && (
-            <Tape history={p.history} market={winner.pubkey} home={game.home} away={game.away} />
+            <Tape
+              history={p.history}
+              market={winner.pubkey}
+              home={game.home}
+              away={game.away}
+              // Who moved the price, one tick per swap (M4), only where the words say who trades.
+              moves={disclosed ? game.activity.moves : undefined}
+            />
           )}
         </div>
         <div className="space-y-6 lg:col-start-2 lg:row-start-3 lg:pt-2" data-column="cards">
