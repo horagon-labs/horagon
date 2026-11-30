@@ -41,7 +41,7 @@ Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run
 - **Upset.** The winner opened at 33% or less (`UPSET_MAX_BPS`). An upset is marked by an outlined tag and the word "Upset", never by colour alone.
 - **Disclosure.** Under every moving face sits "Price moves: Reference agent (horagon:bot), n of m swaps". Each composition also has its own disclosure scene with the wallet in full. The fan count is shown as read, and nothing says a crowd or fans moved a price.
 - **Check.** The sha256 of the published evidence is shown beside the hash stored in the GameMarket account. The verdict uses the web's `/verify` words. The proposal and finalize signatures appear in full, mono, in groups of 4. The API serves the signatures; the chain ties them to the market: `derive` marks each one `sigOnMarket` only when its transaction, read from the RPC, succeeded and its account keys include this GameMarket, and the frame then says "Both transactions carry this GameMarket, read from the chain". A signature that was not read, or that does not carry the GameMarket, is labelled "from the API" instead. `test/story.test.ts` checks every saved signature against its GameMarket.
-- **Words.** No country, city or person, and ET/UTC times only. Never bet, wager, odds, gamble, luck or crowd, and no exclamation mark (`test/wording.ts`). The end card reads "Game time, kept.", horagon.xyz, and "Play money on Solana devnet".
+- **Words.** No country, city or person, and ET/UTC times only. The banned-word list and the no-exclamation rule live in `test/wording.ts`, which every caption and card passes. The end card reads "Game time, kept.", horagon.xyz, and "Play money on Solana devnet".
 
 ## Compositions
 
