@@ -13,6 +13,7 @@ import {
   COST_LINE,
   CTA_FALLBACK,
   type Cta,
+  CHECK_FALLBACK,
   checkLine,
   disclosure,
   faceLabel,
@@ -136,7 +137,7 @@ export function CtaFallback() {
 }
 
 const CHECK_BOX =
-  'flex min-h-11 w-fit items-center gap-1.5 text-14 sm:h-12 sm:min-h-0 sm:self-start'
+  'flex min-h-11 w-fit flex-none items-center gap-1.5 whitespace-nowrap text-14 sm:h-12 sm:min-h-0 sm:self-start'
 
 const CHECK_LINK = cls(CHECK_BOX, 'text-ink underline underline-offset-4')
 
@@ -151,11 +152,11 @@ export function CheckLink({ market, whose }: { market: string | null; whose: str
   )
 }
 
-/** Its same-size fallback: the words, not yet a link. */
+/** Its same-size fallback: shorter words than any night's, not yet a link (§10). */
 export function CheckFallback() {
   return (
     <span className={cls(CHECK_BOX, 'text-ink-muted')} data-check="fallback">
-      {checkLine("last night's")}
+      {CHECK_FALLBACK}
     </span>
   )
 }

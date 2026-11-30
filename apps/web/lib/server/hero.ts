@@ -307,6 +307,8 @@ export function nightWhose(head: string, date: string): string {
 
 /** The secondary link (§7.2): to the story's own /verify. */
 export const checkLine = (whose: string): string => `Check ${whose} result yourself`
+/** Its fallback while the night loads: never longer than any night's line (§10). */
+export const CHECK_FALLBACK = 'Check the result yourself'
 
 /** The empty hero (§10): no final night in the last six days. */
 export const HERO_EMPTY_TITLE = 'No games are final yet this week'
