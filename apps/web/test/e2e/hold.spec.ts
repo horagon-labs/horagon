@@ -271,18 +271,26 @@ test('no preference: the ring winds by transform, the press scales, an early rel
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const hold = await readyHold(page)
+  // The shake lasts 300 ms, less than a round trip on a loaded machine: the page notes each
+  // animation the button itself starts, with its iterations, as it starts.
+  await hold.evaluate((b) => {
+    const w = window as { __shakes?: unknown[] }
+    w.__shakes = []
+    b.addEventListener('animationstart', (ev) => {
+      const e = ev as AnimationEvent
+      if (e.target !== b) return
+      const a = b.getAnimations().find((x) => (x as CSSAnimation).animationName === e.animationName)
+      w.__shakes?.push({ name: e.animationName, iterations: a?.effect?.getTiming().iterations })
+    })
+  })
   const mid = await pressEarly(page, hold, 300)
   // The ring shows at full opacity, its left half is turning, and the press scales the button.
   expect(mid.opacity).toBe(1)
   expect(IDENTITY).not.toContain(mid.halves[1])
   expect(mid.button).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)')
-  // Read at once: the shake lasts 300 ms.
-  const shakes = await hold.evaluate((b) =>
-    b.getAnimations().map((a) => ({
-      name: (a as CSSAnimation).animationName,
-      iterations: a.effect?.getTiming().iterations,
-    })),
-  )
-  expect(shakes).toEqual([{ name: 'chrono-shake', iterations: 1 }])
+  // One shake, once.
+  await expect
+    .poll(() => page.evaluate(() => (window as { __shakes?: unknown[] }).__shakes))
+    .toEqual([{ name: 'chrono-shake', iterations: 1 }])
   await expect(hold).toContainText('Hold until the ring closes, then release')
 })
