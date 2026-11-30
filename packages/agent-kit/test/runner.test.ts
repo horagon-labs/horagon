@@ -8,6 +8,7 @@ import {
   buildClaimTransactions,
   buildClaimWinningsIx,
   buildSwapIx,
+  createAtaIxs,
   MEMO_PROGRAM_ID,
   PM_AMM_PROGRAM_ID,
   quoteSwap,
@@ -36,6 +37,9 @@ import {
   makeRunner,
   NOW,
 } from './helpers'
+
+/** The S1 market's collateral mint, as maybeClaim reads it on chain. */
+const COLLATERAL_OF = new Map([[MARKET.toBase58(), MARKET_ACCOUNT.collateralMint]])
 
 const memos = (tx: VersionedTransaction) =>
   tx.message.compiledInstructions
@@ -425,16 +429,17 @@ describe('claims (live, every 10 minutes)', () => {
         }).compileToV0Message(),
       )
     const ata = ataAddress({ owner: agent.publicKey, mint: MARKET_ACCOUNT.yesMint })
-    expect(claimProblem(build(other, []), agent.publicKey)).toMatch(/fee payer/)
+    expect(claimProblem(build(other, []), agent.publicKey, COLLATERAL_OF)).toMatch(/fee payer/)
     expect(
       claimProblem(
         build(agent, [
           SystemProgram.transfer({ fromPubkey: agent.publicKey, toPubkey: ata, lamports: 1 }),
         ]),
         agent.publicKey,
+        COLLATERAL_OF,
       ),
     ).toMatch(/calls/)
-    expect(claimProblem(build(agent, []), agent.publicKey)).toMatch(/no instruction/)
+    expect(claimProblem(build(agent, []), agent.publicKey, COLLATERAL_OF)).toMatch(/no instruction/)
   })
 
   it('signs only what the SDK claim builder emits: ATA CreateIdempotent and claim_winnings', () => {
@@ -462,7 +467,7 @@ describe('claims (live, every 10 minutes)', () => {
       createCollateralAta: { owner: user, mint: MARKET_ACCOUNT.collateralMint },
     })
     expect(claim).toHaveLength(1)
-    expect(claimProblem(claim[0] as VersionedTransaction, user)).toBeNull()
+    expect(claimProblem(claim[0] as VersionedTransaction, user, COLLATERAL_OF)).toBeNull()
 
     // A hostile or buggy API: a pm-AMM swap dressed as a claim is refused, caps stay whole.
     const swap = buildSwapIx({
@@ -474,18 +479,19 @@ describe('claims (live, every 10 minutes)', () => {
       amountIn: 1_000_000_000n,
       minOut: 0n,
     })
-    expect(claimProblem(build([swap]), user)).toMatch(/pm-AMM swap/)
+    expect(claimProblem(build([swap]), user, COLLATERAL_OF)).toMatch(/pm-AMM swap/)
     const claimIx = buildClaimWinningsIx({
       user,
       market: MARKET,
       collateralMint: MARKET_ACCOUNT.collateralMint,
     })
-    expect(claimProblem(build([claimIx, swap]), user)).toMatch(/pm-AMM swap/)
+    expect(claimProblem(build([claimIx, swap]), user, COLLATERAL_OF)).toMatch(/pm-AMM swap/)
     // A priority fee or a non-idempotent ATA create is not what the builder emits either.
     expect(
       claimProblem(
         build([ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1 }), claimIx]),
         user,
+        COLLATERAL_OF,
       ),
     ).toMatch(/calls/)
     // ATA Create ([0]): not the idempotent create the builder uses.
@@ -494,7 +500,7 @@ describe('claims (live, every 10 minutes)', () => {
       keys: [],
       data: Buffer.from([0]),
     })
-    expect(claimProblem(build([create, claimIx]), user)).toMatch(/CreateIdempotent/)
+    expect(claimProblem(build([create, claimIx]), user, COLLATERAL_OF)).toMatch(/CreateIdempotent/)
   })
 
   it('a live round sends no claim the API built around a swap', async () => {
@@ -524,5 +530,130 @@ describe('claims (live, every 10 minutes)', () => {
     expect(r.connection.sent).toHaveLength(0)
     expect(r.ledger.lines()).toHaveLength(0)
     expect(r.lines.some((l) => l.includes('claim refused: it calls pm-AMM swap'))).toBe(true)
+  })
+
+  /** A live runner whose API answers `ixs`, fee-paid by the agent, as its one claim. */
+  async function liveClaim(
+    ixs: (agent: PublicKey) => TransactionInstruction[],
+    before?: (r: ReturnType<typeof makeRunner>) => void,
+  ) {
+    const r = makeRunner({
+      strategy: { name: 'none', decide: () => null },
+      mode: { live: true, practice: false },
+    })
+    const user = r.deps.agent?.publicKey as PublicKey
+    const tx = new VersionedTransaction(
+      new TransactionMessage({
+        payerKey: user,
+        recentBlockhash: Keypair.generate().publicKey.toBase58(),
+        instructions: ixs(user),
+      }).compileToV0Message(),
+    )
+    r.api.claimTxs = [Buffer.from(tx.serialize()).toString('base64')]
+    before?.(r)
+    await r.runner.round()
+    return r
+  }
+
+  const claimFor = (user: PublicKey) =>
+    buildClaimWinningsIx({ user, market: MARKET, collateralMint: MARKET_ACCOUNT.collateralMint })
+
+  it('signs and sends the claim the SDK builder makes for the agent', async () => {
+    const r = await liveClaim((user) => [
+      ...createAtaIxs(user, [{ owner: user, mint: MARKET_ACCOUNT.collateralMint }]),
+      claimFor(user),
+    ])
+    expect(r.connection.sent).toHaveLength(1)
+    expect(r.ledger.lines().map((l) => l.type)).toEqual(['send', 'status'])
+  })
+
+  it('refuses a claim that pays the collateral into an account the agent does not own', async () => {
+    const thief = Keypair.generate().publicKey
+    const r = await liveClaim((user) => {
+      const ix = claimFor(user)
+      // user_collateral (account 8): the thief's mUSDC account instead of the agent's.
+      const keys = ix.keys.map((k, i) =>
+        i === 8
+          ? { ...k, pubkey: ataAddress({ owner: thief, mint: MARKET_ACCOUNT.collateralMint }) }
+          : k,
+      )
+      return [new TransactionInstruction({ programId: ix.programId, keys, data: ix.data })]
+    })
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(
+      r.lines.some((l) => l.includes('claim refused: its claim names another collateral account')),
+    ).toBe(true)
+  })
+
+  it('refuses a claim whose YES account is not an ATA of the agent', async () => {
+    const r = await liveClaim((user) => {
+      const ix = claimFor(user)
+      const keys = ix.keys.map((k, i) =>
+        i === 6 ? { ...k, pubkey: Keypair.generate().publicKey } : k,
+      )
+      return [new TransactionInstruction({ programId: ix.programId, keys, data: ix.data })]
+    })
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(
+      r.lines.some((l) => l.includes('claim refused: its claim names another YES account')),
+    ).toBe(true)
+  })
+
+  it('refuses an ATA create for another owner', async () => {
+    const stranger = Keypair.generate().publicKey
+    const r = await liveClaim((user) => [
+      // The agent pays the rent for a stranger's account of the market's YES mint.
+      ...createAtaIxs(user, [{ owner: stranger, mint: MARKET_ACCOUNT.yesMint }]),
+      claimFor(user),
+    ])
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(
+      r.lines.some((l) =>
+        l.includes('claim refused: it creates a token account the agent does not own'),
+      ),
+    ).toBe(true)
+  })
+
+  it('refuses an ATA create for a mint the claimed markets do not use', async () => {
+    const r = await liveClaim((user) => [
+      ...createAtaIxs(user, [{ owner: user, mint: Keypair.generate().publicKey }]),
+      claimFor(user),
+    ])
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(r.lines.some((l) => l.includes('a mint the claimed markets do not use'))).toBe(true)
+  })
+
+  it('refuses a claim of a market it cannot read on chain as pm-AMM', async () => {
+    const other = Keypair.generate().publicKey
+    const r = await liveClaim((user) => [
+      buildClaimWinningsIx({ user, market: other, collateralMint: MARKET_ACCOUNT.collateralMint }),
+    ])
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(
+      r.lines.some((l) => l.includes('claim refused: it claims a market not read on chain')),
+    ).toBe(true)
+  })
+
+  it('sends no claim when the claimed markets cannot be read', async () => {
+    const r = await liveClaim(
+      (user) => [claimFor(user)],
+      (r) => {
+        // The round's own market read answers; the claim's read fails.
+        const read = r.connection.getMultipleAccountsInfo
+        let calls = 0
+        r.connection.getMultipleAccountsInfo = async (keys) => {
+          if (++calls > 1) throw new Error('rpc down')
+          return read(keys)
+        }
+      },
+    )
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(r.lines.some((l) => l.includes('claim markets could not be read: rpc down'))).toBe(true)
   })
 })

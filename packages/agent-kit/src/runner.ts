@@ -5,9 +5,13 @@
 import {
   type AtaSpec,
   ataAddress,
+  buildClaimWinningsIx,
   buildTradeTransaction,
+  createAtaIxs,
   DEVNET_MUSDC_MINT,
   decodeMarketAccount,
+  deriveNoMint,
+  deriveYesMint,
   type Game,
   type HoragonClient,
   liveMarket,
@@ -445,9 +449,35 @@ export class Runner {
       this.d.log(`${utc(now)} claim build failed: ${(err as Error).message}`)
       return
     }
-    for (const [i, wire] of built.txs.entries()) {
-      const tx = VersionedTransaction.deserialize(Buffer.from(wire.tx, 'base64'))
-      const problem = claimProblem(tx, agent.publicKey)
+    const txs = built.txs.map((wire) =>
+      VersionedTransaction.deserialize(Buffer.from(wire.tx, 'base64')),
+    )
+    // The collateral mint of every market the API asks the agent to claim, read on chain here:
+    // the claim may name no account the agent does not own and no mint those markets do not use.
+    const claimed = [...new Set(txs.flatMap((tx) => claimMarkets(tx).map((k) => k.toBase58())))]
+    const collateralOf = new Map<string, PublicKey>()
+    if (claimed.length > 0) {
+      let infos: Awaited<ReturnType<RunnerConnection['getMultipleAccountsInfo']>>
+      try {
+        infos = await this.d.connection.getMultipleAccountsInfo(
+          claimed.map((k) => new PublicKey(k)),
+        )
+      } catch (err) {
+        this.d.log(`${utc(now)} claim markets could not be read: ${(err as Error).message}`)
+        return
+      }
+      for (const [i, key] of claimed.entries()) {
+        const info = infos[i]
+        if (!info?.owner.equals(PM_AMM_PROGRAM_ID)) continue
+        try {
+          collateralOf.set(key, decodeMarketAccount(info).collateralMint)
+        } catch {
+          // Not a market account: its claim is refused below.
+        }
+      }
+    }
+    for (const [i, tx] of txs.entries()) {
+      const problem = claimProblem(tx, agent.publicKey, collateralOf)
       if (problem) {
         this.d.log(`${utc(now)} claim refused: ${problem}`)
         continue
@@ -470,28 +500,91 @@ export class Runner {
   }
 }
 
+/** The markets a transaction's pm-AMM claim_winnings instructions name (static keys only). */
+function claimMarkets(tx: VersionedTransaction): PublicKey[] {
+  const keys = tx.message.staticAccountKeys
+  return tx.message.compiledInstructions.flatMap((ix) => {
+    if (!keys[ix.programIdIndex]?.equals(PM_AMM_PROGRAM_ID)) return []
+    if (pmAmmInstructionName(ix.data) !== 'claimWinnings') return []
+    const market = keys[ix.accountKeyIndexes[1] ?? -1]
+    return market ? [market] : []
+  })
+}
+
+/** The claim_winnings accounts, by position, as a refusal names them. */
+const CLAIM_ACCOUNTS = [
+  'signer',
+  'market',
+  'collateral mint',
+  'YES mint',
+  'NO mint',
+  'vault',
+  'YES account',
+  'NO account',
+  'collateral account',
+  'token program',
+] as const
+
+const sameKeys = (a: readonly PublicKey[], b: readonly PublicKey[]) =>
+  a.length === b.length && a.every((k, i) => b[i] !== undefined && k.equals(b[i] as PublicKey))
+
 /**
  * Why the agent will not sign an API-built claim, or null: it must pay its own fee, be the only
- * signer, and hold only what the SDK's claim builder emits: ATA CreateIdempotent and pm-AMM
- * claim_winnings. Anything else (a swap, a liquidity move, a transfer, a priority fee) is
- * refused, so an API at another --api address cannot spend past the caps through a claim.
+ * signer, and hold only what the SDK's claim builder emits for the agent: ATA CreateIdempotent
+ * and pm-AMM claim_winnings. Anything else (a swap, a liquidity move, a transfer, a priority fee)
+ * is refused, so an API at another --api address cannot spend past the caps through a claim.
+ * Each claim_winnings must name exactly the accounts the SDK builder names for the agent and that
+ * market (its YES, NO and collateral accounts the agent's own ATAs), and each ATA create must be
+ * the agent's own account, paid by the agent, for the collateral mint or a claimed market's YES
+ * or NO mint. `collateralOf` maps each market (base58) to its collateral mint as read on chain;
+ * a claim of a market missing from it is refused.
  */
-export function claimProblem(tx: VersionedTransaction, agent: PublicKey): string | null {
+export function claimProblem(
+  tx: VersionedTransaction,
+  agent: PublicKey,
+  collateralOf: ReadonlyMap<string, PublicKey>,
+): string | null {
   const keys = tx.message.staticAccountKeys
   if (tx.message.header.numRequiredSignatures !== 1) return 'it needs another signer'
   if (!keys[0]?.equals(agent)) return 'its fee payer is not the agent'
   if (tx.message.compiledInstructions.length === 0) return 'it holds no instruction'
+  if (tx.message.addressTableLookups.length > 0) return 'it reads an address lookup table'
+  const accountsOf = (ix: { accountKeyIndexes: number[] }) =>
+    ix.accountKeyIndexes.map((k) => keys[k] as PublicKey)
+  // The mints an ATA create may name: the claimed markets' collateral, YES and NO mints.
+  const mints: PublicKey[] = [...collateralOf.values()]
+  for (const market of claimMarkets(tx)) mints.push(deriveYesMint(market), deriveNoMint(market))
   for (const ix of tx.message.compiledInstructions) {
     const program = keys[ix.programIdIndex]
     if (program?.equals(PM_AMM_PROGRAM_ID)) {
       const name = pmAmmInstructionName(ix.data)
       if (name !== 'claimWinnings') return `it calls pm-AMM ${name ?? 'with unknown data'}`
+      const got = accountsOf(ix)
+      const market = got[1]
+      const collateralMint = market ? collateralOf.get(market.toBase58()) : undefined
+      if (!market || !collateralMint) return 'it claims a market not read on chain'
+      const want = buildClaimWinningsIx({ user: agent, market, collateralMint }).keys.map(
+        (k) => k.pubkey,
+      )
+      if (got.length !== want.length) return 'its claim names the wrong number of accounts'
+      const wrong = want.findIndex((k, i) => !k.equals(got[i] as PublicKey))
+      if (wrong >= 0) return `its claim names another ${CLAIM_ACCOUNTS[wrong] ?? 'account'}`
       continue
     }
     if (program?.toBase58() === ATA_PROGRAM) {
       // CreateIdempotent is the one-byte instruction [1].
       if (ix.data.length !== 1 || ix.data[0] !== 1)
         return 'it calls ATA other than CreateIdempotent'
+      const got = accountsOf(ix)
+      // payer, account, owner, mint, system program, token program
+      const owner = got[2]
+      const mint = got[3]
+      if (!owner?.equals(agent)) return 'it creates a token account the agent does not own'
+      if (!mint || !mints.some((m) => m.equals(mint)))
+        return 'it creates a token account for a mint the claimed markets do not use'
+      const want = createAtaIxs(agent, [{ owner: agent, mint }])[0]?.keys.map((k) => k.pubkey)
+      if (!want || !sameKeys(got, want))
+        return 'its token account create is not the one the agent owns'
       continue
     }
     return `it calls ${program?.toBase58() ?? 'an unknown program'}`
