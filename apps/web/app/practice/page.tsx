@@ -12,7 +12,7 @@ import { initialPractice } from '../../lib/server/api'
 
 export const metadata: Metadata = {
   title: 'Practice',
-  description: `${PRACTICE_LINE}. A recorded NBA game replayed on Solana devnet, one after another all day.`,
+  description: `${PRACTICE_LINE}. A recorded NBA game replayed on Solana devnet, one after another, held back around NBA games.`,
 }
 
 export default async function PracticePage() {

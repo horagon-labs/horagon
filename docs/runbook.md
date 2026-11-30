@@ -887,9 +887,12 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   quietly, the NBA reserve kept.
 - **Against the spec.** 26 runs a day (7,800 play mUSDC, 0.94 SOL of rent) is about twice what
   Q2 put up for approval (about 12 runs a day at 300 play mUSDC): back to back at any hour, as
-  K1 now asks, needs the extra runs. The longest stretch with no market open or opening within
-  20 min stays 22.9 min (the shortest recording, above): under 20 needs a ruling on the
-  chain-side timing, not on this cadence.
+  K1 now asks, needs the extra runs. The longest stretch with no market open is 22.9 min (after
+  the shortest recording, above), so a visitor waits at most 22.9 min for the next tip-off and
+  the stretch with nothing open or opening within 20 min is at most 2.9 min. Ruling
+  (2026-11-30): accept 22.9 min. Getting under it would change end_ts per recording, open a run
+  before the previous one is finalized, or replay only the 3 longest recordings; each costs more
+  than the 2.9 min it saves.
 - **Heartbeat.** Row `practice`: its round, `nextAt`, the last skip reason (`skipped`) and its
   failure count. `nextAt` is the next tip-off the guards will not skip: null with the flag off,
   while a balance guard fails (`sol-floor`, `sol-authority`, `seed-short`, rechecked every
