@@ -2,6 +2,8 @@
 // between the two never forgets a swap that may land. A send whose outcome is unknown counts
 // against the caps as if it landed; only a send seen failing on chain stops counting. A ledger
 // that cannot be read refuses live mode (fail closed).
+
+import { randomBytes } from 'node:crypto'
 import {
   appendFileSync,
   closeSync,
@@ -9,11 +11,12 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  renameSync,
   unlinkSync,
   writeSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { z } from 'zod'
 
 export type SendStatus = 'sending' | 'confirmed' | 'failed' | 'unknown'
@@ -66,32 +69,96 @@ function alive(pid: number): boolean {
   }
 }
 
+/** The PID a lock file names, or NaN when it is gone, empty or unreadable. */
+function holderOf(path: string): number {
+  try {
+    return Number.parseInt(readFileSync(path, 'utf8').trim(), 10)
+  } catch {
+    return Number.NaN
+  }
+}
+
+/** Test seams: each runs at one step of a stale-lock takeover, to interleave two of them. */
+export interface LockSteps {
+  /** After a dead holder is read, before its takeover starts. */
+  beforeTakeover?: () => void
+  /** With the takeover token held, before the lock is read again and moved. */
+  duringTakeover?: () => void
+}
+
+const BUSY = new Set(['EEXIST', 'EPERM', 'EBUSY', 'EACCES'])
+
+/**
+ * Moves aside the lock the dead process `stale` left, so that two processes taking it over at
+ * once never both win. Only the process that creates <lock>.takeover-<stale> exclusively may move
+ * it; under that token it reads the lock again and moves it only while it still names `stale`, so
+ * a lock another process has just taken is never removed. The move is a rename to a name of its
+ * own, then that file is deleted. 'moved' and 'gone' mean the lock path is free to create;
+ * 'busy' means another process is taking it over or already holds it.
+ */
+function takeOver(path: string, stale: number, steps: LockSteps): 'moved' | 'gone' | 'busy' {
+  const token = `${path}.takeover-${stale}`
+  let fd: number
+  try {
+    fd = openSync(token, 'wx', 0o600)
+  } catch (err) {
+    if (BUSY.has((err as NodeJS.ErrnoException).code ?? '')) return 'busy'
+    throw err
+  }
+  closeSync(fd)
+  try {
+    steps.duringTakeover?.()
+    const now = holderOf(path)
+    if (Number.isNaN(now) && !existsSync(path)) return 'gone'
+    if (now !== stale) return 'busy'
+    const aside = `${path}.stale-${stale}-${randomBytes(6).toString('hex')}`
+    try {
+      renameSync(path, aside)
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return 'gone'
+      throw err
+    }
+    try {
+      unlinkSync(aside)
+    } catch {
+      // A leftover under a name no lock uses: harmless.
+    }
+    return 'moved'
+  } finally {
+    try {
+      unlinkSync(token)
+    } catch {
+      // Already gone.
+    }
+  }
+}
+
 /**
  * One live process per agent name: the ledger is read once at start, so two live runs of one
  * name would each count only their own sends and could pass the caps together. Takes
  * <name>.lock (created exclusively, holding the PID) or refuses; a lock whose process is gone is
- * taken over. Returns the release, which also runs on exit.
+ * taken over (takeOver: atomic, so of two processes taking one stale lock over, exactly one
+ * wins). Returns the release, which also runs on exit.
  */
-export function lockAgent(path: string, pid = process.pid): () => void {
+export function lockAgent(path: string, pid = process.pid, steps: LockSteps = {}): () => void {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
   let fd: number | null = null
-  for (let attempt = 0; attempt < 2 && fd === null; attempt++) {
+  for (let attempt = 0; attempt < 3 && fd === null; attempt++) {
     try {
       fd = openSync(path, 'wx', 0o600)
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
-      let holder = Number.NaN
-      try {
-        holder = Number.parseInt(readFileSync(path, 'utf8').trim(), 10)
-      } catch {
-        // Unreadable: treated as held.
-      }
+      const holder = holderOf(path)
       if (Number.isInteger(holder) && holder > 0 && holder !== pid && !alive(holder)) {
-        unlinkSync(path)
+        steps.beforeTakeover?.()
+        if (takeOver(path, holder, steps) !== 'busy') continue
+      } else if (Number.isNaN(holder) && !existsSync(path)) {
+        // Released between the create and the read: try again.
         continue
       }
+      const now = holderOf(path)
       throw new LedgerError(
-        `Another live process holds ${path}${Number.isInteger(holder) ? ` (PID ${holder})` : ''}. Run one live process per agent name; stop the other one, or delete the file if no process holds it.`,
+        `Another live process holds ${path}${Number.isInteger(now) ? ` (PID ${now})` : ''}. Run one live process per agent name; stop the other one, or delete the file (and any ${basename(path)}.takeover-* beside it) if no process holds it.`,
       )
     }
   }
