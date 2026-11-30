@@ -34,6 +34,18 @@ export interface SavedChain {
     sigs: string[]
     value: Array<{ confirmationStatus?: string | null } | null> | undefined
   }
+  /** Each signature's transaction as getTransaction returned it (fetch --tx-only adds these). */
+  transactions?: {
+    rpc: string
+    checkedAt: string
+    value: Array<{
+      sig: string
+      slot: number | null
+      blockTime: number | null
+      err: unknown
+      accountKeys: string[] | null
+    }>
+  }
 }
 
 export interface ApiMarket {

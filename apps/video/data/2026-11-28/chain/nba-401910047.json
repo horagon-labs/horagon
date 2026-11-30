@@ -167,5 +167,49 @@
         }
       }
     ]
+  },
+  "transactions": {
+    "rpc": "https://api.devnet.solana.com",
+    "checkedAt": "2026-11-30T01:49:44.728Z",
+    "value": [
+      {
+        "sig": "42gthvHewdKbVU2mLezGuEjCWZWRYReyeWzN691myME2DUe7gA6bf34ktLhaVagn7ieQgtR9wAkiYykwvQPMwiok",
+        "slot": 527430326,
+        "blockTime": 1795917625,
+        "err": null,
+        "accountKeys": [
+          "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+          "5wJa8XT2rMKbGdGJvPWyi75rrgV3i8KpGQQBmXmrnVJq",
+          "6Kh5U6RmHTe9kpMA3YzT8fsLgQMqNWn4H7dSez71rayi",
+          "25c5wP8YTwQsxsonBo1XKwS2vBfSx4cmkfy69iwAmTyD",
+          "ComputeBudget111111111111111111111111111111",
+          "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+          "mSFBJEB98CWSVaJwjQqRsTgmdPuoctnuav9Phi4SjX2",
+          "9rN4kv5abZBTkEDRsX62YUfuekdrbzg84b9A2HY2wAUb",
+          "11111111111111111111111111111111",
+          "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "9fq89mi3P1qteakkRQmARF2fdNmru9SmAY2dhxUnYJd2",
+          "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+          "7k8hvj9cykrXvjiHgenKjLxtcc7V4QA5o7tGPGq55ikN",
+          "H2bhhcrRiL7vfurrLLrTPCnoLmiCRXf57eVVUzfScyoA"
+        ]
+      },
+      {
+        "sig": "4LawSWMmeQCccEegC5nPPGnz45sSMeZMiLwnm35MedkRmgqhQ9mpKosiADXnVx9PcF2UtKE62cho1KQ5ppT7Sfkh",
+        "slot": 527434088,
+        "blockTime": 1795918531,
+        "err": null,
+        "accountKeys": [
+          "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+          "25c5wP8YTwQsxsonBo1XKwS2vBfSx4cmkfy69iwAmTyD",
+          "H2bhhcrRiL7vfurrLLrTPCnoLmiCRXf57eVVUzfScyoA",
+          "ComputeBudget111111111111111111111111111111",
+          "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+          "7k8hvj9cykrXvjiHgenKjLxtcc7V4QA5o7tGPGq55ikN",
+          "mSFBJEB98CWSVaJwjQqRsTgmdPuoctnuav9Phi4SjX2",
+          "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        ]
+      }
+    ]
   }
 }

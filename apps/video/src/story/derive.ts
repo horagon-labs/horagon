@@ -137,6 +137,11 @@ async function resultOf(saved: SavedGame): Promise<StoryResult | null> {
       const k = s === null ? -1 : sigs.sigs.indexOf(s)
       return k < 0 ? null : (sigs.value?.[k]?.confirmationStatus ?? null)
     }),
+    sigOnMarket: [res.proposeSig, res.finalizeSig].map((s) => {
+      const t = saved.chain?.transactions?.value.find((x) => x.sig === s)
+      if (!t?.accountKeys) return null
+      return t.err === null && t.accountKeys.includes(res.gameMarket)
+    }),
     evidenceUrl: saved.evidence.url,
     rpc: { url: saved.chain.rpc, fetchedAt: saved.chain.checkedAt },
   }

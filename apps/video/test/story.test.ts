@@ -100,6 +100,24 @@ describe('the story from the snapshots', () => {
     expect(checked).toBe(story.nights.reduce((a, n) => a + n.checked, 0))
   })
 
+  it('ties the proposal and finalize signatures to this GameMarket, read from the chain', () => {
+    for (const n of snap.nights) {
+      for (const g of n.games) {
+        if (!g.chain || !g.evidence) continue
+        const res = g.game.body.resolutions.find((r) => r.kind === 'winner')
+        const tx = g.chain.transactions?.value ?? []
+        for (const sig of [res?.proposeSig, res?.finalizeSig]) {
+          const t = tx.find((x) => x.sig === sig)
+          expect(t, `${g.game.body.id} ${sig}`).toBeDefined()
+          expect(t?.err ?? null).toBeNull()
+          expect(t?.accountKeys).toContain(g.chain.input.gameMarket)
+        }
+        const s = games().find((x) => x.id === g.game.body.id)
+        expect(s?.result?.sigOnMarket).toEqual([true, true])
+      }
+    }
+  })
+
   it('names the disclosed reference agent as the one wallet that moved the prices', () => {
     expect(story.agentWallet).toBe(REFERENCE_AGENT)
   })

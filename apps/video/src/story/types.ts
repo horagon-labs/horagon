@@ -45,6 +45,11 @@ export interface StoryResult {
   finalizeSig: string | null
   /** The RPC's confirmation status of each signature, in the same order. */
   sigStatus: Array<string | null>
+  /**
+   * Each signature's transaction, read with getTransaction: true when it succeeded and its
+   * account keys include this GameMarket, false when it did not, null when it was not read.
+   */
+  sigOnMarket: Array<boolean | null>
   evidenceUrl: string
   rpc: Source
 }
