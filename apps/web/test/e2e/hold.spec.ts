@@ -114,6 +114,9 @@ for (const vp of [
     const { wallet, api, send } = await openGame(page)
     await tabTo(page, '[data-block="crown"] button', 'Back BOS')
     await page.keyboard.press('Enter')
+    // The crown panel loads on intent (its own chunk): Tab once its 18+ box is there, as a reader
+    // would, not through the skeleton that stands in for it.
+    await expect(page.locator('[data-block="crown"] input[type="checkbox"]')).toBeAttached()
     await tabTo(page, 'input[type="checkbox"]')
     await page.keyboard.press('Space')
     await expect(page.locator('input[type="checkbox"]:focus')).toBeChecked()
