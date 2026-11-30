@@ -379,5 +379,16 @@ describe('the page with JS off: the server HTML holds the head, sentence, hash a
       /Price when trading closed, at the bar on the rim: ATL 69%No fan traded here: our disclosed bot set this price from our win model\./,
     )
     expect(html).not.toContain('<script')
+    // The printed sheet (S11b), there with JS off: not checked in this copy, the code to this
+    // page drawn as a server path with the address under it, and when it was printed.
+    expect(html).toMatch(
+      /data-print-status="true">Not checked in this copy\. Scan the code to check it\.</,
+    )
+    const href = `http://localhost:3000/verify/${MARKET}`
+    expect(html).toContain(`data-qr="${href}"`)
+    expect(html).toMatch(/<path d="M\d+ \d+h\d+v1h-\d+z[^"]*" class="fill-ink">/)
+    expect(html).toMatch(new RegExp(`data-qr-url="true">${href}<`))
+    expect(text).toMatch(/Printed \w{3}, \w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M ET · /)
+    expect(html).toMatch(/data-print-market="true"><div [^>]*data-long-id="HU3TJDAV/)
   })
 })

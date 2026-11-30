@@ -157,7 +157,9 @@ describe('/verify shows what the viewer and the RPC supply through FeedText (§4
   const src = readFileSync(join(WEB, 'components', 'verify-run.tsx'), 'utf8')
 
   it('names the RPC host the viewer typed, and the RPC error, as feed text', () => {
-    expect(src).toContain('<FeedText value={hostOf(ranAt)} max={60} />')
+    expect(src).toContain('<FeedText value={rpcHost(ranAt)} max={60} />')
+    // The printed sheet's status line names it too, as feed text (S11b).
+    expect(src).toContain('<FeedText value={printed.host} max={60} />')
     expect(src).toContain('<FeedText value={rpcError} max={160} />')
     // Never raw: the error and the host appear nowhere else as a JSX child.
     expect(src).not.toMatch(/(?<!=)\{rpcError\}/)

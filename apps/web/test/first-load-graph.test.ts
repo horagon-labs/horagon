@@ -224,6 +224,35 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     expect(reached).not.toContain('apps/web/lib/verify.ts')
   })
 
+  it('the printed sheet’s QR encoder stays on the server, even on demand (S11b)', () => {
+    // No client module imports uqr or its one importer, statically.
+    expect(importers('uqr')).toEqual([])
+    const files = [...graph.keys()].map(name)
+    expect(files).not.toContain('apps/web/lib/server/qr.ts')
+    expect(files).not.toContain('apps/web/components/result-qr.tsx')
+    // Nor does any module the island loads on demand: the server parts it may draw itself.
+    const lazy = new Set<string>()
+    const walk = (file: string) => {
+      if (lazy.has(file)) return
+      lazy.add(file)
+      const src = readFileSync(file, 'utf8')
+      const dynamic = [...src.matchAll(/import\(\s*'([^']+)'\s*\)/g)].map((m) => m[1] ?? '')
+      for (const spec of [...parse(file).values, ...dynamic]) {
+        expect(spec, name(file)).not.toBe('uqr')
+        const next = resolveLocal(file, spec)
+        if (next) walk(next)
+      }
+    }
+    walk(join(WEB, 'components/verify-run.tsx'))
+    const reached = [...lazy].map(name)
+    expect(reached).toContain('apps/web/components/result-read.tsx')
+    expect(reached).not.toContain('apps/web/lib/server/qr.ts')
+    // The page (a server component) is its one importer, and hands the island the markup.
+    const page = readFileSync(join(WEB, 'app/verify/[market]/page.tsx'), 'utf8')
+    expect(page).toContain("from '../../../components/result-qr'")
+    expect(parse(join(WEB, 'app/verify/[market]/page.tsx')).useClient).toBe(false)
+  })
+
   it('motion’s animation features load after the first render, not with it (R5c refix)', () => {
     expect([...graph.keys()].map(name)).not.toContain('apps/web/lib/chrono/motion-features.ts')
     const motion = readFileSync(join(WEB, 'components', 'chrono', 'motion.tsx'), 'utf8')

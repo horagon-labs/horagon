@@ -14,6 +14,7 @@ import {
   MARKERS,
   measure,
   routeOf,
+  SERVER_ONLY,
   splitChunk,
   TRIPWIRE,
 } from '../scripts/lib/budget.mjs'
@@ -39,7 +40,14 @@ interface Tree {
   polyfill: string[]
   /** route dir under server/app ('' for /) → entryJSFiles */
   routes: Record<string, Record<string, string[]>>
+  /** server/chunks/<name> → contents; by default one chunk with every server-only marker. */
+  server?: Record<string, string>
 }
+
+/** Every server-only marker string once, as a server chunk of the build holds them. */
+const ALL_SERVER_ONLY = SERVER_ONLY.flatMap((m) => m.strings)
+  .map((s) => `throw Error(${JSON.stringify(s)})`)
+  .join(';')
 
 function writeBuild(t: Tree): string {
   const dir = mkdtempSync(join(tmpdir(), 'size-budget-'))
@@ -54,6 +62,9 @@ function writeBuild(t: Tree): string {
     JSON.stringify({ polyfillFiles: t.polyfill, rootMainFiles: t.rootMain }),
   )
   for (const [name, text] of Object.entries(t.chunks)) put(`static/chunks/${name}`, text)
+  for (const [name, text] of Object.entries(t.server ?? { 'ssr/qr.js': ALL_SERVER_ONLY })) {
+    put(`server/chunks/${name}`, text)
+  }
   put('static/test-build/_buildManifest.js', 'self.__BUILD_MANIFEST={}')
   for (const [route, entries] of Object.entries(t.routes)) {
     const key = `/${route ? `${route}/` : ''}page`
@@ -238,6 +249,32 @@ describe('measure', () => {
       chunks: { ...small.chunks, 'page.js': '"tv-lightweight-charts"' },
     })
     expect(measure(home).forbidden).toEqual([])
+  })
+})
+
+describe('server only (S11b: the QR encoder)', () => {
+  it('passes when the encoder is in the server output and in no browser chunk', () => {
+    const r = measure(writeBuild(small))
+    expect(r.serverOnly.map((c) => c.marker)).toEqual(['uqr'])
+    expect(r.serverOnly.every((c) => c.ok)).toBe(true)
+    expect(r.serverOnly[0]?.server).toEqual(['server/chunks/ssr/qr.js'])
+    expect(r.pass).toBe(true)
+  })
+
+  it('fails when a browser chunk holds the encoder, even one no first load names', () => {
+    const r = measure(
+      writeBuild({ ...small, chunks: { ...small.chunks, 'later.js': ALL_SERVER_ONLY } }),
+    )
+    expect(r.serverOnly[0]?.client).toEqual(['static/chunks/later.js'])
+    expect(r.serverOnly[0]?.ok).toBe(false)
+    expect(r.pass).toBe(false)
+  })
+
+  it('fails when the server output does not hold it: an absence would prove nothing', () => {
+    const r = measure(writeBuild({ ...small, server: { 'ssr/other.js': 'module.exports={}' } }))
+    expect(r.serverOnly[0]?.server).toEqual([])
+    expect(r.serverOnly[0]?.ok).toBe(false)
+    expect(r.pass).toBe(false)
   })
 })
 
