@@ -11,7 +11,8 @@
     "test": "vitest run --coverage",
     "size": "node scripts/size.mjs",
     "e2e": "playwright test",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "e2e:crown": "node test/e2e/crown-placement.e2e.mjs"
   },
   "dependencies": {
     "@horagon/api": "workspace:*",

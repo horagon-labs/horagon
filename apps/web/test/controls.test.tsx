@@ -280,7 +280,7 @@ describe('the four control states (review §4.5)', () => {
   it('shows focus on the crown amount field through its edge (it has no outline of its own)', () => {
     const crown = read('components', 'chrono', 'crown-panel.tsx')
     expect(crown).toMatch(
-      /<label className="[^"]*border border-line[^"]*focus-within:border-ivory-100[^"]*">\s*<input\s+inputMode="decimal"/,
+      /<label\s+className="[^"]*border border-line[^"]*focus-within:border-ivory-100[^"]*"[^>]*>\s*<input\s+inputMode="decimal"/,
     )
   })
 

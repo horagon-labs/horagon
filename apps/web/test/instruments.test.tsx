@@ -166,7 +166,8 @@ describe('the state line sits under the face (review §4.2)', () => {
         dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     const face = html.slice(html.indexOf('role="img"'), html.indexOf('data-state-line'))

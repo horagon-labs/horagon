@@ -2,8 +2,15 @@ import { HoragonError, PLAY_MONEY_NOTICE } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Bezel } from '../components/chrono/bezel'
-import { CrownPanel, type CrownPanelProps } from '../components/chrono/crown-panel'
+import {
+  COMMIT_BOT,
+  COMMIT_LIMITS,
+  CrownPanel,
+  type CrownPanelProps,
+  ledgerLine,
+} from '../components/chrono/crown-panel'
 import { backdropHit, CrownSheet } from '../components/chrono/crown-sheet'
+import { CROWN_DIAL, CrownSkeleton } from '../components/chrono/crown-skeleton'
 import { buySteps, onRing, sellSteps, startsDrag } from '../lib/chrono/bezel'
 import { detail, market, NOW, position, quote } from '../lib/chrono/fixtures'
 import { crownShown } from '../lib/chrono/game'
@@ -218,7 +225,7 @@ describe('CrownPanel (spec 3.2, 5.5)', () => {
   it('sets up a wallet with a plain button, not a hold (M12)', () => {
     const html = panel({ ready: 'no-wallet', balance: undefined })
     expect(html).toMatch(
-      /<button type="button" class="min-h-11[^"]*">Get 1,000 play mUSDC to start<\/button>/,
+      /<button type="button" data-crown-part="send" class="min-h-14[^"]*">Get 1,000 play mUSDC to start<\/button>/,
     )
     expect(html).not.toContain('hold-safe')
   })
@@ -245,7 +252,9 @@ describe('CrownPanel (spec 3.2, 5.5)', () => {
   it('says only "Loading your balance…" until the wallet storage opens (R5 review finding 1)', () => {
     // The server render and the first browser render: no wallet and no 18+ answer known yet.
     const html = panel({ loaded: false, ready: 'no-wallet', balance: undefined, ageNeeded: true })
-    expect(html).toContain('data-wallet-wait="true">Loading your balance…</p>')
+    expect(html).toContain(
+      'data-wallet-wait="true" data-crown-part="send">Loading your balance…</p>',
+    )
     expect(html).not.toContain('I am 18 or older')
     expect(html).not.toContain('type="checkbox"')
     expect(html).not.toContain('Get 1,000 play mUSDC')
@@ -340,5 +349,93 @@ describe('backdropHit (CrownSheet)', () => {
     expect(backdropHit(sheet, sheet, { x: 200, y: 600 }, box)).toBe(false)
     expect(backdropHit({}, sheet, { x: 200, y: 120 }, box)).toBe(false)
     expect(backdropHit({}, sheet, { x: 200, y: 600 }, box)).toBe(false)
+  })
+})
+
+describe('the crown in reach (first-screen v2 S4, spec 3.7, 5.4)', () => {
+  const parts = (html: string) =>
+    [...html.matchAll(/data-crown-part="([a-z]+)"|role="(slider)"/g)].map((m) => m[1] ?? m[2])
+
+  it('puts the HoldButton before the cost line and the amount field: DOM order = visual order', () => {
+    expect(parts(panel({ ageNeeded: true }))).toEqual([
+      'chips',
+      'slider',
+      'ledger',
+      'presets',
+      'commit',
+      'age',
+      'send',
+      'hint',
+      'cost',
+      'amount',
+    ])
+    // No CSS reorder and no positive tabindex anywhere in the panel (WCAG 2.4.3).
+    const html = panel({ ageNeeded: true })
+    expect(html).not.toMatch(/\border-\d|tabindex="[1-9]/)
+  })
+
+  it('keeps the fee, the worst case and the quote list inside "Details"', () => {
+    const html = panel()
+    const cost = html.slice(html.indexOf('data-crown-part="cost"'))
+    expect(html).toContain(
+      '<summary class="min-h-11 cursor-pointer content-center text-center text-ash-400">Fee 2% · Details</summary>',
+    )
+    for (const words of ['Worst case (price moves 2%)', 'Price impact', 'Average price']) {
+      expect(cost, words).toContain(words)
+      expect(html.indexOf(words)).toBeGreaterThan(html.indexOf('hold-safe'))
+    }
+  })
+
+  it('says what the quote pays in one ledger line under the dial, or what a share pays', () => {
+    expect(panel()).toContain('data-crown-part="ledger">Pays 31.50 play mUSDC if CLE wins.</p>')
+    expect(panel({ check: { ok: true, quote: false } })).toContain(
+      'data-crown-part="ledger">Each share pays 1 play mUSDC if CLE wins.</p>',
+    )
+    expect(ledgerLine('sell', 'CLE', '12.40')).toBe('Returns 12.40 play mUSDC.')
+  })
+
+  it('says the risk right above the HoldButton, in two muted lines (spec 5.4)', () => {
+    const html = panel()
+    const commit = html.indexOf(COMMIT_BOT)
+    expect(commit).toBeGreaterThan(0)
+    expect(html.indexOf(COMMIT_LIMITS)).toBeGreaterThan(commit)
+    expect(html.indexOf('hold-safe')).toBeGreaterThan(html.indexOf(COMMIT_LIMITS))
+    // A Practice replay no bot trades leaves the bot line out, never the limits line.
+    const solo = panel({}, { botTrades: false })
+    expect(solo).not.toContain(COMMIT_BOT)
+    expect(solo).toContain(COMMIT_LIMITS)
+    // Not known yet: the line's place is held, hidden, so the usual answer moves nothing.
+    expect(panel({}, { botTrades: null })).toContain(
+      `<p class="invisible text-13">${COMMIT_BOT}</p>`,
+    )
+  })
+
+  it('marks the bezel slider as the sheet’s first focus, and only in the sheet', () => {
+    expect(panel({}, { autoFocus: true })).toMatch(/role="slider"[^>]*data-autofocus=""/)
+    expect(panel()).not.toContain('data-autofocus')
+  })
+
+  it('draws the dial at 15rem in the sheet and 14rem inline from 1024 px (R27)', () => {
+    expect(CROWN_DIAL).toBe('mx-auto max-w-60 lg:max-w-56')
+    expect(panel()).toContain(`class="relative aspect-square w-full ${CROWN_DIAL}"`)
+  })
+
+  it('holds the place with a skeleton that has no needle, no number and no team', () => {
+    const html = renderToStaticMarkup(<CrownSkeleton />)
+    expect(html).toMatch(/^<div class="space-y-2.5" aria-hidden="true" data-crown-skeleton/)
+    expect(html).not.toContain('data-needle')
+    // No words at all: the dial frame's scale numbers (0, 50, 100) are the only text.
+    expect(html.replace(/<[^>]*>/g, '')).not.toMatch(/%|CLE|mUSDC|to win/)
+    expect(html).toContain(CROWN_DIAL)
+  })
+
+  it('opens the sheet at its full height, so the panel landing in it moves nothing', () => {
+    const html = renderToStaticMarkup(
+      <CrownSheet open={false} onClose={noop} title="Back CLE">
+        <p>inside</p>
+      </CrownSheet>,
+    )
+    expect(html).toMatch(/<dialog[^>]*class="[^"]*\bh-\[92dvh\]/)
+    expect(html).toContain('data-sheet-footer')
   })
 })

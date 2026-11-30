@@ -7,7 +7,7 @@ import { BOT_RATE as COUNT_FANS_BOT_RATE } from '../../../scripts/count-fans.mjs
 import AgentPage, { metadata } from '../app/agent/page'
 import { alt as ogAlt } from '../app/opengraph-image'
 import { AgentView } from '../components/agent-view'
-import { AgentLine, AgentNote } from '../components/chrono/agent-line'
+import { AgentLine, AgentNote, WhoMoved } from '../components/chrono/agent-line'
 import {
   AGENT_DISCLOSURE,
   AGENT_FRESH_SECS,
@@ -16,6 +16,7 @@ import {
   activityLine,
   agentModeLine,
   BOT_RATE,
+  whoMoved,
 } from '../lib/agent'
 import { activity } from '../lib/chrono/fixtures'
 import { explorerAddress } from '../lib/format'
@@ -36,74 +37,75 @@ const tally = (swaps: number, volumeUsdc: string, wallets = swaps > 0 ? 1 : 0) =
   volumeUsdc,
 })
 
-describe('activityLine (R2b)', () => {
-  it.each([
-    ['no swaps at all', {}, 'No swaps yet'],
-    [
-      'the agent and fans',
-      { agent: { ...tally(12, '840'), wallet: REFERENCE_AGENT_WALLET }, fans: tally(3, '45', 2) },
-      'Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC',
-    ],
-    [
-      'one swap each, in the singular',
-      { agent: { ...tally(1, '100'), wallet: REFERENCE_AGENT_WALLET }, fans: tally(1, '0.5') },
-      'Reference agent: 1 swap, 100.00 mUSDC · Fans: 1 swap, 0.50 mUSDC',
-    ],
-    [
-      'the agent but no fan yet',
-      { agent: { ...tally(12, '840'), wallet: REFERENCE_AGENT_WALLET } },
-      'Reference agent: 12 swaps, 840.00 mUSDC · No fan trades yet: be the first to move it',
-    ],
-    [
-      'fans only',
-      { fans: tally(3, '1234.567891', 3) },
-      'Reference agent: 0 swaps, 0.00 mUSDC · Fans: 3 swaps, 1,234.56 mUSDC',
-    ],
-    [
-      'other team or bot wallets too',
-      {
-        agent: { ...tally(12, '840'), wallet: REFERENCE_AGENT_WALLET },
-        fans: tally(3, '45'),
-        others: tally(2, '7'),
-      },
-      'Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC · Other team or bot wallets: 2 swaps',
-    ],
-    [
-      'one other swap, with the agent and no fan',
-      { agent: { ...tally(2, '200'), wallet: REFERENCE_AGENT_WALLET }, others: tally(1, '1') },
-      'Reference agent: 2 swaps, 200.00 mUSDC · No fan trades yet: be the first to move it · Other team or bot wallets: 1 swap',
-    ],
-    [
-      'only other wallets',
-      { others: tally(2, '7') },
-      'Reference agent: 0 swaps, 0.00 mUSDC · Fans: 0 swaps, 0.00 mUSDC · Other team or bot wallets: 2 swaps',
-    ],
-  ])('%s', (_name, over, line) => {
-    expect(activityLine(activity(over), true)).toBe(line)
+describe('who moved the price (R2b, spec 5.3)', () => {
+  const agent = (n: number, v: string) => ({ ...tally(n, v), wallet: REFERENCE_AGENT_WALLET })
+
+  it('counts the moves by who made them once a fan has traded', () => {
+    expect(activityLine(activity({ agent: agent(40, '840'), fans: tally(1, '5') }))).toBe(
+      'Moves: our bot 40 · fans 1 · others 0',
+    )
+    expect(
+      activityLine(
+        activity({ agent: agent(12, '840'), fans: tally(3, '45'), others: tally(2, '7') }),
+      ),
+    ).toBe('Moves: our bot 12 · fans 3 · others 2')
   })
 
-  // A final, resolved or halted game reads closed everywhere (wave-2 addendum): no invitation.
   it.each([
     [
-      'the agent but no fan, trading over',
-      { agent: { ...tally(6, '600'), wallet: REFERENCE_AGENT_WALLET } },
-      'Reference agent: 6 swaps, 600.00 mUSDC · No fan trades',
+      'the bot and no fan, while it trades',
+      { agent: agent(22, '840') },
+      true,
+      'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.',
+      'No fan trades yet: be the first to move it · our bot 22 · fans 0',
     ],
     [
-      'the agent and other wallets but no fan, trading over',
-      { agent: { ...tally(2, '200'), wallet: REFERENCE_AGENT_WALLET }, others: tally(1, '1') },
-      'Reference agent: 2 swaps, 200.00 mUSDC · No fan trades · Other team or bot wallets: 1 swap',
+      'no swap at all, while it trades',
+      {},
+      true,
+      'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.',
+      'No fan trades yet: be the first to move it · our bot 0 · fans 0',
     ],
     [
-      'the agent and fans, trading over',
-      { agent: { ...tally(12, '840'), wallet: REFERENCE_AGENT_WALLET }, fans: tally(3, '45', 2) },
-      'Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC',
+      'other wallets and no fan, while it trades',
+      { agent: agent(2, '200'), others: tally(1, '1') },
+      true,
+      'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.',
+      'No fan trades yet: be the first to move it · our bot 2 · fans 0 · others 1',
     ],
-    ['no swaps at all, trading over', {}, 'No swaps yet'],
-  ])('%s', (_name, over, line) => {
-    const text = activityLine(activity(over), false)
-    expect(text).toBe(line)
-    expect(text).not.toContain('be the first')
+    [
+      'the bot and fans, while it trades',
+      { agent: agent(40, '840'), fans: tally(1, '5') },
+      true,
+      'Fans and our disclosed bot move this price. Your call moves it too.',
+      'Moves: our bot 40 · fans 1 · others 0',
+    ],
+    [
+      'the bot and no fan, trading over',
+      { agent: agent(6, '600') },
+      false,
+      'No fan traded here: our disclosed bot set this price from our win model.',
+      'No fan trades · our bot 6 · fans 0',
+    ],
+    [
+      'the bot and fans, trading over',
+      { agent: agent(12, '840'), fans: tally(3, '45', 2) },
+      false,
+      'Fans and our disclosed bot moved this price.',
+      'Moves: our bot 12 · fans 3 · others 0',
+    ],
+  ])('%s', (_name, over, trading, lead, line) => {
+    const w = whoMoved(activity(over), trading)
+    expect(w).toEqual({ lead, tally: line })
+    if (!trading) {
+      expect(w.tally).not.toContain('be the first')
+      expect(w.lead).not.toContain('Your call')
+    }
+  })
+
+  it('puts the invitation first: the zero is never the headline', () => {
+    const { tally: line } = whoMoved(activity({ agent: agent(22, '840') }), true)
+    expect(line.indexOf('be the first')).toBeLessThan(line.indexOf('fans 0'))
   })
 
   it("builds fixtures on the SDK's agent wallet", () => {
@@ -175,13 +177,12 @@ describe('AGENT_PARAMS: the agent as built', () => {
   })
 })
 
-describe('AgentLine: who traded, under the dial (R2b)', () => {
+describe('AgentLine and WhoMoved: who trades, around the Pusher (R2b, spec 5.3)', () => {
   const other = '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN'
 
-  it('reads the counts and the wallet from the activity, and links /agent', () => {
+  it('reads the wallet from the activity, and links /agent', () => {
     const a = activity({ agent: { ...tally(12, '840'), wallet: other }, fans: tally(3, '45') })
-    const html = renderToStaticMarkup(<AgentLine activity={a} trading />)
-    expect(html).toContain('Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC')
+    const html = renderToStaticMarkup(<AgentLine activity={a} />)
     expect(html).toContain(`<p>${AGENT_DISCLOSURE} <a `)
     expect(html).toMatch(/<a [^>]*href="\/agent"[^>]*>How the agent works<\/a>/)
     expect(html).toContain(`href="${explorerAddress(other).replace(/&/g, '&amp;')}"`)
@@ -191,19 +192,26 @@ describe('AgentLine: who traded, under the dial (R2b)', () => {
     expect(html).not.toContain(REFERENCE_AGENT_WALLET.slice(0, 4))
     // R5's 12 px floor, in the ash of a secondary line.
     expect(html).toMatch(/^<div[^>]*class="[^"]*text-12 font-mono text-ink-muted/)
+    // The counts moved up, into WhoMoved, right after the price.
+    expect(html).not.toContain('Moves:')
+  })
+
+  it('says who moved the price in two lines: sans 13, then the mono 12 tally', () => {
+    const a = activity({ agent: { ...tally(22, '840'), wallet: other } })
+    const html = renderToStaticMarkup(<WhoMoved activity={a} trading />)
+    expect(html).toMatch(
+      /<p class="text-13[^"]*">Until fans trade, our disclosed bot sets this price from our win model\. Your call moves it\.<\/p>/,
+    )
+    expect(html).toMatch(
+      /<p class="font-mono text-12[^"]*">No fan trades yet: be the first to move it · our bot 22 · fans 0<\/p>/,
+    )
   })
 
   it('invites a fan only while the market trades', () => {
     const a = activity({ agent: { ...tally(6, '600'), wallet: other } })
-    expect(renderToStaticMarkup(<AgentLine activity={a} trading />)).toContain('be the first')
-    expect(renderToStaticMarkup(<AgentLine activity={a} trading={false} />)).not.toContain(
+    expect(renderToStaticMarkup(<WhoMoved activity={a} trading />)).toContain('be the first')
+    expect(renderToStaticMarkup(<WhoMoved activity={a} trading={false} />)).not.toContain(
       'be the first',
-    )
-  })
-
-  it('says so before any swap', () => {
-    expect(renderToStaticMarkup(<AgentLine activity={activity()} trading />)).toContain(
-      'No swaps yet',
     )
   })
 })

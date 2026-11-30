@@ -333,3 +333,37 @@ describe('the first load of / reaches no zod (S3)', () => {
     expect(parse(join(WEB, 'instrumentation-client.ts')).values).toEqual([])
   })
 })
+
+describe('the game page loads the tape and the crown on intent (first-screen v2 S4, spec 11.3)', () => {
+  const files = () => [...graph.keys()].map(name)
+  const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
+
+  it('no client module imports lightweight-charts by value: only the tape chart, lazily', () => {
+    expect(importers('lightweight-charts')).toEqual([])
+    expect(files()).not.toContain('apps/web/components/chrono/tape-chart.tsx')
+    expect(read('components/chrono/tape-chart.tsx')).toMatch(/from 'lightweight-charts'/)
+    expect(read('components/chrono/tape.tsx')).toContain("import('./tape-chart')")
+  })
+
+  it('the crown panel is reached only by a dynamic import(), and its skeleton is eager', () => {
+    expect(files()).not.toContain('apps/web/components/chrono/crown-panel.tsx')
+    expect(files()).toContain('apps/web/components/chrono/crown-skeleton.tsx')
+    expect(files()).toContain('apps/web/components/chrono/crown-sheet.tsx')
+    expect(read('components/chrono/market-block.tsx')).toContain("import('./crown-panel')")
+  })
+
+  it('the inline or sheet choice is CSS: the layout reads no media query', () => {
+    const block = read('components/chrono/market-block.tsx')
+    const code = block.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    // useMedia is read for the Pusher's pressed state only, never to pick what renders.
+    expect(code.match(/\bwide\b/g)).toHaveLength(2)
+    expect(code).toContain('selected={wide ?')
+    expect(block).toContain("const INLINE_SLOT = 'hidden lg:block")
+  })
+
+  it("the script's wide test is the CSS's own lg, so a larger default font cannot split them", () => {
+    // In px, a 20 px default font would make the script see a wide screen while lg (64rem =
+    // 1280 px) hides the inline crown: the Pusher would open no sheet and show no crown.
+    expect(read('lib/chrono/feel.ts')).toContain("export const WIDE = '(min-width: 64rem)'")
+  })
+})

@@ -29,6 +29,8 @@ export function Bezel(p: {
   label: string
   children: ReactNode
   className?: string
+  /** Take the focus on mount (the crown sheet's first stop, spec 3.7). */
+  autoFocus?: boolean
 }) {
   const [feel] = useFeel()
   const n = p.steps.length
@@ -85,6 +87,10 @@ export function Bezel(p: {
       if (ringHit(t.clientX, t.clientY, el.getBoundingClientRect())) e.preventDefault()
     },
   }
+  const autoFocus = p.autoFocus ?? false
+  useEffect(() => {
+    if (autoFocus) slider.current?.focus({ preventScroll: true })
+  }, [autoFocus])
   useEffect(() => {
     const el = slider.current
     if (!el) return
@@ -114,6 +120,7 @@ export function Bezel(p: {
         aria-valuenow={current ? Number(current.amount) : 0}
         aria-valuetext={current?.text ?? 'No amount'}
         aria-disabled={n === 0 ? true : undefined}
+        data-autofocus={p.autoFocus ? '' : undefined}
         onKeyDown={(e) => {
           const next = keyStep(e.key, index, n, 'slider')
           if (next === null) return
