@@ -22,20 +22,21 @@ export type ColorToken = keyof typeof COLORS
 
 /**
  * The roles by their own names (first-screen v2 §8.1), for what is drawn outside the CSS, where
- * no utility class reaches: the share images (components/og). The values are COLORS', so the
- * two cannot drift; new code names a role here rather than an old name.
+ * no utility class reaches: the share images (components/og). New code names a role here rather
+ * than an old name. Plain values, so a client chunk that imports COLORS keeps none of this;
+ * test/chrono-tokens.test.ts holds each equal to its COLORS twin.
  */
 export const ROLES = {
-  surface: COLORS['enamel-950'],
-  'surface-raised': COLORS['enamel-900'],
-  'surface-sunk': COLORS['enamel-800'],
-  ink: COLORS['ivory-100'],
-  'ink-muted': COLORS['ash-400'],
-  live: COLORS.live,
-  error: COLORS['red-400'],
-  rule: COLORS.line,
-  'rule-faint': COLORS['rule-faint'],
-  brass: COLORS['brass-700'],
+  surface: '#f7f6f2',
+  'surface-raised': '#ffffff',
+  'surface-sunk': '#eeece6',
+  ink: '#17191d',
+  'ink-muted': '#58585a',
+  live: '#0b5fa5',
+  error: '#b3261e',
+  rule: '#84817a',
+  'rule-faint': '#dad7cf',
+  brass: '#8c7650',
 } as const
 
 /** WCAG 2.x relative luminance of a `#rrggbb` color. */

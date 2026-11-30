@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import manifest from '../app/manifest'
-import { COLORS, type ColorToken, contrast, luminance } from '../lib/chrono/tokens'
+import { COLORS, type ColorToken, contrast, luminance, ROLES } from '../lib/chrono/tokens'
 import { deltaE2000, over, VISIONS, visionDelta } from './color-science'
 
 const root = join(import.meta.dirname, '..')
@@ -259,6 +259,21 @@ describe('Chronometer tokens (spec 2.1, light branding review §3)', () => {
     expect(icon).toContain(`fill="${COLORS['enamel-900']}" stroke="${COLORS['brass-700']}"`)
     expect(icon).toContain(`stroke="${COLORS.live}"`)
     expect(icon).toContain(`fill="${COLORS['ivory-100']}"`)
+  })
+
+  it('names each role as its COLORS twin, for the share images (ROLES)', () => {
+    expect(ROLES).toEqual({
+      surface: COLORS['enamel-950'],
+      'surface-raised': COLORS['enamel-900'],
+      'surface-sunk': COLORS['enamel-800'],
+      ink: COLORS['ivory-100'],
+      'ink-muted': COLORS['ash-400'],
+      live: COLORS.live,
+      error: COLORS['red-400'],
+      rule: COLORS.line,
+      'rule-faint': COLORS['rule-faint'],
+      brass: COLORS['brass-700'],
+    })
   })
 
   it('lets the old names only shrink (ratchet, j-build G1)', () => {
