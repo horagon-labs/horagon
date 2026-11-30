@@ -20,6 +20,9 @@ spikes/recordings/
 .superpowers/
 **/.vitest/
 
+# e2e and gate output (screens, axe summaries, Lighthouse reports) stay local.
+apps/web/test/e2e/.out/
+
 # Next.js output; `next typegen` (run by typecheck) regenerates next-env.d.ts.
 .next/
 next-env.d.ts

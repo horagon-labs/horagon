@@ -199,7 +199,7 @@ describe('the Practice card (W8)', () => {
     const live = read('components', 'chrono', 'practice-live.tsx')
     expect(live).toMatch(/^'use client'/)
     expect(live).not.toMatch(/from 'next\/link'/)
-    expect(live).toContain('api.practice()')
+    expect(live).toContain('leanApi.practice()')
     expect(PRACTICE_POLL_MS).toBe(15_000)
   })
 })

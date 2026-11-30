@@ -2,8 +2,10 @@
 // what they load ('strict-dynamic'), and the browser talks only to the API base, except on
 // /verify/<market>, which reads the chain and the evidence from the viewer's browser. The burner's
 // key sits in localStorage, so an injected script must not run and must not reach another host.
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 import { API_BASE, connectSources, contentSecurityPolicy, isVerifyPage, newNonce } from '../lib/csp'
@@ -185,14 +187,53 @@ describe('connectSources', () => {
 })
 
 describe('no eval in the browser', () => {
-  it("turns off zod's Function('') probe before the SDK builds its schemas", () => {
-    // Without it every page load logs a script-src violation (the probe is caught, but noisy).
-    // instrumentation-client.ts runs before the app's modules; the probe runs when the SDK's
-    // object schemas are built, at import.
+  /**
+   * A fresh Node process that counts every `new Function`, optionally runs
+   * instrumentation-client.ts first, then loads zod and the SDK client (which builds every object
+   * schema at import) and parses a body, as /game does in the browser.
+   */
+  const probe = (withInstrumentation: boolean) => {
+    const script = `
+      let made = 0
+      const Real = globalThis.Function
+      globalThis.Function = new Proxy(Real, {
+        construct: (t, a, n) => (made++, Reflect.construct(t, a, n)),
+        apply: (t, self, a) => (made++, Reflect.apply(t, self, a)),
+      })
+      if (${withInstrumentation}) {
+        await import(${JSON.stringify(pathToFileURL(join(WEB, 'instrumentation-client.ts')).href)})
+      }
+      const { config } = await import('zod/v4/core')
+      const { HoragonClient } = await import('@horagon/sdk/client')
+      const { GameSchema } = await import('@horagon/sdk')
+      new HoragonClient({ baseUrl: '/api/v1' })
+      GameSchema.array().parse([])
+      const { z } = await import('zod')
+      z.object({ a: z.string() }).parse({ a: 'x' })
+      console.log(JSON.stringify({ made, jitless: config().jitless === true }))
+    `
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: WEB,
+      encoding: 'utf8',
+    })
+    return JSON.parse(out.trim().split(/\r?\n/).at(-1) as string) as {
+      made: number
+      jitless: boolean
+    }
+  }
+
+  it("turns off zod's Function('') probe before any zod parse, without loading zod (S3)", () => {
+    // Without it every page load that parses with zod logs a script-src violation (the probe is
+    // caught, but noisy). instrumentation-client.ts runs before the app's modules on every route.
     const src = readFileSync(join(WEB, 'instrumentation-client.ts'), 'utf8')
-    expect(src).toMatch(/^import \{ config \} from 'zod\/v4\/core'$/m)
-    expect(src).toMatch(/^config\(\{ jitless: true \}\)$/m)
-  })
+    expect(src).not.toMatch(/^import /m)
+    expect(src).toMatch(/__zod_globalConfig/)
+    // The control: with nothing first, zod probes, so the count below can see a probe.
+    expect(probe(false)).toEqual({ made: expect.any(Number), jitless: false })
+    expect(probe(false).made).toBeGreaterThan(0)
+    // With it first, the real zod takes the setting and never calls Function.
+    expect(probe(true)).toEqual({ made: 0, jitless: true })
+  }, 60_000)
 })
 
 describe('newNonce', () => {
@@ -337,8 +378,30 @@ const ALLOWED_NETWORK = [
   },
 ]
 
+/**
+ * The lean client of `/` (S3) calls fetch itself, once, and only on the API base: the same base
+ * HoragonClient gets in lib/api.ts and connect-src follows (lib/csp.ts). It is not a way out.
+ */
+const LEAN_CLIENT = 'lib/api-lean.ts'
+
 describe('the browser reaches only the API base', () => {
   const browser = browserFiles
+
+  it("lets the lean client's one fetch reach the API base and nothing else (S3)", () => {
+    expect(browser).toContain(LEAN_CLIENT)
+    const src = code(LEAN_CLIENT)
+    const calls = [...src.matchAll(/(?<!typeof\s+)\bfetch\(([^,]+),/g)].map((m) => m[1]?.trim())
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatch(/^`\$\{BASE\}\$\{path\}`$/)
+    expect(src).toContain("\nconst BASE = API_BASE.replace(/\\/+$/, '')\n")
+    expect(src).toMatch(/^import \{ API_BASE \} from '\.\/csp'$/m)
+    // Every path it reads is a fixed API v1 route.
+    const paths = [...src.matchAll(/read\(\s*([`'][^`']+[`'])/g)].map((m) => m[1])
+    expect(paths).toHaveLength(3)
+    expect(paths[0]).toBe("'/games'")
+    expect(paths[1]).toMatch(/^`\/positions\/\$\{encodeURIComponent\(wallet\)\}`$/)
+    expect(paths[2]).toBe("'/practice'")
+  })
 
   it('has no network call of its own (fetch, sockets, beacons, RPC connections)', () => {
     expect(browser.length).toBeGreaterThan(20)
@@ -353,7 +416,8 @@ describe('the browser reaches only the API base', () => {
         /sendBeacon/g,
       ]) {
         const allowed = ALLOWED_NETWORK.find((a) => a.file === f && a.pattern === pattern)
-        expect(src.match(pattern)?.length ?? 0, `${f} ${pattern}`).toBe(allowed?.count ?? 0)
+        const lean = f === LEAN_CLIENT && pattern === FETCH ? 1 : 0
+        expect(src.match(pattern)?.length ?? 0, `${f} ${pattern}`).toBe(allowed?.count ?? lean)
       }
     }
   })

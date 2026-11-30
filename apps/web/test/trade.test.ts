@@ -260,6 +260,17 @@ describe('failedSignature', () => {
     expect(failedSignature({ signature: SIG })).toBeNull()
     expect(failedSignature(undefined)).toBeNull()
   })
+
+  it("gives the SDK's errorSignature answer without loading the SDK client (S3)", async () => {
+    const { errorSignature } = await import('@horagon/sdk/client')
+    const named = withSignature(new HoragonError('NETWORK', 'lost'), SIG)
+    const odd = new HoragonError('NETWORK', 'odd')
+    Object.defineProperty(odd, 'signature', { value: 42 })
+    for (const err of [named, odd, new HoragonError('NETWORK', 'x'), new Error('x'), null]) {
+      expect(failedSignature(err)).toBe(errorSignature(err) ?? null)
+    }
+    expect(failedSignature(named)).toBe(SIG)
+  })
 })
 
 describe('claimAll', () => {

@@ -14,6 +14,8 @@ export default defineConfig({
   oxc: { jsx: { runtime: 'automatic', importSource: 'react' } },
   test: {
     include: ['test/**/*.test.{ts,tsx}'],
+    // The browser e2e (Playwright, `pnpm e2e`) runs on a production build, never in this run.
+    exclude: ['test/e2e/**', 'node_modules/**'],
     environment: 'node',
     coverage: {
       provider: 'v8',

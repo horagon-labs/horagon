@@ -8,7 +8,7 @@
 // server frame. When the frame stops fitting (the face gone, the night rolled over at 06:00 ET,
 // or the ET date changed), the board asks the server for a new one, in place, once per frame.
 import { type ReactNode, useEffect, useState } from 'react'
-import { boardApi } from '../lib/api'
+import { leanApi } from '../lib/api-lean'
 import { faceGone, frameKey, frameStale } from '../lib/chrono/board'
 import { pollHealth } from '../lib/chrono/health'
 import { useNow } from '../lib/chrono/now'
@@ -54,7 +54,7 @@ export function TonightBoard({
   openFoot?: ReactNode
 }) {
   // Asks the server first each tick, so a market opening swaps the face within one poll (G4).
-  const games = usePoll('games', () => boardApi.games.list())
+  const games = usePoll('games', () => leanApi.games())
   const { address, portfolio } = useWallet()
   // 0 while hydrating (lib/chrono/now.ts): the server's clock, so both renders match.
   const now = useNow() || initial.now
