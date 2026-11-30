@@ -18,6 +18,7 @@ import {
   AGENT_MEMO_PREFIX,
   agentMemoIx,
   BOT_MEMO,
+  isReservedAgentName,
   isValidAgentName,
   MEMO_PROGRAM_ID,
   parseAgentMemo,
@@ -92,12 +93,27 @@ describe('agent names', () => {
     'team',
     'reference',
     'reference-agent',
+    'official-horagon',
+    'the-horagon-bot',
+    'reference-agent-2',
+    'referenced',
+    'team-horagon',
+    'teamwork',
   ])('refuses the reserved name %j', (name) => {
+    expect(isReservedAgentName(name)).toBe(true)
     expect(isValidAgentName(name)).toBe(false)
     expect(codeOf(() => agentMemoIx(name))).toBe('INVALID_INPUT')
   })
 
-  it('reserves exactly the listed names besides the horagon prefix', () => {
+  it.each(['not-team', 'my-reference', 'fans', 'bots', 'hora-gon', 'referee'])(
+    'allows %j',
+    (name) => {
+      expect(isReservedAgentName(name)).toBe(false)
+      expect(isValidAgentName(name)).toBe(true)
+    },
+  )
+
+  it('reserves exactly the listed names besides the horagon, reference and team rules', () => {
     expect([...RESERVED_AGENT_NAMES].sort()).toEqual([
       'bot',
       'fan',

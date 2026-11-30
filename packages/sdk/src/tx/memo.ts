@@ -40,7 +40,8 @@ export const AGENT_NAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/
 
 /**
  * Names no outside agent may take, so a label can never pass for Horagon's own wallets or for a
- * class of counterparty: any name that starts with `horagon`, and these.
+ * class of counterparty: these, and (isValidAgentName) any name that contains `horagon` or starts
+ * with `reference` or `team`.
  */
 export const RESERVED_AGENT_NAMES: ReadonlySet<string> = new Set([
   'bot',
@@ -50,16 +51,26 @@ export const RESERVED_AGENT_NAMES: ReadonlySet<string> = new Set([
   'reference-agent',
 ])
 
+/** Whether a name is reserved: listed, or it contains `horagon`, or starts with `reference` or `team`. */
+export function isReservedAgentName(name: string): boolean {
+  return (
+    RESERVED_AGENT_NAMES.has(name) ||
+    name.includes('horagon') ||
+    name.startsWith('reference') ||
+    name.startsWith('team')
+  )
+}
+
 /** A name an outside agent may sign its swaps with: the pattern, and not reserved. */
 export function isValidAgentName(name: string): boolean {
-  return AGENT_NAME_RE.test(name) && !name.startsWith('horagon') && !RESERVED_AGENT_NAMES.has(name)
+  return AGENT_NAME_RE.test(name) && !isReservedAgentName(name)
 }
 
 /** The `agent:<name>` memo: Memo v2, no accounts. Throws INVALID_INPUT on a bad or reserved name. */
 export function agentMemoIx(name: string): TransactionInstruction {
   if (!isValidAgentName(name)) {
     throw new HoragonError('INVALID_INPUT', `Not a usable agent name: ${JSON.stringify(name)}`, {
-      hint: "Use 1 to 32 lower-case letters, digits or inner dashes, not starting with 'horagon' and not bot, fan, team, reference or reference-agent.",
+      hint: "Use 1 to 32 lower-case letters, digits or inner dashes; not bot or fan, no 'horagon' anywhere, and not starting with 'reference' or 'team'.",
     })
   }
   return new TransactionInstruction({
