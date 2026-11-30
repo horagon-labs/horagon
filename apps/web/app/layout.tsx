@@ -53,6 +53,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* The dial flight by transform alone (M3, lib/chrono/dial-flight.ts). It must listen
             before the first frame (`pagereveal`), so it is inline in the head, with the nonce. */}
         {nonce ? (
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant of our own source, no input in it
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DIAL_FLIGHT_SCRIPT }} />
         ) : null}
       </head>
