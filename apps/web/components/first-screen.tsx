@@ -7,13 +7,14 @@
 // (CLS 0, §11.5), and no fallback line is longer than its data line (§10).
 import type { NightGame } from '@horagon/sdk'
 import type { ReactNode } from 'react'
-import type { NightFrame } from '../lib/chrono/face-data'
 import type { Upcoming } from '../lib/chrono/board'
+import type { NightFrame } from '../lib/chrono/face-data'
+import type { ScreenState } from '../lib/server/first-screen'
 import {
+  CHECK_FALLBACK,
   COST_LINE,
   CTA_FALLBACK,
   type Cta,
-  CHECK_FALLBACK,
   checkLine,
   disclosure,
   faceLabel,
@@ -31,7 +32,6 @@ import {
   momentSpoken,
   restFrame,
 } from '../lib/server/hero'
-import type { ScreenState } from '../lib/server/first-screen'
 import { type LastNight, lastNightHeadParts } from '../lib/server/last-night'
 import { KeptFace } from './chrono/kept-face'
 import { LastNightStrip } from './last-night'
