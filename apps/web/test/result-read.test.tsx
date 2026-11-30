@@ -353,7 +353,9 @@ describe('the page with JS off: the server HTML holds the head, sentence, hash a
     const text = html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'")
     // The scoreline, both teams at one size, and the state.
     expect(html).toMatch(/data-scoreline-spoken="true">ATL 87, BOS 86, Final</)
-    expect(text).toContain('ATL 87 · BOS 86 · Final')
+    // The state on its own line under the two scores, so no line starts on a separator.
+    expect(text).toContain('ATL 87 · BOS 86Final')
+    expect(html).toContain('<span class="block whitespace-nowrap">Final</span>')
     // The opening sentence, from our record, as the H1.
     expect(html).toMatch(
       /<h1 [^>]*data-opening[^>]*>Our record says ATL won 87–86, and the result is final on chain\. The check below runs in your browser\.<\/h1>/,

@@ -594,7 +594,12 @@ export function VerifyRun(p: VerifyRunProps) {
         </details>
       </section>
 
-      <EvidenceSection evidence={evidence} proposal={hasProposal(record)} running={running} />
+      <EvidenceSection
+        evidence={evidence}
+        proposal={hasProposal(record)}
+        running={running}
+        failed={read.run === 'failed'}
+      />
 
       {slots.stop}
       {slots.glossary}
@@ -641,10 +646,13 @@ function EvidenceSection({
   evidence,
   proposal,
   running,
+  failed,
 }: {
   evidence: ReturnType<typeof evidenceView>
   proposal: boolean
   running: boolean
+  /** The run stopped before it read the evidence. */
+  failed: boolean
 }): ReactNode {
   return (
     <section aria-labelledby="evidence-title" className="space-y-3" data-evidence>
@@ -655,9 +663,11 @@ function EvidenceSection({
         <p className="text-13 text-ink-muted">
           {!proposal
             ? 'No evidence is on chain yet: a result has not been proposed.'
-            : running
-              ? 'The evidence loads with the check above.'
-              : 'The evidence loads with the check above, from the address stored on chain.'}
+            : failed
+              ? 'Nothing was read here: the check above could not finish. Check again to read it.'
+              : running
+                ? 'The evidence loads with the check above.'
+                : 'The evidence loads with the check above, from the address stored on chain.'}
         </p>
       ) : (
         <>

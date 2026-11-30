@@ -58,8 +58,10 @@ export function ResultScore({ d }: { d: ResultData }) {
           <FeedText value={g.away} max={TEAM_MAX} /> <FeedText value={g.awayScore} max={4} />
           <span className="text-ink-muted"> · </span>
           <FeedText value={g.home} max={TEAM_MAX} /> <FeedText value={g.homeScore} max={4} />
-          <span className="text-ink-muted"> · </span>
-          <span className="whitespace-nowrap">{scoreState(g)}</span>
+          {/* The state takes its own line at every width: the display step fits the two
+              scores in one line of the card, not the state too, so no line starts on a
+              separator. */}
+          <span className="block whitespace-nowrap">{scoreState(g)}</span>
         </span>
       </p>
     </div>
