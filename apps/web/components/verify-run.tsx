@@ -15,7 +15,15 @@ import { isHoragonError } from '@horagon/sdk/errors'
 //
 // On paper (S11b, app/globals.css @media print) the island's last part, the printed sheet's foot,
 // shows: the server's QR code to this page, what this browser checked, and when it was printed.
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { fullApi } from '../lib/api-lazy'
 import { DISABLED } from '../lib/chrono/controls'
 import { arcPath, polar, priceToAngle } from '../lib/chrono/geometry'
@@ -96,7 +104,8 @@ function statusLine(
 ): string {
   if (r.run === 'not-run') return 'Not checked in this browser yet.'
   if (r.run === 'running') return glue(`Checking ${Math.min(arrived + 1, total)} of ${total}`)
-  if (r.run === 'failed') return `The check could not finish: ${r.stopped ?? 'no answer'}.`
+  // Why it stopped is the H1's and the error box's: one short line, so the run's end moves nothing.
+  if (r.run === 'failed') return 'The check could not finish.'
   const checks = result?.checks ?? []
   const failed = checks.findIndex((c) => c.state === 'fail')
   if (failed >= 0) return glue(`Check ${failed + 1} of ${total} failed in this browser.`)
@@ -132,6 +141,86 @@ function EntryMarks({ marks }: { marks: number[] }) {
         )
       })}
     </svg>
+  )
+}
+
+/**
+ * The check rows' held height by count (checksFor: 7 with a proposal, else 3): a 44 px row and an
+ * 8 px gap each, the pending rows' own height, as classes (no style attribute, R9 CSP).
+ */
+const RESERVE: Readonly<Record<number, string>> = {
+  3: 'min-h-[9.25rem]',
+  7: 'min-h-[22.25rem]',
+}
+
+/**
+ * RPC_UNREACHABLE before any check row (§6.1): the error box in the pending rows' place, with the
+ * RPC field in it, opened and focused by the run; the same field the raw record holds.
+ */
+function RpcBox(p: {
+  box: { code: string; title: string; hint: string }
+  host: string
+  said: string | null
+  running: boolean
+  inputId: string
+  inputRef: RefObject<HTMLInputElement | null>
+  endpoint: string
+  onEndpoint: (v: string) => void
+  onRun: () => void
+}) {
+  return (
+    <div
+      role="alert"
+      className="space-y-2 rounded-card border border-error p-4"
+      data-error-box={p.box.code}
+      data-error-in-place
+    >
+      <p className="text-15 font-medium text-ink">{p.box.title}</p>
+      <p className="text-13 text-ink">
+        Your browser could not reach the chain through <FeedText value={p.host} max={60} />.{' '}
+        {p.box.hint}
+      </p>
+      <p className="ledger text-12 text-ink-muted [overflow-wrap:anywhere]">
+        {p.box.code}
+        {p.said !== null && (
+          <>
+            {' · '}
+            <FeedText value={p.said} max={160} />
+          </>
+        )}
+      </p>
+      <form
+        className="flex items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          p.onRun()
+        }}
+        data-rpc-field
+      >
+        <label htmlFor={p.inputId} className="min-w-0 flex-1 space-y-1">
+          <span className="block text-12 text-ink-muted">Solana devnet RPC</span>
+          <input
+            id={p.inputId}
+            ref={p.inputRef}
+            value={p.endpoint}
+            onChange={(e) => p.onEndpoint(e.target.value)}
+            inputMode="url"
+            spellCheck={false}
+            autoComplete="off"
+            className="ledger min-h-11 w-full rounded-card border border-rule bg-surface-raised px-3 text-13 text-ink"
+          />
+        </label>
+        <button type="submit" disabled={p.running} className={`${BUTTON} shrink-0`}>
+          Check again
+        </button>
+      </form>
+      <a
+        href={`/limits#error-${p.box.code}`}
+        className={`${LINK} inline-flex min-h-11 items-center text-13`}
+      >
+        What this code means
+      </a>
+    </div>
   )
 }
 
@@ -188,8 +277,10 @@ export function VerifyRun(p: VerifyRunProps) {
   const runId = useRef(0)
   const statusRef = useRef<HTMLParagraphElement>(null)
   const rpcRef = useRef<HTMLInputElement>(null)
+  const boxRpcRef = useRef<HTMLInputElement>(null)
   const focusAfter = useRef<'status' | 'rpc' | null>(null)
   const rpcId = useId()
+  const boxRpcId = useId()
   const { portfolio } = useWallet()
 
   const run = useCallback(async (s: ResultSeed, rpc: string, byUser: boolean) => {
@@ -200,6 +291,7 @@ export function VerifyRun(p: VerifyRunProps) {
     setRpcError(null)
     setRanAt(rpc)
     let rpcFailed = false
+    let seen = 0
     try {
       const { rpcAccount, verifyMarket } = await import('../lib/verify')
       const r = await verifyMarket(
@@ -207,6 +299,7 @@ export function VerifyRun(p: VerifyRunProps) {
           account: (address) => rpcAccount(fetch, rpc, address),
           fetchBytes,
           onStep: (c) => {
+            seen++
             if (id === runId.current) setSteps((prev) => [...prev, c])
           },
         },
@@ -221,8 +314,10 @@ export function VerifyRun(p: VerifyRunProps) {
       if (id !== runId.current) return
       rpcFailed = true
       setRpcError(err instanceof Error ? err.message : 'no answer')
-      // The field opens and takes focus: the next step is another endpoint (§6.1).
-      setRawOpen(true)
+      // The field opens and takes focus: the next step is another endpoint (§6.1). With no check
+      // row yet, the field is in the error box, which takes the pending rows' place, so nothing
+      // under it moves; after some rows, it is the raw record's field, opened.
+      if (seen > 0) setRawOpen(true)
       focusAfter.current = 'rpc'
     } finally {
       if (id === runId.current) {
@@ -239,7 +334,7 @@ export function VerifyRun(p: VerifyRunProps) {
     const target = focusAfter.current
     focusAfter.current = null
     if (target === 'status') statusRef.current?.focus()
-    if (target === 'rpc') rpcRef.current?.focus()
+    if (target === 'rpc') (boxRpcRef.current ?? rpcRef.current)?.focus()
   }, [running])
 
   // The server could not reach our record: ask once from the browser, then draw its parts here.
@@ -345,6 +440,8 @@ export function VerifyRun(p: VerifyRunProps) {
   const calls = yourCall(positions, seed)
   const marks = entryMarks(positions, seed.market, slots.faceHome)
   const box = errorBoxOf(result, rpcError !== null)
+  // No answer before any check row: the error box, with its RPC field, stands in the rows' place.
+  const rpcInPlace = box?.code === 'RPC_UNREACHABLE' && rows.length === 0
   const failedIndex = result?.checks.findIndex((c) => c.state === 'fail') ?? -1
   const failedAt = failedIndex >= 0 ? failedIndex + 1 : null
   const printed = printStatus(read, total, rpcHost(ranAt), failedAt)
@@ -487,41 +584,58 @@ export function VerifyRun(p: VerifyRunProps) {
           </p>
         </noscript>
 
-        <ol className="space-y-2" data-check-rows>
-          {Array.from({ length: Math.max(total, rows.length) }, (_, i) => {
-            const c = rows[i]
-            if (!c) {
-              if (!running && read.run !== 'not-run') return null
+        {/* The pending rows' height is held (one 44 px row and an 8 px gap per check), so the
+            error box that takes their place when the RPC never answers moves nothing below. */}
+        <div className={RESERVE[total] ?? ''} data-check-slot>
+          <ol className="space-y-2" data-check-rows>
+            {Array.from({ length: Math.max(total, rows.length) }, (_, i) => {
+              const c = rows[i]
+              if (!c) {
+                if (!running && read.run !== 'not-run') return null
+                return (
+                  <li
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a pending row's place is its identity.
+                    key={`wait-${i}`}
+                    aria-hidden="true"
+                    className="flex min-h-11 items-center gap-3 rounded-card border border-dashed border-rule-faint px-3"
+                    data-check-pending
+                  >
+                    <span className="size-4 rounded-full border border-rule-faint" />
+                    <span className="h-2 flex-1 rounded-full bg-surface-sunk" />
+                  </li>
+                )
+              }
+              const mark = checkMark(c.state)
               return (
                 <li
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a pending row's place is its identity.
-                  key={`wait-${i}`}
-                  aria-hidden="true"
-                  className="flex min-h-11 items-center gap-3 rounded-card border border-dashed border-rule-faint px-3"
-                  data-check-pending
+                  key={c.id}
+                  className="flex min-h-11 items-start gap-3 rounded-card border border-rule-faint px-3 py-2.5"
+                  data-check={c.id}
+                  data-state={c.state}
                 >
-                  <span className="size-4 rounded-full border border-rule-faint" />
-                  <span className="h-2 flex-1 rounded-full bg-surface-sunk" />
+                  <span className={`shrink-0 pt-0.5 text-13 ${mark.tone}`}>
+                    <Glyph name={mark.glyph} />
+                  </span>
+                  <span className="min-w-0 flex-1 text-13 text-ink">{c.label}</span>
+                  <span className={`shrink-0 text-12 ${mark.tone}`}>{mark.text}</span>
                 </li>
               )
-            }
-            const mark = checkMark(c.state)
-            return (
-              <li
-                key={c.id}
-                className="flex min-h-11 items-start gap-3 rounded-card border border-rule-faint px-3 py-2.5"
-                data-check={c.id}
-                data-state={c.state}
-              >
-                <span className={`shrink-0 pt-0.5 text-13 ${mark.tone}`}>
-                  <Glyph name={mark.glyph} />
-                </span>
-                <span className="min-w-0 flex-1 text-13 text-ink">{c.label}</span>
-                <span className={`shrink-0 text-12 ${mark.tone}`}>{mark.text}</span>
-              </li>
-            )
-          })}
-        </ol>
+            })}
+          </ol>
+          {box && rpcInPlace && (
+            <RpcBox
+              box={box}
+              host={rpcHost(ranAt)}
+              said={rpcError}
+              running={running}
+              inputId={boxRpcId}
+              inputRef={boxRpcRef}
+              endpoint={endpoint}
+              onEndpoint={setEndpoint}
+              onRun={() => void run(seed, endpoint.trim() || PUBLIC_RPC, true)}
+            />
+          )}
+        </div>
 
         {onChain && (
           <div className="space-y-3 rounded-card bg-surface px-2 py-3 sm:px-3" data-hash-rows>
@@ -531,7 +645,8 @@ export function VerifyRun(p: VerifyRunProps) {
             ) : (
               <div className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4">
                 <p className="text-13 text-ink-muted">Hash in your browser</p>
-                <p className="text-13 text-ink-muted" data-hash-browser="none">
+                {/* Two lines held below sm: the run's end swaps in a longer line, which wraps there. */}
+                <p className="min-h-10 text-13 text-ink-muted sm:min-h-0" data-hash-browser="none">
                   {running || read.run === 'not-run'
                     ? 'Not computed yet'
                     : 'Nothing was hashed: the evidence did not load'}
@@ -551,7 +666,7 @@ export function VerifyRun(p: VerifyRunProps) {
           <LongId value={seed.market} label="Market" />
         </div>
 
-        {box && (
+        {box && !rpcInPlace && (
           <div
             role="alert"
             className="space-y-2 rounded-card border border-error p-4"

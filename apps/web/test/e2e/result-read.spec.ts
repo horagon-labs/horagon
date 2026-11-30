@@ -117,7 +117,7 @@ test('the seeded mismatch: the differing groups take the error rim and stay fain
   await expectAxeClean(page, 'mismatch', 'done, mismatch')
 })
 
-test('the RPC does not answer: the stale arc, RPC_UNREACHABLE, the field open and focused', async ({
+test('the RPC does not answer: the stale arc, RPC_UNREACHABLE, the field in the box and focused', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
@@ -126,8 +126,13 @@ test('the RPC does not answer: the stale arc, RPC_UNREACHABLE, the field open an
   await expect(page.locator('[data-error-box="RPC_UNREACHABLE"]')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('[data-stale-arc]')).toBeAttached()
   await expect(page.locator('[data-error-box]')).toContainText('could not reach the chain through')
-  await expect(page.locator('[data-raw-record]')).toHaveAttribute('open', '')
-  await expect(page.locator('[data-raw-record] input')).toBeFocused()
+  // No check row came: the box, with the RPC field in it, stands in the pending rows' place.
+  const inPlace = page.locator('[data-check-slot] [data-error-box="RPC_UNREACHABLE"]')
+  await expect(inPlace).toHaveAttribute('data-error-in-place', 'true')
+  await expect(inPlace.locator('[data-rpc-field] input')).toBeFocused()
+  await expect(inPlace.locator('[data-rpc-field] input')).toHaveValue(/^https:/)
+  await expect(page.locator('[data-error-box]')).toHaveCount(1)
+  await expect(page.locator('[data-check-pending]')).toHaveCount(0)
   await expect(page.locator('[data-result-face]')).toHaveAttribute('data-engraving', 'faint')
   await expectAxeClean(page, 'rpc-down', 'failed, RPC unreachable')
 })
@@ -399,10 +404,9 @@ for (const end of ['match', 'mismatch', 'rpc-down'] as const) {
       expect(await box()).toEqual(before)
       const { shifts } = await layoutShifts(page)
       const late = shifts.slice(shiftsBefore)
-      // With no answer the error box comes in and the RPC field opens and takes focus inside
-      // "Check it yourself" (§6.1), which moves what is under it: everything down to that
-      // heading holds (above), the rest is a known shift, not yet held.
-      if (end !== 'rpc-down') expect(late, JSON.stringify(late, null, 2)).toEqual([])
+      // With no answer the error box and its RPC field take the pending rows' held place (§6.1),
+      // so nothing moves under "Check it yourself" either.
+      expect(late, JSON.stringify(late, null, 2)).toEqual([])
       // One heading, read once: the held sentences are invisible and hidden from the tree.
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       await expect(page.locator('[data-opening-held]').first()).toBeHidden()
