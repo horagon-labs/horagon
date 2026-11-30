@@ -67,7 +67,8 @@ export function sendText(
   if (ready === 'no-wallet') return SET_UP_BUTTON
   if (ready === 'loading') return 'Loading your balance…'
   if (stage) return STAGE_TEXT[stage]
-  return `Hold to ${action === 'buy' ? 'call' : 'sell'} ${team}`
+  // Glued (lib/glue.ts): the label never leaves the team code alone on a second line.
+  return `Hold\u00a0to\u00a0${action === 'buy' ? 'call' : 'sell'}\u00a0${team}`
 }
 
 /** Off while the balance loads, and for a ready wallet with a bad form or a send in flight. */

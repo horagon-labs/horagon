@@ -176,7 +176,7 @@ describe('clutch dim (c)', () => {
   it('sets data-hour="clutch" and says string 12 in clutch time', () => {
     const html = clutch()
     expect(html).toContain('data-hour="clutch"')
-    expect(html).toContain('Clutch · Q4 1:48 · open until our first read of the final')
+    expect(html).toContain('Clutch · Q4 1:48 · open until our first read of the final')
   })
 
   it('stays day outside the gate', () => {

@@ -40,9 +40,9 @@ export function isClutch(i: ClutchInput): boolean {
   return g.period >= 5 || (g.period === 4 && g.clockSecs !== null && g.clockSecs <= CLUTCH_SECS)
 }
 
-/** String 12: "Clutch · Q4 1:48 · open until our first read of the final". */
+/** String 12: "Clutch · Q4 1:48 · open until our first read of the final", the clock glued. */
 export const clutchLine = (g: Parameters<typeof gameClock>[0]): string =>
-  `Clutch · ${gameClock(g)} · ${OPEN_UNTIL_FINAL}`
+  `Clutch · ${gameClock(g).replace(' ', '\u00a0')} · ${OPEN_UNTIL_FINAL}`
 
 /** The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further. */
 export const springBounce = (dp: number): number =>

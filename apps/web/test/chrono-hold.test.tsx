@@ -219,7 +219,7 @@ describe('Pusher (spec 3.2)', () => {
   })
 
   it('offers the faucet and the lines', () => {
-    expect(pusher({ kind: 'faucet' })).toContain('Get 1,000 play mUSDC')
+    expect(pusher({ kind: 'faucet' })).toContain('Get 1,000 play mUSDC')
     expect(pusher({ kind: 'faucet' }, { funding: true })).toContain('Requesting…')
     expect(pusher({ kind: 'line', text: 'Trading closed, waiting for the result' })).toContain(
       'Trading closed, waiting for the result',

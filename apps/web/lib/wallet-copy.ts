@@ -26,7 +26,8 @@ export const WALLET_READY = 'Your play wallet is ready. Get play mUSDC from the 
  * The faucet's button (audit 13: one CTA, no crypto jargon). The pm-AMM devnet faucet grants
  * 1,000 mUSDC a claim (S5, lib/faucet.ts reports what it really added).
  */
-export const FAUCET_BUTTON = 'Get 1,000 play mUSDC'
+// The amount is glued (lib/glue.ts): "1,000 play mUSDC" never breaks across a line.
+export const FAUCET_BUTTON = 'Get 1,000\u00a0play\u00a0mUSDC'
 
 /** Any failure with no words of its own: never a stack, a chunk name or an RPC URL. */
 export const SOMETHING_WRONG = 'Something went wrong. Try again.'
@@ -49,7 +50,7 @@ export const importErrorText = (err: unknown): string =>
 export const WALLET_LOADING = 'Loading your balance…'
 
 /** The crown's first button for a device with no wallet yet (R5): it creates one and funds it. */
-export const SET_UP_BUTTON = 'Get 1,000 play mUSDC to start'
+export const SET_UP_BUTTON = 'Get 1,000\u00a0play\u00a0mUSDC to start'
 
 /**
  * The faucet hint for a burner this tab's gate just created, while it holds no mUSDC (or its
