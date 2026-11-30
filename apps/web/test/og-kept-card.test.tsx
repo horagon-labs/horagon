@@ -21,6 +21,7 @@ import {
   type KeptCard,
   lowLine,
   nightCard,
+  nightOverAt,
 } from '../lib/og-card'
 import { OG_FONT_FILES, ogFonts } from '../lib/server/og-fonts'
 import { pickStory } from '../lib/server/story'
@@ -200,6 +201,55 @@ describe('a capped night (ET 11-27): its story game at the Final frame', () => {
   })
 })
 
+describe('a night still being played: never cached as settled', () => {
+  // 10:30 PM ET: the five games that tipped off by 8:00 PM ET are final and recycled, the six
+  // later ones are still on, so GET /nights/{date} lists five.
+  const EVENING = Math.floor(Date.parse('2026-11-28T03:30:00Z') / 1000)
+  const early: Night = {
+    ...NIGHT,
+    games: NIGHT.games.filter(
+      (g) => Date.parse(g.scheduledTipoff) <= Date.parse('2026-11-28T01:00:00Z'),
+    ),
+  }
+
+  it('names the listed games as final games, not as the night, and keeps the card a minute', () => {
+    expect(early.games).toHaveLength(5)
+    const story = pickStory(early) ?? early.games[0]
+    if (!story) throw new Error('no story')
+    const card = nightCard(early, story, EVENING)
+    if (!card) throw new Error('no card')
+    expect(card.eyebrow).toBe('Night of Fri, Nov 27 · 5 final games')
+    expect(card.night[0]).toBe('5 of 5 results final on chain')
+    expect(card.settled).toBe(false)
+    expect(cardCacheControl(card)).toBe('public, no-transform, max-age=60')
+  })
+
+  it('settles only once the slate is surely over: 17:00 UTC the next day', () => {
+    expect(nightOverAt('2026-11-27')).toBe(Math.floor(Date.parse('2026-11-28T17:00:00Z') / 1000))
+    const story = pickStory(NIGHT)
+    if (!story) throw new Error('no story')
+    const at = (now: number) => nightCard(NIGHT, story, now)?.settled
+    expect(at(nightOverAt(NIGHT.date) - 1)).toBe(false)
+    expect(at(nightOverAt(NIGHT.date))).toBe(true)
+    // One result not yet final on chain keeps the whole night open, at any hour.
+    const open: Night = {
+      ...NIGHT,
+      games: NIGHT.games.map((g, i) =>
+        i === 1 ? { ...g, resolution: { ...g.resolution, status: 'proposed' as const } } : g,
+      ),
+    }
+    expect(nightCard(open, story, MORNING + 86_400)?.settled).toBe(false)
+  })
+
+  it('says "1 final game" for a night that lists one', () => {
+    const story = pickStory(NIGHT)
+    if (!story) throw new Error('no story')
+    const card = nightCard({ ...NIGHT, games: [story] }, story, MORNING)
+    expect(card?.eyebrow).toBe('Night of Fri, Nov 27 · 1 final game')
+    expect(card?.night[0]).toBe('1 of 1 result final on chain')
+  })
+})
+
 describe('an uncapped final game (MIL @ DET, ET 11-27)', () => {
   it('draws the Final frame from its night: no stop-pin, no wedge, no stood-still words', async () => {
     const g = finalDetail(MIL_DET)
@@ -307,7 +357,7 @@ describe('no data: the brand card, never a guessed face', () => {
 
 describe('the fonts: the committed files, served from this site', () => {
   it('reads Space Grotesk 500/600 and JetBrains Mono 400/500 from assets/fonts', async () => {
-    const fonts = await ogFonts()
+    const fonts = (await ogFonts()) ?? []
     expect(fonts.map((f) => `${f.name} ${f.weight}`)).toEqual([
       'Space Grotesk 500',
       'Space Grotesk 600',

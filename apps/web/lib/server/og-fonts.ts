@@ -23,13 +23,14 @@ export const OG_FONT_FILES = [
   { name: 'JetBrains Mono', weight: 500, file: 'jetbrains-mono-latin-500-normal.woff' },
 ] as const satisfies readonly { name: string; weight: Weight; file: string }[]
 
-let fonts: Promise<OgFont[]> | undefined
+let fonts: Promise<OgFont[] | undefined> | undefined
 
 /**
- * The faces as ImageResponse's `fonts`. A file that cannot be read leaves the list empty, and the
- * image draws in next/og's own font rather than fail; the next request reads them again.
+ * The faces as ImageResponse's `fonts`. A file that cannot be read gives `undefined`, never an
+ * empty list: next/og falls back to its own font only when `fonts` is unset (an empty list throws
+ * "No fonts are loaded"), so the image still draws; the next request reads the files again.
  */
-export function ogFonts(): Promise<OgFont[]> {
+export function ogFonts(): Promise<OgFont[] | undefined> {
   fonts ??= Promise.all(
     OG_FONT_FILES.map(async (f) => {
       // Scoped to assets/fonts, so the server build traces that folder alone.
@@ -39,7 +40,7 @@ export function ogFonts(): Promise<OgFont[]> {
     }),
   ).catch(() => {
     fonts = undefined
-    return []
+    return undefined
   })
   return fonts
 }

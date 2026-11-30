@@ -71,7 +71,10 @@ const callsOf = (g: Pick<NightGame, 'calls'>): MoveCounts => ({
   others: { swaps: g.calls.others },
 })
 
-/** "Fri, Nov 27" for an ET date (YYYY-MM-DD): noon UTC falls on that ET day all year. */
+/**
+ * "Fri, Nov 27" for an ET date (YYYY-MM-DD): 17:00 UTC (noon ET in winter, 1 PM ET in summer)
+ * falls on that ET day all year.
+ */
 export const nightLabel = (date: string): string =>
   etDayLabel(Math.floor(Date.parse(`${date}T17:00:00Z`) / 1000))
 
@@ -111,7 +114,21 @@ export function nightGameCard(g: NightGame, date: string, now: number): KeptCard
   }
 }
 
-/** The night's share image: its story game (the hero's pick), and the night's own counts. */
+/**
+ * When a night's slate is surely over: 17:00 UTC the next day, which is noon ET in winter and 1 PM
+ * ET in summer, long after the latest NBA final of the date. Until then GET /nights/{date} may
+ * still grow, since it lists only the games that are already final.
+ */
+export const nightOverAt = (date: string): number =>
+  Math.floor(Date.parse(`${date}T17:00:00Z`) / 1000) + 86_400
+
+/**
+ * The night's share image: its story game (the hero's pick), and the night's own counts. The
+ * night lists only its final games, so the counts name them as final games, never as the whole
+ * slate; the card is settled only once the slate is surely over (nightOverAt), every listed
+ * result is final on chain and the story's house seed is returned. Before that, a later final
+ * can add a game or change the story, so an unfurl keeps it for a minute.
+ */
 export function nightCard(night: Night, story: NightGame, now: number): KeptCard | null {
   const card = nightGameCard(story, night.date, now)
   if (!card) return null
@@ -122,12 +139,12 @@ export function nightCard(night: Night, story: NightGame, now: number): KeptCard
   const capped = night.games.filter((g) => g.agent.cappedAt !== null).length
   return {
     ...card,
-    eyebrow: `Night of ${nightLabel(night.date)} · ${total} ${total === 1 ? 'game' : 'games'}`,
+    eyebrow: `Night of ${nightLabel(night.date)} · ${total} final ${total === 1 ? 'game' : 'games'}`,
     night: [
       `${final} of ${total} ${total === 1 ? 'result' : 'results'} final on chain`,
       `Our bot reached its per-game cap in ${capped} of ${total}`,
     ],
-    settled: card.settled && final === total,
+    settled: card.settled && final === total && now >= nightOverAt(night.date),
   }
 }
 
