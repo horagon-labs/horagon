@@ -48,6 +48,26 @@ function toSecs(v: string | number | undefined): number | undefined {
   return Math.floor(t / 1000)
 }
 
+/**
+ * The fan line. Wallets are classed from this game's swaps only, so a wallet that the official
+ * count (docs/metrics.md, bot rules read on every counted market) calls a bot can look like a fan
+ * here: when this read finds more fan swaps than the API's tally for the game, the line says so.
+ */
+export function fanSentence(
+  read: { swaps: number; wallets: number },
+  apiFanSwaps: number,
+): { text: string; caveat: string | null } {
+  if (read.swaps === 0) return { text: 'No fan traded in this window.', caveat: null }
+  const caveat =
+    read.swaps > apiFanSwaps
+      ? `these wallets are classed from this game's swaps alone; the API's official tally, which reads the bot rules on every market, counts ${apiFanSwaps} fan swaps on this game, so some of them count as bots there`
+      : null
+  return {
+    text: `Fans sent ${read.swaps} swaps from ${read.wallets} wallets in this window${caveat ? `, by this game's swaps alone: ${caveat}` : ''}.`,
+    caveat,
+  }
+}
+
 export interface WhyMovedInput {
   gameId: string
   from?: string | number | undefined
@@ -181,13 +201,26 @@ export async function whyDidPriceMove(
       : null
 
   const api = game.activity
+  const fans = fanSentence(byClass.fan, api.fans.swaps)
+  const whole = toIn === undefined && fromIn === undefined
+  const readTally = whole
+    ? {
+        label: 'the whole market',
+        agent: chain.swaps.filter((s) => classes.get(s.wallet) === 'agent').length,
+        fan: chain.swaps.filter((s) => classes.get(s.wallet) === 'fan').length,
+        other: chain.swaps.filter((s) => classes.get(s.wallet) === 'other').length,
+      }
+    : {
+        label: `the ${windowSwaps.length} swaps of the window`,
+        agent: byClass.agent.swaps,
+        fan: byClass.fan.swaps,
+        other: byClass.other.swaps,
+      }
   const lines = [
     `${game.id} ${matchup(game)}: ${scoreLine(game)}. Prices are the chance ${game.home} wins.`,
     `Window ${utc(from)} to ${utc(to)}: ${moves.length} price moves, ${windowSwaps.length} swaps read on chain (${chain.transactions} transactions on the market).`,
     `${AGENT_NAME} caused ${count('agent')} of ${moves.length} moves (net ${net('agent').toFixed(1)} pts); fans ${count('fan')}; other wallets ${count('other')}; mixed ${count('mixed')}; no swap found ${count('unattributed')}.`,
-    byClass.fan.swaps === 0
-      ? 'No fan traded in this window.'
-      : `Fans sent ${byClass.fan.swaps} swaps from ${byClass.fan.wallets} wallets in this window.`,
+    fans.text,
   ]
   const biggest = [...moves].sort((x, y) => Math.abs(y.deltaPts) - Math.abs(x.deltaPts)).slice(0, 5)
   if (biggest.length > 0) lines.push('Largest moves:')
@@ -211,7 +244,7 @@ export async function whyDidPriceMove(
     )
   }
   lines.push(
-    `API tally for comparison: agent ${api.agent.swaps} swaps, fans ${api.fans.swaps}, others ${api.others.swaps}; read on chain (${toIn === undefined && fromIn === undefined ? 'the whole market' : `the ${chain.read} transactions of the window`}): agent ${chain.swaps.filter((s) => classes.get(s.wallet) === 'agent').length}, fans ${chain.swaps.filter((s) => classes.get(s.wallet) === 'fan').length}, others ${chain.swaps.filter((s) => classes.get(s.wallet) === 'other').length}.`,
+    `API tally for comparison: agent ${api.agent.swaps} swaps, fans ${api.fans.swaps}, others ${api.others.swaps}; read on chain (${readTally.label}): agent ${readTally.agent}, fans ${readTally.fan}, others ${readTally.other}.`,
     AGENT_DISCLOSURE,
     PLAY_MONEY,
   )
@@ -231,6 +264,7 @@ export async function whyDidPriceMove(
       unattributed: count('unattributed'),
       netPtsByAgent: net('agent'),
       swapsInWindow: byClass,
+      fanCaveat: fans.caveat,
     },
     stoodStill,
     chain: {

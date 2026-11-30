@@ -31,8 +31,9 @@ export interface SwapForClass {
 
 /**
  * Each wallet's class from this game's swaps. A wallet that sent the memo only on another market
- * is a fan here but `other` in the API's tally (which reads every market): the tools show the
- * API's tally next to this one, so a difference is visible, never hidden.
+ * is a fan here but `other` in the API's tally (which reads every market): why_did_price_move
+ * shows the API's tally next to this one and says so in its fan line whenever this read finds
+ * more fan swaps than the API counts (see `fanSentence`).
  */
 export function classifyWallets(swaps: readonly SwapForClass[]): Map<string, WalletClass> {
   const byWallet = new Map<string, SwapForClass[]>()
