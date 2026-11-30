@@ -47,6 +47,38 @@ export interface LastNight {
   settled?: true
 }
 
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+const isText = (v: unknown) => typeof v === 'string' && v.length > 0
+const isCount = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+const isFlag = (v: unknown) => typeof v === 'boolean'
+
+function isRow(v: unknown): v is LastNightRow {
+  if (!isObject(v)) return false
+  return (
+    ['id', 'market', 'winner', 'loser', 'tipoff'].every((k) => isText(v[k])) &&
+    ['winScore', 'loseScore', 'openedBps'].every((k) => isCount(v[k])) &&
+    (v.closed === null || isCount(v.closed)) &&
+    ['moved', 'upset', 'overtime'].every((k) => isFlag(v[k]))
+  )
+}
+
+/**
+ * A kept night read back from JSON (lib/server/api.ts, Next's data cache): the shape `nightOf`
+ * builds, checked field by field, never trusted as it is.
+ */
+export function isLastNight(v: unknown): v is LastNight {
+  if (!isObject(v) || !Array.isArray(v.rows)) return false
+  return (
+    typeof v.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(v.date) &&
+    isCount(v.upsets) &&
+    (v.settled === undefined || v.settled === true) &&
+    v.rows.length > 0 &&
+    v.rows.length <= LAST_NIGHT_ROWS &&
+    v.rows.every(isRow)
+  )
+}
+
 const OVER: ReadonlySet<Game['status']> = new Set(['final', 'postponed', 'canceled'])
 
 /** Every NBA game of `games` is over; with none, nothing is known. */

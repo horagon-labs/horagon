@@ -22,7 +22,7 @@ import {
   initialStory,
 } from '../lib/server/api'
 import { HERO_STORY_MS, INITIAL_TIMEOUT_MS, type InitialBoard } from '../lib/server/initial'
-import { type LastNight, rowsOfNight } from '../lib/server/last-night'
+import { type LastNight, lastNightRowText, rowsOfNight } from '../lib/server/last-night'
 import { storyOfNight } from '../lib/server/story'
 
 vi.mock('../lib/server/api', () => ({
@@ -216,5 +216,82 @@ describe('the hero face waits for its own budget; the strip shows once', () => {
       expect(count(html, 'id="last-night"')).toBeLessThanOrEqual(1)
       if (html.includes('data-story-card')) expect(strips(html)).toBe(0)
     }
+  })
+})
+
+describe('last night that outlasts the board: the hero still draws the face (review finding 1)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  // Production's cold /games day reads: past the board's 1.5 s, inside the hero's HERO_STORY_MS.
+  const lateNight = (ms: number) => () =>
+    new Promise<LastNight>((resolve) => setTimeout(() => resolve(LAST), ms))
+
+  const page = async (night: () => Promise<LastNight | null | undefined>) => {
+    vi.mocked(initialBoard).mockResolvedValue({ games: TONIGHT, upcoming: null, now: NOW })
+    vi.mocked(initialLastNight).mockImplementation(night)
+    vi.mocked(initialPractice).mockResolvedValue(null)
+    vi.mocked(initialRecord).mockResolvedValue(null)
+    vi.mocked(initialStory).mockImplementation(async () => STORY)
+    const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    return await new Response(prelude).text()
+  }
+
+  it('a night read of 1.8 s: the face, its check link, and no strip on the board', async () => {
+    const html = await page(lateNight(INITIAL_TIMEOUT_MS + 300))
+    // The hero slot renders one of face, strip, empty card or fallback: here the face (the
+    // shell's Suspense fallback before it is replaced when the face streams).
+    expect(html).toContain('data-hero-face')
+    expect(html).not.toContain('data-hero-strip')
+    expect(html).not.toContain('data-check="none"')
+    expect(html).toContain(`href="/verify/${STORY.game.market}"`)
+    // The board's wait ended before the night came: its Night dial, no story, no strip.
+    expect(html).not.toContain('data-idle-face')
+    expect(strips(html)).toBe(0)
+    for (const w of ABSENCE) expect(textOf(html)).not.toContain(w)
+    // The night is asked once per request; each side waits for it in its own budget.
+    expect(vi.mocked(initialLastNight)).toHaveBeenCalledTimes(1)
+  }, 10_000)
+
+  it('a night read past the hero budget: the same-size fallback, never "none"', async () => {
+    const html = await page(lateNight(HERO_STORY_MS + 500))
+    // The slot's own fallback once its wait ended: no face, no strip, no empty card.
+    expect(html).toContain('data-hero-fallback')
+    expect(html).not.toContain('data-hero-face')
+    expect(html).not.toContain('data-hero-strip')
+    expect(html).not.toContain('data-hero-empty')
+    for (const w of ABSENCE) expect(textOf(html)).not.toContain(w)
+  }, 15_000)
+})
+
+describe('a story with no frame to draw: the night is told once (review finding 2)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const frameless: { night: Night; game: NightGame } = {
+    night: STORY.night,
+    game: {
+      ...STORY.game,
+      moments: Object.fromEntries(
+        Object.keys(STORY.game.moments).map((k) => [k, null]),
+      ) as NightGame['moments'],
+    },
+  }
+
+  it('the hero shows the strip and the board neither the story card nor the strip', async () => {
+    vi.mocked(initialBoard).mockResolvedValue({ games: TONIGHT, upcoming: null, now: NOW })
+    vi.mocked(initialLastNight).mockResolvedValue(LAST)
+    vi.mocked(initialPractice).mockResolvedValue(null)
+    vi.mocked(initialRecord).mockResolvedValue(null)
+    vi.mocked(initialStory).mockResolvedValue(frameless)
+    const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    const html = await new Response(prelude).text()
+    expect(html).toContain('data-hero-strip')
+    expect(html).not.toContain('data-hero-face')
+    expect(html).not.toContain('data-story-card')
+    expect(strips(html)).toBe(1)
+    expect(count(html, 'id="last-night"')).toBeLessThanOrEqual(1)
+    // The night's head once on the page, and none of its rows twice.
+    expect(count(textOf(html), 'Last game night · Wed, Nov 25')).toBe(1)
+    for (const r of LAST.rows)
+      expect(count(textOf(html), lastNightRowText(r))).toBeLessThanOrEqual(1)
   })
 })

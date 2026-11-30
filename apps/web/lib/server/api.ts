@@ -36,7 +36,7 @@ import {
   ttlCache,
   within,
 } from './initial'
-import { type LastNight, readLastNight } from './last-night'
+import { isLastNight, type LastNight, readLastNight } from './last-night'
 import { storyOfNight } from './story'
 
 let app: ReturnType<typeof createApp> | undefined
@@ -208,32 +208,6 @@ export function initialAgent(): Promise<AgentBeat | null | undefined> {
   )
 }
 
-/** How long / keeps last night's strip. */
-const LAST_NIGHT_TTL_MS = 60_000
-const lastNights = ttlCache<LastNight | null | undefined>(LAST_NIGHT_TTL_MS)
-
-/**
- * "Last night on the dial" for / (R10). The night; null only when every day asked answered with no
- * final NBA game; undefined when the API was late or failed (`readLastNight`), so a page says
- * nothing about absence. Only a found night is kept, for 60 s, and per ET night: a page asked for
- * again just after the 06:00 ET rollover (components/tonight-board.tsx) gets the night that has
- * just become last night, not the one before it. Never throws.
- */
-export function initialLastNight(): Promise<LastNight | null | undefined> {
-  const now = Math.floor(Date.now() / 1000)
-  return lastNights(
-    `last-night:${etNight(now)}`,
-    async () => {
-      try {
-        return await readLastNight(serverClient(), now)
-      } catch {
-        return undefined
-      }
-    },
-    (n) => n != null,
-  )
-}
-
 const records = ttlCache<RecordResponse | null>(RECORD_TTL_MS)
 
 /**
@@ -286,6 +260,71 @@ const keptNight = unstable_cache(
 const dataCacheOn = () =>
   process.env.NEXT_RUNTIME !== undefined &&
   localUpstream(process.env.HORAGON_LOCAL_UPSTREAM) === null
+
+/** How long / keeps last night per instance, and how often the data cache checks it again. */
+const LAST_NIGHT_TTL_MS = 60_000
+const lastNights = ttlCache<LastNight | null | undefined>(LAST_NIGHT_TTL_MS)
+
+/** Not kept across instances: carries what the read saw (an unsettled night, none, or nothing). */
+class NotKept extends Error {
+  constructor(readonly seen: LastNight | null | undefined) {
+    super('last night not kept')
+  }
+}
+
+/**
+ * Last night kept across server instances (Next's data cache), per ET night, so a cold instance
+ * tells it at once instead of asking six ET days of /games again over a cold database. Only a
+ * settled night (every game of its date seen over) is kept, and it is checked again every
+ * LAST_NIGHT_TTL_MS; anything else throws `NotKept` with what was seen, and nothing is kept.
+ */
+const keptLastNight = unstable_cache(
+  async (night: string): Promise<LastNight> => {
+    const now = Math.floor(Date.now() / 1000)
+    const seen = await readLastNight(serverClient(), now, STORY_READ_CAP_MS)
+    if (seen?.settled === true && etNight(now) === night) return seen
+    throw new NotKept(seen)
+  },
+  ['horagon-last-night-v1'],
+  { revalidate: LAST_NIGHT_TTL_MS / 1000 },
+)
+
+async function readLastNightNow(now: number): Promise<LastNight | null | undefined> {
+  if (!dataCacheOn()) return readLastNight(serverClient(), now, STORY_READ_CAP_MS)
+  try {
+    // A kept answer comes back as JSON: it is checked again, never trusted as it is.
+    const kept: unknown = await keptLastNight(etNight(now))
+    if (isLastNight(kept)) return kept
+  } catch (err) {
+    if (err instanceof NotKept) return err.seen
+  }
+  return readLastNight(serverClient(), now, STORY_READ_CAP_MS)
+}
+
+/**
+ * "Last night on the dial" for / (R10). The night; null only when every day asked answered with no
+ * final NBA game; undefined when the API was late or failed (`readLastNight`), so a page says
+ * nothing about absence. One read per ET night is shared and runs up to STORY_READ_CAP_MS, so a
+ * request that stops waiting (each part of / waits its own budget, with `within`) still leaves its
+ * answer to the next. Only a found night is kept, for 60 s per instance and, settled, across
+ * instances; per ET night, so a page asked for again just after the 06:00 ET rollover
+ * (components/tonight-board.tsx) gets the night that has just become last night, not the one
+ * before it. Never throws.
+ */
+export function initialLastNight(): Promise<LastNight | null | undefined> {
+  const now = Math.floor(Date.now() / 1000)
+  return lastNights(
+    `last-night:${etNight(now)}`,
+    async () => {
+      try {
+        return await readLastNightNow(now)
+      } catch {
+        return undefined
+      }
+    },
+    (n) => n != null,
+  )
+}
 
 async function readNight(date: string, settled: boolean): Promise<Night | null> {
   if (!dataCacheOn() || !settled) return loadNight(serverClient(), date, STORY_READ_CAP_MS)

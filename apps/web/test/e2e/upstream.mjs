@@ -17,6 +17,9 @@
 // - `nights-down`: `s2` with GET /nights failing: the hero shows the night's strip, once.
 // - `late-nights`: `s2` with GET /nights 3 s late, as production's cold reads were (2-5 s): past
 //   the first frame's 1,500 ms, inside the hero's own wait, so the kept face still renders.
+// - `cold`: `s2` as a cold production instance answers: the board at once, each ET day before
+//   tonight's 2 s late and /nights 2.5 s late, so last night and then its story both come after
+//   the first frame's 1,500 ms, inside the hero's 6 s: the kept face still renders.
 // Each of tonight's games also answers GET /games/{id} (its detail: no trade yet, a resolution
 // per market) and GET /games/{id}/history (empty), so a game page renders its face on the server
 // (the dial flight e2e, test/e2e/dial-flight.spec.ts).
@@ -137,6 +140,7 @@ const SCENARIOS = {
   down: { open: false, delay: {}, fail: ['games'] },
   'nights-down': { open: false, delay: {}, fail: ['nights'] },
   'late-nights': { open: false, delay: { nights: 3_000 } },
+  cold: { open: false, delay: { days: 2_000, nights: 2_500 } },
 }
 
 /** A failed read, as the API answers one. */
@@ -158,8 +162,10 @@ export function answer(path, search, scenario, now) {
   if (path.startsWith('/nights/') && fails.includes('nights')) return FAILED
   if (path === '/games') {
     const date = search.get('date')
-    if (date === LAST_NIGHT) return { body: { games: NIGHT_GAMES }, delay: s.delay.games }
-    if (date) return { body: { games: [] }, delay: s.delay.games }
+    // One ET day's games (last night's search, the look-ahead): `days`, else the board's delay.
+    const days = s.delay.days ?? s.delay.games
+    if (date === LAST_NIGHT) return { body: { games: NIGHT_GAMES }, delay: days }
+    if (date) return { body: { games: [] }, delay: days }
     return { body: { games: tonight(now, s.open) }, delay: s.delay.games }
   }
   const one = /^\/games\/([^/]+)(\/history)?$/.exec(path)

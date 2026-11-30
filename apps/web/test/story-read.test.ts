@@ -111,7 +111,7 @@ describe('a settled night is kept across server instances (Next data cache)', ()
     vi.stubEnv('NEXT_RUNTIME', 'nodejs')
     vi.stubEnv('HORAGON_LOCAL_UPSTREAM', '')
     const first = await instance()
-    expect(fake.setup.at(-1)).toEqual({ keys: ['horagon-night-v1'], revalidate: 600 })
+    expect(fake.setup).toContainEqual({ keys: ['horagon-night-v1'], revalidate: 600 })
     expect((await first.initialStory('2026-11-04', 1_000, true))?.night.date).toBe('2026-11-04')
     // Another instance, cold: the kept night, checked again, with no read of its own.
     const second = await instance()

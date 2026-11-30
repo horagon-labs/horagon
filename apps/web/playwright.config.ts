@@ -14,6 +14,8 @@ const firstScreenPort = port + 1
  * (port + 2 is the dial flight's own server).
  */
 const truthPort = port + 3
+/** The first-screen cold spec's: a cold instance's slow reads, with caches no other spec warmed. */
+const coldPort = port + 4
 
 export default defineConfig({
   testDir: 'test/e2e',
@@ -49,6 +51,12 @@ export default defineConfig({
     {
       command: `node test/e2e/first-screen-server.mjs --port ${truthPort}`,
       url: `http://127.0.0.1:${truthPort}/icon.svg`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: `node test/e2e/first-screen-server.mjs --port ${coldPort}`,
+      url: `http://127.0.0.1:${coldPort}/icon.svg`,
       reuseExistingServer: false,
       timeout: 120_000,
     },

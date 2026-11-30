@@ -328,6 +328,14 @@ export function heroFace(
   }
 }
 
+/**
+ * The hero has a face to draw for `g` (components/first-screen.tsx HeroFace): a rest frame and at
+ * least one frame with a face. Without one the hero shows the night's strip, so / decides the
+ * strip's one placement from this before it renders (app/page.tsx).
+ */
+export const heroDraws = (g: NightGame, now: number): boolean =>
+  restFrame(g) !== null && heroFrames(g).some((f) => heroFace(g, f, now, false) !== null)
+
 /** "last night's", "tonight's", "Wednesday's": whose result the secondary link checks. */
 export function nightWhose(head: string, date: string): string {
   if (head.startsWith('Last night')) return "last night's"

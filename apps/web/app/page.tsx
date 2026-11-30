@@ -10,8 +10,10 @@
 // Which layout shows is one pure decision, `firstScreen` (lib/server/first-screen.ts); the first
 // screen's words are lib/server/hero.ts. Every loader starts at once, side by side. A slot says
 // "none" only from an answer that said so: a late or failed read keeps its fallback (§10). The
-// hero waits up to HERO_STORY_MS for the night, the board only for the first frame's budget, and
-// the night's strip shows in one place: the hero's while it shows, else the board's.
+// hero waits up to HERO_STORY_MS for last night and its story, the board only for the first
+// frame's budget, and the night's strip shows in one place: the hero's while it shows, else the
+// board's. On a cold load whose night comes after the board's wait, the hero has the face and the
+// board keeps its Night dial with no story card (that state's one placement); a warm load has both.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
@@ -51,7 +53,14 @@ import {
   type ToldNight,
   toldNight,
 } from '../lib/server/first-screen'
-import { CTA_CAP_MS, ctaOf, isOpenState, nextNight, nightWhose } from '../lib/server/hero'
+import {
+  CTA_CAP_MS,
+  ctaOf,
+  heroDraws,
+  isOpenState,
+  nextNight,
+  nightWhose,
+} from '../lib/server/hero'
 import { HERO_STORY_MS, INITIAL_TIMEOUT_MS, type InitialBoard, within } from '../lib/server/initial'
 import { type LastNight, lastNightHeadParts, rowsOfNight } from '../lib/server/last-night'
 
@@ -76,8 +85,13 @@ type Story = Awaited<ReturnType<typeof initialStory>>
 interface Loads {
   started: number
   board: Promise<InitialBoard>
-  /** The night; null only for an observed absence, undefined when it did not load. */
+  /**
+   * Last night within HERO_STORY_MS of the request (the hero's side: `told`, `story`); null only
+   * for an observed absence, undefined when it did not load in that time.
+   */
   lastNight: Promise<LastNight | null | undefined>
+  /** The same shared read within the first frame's budget: the board's. */
+  boardLastNight: Promise<LastNight | null | undefined>
   practice: ReturnType<typeof initialPractice>
   record: ReturnType<typeof initialRecord>
   /** The night the story tells (`toldNight`): found, seen to be none, or not loaded. */
@@ -88,17 +102,20 @@ interface Loads {
    */
   story: Promise<Story>
   /**
-   * The same story within what is left of the first frame's budget: the board's idle face. The
-   * board never waits for the hero's longer read; when the story comes later, the hero has it.
+   * The story the hero draws as a face (`heroDraws`); null when it has none to draw, and the hero
+   * shows the night's strip instead.
    */
-  boardStory: Promise<Story>
+  heroStory: Promise<Story>
 }
 
 function startLoads(): Loads {
   const started = Date.now()
   const left = (budget: number) => Math.max(STORY_FLOOR_MS, budget - (Date.now() - started))
   const board = initialBoard()
-  const lastNight = initialLastNight()
+  // One shared read, which may outlast both waits: each side takes what came in its own budget.
+  const night = initialLastNight()
+  const lastNight = within(night, left(HERO_STORY_MS))
+  const boardLastNight = within(night, left(INITIAL_TIMEOUT_MS))
   const practice = initialPractice()
   const record = initialRecord()
   const told = Promise.all([board, lastNight]).then(([b, last]) => toldNight(b.games, b.now, last))
@@ -107,11 +124,15 @@ function startLoads(): Loads {
       ? initialStory(t.night.date, left(HERO_STORY_MS), t.night.settled === true)
       : null,
   )
-  const boardStory = told.then(async (t) =>
-    t.kind === 'found' ? ((await within(story, left(INITIAL_TIMEOUT_MS))) ?? null) : null,
+  const heroStory = Promise.all([board, story]).then(([b, s]) =>
+    s && heroDraws(s.game, b.now) ? s : null,
   )
-  return { started, board, lastNight, practice, record, told, story, boardStory }
+  return { started, board, lastNight, boardLastNight, practice, record, told, story, heroStory }
 }
+
+/** What is left of the first frame's budget for the board's own waits. */
+const boardLeft = (loads: Loads) =>
+  Math.max(STORY_FLOOR_MS, INITIAL_TIMEOUT_MS - (Date.now() - loads.started))
 
 /** The CTA (§7.3): its data within CTA_CAP_MS of the request, else the fallback stays. */
 async function CtaSlot({ loads, state }: { loads: Loads; state: ScreenState }) {
@@ -148,12 +169,14 @@ async function CheckSlot({ loads }: { loads: Loads }) {
  * same-size fallback stays, so a late or failed read never reads as "none".
  */
 async function HeroSlot({ loads }: { loads: Loads }) {
-  const [b, told, story] = await Promise.all([loads.board, loads.told, loads.story])
+  const [b, told, story] = await Promise.all([loads.board, loads.told, loads.heroStory])
   if (told.kind === 'unknown') return <HeroFallback />
   if (told.kind === 'none') return <HeroEmpty next={nextNight(b)} now={b.now} />
-  // HeroFace is a plain server function: null when the game has no frame to draw.
-  const face = story ? HeroFace({ g: story.game, night: story.night, now: b.now }) : null
-  return face ?? <HeroStrip night={told.night} now={b.now} />
+  return story ? (
+    <HeroFace g={story.game} night={story.night} now={b.now} />
+  ) : (
+    <HeroStrip night={told.night} now={b.now} />
+  )
 }
 
 /** The proof rail (W6), under the first screen. */
@@ -165,13 +188,19 @@ async function ProofSlot({ loads }: { loads: Loads }) {
   )
 }
 
-/** The board and what follows it, laid out by `firstScreen` (§3). */
+/**
+ * The board and what follows it, laid out by `firstScreen` (§3). It waits for last night and the
+ * story only within the first frame's budget. While the hero shows the night it takes the hero's
+ * story (`heroStory`): when the hero has no face to draw it shows the night's strip, and the board
+ * then shows neither the story card nor the strip (one placement per state).
+ */
 async function BoardSlot({ loads, hero }: { loads: Loads; hero: boolean }) {
+  const wait = boardLeft(loads)
   const [initial, lastNight, practice, story] = await Promise.all([
     loads.board,
-    loads.lastNight,
+    loads.boardLastNight,
     loads.practice,
-    loads.boardStory,
+    within(hero ? loads.heroStory : loads.story, wait).then((s) => s ?? null),
   ])
   const screen = firstScreen({
     games: initial.games,
