@@ -872,9 +872,24 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   at 1,000 a game is 22,800. Practice alone needs 8 successful claims a day; with fewer,
   `seed-short` pauses it before an NBA seed is touched. SOL has no automatic refill: 26 markets
   a day x 0.036 SOL of rent is 0.94 SOL a day from the Authority, 7.5 SOL for the 8 days, so
-  top it up (`horagon-ops fund-authority`) or `sol-authority` pauses Practice first. The numbers
-  come from the code's constants: `pnpm --filter @horagon/keeper exec vitest run
+  top it up (`horagon-ops fund-authority`) or `sol-authority` pauses Practice first. The
+  attestor pays each run's 5 sends (0.000349 SOL of fees at the default priorities) and, when
+  missing, the Authority's YES and NO ATAs at the halt or the recycle: at most 0.0044 SOL a run,
+  0.115 SOL a day, 0.92 SOL for the 8 days, on top of PRACTICE_SOL_FLOOR (1.0 SOL). The
+  reference agent with AGENT_PRACTICE=1 could put AGENT_MAX_PER_GAME (2,000 mUSDC) into each of
+  26 markets a day, 52,000 against its own 24,000 a day of hourly claims, plus its fees and ATA
+  rent: that does not close, so AGENT_PRACTICE stays 0 at this cadence. The numbers come from
+  the code's constants: `pnpm --filter @horagon/keeper exec vitest run
   test/practice-cadence.test.ts --silent=false` prints them with the day simulations.
+- **Before 12-08.** Fund the Authority with about 8 SOL (`horagon-ops fund-authority 8`) on top
+  of its 2-night NBA reserve, and keep the attestor 1 SOL over PRACTICE_SOL_FLOOR, so Practice
+  does not pause on `sol-authority` or `sol-floor` during 12-08..12-15. Without that it pauses
+  quietly, the NBA reserve kept.
+- **Against the spec.** 26 runs a day (7,800 play mUSDC, 0.94 SOL of rent) is about twice what
+  Q2 put up for approval (about 12 runs a day at 300 play mUSDC): back to back at any hour, as
+  K1 now asks, needs the extra runs. The longest stretch with no market open or opening within
+  20 min stays 22.9 min (the shortest recording, above): under 20 needs a ruling on the
+  chain-side timing, not on this cadence.
 - **Heartbeat.** Row `practice`: its round, `nextAt`, the last skip reason (`skipped`) and its
   failure count. `nextAt` is the next tip-off the guards will not skip: null with the flag off,
   while a balance guard fails (`sol-floor`, `sol-authority`, `seed-short`, rechecked every

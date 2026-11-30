@@ -45,8 +45,20 @@ export { PRACTICE_TIMINGS } from './runs'
 const NBA_LEAD_SECS = DEFAULT_TIMINGS.createLeadSecs
 /** And closes at its Final, or at end_ts at the latest. */
 const NBA_CLOSE_SECS = DEFAULT_TIMINGS.endOffsetSecs
-/** How far back the round reads Practice games (the Keeper's own reach). */
+/** How far back the round looks for an unsettled Practice run (the Keeper's own reach). */
 const PRACTICE_BACK_SECS = 8 * 86_400
+/**
+ * Every round reads the Practice games of this last stretch in full: the feed's reach (6 h),
+ * many footprints, so the spacing and the feed see every run they need.
+ */
+const PRACTICE_RECENT_SECS = 6 * 3600
+/**
+ * The older games (PRACTICE_BACK_SECS to PRACTICE_RECENT_SECS back), about 26 a day back to
+ * back, are read once this often and only their unsettled runs kept: a settled run there
+ * changes no guard. The older read reaches 2 of these past the recent one's start, so a run
+ * moving from one stretch to the other is never missed between two older reads.
+ */
+const PRACTICE_OLDER_RECHECK_SECS = 60
 
 /**
  * The Keeper's own pages the guardian's chat never needs for a Practice run: it drafts, proposes
@@ -327,15 +339,36 @@ export class PracticeArena {
   private lastSkip: SkipReason | null = null
   /** The balance guards' last answer (a skip reason or null) and when it was read. */
   private funds: { at: number; reason: SkipReason | null } | null = null
+  /** The unsettled runs of the older stretch, and when they were read. */
+  private older: { at: number; games: GameWithMarkets[] } | null = null
 
   constructor(private readonly d: PracticeArenaDeps) {}
 
+  /**
+   * The Practice games the round needs: every game of the last PRACTICE_RECENT_SECS and the
+   * next day, read now, plus the unsettled runs of the 8 days before, read once a minute. An
+   * older run that settled since that read holds the guards up to a minute longer, never less.
+   */
   private async practiceGames(now: number): Promise<GameWithMarkets[]> {
-    return listGames(this.d.db, {
-      from: new Date((now - PRACTICE_BACK_SECS) * 1000),
+    const recent = await listGames(this.d.db, {
+      from: new Date((now - PRACTICE_RECENT_SECS) * 1000),
       to: new Date((now + 86_400) * 1000),
       leagues: ['PRACTICE'],
     })
+    if (
+      this.older === null ||
+      now < this.older.at ||
+      now - this.older.at >= PRACTICE_OLDER_RECHECK_SECS
+    ) {
+      const games = await listGames(this.d.db, {
+        from: new Date((now - PRACTICE_BACK_SECS) * 1000),
+        to: new Date((now - PRACTICE_RECENT_SECS + 2 * PRACTICE_OLDER_RECHECK_SECS) * 1000),
+        leagues: ['PRACTICE'],
+      })
+      this.older = { at: now, games: games.filter((g) => unsettled(g, now)) }
+    }
+    const ids = new Set(recent.map((g) => g.id))
+    return [...this.older.games.filter((g) => !ids.has(g.id)), ...recent]
   }
 
   private async nbaNear(from: number, to: number): Promise<GameWithMarkets[]> {

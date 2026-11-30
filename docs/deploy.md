@@ -221,5 +221,6 @@ The Practice process (R8, `horagon-practice`) runs beside the keeper on the VPS 
 7. Keep SOL in both wallets a run uses. The Authority PDA pays each run's market rent (about
    0.036 SOL, up to 26 runs a day, about 0.94 SOL): no run starts unless it still holds 2 NBA
    nights of markets after the run's own, so top it up with `horagon-ops fund-authority <sol>`
-   if more runs are wanted. The attestor pays the fees: no run starts under PRACTICE_SOL_FLOOR (1.0 SOL); top it
-   up from the devnet faucet.
+   if more runs are wanted (about 8 SOL for 12-08..12-15). The attestor pays the fees and, when
+   missing, the Authority's ATAs at the halt (at most 0.115 SOL a day): no run starts under
+   PRACTICE_SOL_FLOOR (1.0 SOL); keep it 1 SOL over that from the devnet faucet.

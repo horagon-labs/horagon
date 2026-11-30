@@ -8,13 +8,20 @@
 // lead, and prints the worst-case seed budget against the hourly faucet claim.
 import { readFile } from 'node:fs/promises'
 import type { GameWithMarkets } from '@horagon/db'
-import { DEFAULT_DISPUTE_WINDOW_SECS } from '@horagon/sdk'
+import {
+  CREATE_MARKET_COMPUTE_UNITS,
+  DEFAULT_DISPUTE_WINDOW_SECS,
+  HEAVY_IX_COMPUTE_UNITS,
+  LIGHT_IX_COMPUTE_UNITS,
+} from '@horagon/sdk'
 import { clockToSecs, type ReplayGame } from '@horagon/sdk/replay'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { defaultAgentParams } from '../src/agent/config'
 import { FAUCET_CLAIM_MUSDC } from '../src/faucet'
 import { loadReplayDir } from '../src/feeds/replay'
 import { HOURLY_SECS } from '../src/loop'
 import { DEFAULT_SEEDS, HORN_HOLD_SECS } from '../src/planner'
+import { DEFAULT_PRACTICE_SOL_FLOOR } from '../src/practice/config'
 import {
   nbaBlocks,
   nbaWindow,
@@ -384,6 +391,26 @@ describe('the Practice cadence (K1)', () => {
     const days = 8n
     const claimsNeeded = (practiceDay + FAUCET_CLAIM_MUSDC - 1n) / FAUCET_CLAIM_MUSDC
     const rentDay = runsPerDay * LAMPORTS_PER_MARKET
+    // The attestor's side of a run: 5 sends (create, halt, propose, finalize, recycle), each a
+    // signature fee plus its priority fee on its whole compute limit, at the config.ts defaults
+    // (PRIORITY_MICROLAMPORTS 10,000, HALT_PRIORITY_MICROLAMPORTS 200,000). The halt and the
+    // recycle open the Authority's YES and NO ATAs when missing, paid by the attestor: at most
+    // two 165-byte token accounts of rent a run.
+    const SIGNATURE_LAMPORTS = 5_000n
+    const fee = (cu: number, microLamports: number) =>
+      SIGNATURE_LAMPORTS + BigInt(Math.ceil((cu * microLamports) / 1e6))
+    const feesRun =
+      fee(CREATE_MARKET_COMPUTE_UNITS, 10_000) +
+      fee(HEAVY_IX_COMPUTE_UNITS, 200_000) +
+      fee(LIGHT_IX_COMPUTE_UNITS, 10_000) +
+      2n * fee(HEAVY_IX_COMPUTE_UNITS, 10_000)
+    const ATA_RENT_LAMPORTS = 2_039_280n
+    const attestorRun = feesRun + 2n * ATA_RENT_LAMPORTS
+    const attestorDay = runsPerDay * attestorRun
+    const floor = BigInt(DEFAULT_PRACTICE_SOL_FLOOR * 1e9)
+    // The reference agent, only with AGENT_PRACTICE=1: up to its per-game cap in every run.
+    const agentCap = defaultAgentParams().maxPerGame
+    const agentDay = runsPerDay * agentCap
     console.log(
       [
         `seed budget, worst case (every seed lost, no recycle back), from the code's constants:`,
@@ -392,6 +419,8 @@ describe('the Practice cadence (K1)', () => {
         `  with a 15-game NBA night at 1,000 each on the same day: ${usdc(practiceDay + nbaNight)} of ${usdc(refillDay)} mUSDC`,
         `  Practice alone needs ${claimsNeeded} successful claims a day; below that seed-short pauses it before an NBA seed is touched`,
         `  SOL (no automatic refill): ${runsPerDay} markets x ${sol(LAMPORTS_PER_MARKET)} rent = ${sol(rentDay)} SOL a day from the Authority; ${days} days: ${sol(rentDay * days)} SOL`,
+        `  attestor: ${(Number(feesRun) / 1e9).toFixed(6)} SOL of fees a run, at most ${(Number(attestorRun) / 1e9).toFixed(6)} with the Authority's 2 ATAs = ${sol(attestorDay)} SOL a day; ${days} days: ${sol(attestorDay * days)} SOL above PRACTICE_SOL_FLOOR (${sol(floor)})`,
+        `  agent, AGENT_PRACTICE=1 only: ${runsPerDay} markets x AGENT_MAX_PER_GAME ${usdc(agentCap)} = ${usdc(agentDay)} mUSDC a day at the cap, against its own hourly claims of ${usdc(refillDay)}: it does not close, so AGENT_PRACTICE stays 0 at this cadence`,
       ].join('\n'),
     )
     expect(runsPerDay).toBe(26n)
@@ -399,5 +428,9 @@ describe('the Practice cadence (K1)', () => {
     expect(refillDay).toBe(24_000_000_000n)
     expect(practiceDay + nbaNight).toBeLessThanOrEqual(refillDay)
     expect(practiceDay * days).toBeLessThanOrEqual(refillDay * days)
+    expect(feesRun).toBe(349_000n)
+    // 1 SOL over the floor before 12-08 carries the attestor's Practice side through 12-15.
+    expect(attestorDay * days).toBeLessThan(floor)
+    expect(agentDay).toBeGreaterThan(refillDay)
   })
 })

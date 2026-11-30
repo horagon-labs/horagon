@@ -321,6 +321,24 @@ describe('a Practice round', () => {
     })
   })
 
+  it('still holds every run for a challenged run older than the full per-round read', async () => {
+    await arena.round()
+    await roundsTo(TIP + 1_500, 60)
+    await roundsTo(TIP + 1_800)
+    chain.patch(ID, { status: STATUS.challenged, challenges: 1 })
+    await roundsTo(TIP + 1_810)
+    // 7 h on, the run is past the 6 h read of every round: the older read still finds it.
+    for (const at of [SLOT + 7 * 3600, SLOT + 7 * 3600 + 30, SLOT + 3 * 86_400]) {
+      now = at
+      chain.clock = now
+      expect(await arena.round()).toMatchObject({
+        started: null,
+        skipped: 'run-unsettled',
+        nextAt: null,
+      })
+    }
+  })
+
   it('promises no next tip-off while a balance would skip it, and promises again after a top-up', async () => {
     expect(FUNDS_RECHECK_SECS).toBe(60)
     authority = 0n
