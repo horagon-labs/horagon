@@ -1,0 +1,7 @@
+# cargo audit (the `program` CI job) reads this file. Each ignored advisory has its reason in
+# docs/security.md ("Accepted advisories") and in osv-scanner.toml, where it expires.
+[advisories]
+ignore = [
+  # curve25519-dalek 4.1.3: AVX-512 backend only, never compiled for SBF or on stable Rust.
+  "RUSTSEC-2026-0620",
+]

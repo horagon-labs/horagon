@@ -197,6 +197,14 @@ again.
   vulnerability. Its maintainers stopped development and call 1.3.3 complete. It comes in
   through `anchor-lang` 1.2.2 and the Solana crates (`solana-instruction`, `solana-sysvar`,
   `solana-zk-sdk`); the program never uses it directly.
+- `RUSTSEC-2026-0620` (curve25519-dalek 4.1.3; osv-scanner and cargo audit, published
+  2026-11-29): scalar multiplication can be wrong in the AVX-512 backend only, on x86_64. In
+  4.0.0 to 4.1.3 that backend is compiled only on nightly Rust and selected only on a CPU with
+  `avx512ifma` and `avx512vl`. The program builds for SBF, and host test builds use stable Rust,
+  so the backend is never compiled. The fix is 5.1.0, which no release of `anchor-lang` 1.2.2's
+  Solana crates accepts yet; `solana-address`, `solana-curve25519`, `solana-zk-sdk` and
+  `spl-token-confidential-transfer-proof-generation` pull it in. cargo audit reads the same
+  exception from `.cargo/audit.toml`.
 
 The uuid and stream-json advisories are not in `ignoreGhsas` on purpose: they are moderate, and
 `pnpm audit` fails only on high or critical. They are accepted rather than fixed because each
