@@ -1,14 +1,14 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import { describe, expect, it } from 'vitest'
-import { type CliDeps, runCli, tsStrategy } from '../src/commands'
+import { type CliDeps, runCli, strategyLoadError, tsStrategy } from '../src/commands'
 import { keygen, keyPath } from '../src/keys'
-import { ledgerPath } from '../src/ledger'
+import { LedgerError, ledgerPath, lockAgent, lockPath } from '../src/ledger'
 import { MockApi, MockConnection, NOW } from './helpers'
 
 const PKG = fileURLToPath(new URL('..', import.meta.url))
@@ -90,6 +90,40 @@ describe('keygen (a spawned CLI, a temp HOME)', () => {
   })
 })
 
+describe('usage', () => {
+  it('a bare --help exits 0, no command exits 2', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'kit-home-'))
+    const { d, lines } = deps({ home, connection: offline, api: offline })
+    expect(await runCli(['--help'], d)).toBe(0)
+    expect(lines.join('\n')).toMatch(/Dry run is the default/)
+    expect(await runCli([], d)).toBe(2)
+  })
+
+  it.each([
+    "Cannot find module '@horagon/agent-kit'\nRequire stack:\n- /tmp/outside.ts",
+    "Cannot find package '@horagon/agent-kit' imported from /tmp/outside.ts",
+  ])('a strategy outside the workspace gets a hint, not a bare stack (%#)', async (message) => {
+    const home = mkdtempSync(join(tmpdir(), 'kit-home-'))
+    const { d, lines } = deps({
+      home,
+      connection: offline,
+      api: offline,
+      loadStrategy: async (file) => {
+        throw strategyLoadError(file, new Error(message))
+      },
+    })
+    expect(await runCli(['replay', '--strategy', '/tmp/outside.ts'], d)).toBe(1)
+    const text = lines.join('\n')
+    expect(text).toMatch(/Put your strategy in packages\/agent-kit\/examples\//)
+    expect(text).not.toMatch(/Require stack/)
+  })
+
+  it('passes any other load error through unchanged', () => {
+    const err = new Error("Cannot find module './helpers'")
+    expect(strategyLoadError('x.ts', err)).toBe(err)
+  })
+})
+
 describe('replay', () => {
   it('runs the example offline, with the notice first', async () => {
     const home = mkdtempSync(join(tmpdir(), 'kit-home-'))
@@ -153,6 +187,44 @@ describe('run', () => {
     expect(b.lines.join('\n')).toMatch(/Ledger line 1 is not JSON/)
     expect(b.connection.sent).toHaveLength(0)
   }, 180_000)
+
+  it('runs one live process per name: a held lock refuses, a stale one is taken over', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'kit-home-'))
+    const file = tsFile(home)
+    keygen('tmp-agent', home)
+    const lock = lockPath('tmp-agent', home)
+
+    // Held by a live process (this one): refused before any read or send.
+    writeFileSync(lock, `${process.pid}\n`)
+    const a = deps({ home })
+    expect(await runCli(['run', '--strategy', file, '--live'], a.d)).toBe(1)
+    expect(a.lines.join('\n')).toMatch(/one live process per agent name/)
+    expect(await runCli(['claim', '--name', 'tmp-agent', '--live'], a.d)).toBe(1)
+    expect(existsSync(lock)).toBe(true)
+
+    // Held by a process that is gone: taken over, and released when the run ends.
+    writeFileSync(lock, '2147483646\n')
+    const b = deps({ home })
+    expect(await runCli(['run', '--strategy', file, '--live'], b.d)).toBe(0)
+    expect(b.lines.join('\n')).toMatch(/LIVE: tmp-agent/)
+    expect(existsSync(lock)).toBe(false)
+
+    // A dry run takes no lock.
+    writeFileSync(lock, `${process.pid}\n`)
+    const c = deps({ home })
+    expect(await runCli(['run', '--strategy', file], c.d)).toBe(0)
+  }, 180_000)
+
+  it('a second lock on one name is refused while the first is held', () => {
+    const home = mkdtempSync(join(tmpdir(), 'kit-home-'))
+    const path = lockPath('t2', home)
+    const release = lockAgent(path)
+    expect(readFileSync(path, 'utf8').trim()).toBe(String(process.pid))
+    expect(() => lockAgent(path, process.pid + 1)).toThrow(LedgerError)
+    release()
+    expect(existsSync(path)).toBe(false)
+    lockAgent(path)()
+  })
 
   it('status shows the wallet, SOL and mUSDC', async () => {
     const home = mkdtempSync(join(tmpdir(), 'kit-home-'))

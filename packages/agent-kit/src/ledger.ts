@@ -2,7 +2,16 @@
 // between the two never forgets a swap that may land. A send whose outcome is unknown counts
 // against the caps as if it landed; only a send seen failing on chain stops counting. A ledger
 // that cannot be read refuses live mode (fail closed).
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  unlinkSync,
+  writeSync,
+} from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
@@ -43,6 +52,66 @@ export function agentHome(): string {
 }
 
 export const ledgerPath = (name: string, home = agentHome()) => join(home, `${name}.ledger.jsonl`)
+
+export const lockPath = (name: string, home = agentHome()) => join(home, `${name}.lock`)
+
+/** Whether a process with this PID is alive (a lock held by a dead one is stale). */
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    // EPERM: it exists, it is someone else's.
+    return (err as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/**
+ * One live process per agent name: the ledger is read once at start, so two live runs of one
+ * name would each count only their own sends and could pass the caps together. Takes
+ * <name>.lock (created exclusively, holding the PID) or refuses; a lock whose process is gone is
+ * taken over. Returns the release, which also runs on exit.
+ */
+export function lockAgent(path: string, pid = process.pid): () => void {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+  let fd: number | null = null
+  for (let attempt = 0; attempt < 2 && fd === null; attempt++) {
+    try {
+      fd = openSync(path, 'wx', 0o600)
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
+      let holder = Number.NaN
+      try {
+        holder = Number.parseInt(readFileSync(path, 'utf8').trim(), 10)
+      } catch {
+        // Unreadable: treated as held.
+      }
+      if (Number.isInteger(holder) && holder > 0 && holder !== pid && !alive(holder)) {
+        unlinkSync(path)
+        continue
+      }
+      throw new LedgerError(
+        `Another live process holds ${path}${Number.isInteger(holder) ? ` (PID ${holder})` : ''}. Run one live process per agent name; stop the other one, or delete the file if no process holds it.`,
+      )
+    }
+  }
+  if (fd === null) throw new LedgerError(`The lock ${path} could not be taken`)
+  writeSync(fd, `${pid}\n`)
+  closeSync(fd)
+  let held = true
+  const release = () => {
+    if (!held) return
+    held = false
+    process.off('exit', release)
+    try {
+      unlinkSync(path)
+    } catch {
+      // Already gone.
+    }
+  }
+  process.on('exit', release)
+  return release
+}
 
 /** One market's swaps as the caps count them. */
 export interface MarketTotals {

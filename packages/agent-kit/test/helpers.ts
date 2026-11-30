@@ -113,7 +113,13 @@ export class MockApi implements RunnerApi {
     usdcBalance: this.balance,
     positions: this.positions,
   })
-  practice = async () => ({ current: null, nextAt: null, counterparty: 'none' as const })
+  /** The Practice run's current game; null: none live. */
+  practiceGame: Game | null = null
+  practice = async () => ({
+    current: this.practiceGame,
+    nextAt: null,
+    counterparty: 'none' as const,
+  })
 }
 
 export class MockConnection implements RunnerConnection {

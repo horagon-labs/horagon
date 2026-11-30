@@ -21,6 +21,8 @@ import {
   fileLedger,
   type Ledger,
   ledgerPath,
+  lockAgent,
+  lockPath,
   marketTotals,
   memoryLedger,
   type parseLedger,
@@ -48,11 +50,30 @@ export interface CliDeps {
 /** Loads a .ts (or .js) strategy file through tsx. */
 export async function tsStrategy(file: string): Promise<Strategy> {
   const { tsImport } = await import('tsx/esm/api')
-  const mod = (await tsImport(pathToFileURL(resolve(file)).href, import.meta.url)) as Record<
-    string,
-    unknown
-  >
+  let mod: Record<string, unknown>
+  try {
+    mod = (await tsImport(pathToFileURL(resolve(file)).href, import.meta.url)) as Record<
+      string,
+      unknown
+    >
+  } catch (err) {
+    throw strategyLoadError(file, err)
+  }
   return strategyOf(mod)
+}
+
+/**
+ * A strategy file outside the workspace cannot resolve @horagon/agent-kit ("Cannot find module"
+ * or "Cannot find package"): say where to put it rather than print a resolver stack.
+ */
+export function strategyLoadError(file: string, err: unknown): unknown {
+  const msg = err instanceof Error ? err.message : String(err)
+  if (/Cannot find (module|package) '@horagon\/agent-kit'/.test(msg)) {
+    return new GuardError(
+      `${file} cannot import @horagon/agent-kit from where it is. Put your strategy in packages/agent-kit/examples/ (docs/agents.md, step 3).`,
+    )
+  }
+  return err
 }
 
 export function realDeps(): CliDeps {
@@ -164,7 +185,8 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
   const flags = parsed.values
   if (!command || flags.help) {
     deps.log(USAGE)
-    return command ? 0 : 2
+    // Asked for (--help): done. No command at all: a usage error.
+    return command || flags.help ? 0 : 2
   }
   try {
     switch (command) {
@@ -210,6 +232,12 @@ function keyOf(deps: CliDeps, name: string) {
 function ledgerFile(deps: CliDeps, name: string) {
   const home = homeOf(deps)
   return home === undefined ? ledgerPath(name) : ledgerPath(name, home)
+}
+
+/** One live process per name (ledger.ts lockAgent): taken before the ledger is read. */
+function lockFor(deps: CliDeps, name: string) {
+  const home = homeOf(deps)
+  return lockAgent(home === undefined ? lockPath(name) : lockPath(name, home))
 }
 
 async function fundCmd(deps: CliDeps, flags: Flags): Promise<number> {
@@ -276,45 +304,51 @@ async function runCmd(deps: CliDeps, flags: Flags): Promise<number> {
   if (mode.live && !agent) {
     throw new GuardError(`--live needs a key: run keygen --name ${name}, then fund --name ${name}.`)
   }
-  let ledger: Ledger
-  const path = ledgerFile(deps, name)
-  if (mode.live) {
-    // An unreadable ledger refuses live mode: the caps could not be counted.
-    ledger = fileLedger(path)
-  } else {
-    let seed: ReturnType<typeof parseLedger> = []
-    try {
-      seed = fileLedger(path).lines() as ReturnType<typeof parseLedger>
-    } catch {
-      deps.log('The ledger could not be read; the dry run counts from zero.')
+  // Live: one process per name, so the ledger this run reads holds every send of the name.
+  const release = mode.live ? lockFor(deps, name) : null
+  try {
+    let ledger: Ledger
+    const path = ledgerFile(deps, name)
+    if (mode.live) {
+      // An unreadable ledger refuses live mode: the caps could not be counted.
+      ledger = fileLedger(path)
+    } else {
+      let seed: ReturnType<typeof parseLedger> = []
+      try {
+        seed = fileLedger(path).lines() as ReturnType<typeof parseLedger>
+      } catch {
+        deps.log('The ledger could not be read; the dry run counts from zero.')
+      }
+      ledger = memoryLedger(seed)
     }
-    ledger = memoryLedger(seed)
-  }
-  const api = deps.api(apiUrlOf(deps, flags))
-  deps.log(
-    `${mode.live ? 'LIVE' : 'Dry run (nothing is sent)'}: ${name}${agent ? ` ${agent.publicKey.toBase58()}` : ''}, caps ${config.caps.perSwap} mUSDC per swap, ${config.caps.perGame} mUSDC and ${config.caps.swapsPerGame} swaps per game, every ${config.intervalSecs} s${mode.practice ? ', Practice' : ''}.`,
-  )
-  const runner = new Runner({
-    api,
-    connection,
-    strategy,
-    name,
-    agent,
-    mode,
-    config,
-    ledger,
-    now: deps.now,
-    log: deps.log,
-  })
-  for (;;) {
-    try {
-      await runner.round()
-    } catch (err) {
-      deps.log(`${utc(deps.now())} round failed: ${(err as Error).message}`)
+    const api = deps.api(apiUrlOf(deps, flags))
+    deps.log(
+      `${mode.live ? 'LIVE' : 'Dry run (nothing is sent)'}: ${name}${agent ? ` ${agent.publicKey.toBase58()}` : ''}, caps ${config.caps.perSwap} mUSDC per swap, ${config.caps.perGame} mUSDC and ${config.caps.swapsPerGame} swaps per game, every ${config.intervalSecs} s${mode.practice ? ', Practice' : ''}.`,
+    )
+    const runner = new Runner({
+      api,
+      connection,
+      strategy,
+      name,
+      agent,
+      mode,
+      config,
+      ledger,
+      now: deps.now,
+      log: deps.log,
+    })
+    for (;;) {
+      try {
+        await runner.round()
+      } catch (err) {
+        deps.log(`${utc(deps.now())} round failed: ${(err as Error).message}`)
+      }
+      if (!(await deps.wait(config.intervalSecs))) break
     }
-    if (!(await deps.wait(config.intervalSecs))) break
+    return 0
+  } finally {
+    release?.()
   }
-  return 0
 }
 
 async function claimCmd(deps: CliDeps, flags: Flags): Promise<number> {
@@ -333,20 +367,25 @@ async function claimCmd(deps: CliDeps, flags: Flags): Promise<number> {
     )
     return 0
   }
-  const runner = new Runner({
-    api,
-    connection,
-    strategy: { name, decide: () => null },
-    name,
-    agent,
-    mode,
-    config: runConfig(),
-    ledger: fileLedger(ledgerFile(deps, name)),
-    now: deps.now,
-    log: deps.log,
-  })
-  await runner.maybeClaim()
-  return 0
+  const release = lockFor(deps, name)
+  try {
+    const runner = new Runner({
+      api,
+      connection,
+      strategy: { name, decide: () => null },
+      name,
+      agent,
+      mode,
+      config: runConfig(),
+      ledger: fileLedger(ledgerFile(deps, name)),
+      now: deps.now,
+      log: deps.log,
+    })
+    await runner.maybeClaim()
+    return 0
+  } finally {
+    release()
+  }
 }
 
 async function statusCmd(deps: CliDeps, flags: Flags): Promise<number> {

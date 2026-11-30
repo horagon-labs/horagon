@@ -113,7 +113,7 @@ describe('replay output', () => {
     await replay(loadRecordedGames(), followModel, runConfig(), (l) => lines.push(l))
     expect(lines.filter((l) => /^ {2}\d+ calls, [\d.]+ mUSDC$/.test(l))).toHaveLength(3)
     expect(
-      lines.some((l) => /^ {2}Q\d \d\d:\d\d {2}(home|away) 25 mUSDC at 0\.\d{3}/.test(l)),
+      lines.some((l) => /^ {2}Q\d \d\d:\d\d {2}(home|away) 25 mUSDC, \1 price 0\.\d{3}: /.test(l)),
     ).toBe(true)
     const text = lines.join('\n')
     expect(text).not.toMatch(/p&l|pnl|\bprofit\b(?! or loss)|\bloss\b(?<!profit or loss)/i)

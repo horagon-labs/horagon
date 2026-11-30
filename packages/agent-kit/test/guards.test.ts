@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { MAINNET_GENESIS_HASH, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import { describe, expect, it } from 'vitest'
@@ -12,7 +14,7 @@ import {
   GuardError,
   resolveMode,
 } from '../src/guards'
-import { TEAM_WALLETS } from '../src/team-wallets'
+import { isRefusedWallet, REPO_WALLETS_FILE, TEAM_WALLETS } from '../src/team-wallets'
 
 const genesis = (hash: string) => ({ getGenesisHash: async () => hash })
 
@@ -81,6 +83,22 @@ describe('the key', () => {
     ) as { teamWallets: Array<{ pubkey: string }> }
     expect(new Set(TEAM_WALLETS)).toEqual(new Set(file.teamWallets.map((w) => w.pubkey)))
     expect(TEAM_WALLETS.has(REFERENCE_AGENT_WALLET)).toBe(true)
+  })
+
+  it('also reads the repo file at run time, so a wallet appended after the build is refused', () => {
+    expect(existsSync(REPO_WALLETS_FILE)).toBe(true)
+    const dir = mkdtempSync(join(tmpdir(), 'kit-wallets-'))
+    const fresh = Keypair.generate().publicKey.toBase58()
+    const file = join(dir, 'metrics-wallets.json')
+    writeFileSync(file, JSON.stringify({ teamWallets: [{ pubkey: fresh, role: 'team-burner' }] }))
+    expect(isRefusedWallet(fresh, file)).toBe(true)
+    // No file there (a kit run outside the repo): the bundled list still holds.
+    const missing = join(dir, 'none.json')
+    expect(isRefusedWallet(fresh, missing)).toBe(false)
+    expect(isRefusedWallet(REFERENCE_AGENT_WALLET, missing)).toBe(true)
+    // A file that is there but unreadable refuses rather than passing the key.
+    writeFileSync(file, '{ not json')
+    expect(() => isRefusedWallet(fresh, file)).toThrow(/team wallets list/)
   })
 })
 

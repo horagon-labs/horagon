@@ -231,7 +231,9 @@ export async function replay(
     const r = await replayGame(g, strategy, config)
     log(`${r.gameId} ${r.label} (${g.gameDate} ET)`)
     for (const c of r.calls) {
-      log(`  ${c.clock}  ${c.side} ${c.usdc} mUSDC at ${c.price.toFixed(3)}  ${c.reason}`)
+      log(
+        `  ${c.clock}  ${c.side} ${c.usdc} mUSDC, ${c.side} price ${c.price.toFixed(3)}: ${c.reason}`,
+      )
     }
     log(`  ${r.calls.length} calls, ${r.totalUsdc} mUSDC`)
     out.push(r)

@@ -16,11 +16,11 @@ import {
   PM_AMM_PROGRAM_ID,
   type Position,
   parseAmount,
+  pmAmmInstructionName,
   toPoolState,
   tradeAtas,
 } from '@horagon/sdk'
 import {
-  ComputeBudgetProgram,
   type Connection,
   type Keypair,
   PublicKey,
@@ -472,20 +472,29 @@ export class Runner {
 
 /**
  * Why the agent will not sign an API-built claim, or null: it must pay its own fee, be the only
- * signer, and call only compute budget, ATA and pm-AMM.
+ * signer, and hold only what the SDK's claim builder emits: ATA CreateIdempotent and pm-AMM
+ * claim_winnings. Anything else (a swap, a liquidity move, a transfer, a priority fee) is
+ * refused, so an API at another --api address cannot spend past the caps through a claim.
  */
 export function claimProblem(tx: VersionedTransaction, agent: PublicKey): string | null {
   const keys = tx.message.staticAccountKeys
   if (tx.message.header.numRequiredSignatures !== 1) return 'it needs another signer'
   if (!keys[0]?.equals(agent)) return 'its fee payer is not the agent'
-  const allowed = new Set([
-    ComputeBudgetProgram.programId.toBase58(),
-    ATA_PROGRAM,
-    PM_AMM_PROGRAM_ID.toBase58(),
-  ])
+  if (tx.message.compiledInstructions.length === 0) return 'it holds no instruction'
   for (const ix of tx.message.compiledInstructions) {
-    const program = keys[ix.programIdIndex]?.toBase58()
-    if (!program || !allowed.has(program)) return `it calls ${program ?? 'an unknown program'}`
+    const program = keys[ix.programIdIndex]
+    if (program?.equals(PM_AMM_PROGRAM_ID)) {
+      const name = pmAmmInstructionName(ix.data)
+      if (name !== 'claimWinnings') return `it calls pm-AMM ${name ?? 'with unknown data'}`
+      continue
+    }
+    if (program?.toBase58() === ATA_PROGRAM) {
+      // CreateIdempotent is the one-byte instruction [1].
+      if (ix.data.length !== 1 || ix.data[0] !== 1)
+        return 'it calls ATA other than CreateIdempotent'
+      continue
+    }
+    return `it calls ${program?.toBase58() ?? 'an unknown program'}`
   }
   return null
 }

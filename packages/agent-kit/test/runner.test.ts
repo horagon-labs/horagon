@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import {
   ataAddress,
   BOT_MEMO,
+  buildClaimTransactions,
+  buildClaimWinningsIx,
+  buildSwapIx,
   MEMO_PROGRAM_ID,
   PM_AMM_PROGRAM_ID,
   quoteSwap,
@@ -13,9 +16,10 @@ import {
 import {
   ComputeBudgetProgram,
   Keypair,
+  PublicKey,
   SendTransactionError,
   SystemProgram,
-  type TransactionInstruction,
+  TransactionInstruction,
   TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js'
@@ -23,7 +27,15 @@ import { describe, expect, it } from 'vitest'
 import { runConfig } from '../src/config'
 import { fileLedger, LedgerError, marketTotals, memoryLedger } from '../src/ledger'
 import { claimProblem } from '../src/runner'
-import { alwaysCall, MARKET, MARKET_ACCOUNT, MockConnection, makeRunner, NOW } from './helpers'
+import {
+  alwaysCall,
+  liveGame,
+  MARKET,
+  MARKET_ACCOUNT,
+  MockConnection,
+  makeRunner,
+  NOW,
+} from './helpers'
 
 const memos = (tx: VersionedTransaction) =>
   tx.message.compiledInstructions
@@ -359,6 +371,32 @@ describe('caps', () => {
   })
 })
 
+describe('practice (dry run only)', () => {
+  it('puts the live Practice winner market to the strategy and logs a dry-run call', async () => {
+    const strategy = alwaysCall()
+    const r = makeRunner({ strategy, mode: { live: false, practice: true } })
+    r.api.practiceGame = liveGame({ id: 'practice-1', league: 'PRACTICE' })
+    const decisions = await r.runner.round()
+    expect(decisions).toHaveLength(1)
+    expect(decisions[0]).toMatchObject({ gameId: 'practice-1', status: 'dry-run' })
+    expect(strategy.inputs[0]?.game.league).toBe('PRACTICE')
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.lines.some((l) => l.includes('[dry run: not sent]'))).toBe(true)
+  })
+
+  it('waits when no Practice game is live, and skips a live NBA game in practice mode', async () => {
+    const r = makeRunner({ mode: { live: false, practice: true } })
+    expect(await r.runner.round()).toEqual([])
+    expect(r.lines.at(-1)).toMatch(/no live PRACTICE winner market open; waiting/)
+    r.api.practiceGame = liveGame()
+    expect((await r.runner.round())[0]?.skip).toBe('not-nba-winner')
+  })
+
+  it('refuses live practice', () => {
+    expect(() => makeRunner({ mode: { live: true, practice: true } })).toThrow(/dry run only/)
+  })
+})
+
 describe('claims (live, every 10 minutes)', () => {
   it('builds unsponsored claims and signs only its own fee-paid ones', async () => {
     const r = makeRunner({
@@ -396,6 +434,95 @@ describe('claims (live, every 10 minutes)', () => {
         agent.publicKey,
       ),
     ).toMatch(/calls/)
-    expect(claimProblem(build(agent, []), agent.publicKey)).toBeNull()
+    expect(claimProblem(build(agent, []), agent.publicKey)).toMatch(/no instruction/)
+  })
+
+  it('signs only what the SDK claim builder emits: ATA CreateIdempotent and claim_winnings', () => {
+    const agent = Keypair.generate()
+    const user = agent.publicKey
+    const build = (ixs: TransactionInstruction[]) =>
+      new VersionedTransaction(
+        new TransactionMessage({
+          payerKey: user,
+          recentBlockhash: Keypair.generate().publicKey.toBase58(),
+          instructions: ixs,
+        }).compileToV0Message(),
+      )
+    const claim = buildClaimTransactions({
+      user,
+      feePayer: user,
+      recentBlockhash: Keypair.generate().publicKey.toBase58(),
+      markets: [
+        {
+          market: MARKET,
+          collateralMint: MARKET_ACCOUNT.collateralMint,
+          createAtas: [{ owner: user, mint: MARKET_ACCOUNT.yesMint }],
+        },
+      ],
+      createCollateralAta: { owner: user, mint: MARKET_ACCOUNT.collateralMint },
+    })
+    expect(claim).toHaveLength(1)
+    expect(claimProblem(claim[0] as VersionedTransaction, user)).toBeNull()
+
+    // A hostile or buggy API: a pm-AMM swap dressed as a claim is refused, caps stay whole.
+    const swap = buildSwapIx({
+      user,
+      market: MARKET,
+      collateralMint: MARKET_ACCOUNT.collateralMint,
+      authority: MARKET_ACCOUNT.authority,
+      direction: 'usdcToYes',
+      amountIn: 1_000_000_000n,
+      minOut: 0n,
+    })
+    expect(claimProblem(build([swap]), user)).toMatch(/pm-AMM swap/)
+    const claimIx = buildClaimWinningsIx({
+      user,
+      market: MARKET,
+      collateralMint: MARKET_ACCOUNT.collateralMint,
+    })
+    expect(claimProblem(build([claimIx, swap]), user)).toMatch(/pm-AMM swap/)
+    // A priority fee or a non-idempotent ATA create is not what the builder emits either.
+    expect(
+      claimProblem(
+        build([ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1 }), claimIx]),
+        user,
+      ),
+    ).toMatch(/calls/)
+    // ATA Create ([0]): not the idempotent create the builder uses.
+    const create = new TransactionInstruction({
+      programId: new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'),
+      keys: [],
+      data: Buffer.from([0]),
+    })
+    expect(claimProblem(build([create, claimIx]), user)).toMatch(/CreateIdempotent/)
+  })
+
+  it('a live round sends no claim the API built around a swap', async () => {
+    const r = makeRunner({
+      strategy: { name: 'none', decide: () => null },
+      mode: { live: true, practice: false },
+    })
+    const user = r.deps.agent?.publicKey as PublicKey
+    const swap = buildSwapIx({
+      user,
+      market: MARKET,
+      collateralMint: MARKET_ACCOUNT.collateralMint,
+      authority: MARKET_ACCOUNT.authority,
+      direction: 'usdcToYes',
+      amountIn: 1_000_000_000n,
+      minOut: 0n,
+    })
+    const tx = new VersionedTransaction(
+      new TransactionMessage({
+        payerKey: user,
+        recentBlockhash: Keypair.generate().publicKey.toBase58(),
+        instructions: [swap],
+      }).compileToV0Message(),
+    )
+    r.api.claimTxs = [Buffer.from(tx.serialize()).toString('base64')]
+    await r.runner.round()
+    expect(r.connection.sent).toHaveLength(0)
+    expect(r.ledger.lines()).toHaveLength(0)
+    expect(r.lines.some((l) => l.includes('claim refused: it calls pm-AMM swap'))).toBe(true)
   })
 })

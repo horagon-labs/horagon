@@ -94,7 +94,7 @@ export function agentNameFor(flag: string | undefined, strategyName: string): st
   const name = flag ?? strategyName
   if (!isValidAgentName(name)) {
     throw new GuardError(
-      `Not a usable agent name: ${JSON.stringify(name)}. Use 1 to 32 lower-case letters, digits or inner dashes, not starting with "horagon" and not bot, fan, team, reference or reference-agent.`,
+      `Not a usable agent name: ${JSON.stringify(name)}. Use 1 to 32 lower-case letters, digits or inner dashes; not bot or fan, no "horagon" anywhere, and not starting with "reference" or "team".`,
     )
   }
   return name
