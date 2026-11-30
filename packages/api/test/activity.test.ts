@@ -201,6 +201,48 @@ describe('gameActivity (R2b)', () => {
   })
 })
 
+describe('gameActivity moves (M4): one per swap on the winner market, by who sent it', () => {
+  const cap = { market: 'MarketOfTheGame', tipoff: T0, period: 4 }
+
+  it('lists every winner-market swap oldest first, classed as the tallies are', () => {
+    const rows = [
+      row(AGENT, { secs: 30 }),
+      row('FanWallet1111111111111111111111111111111111', { secs: 10 }),
+      row(TEAM, { secs: 20 }),
+      row(AGENT, { secs: 40 }),
+      // Another market of the game: counted in the tallies, never a tick on the winner's dial.
+      { ...row('FanWallet1111111111111111111111111111111111', { secs: 50 }), market: 'Other' },
+    ]
+    const a = gameActivity(rows, new Set(), undefined, cap)
+    expect(a.moves).toEqual([
+      { ts: T0 + 10, by: 'fan' },
+      { ts: T0 + 20, by: 'other' },
+      { ts: T0 + 30, by: 'agent' },
+      { ts: T0 + 40, by: 'agent' },
+    ])
+    // With one winner market the ticks are the tallies, move for move.
+    const winnerOnly = gameActivity(rows.slice(0, 4), new Set(), undefined, cap)
+    const by = (k: string) => winnerOnly.moves?.filter((m) => m.by === k).length
+    expect([by('agent'), by('fan'), by('other')]).toEqual([
+      winnerOnly.agent.swaps,
+      winnerOnly.fans.swaps,
+      winnerOnly.others.swaps,
+    ])
+    expect(GameActivitySchema.parse(a)).toEqual(a)
+  })
+
+  it('classes a whole bot wallet as other, its first swap included', () => {
+    const a = gameActivity(burst('BurstWallet', 20, 1), new Set(), undefined, cap)
+    expect(new Set(a.moves?.map((m) => m.by))).toEqual(new Set(['other']))
+    expect(a.moves).toHaveLength(20)
+  })
+
+  it('lists none without a winner market to read', () => {
+    expect(gameActivity([row(AGENT)], new Set()).moves).toBeUndefined()
+    expect(gameActivity([], new Set(), undefined, cap).moves).toEqual([])
+  })
+})
+
 describe('isRateBot: the same answer as scripts/count-fans.mjs', () => {
   const at = (...gaps: number[]) => gaps.map((g, i) => 1_000 + i * g)
   const spread = (n: number, span: number) =>
