@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { type NightGame, NightSchema } from '@horagon/sdk'
 import { notFound } from 'next/navigation'
 import { KeptFace } from '../../../components/chrono/kept-face'
+import { Matchup } from '../../../components/feed-text'
 import { FACE_SIZES, type FaceSurface } from '../../../lib/chrono/face'
 import { faceFromNight, nightFrames } from '../../../lib/chrono/face-data'
 import { faceSamples } from '../../../lib/chrono/face-samples'
@@ -67,7 +68,7 @@ export default function FaceGalleryPage() {
       </section>
       <section className="space-y-4" data-face-section="hero">
         <h2 className="text-12 uppercase tracking-[0.2em] text-ink-muted">
-          Last night · {g.away} @ {g.home} · hero 200 / 240 / 320
+          Last night · <Matchup away={g.away} home={g.home} /> · hero 200 / 240 / 320
         </h2>
         {FACE_SIZES.hero.map((size) => (
           <div key={size} className="flex flex-wrap items-start gap-6" data-face-hero={size}>

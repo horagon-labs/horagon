@@ -305,6 +305,7 @@ describe('proxy', () => {
       '/favicon.ico',
       '/icons/icon-192.png',
       '/icon.svg',
+      '/glyphs.svg',
       '/manifest.webmanifest',
     ]) {
       expect(matches(file), file).toBe(false)

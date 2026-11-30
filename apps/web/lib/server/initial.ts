@@ -143,12 +143,16 @@ export function ttlCache<T>(ttlMs: number, max = 200, nowMs: () => number = Date
   }
 }
 
-/** How long / keeps the proof rail's counts: GET /record is cached 60 s at the edge too. */
+/** How long a peeked count is fresh: GET /record is cached 60 s at the edge too. */
 export const RECORD_TTL_MS = 60_000
+/** How long a peeked count is still served while a newer read is on its way (R28). */
+export const RECORD_STALE_MS = 600_000
+/** How long a failed /record read is remembered before it is asked again (R28). */
+export const RECORD_FAIL_MS = 30_000
 
 /**
- * The proof rail's counts (first-screen C6, C6m): GET /record under the first frame's cap. Null
- * when the API failed or was late; the rail then shows the program links alone. Never throws.
+ * The record's counts (the proof line, /limits): GET /record under the first frame's cap. Null
+ * when the API failed or was late. Never throws.
  */
 export async function loadRecord(
   client: Pick<HoragonClient, 'record'>,

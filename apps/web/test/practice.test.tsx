@@ -170,7 +170,7 @@ describe('a Practice game on the game screen', () => {
     expect(src).toMatch(/<PracticeNote game=\{game\} counterparty=\{noteCounterparty\} \/>/)
     // A missed server read is filled from the browser, never left out for the visit.
     expect(src).toMatch(
-      /practice && fromServer === null \? 'practice' : null,\s*\(\) => api\.practice\(\)/,
+      /practice && fromServer === null \? 'practice' : null,\s*async \(\) => \(await fullApi\(\)\)\.practice\(\)/,
     )
   })
 

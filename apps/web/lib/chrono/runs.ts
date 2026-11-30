@@ -110,7 +110,7 @@ export function runLine(run: Run, teams: { home: string; away: string }): string
   if (from === null || to === null) return head
   return from === to
     ? `${head} · the price held at ${to}`
-    : `${head} · ${teams[run.team]} to win ${from} → ${to} in ${mins} min`
+    : `${head} · ${teams[run.team]} to win from ${from} to ${to} in ${mins} min`
 }
 
 /** The newest run, for the Scorebug's line and the Dial's amber flash key. */

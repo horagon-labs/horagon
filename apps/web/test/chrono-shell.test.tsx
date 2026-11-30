@@ -127,7 +127,9 @@ describe('YourHour (spec 3.2)', () => {
   it('shows the open positions and their value now', () => {
     const html = renderToStaticMarkup(<YourHour portfolio={two} onOpen={noop} />)
     // One flex item, so the inline-flex header chip keeps the space after the ◆.
-    expect(html).toContain('><span><span class="text-live">◆</span> 2 · 12.90</span></button>')
+    expect(html).toContain(
+      '><span><svg aria-hidden="true" class="glyph text-live"><use href="/glyphs.svg#entry"></use></svg> 2 · 12.90</span></button>',
+    )
     expect(html).toContain('aria-label="2 open positions, worth 12.90 mUSDC"')
   })
 

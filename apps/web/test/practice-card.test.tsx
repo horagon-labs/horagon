@@ -399,7 +399,8 @@ describe('the story card shrinks below lg while Practice leads (S6: variant lg-f
 
   it('shows the tape, the readout and line 2 from lg only, the wide tape alone', () => {
     expect(html).toMatch(/<figure class="hidden[^"]*lg:block[^"]*" data-story-tape/)
-    expect(html.match(/<svg /g)?.filter(Boolean).length).toBe(2) // the tape and the readout dial
+    // The tape and the readout dial; the legend's glyphs (v2 §8.3) are not drawings.
+    expect(html.match(/<svg (?!aria-hidden="true" class="glyph )/g)?.length).toBe(2)
     expect(html).toContain('viewBox="0 0 600 132"')
     expect(html).not.toContain('viewBox="0 0 340 96"')
     expect(html).toMatch(/class="hidden items-center gap-4 pt-1 lg:flex story-at-low" data-readout/)

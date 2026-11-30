@@ -51,9 +51,14 @@ describe('tape (spec 3.2)', () => {
     const html = renderToStaticMarkup(
       <Tape history={history()} market={MKT} home="CLE" away="MEM" />,
     )
-    expect(html).toContain('━ Market (CLE to win)')
+    // The two line keys are drawn (v2 §8.3); the team code is feed text.
+    expect(html).toContain(
+      '<svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#line"></use></svg> Market (<bdi class="ledger ">CLE</bdi> to win)',
+    )
     expect(html).not.toContain('wins')
-    expect(html).toContain('┅ Model')
+    expect(html).toContain(
+      '<svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#line-dotted"></use></svg> Model',
+    )
     expect(html).toContain('Times in ET')
   })
 })
@@ -131,11 +136,11 @@ describe('Scorebug (spec 3.2)', () => {
   it('shows the score, the clock with a live dot and the newest run', () => {
     const [run] = findRuns(history(), MKT)
     const html = renderToStaticMarkup(<Scorebug game={game()} run={run ?? null} />)
-    expect(html).toContain('>78</p>')
-    expect(html).toContain('>84</p>')
+    expect(html).toContain('<bdi class="ledger ">78</bdi></p>')
+    expect(html).toContain('<bdi class="ledger ">84</bdi></p>')
     expect(html).toContain('Q3 4:12')
     expect(html).toContain('data-live')
-    expect(html).toContain('CLE on an 8–0 run · CLE to win 74% → 77% in 2 min')
+    expect(html).toContain('CLE on an 8–0 run · CLE to win from 74% to 77% in 2 min')
     expect(html).toContain('Model: live win chance from score and clock')
   })
 
@@ -143,7 +148,7 @@ describe('Scorebug (spec 3.2)', () => {
     const later = game({ status: 'scheduled', scheduledTipoff: '2026-11-25T03:30:00Z' })
     const html = renderToStaticMarkup(<Scorebug game={later} run={null} />)
     expect(html).toContain('tip-off 10:30 PM ET')
-    expect(html.match(/>–<\/p>/g)).toHaveLength(2)
+    expect(html.match(/>–<\/bdi><\/p>/g)).toHaveLength(2)
     expect(html).not.toContain('data-live')
     expect(html).not.toContain('data-run')
   })

@@ -27,6 +27,7 @@ import {
 import { SELECTED } from '../../lib/chrono/controls'
 import type { Health } from '../../lib/chrono/health'
 import { ErrorText } from '../error-text'
+import { Glyph } from '../glyph'
 import { DialRow } from './dial-row'
 import { NightDial } from './night-dial'
 
@@ -103,10 +104,8 @@ export function BoardView(p: BoardViewProps) {
   const count =
     model.openNow > 0 ? (
       <p className="text-13 text-ink sm:basis-full" data-count>
-        <span aria-hidden="true" className="text-live">
-          ●
-        </span>{' '}
-        {model.openNow} {model.openNow === 1 ? 'market' : 'markets'} open now ·{' '}
+        <Glyph name="live" className="text-live" /> {model.openNow}{' '}
+        {model.openNow === 1 ? 'market' : 'markets'} open now ·{' '}
         {/* min-h-11: a 44 px tap target inside the 13 px line. */}
         <a
           href="#first-open"
@@ -174,10 +173,9 @@ export function BoardView(p: BoardViewProps) {
               data-follow
             >
               <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 text-13 text-ash-400 hover:text-ivory-100 [&::-webkit-details-marker]:hidden">
+                <Glyph name={p.follows.length > 0 ? 'star' : 'star-open'} />
                 {followSummary(p.follows, p.showAll && p.follows.length > 0)}
-                <span aria-hidden="true" className="group-open:rotate-180">
-                  ▾
-                </span>
+                <Glyph name="caret-down" className="group-open:rotate-180" />
               </summary>
               <fieldset className="mt-2 flex flex-wrap gap-2">
                 <legend className="sr-only">Follow teams</legend>
@@ -189,7 +187,7 @@ export function BoardView(p: BoardViewProps) {
                     onClick={() => p.onToggleFollow(t)}
                     className={`min-h-11 rounded-full border border-line px-3 text-13 text-ash-400 aria-pressed:text-ivory-100 ${SELECTED}`}
                   >
-                    {p.follows.includes(t) ? '★' : '☆'} {t}
+                    <Glyph name={p.follows.includes(t) ? 'star' : 'star-open'} /> {t}
                   </button>
                 ))}
               </fieldset>

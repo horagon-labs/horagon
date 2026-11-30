@@ -75,7 +75,7 @@ export interface CallMove {
 }
 
 /**
- * A buy: "You backed MEM at 27% · your call moved the price about 26% → 28%" (culture review
+ * A buy: "You backed MEM at 27% · your call moved the price from about 26% to 28%" (culture review
  * string 8), "at about 27%" until the fill is known; the move is the quote's, so always "about",
  * and left out when it does not change the whole percent. A sell: "Sold for 12.48 mUSDC.".
  */
@@ -93,7 +93,7 @@ export function fillLine(
         : `about ${percent(call.avgPrice)}`
     const from = percent(call.from)
     const to = percent(call.to)
-    const move = from === to ? '' : ` · your call moved the price about ${from} → ${to}`
+    const move = from === to ? '' : ` · your call moved the price from about ${from} to ${to}`
     return `You backed ${team} at ${at}${move}`
   }
   const amount =

@@ -438,8 +438,13 @@ describe('verifyStatus (the line above the checks)', () => {
 
 describe('checkMark (the word beside each check)', () => {
   it('marks a check that could not run apart from a failed one', () => {
-    expect(checkMark('pass')).toEqual({ text: '✓ Pass', tone: 'text-ink' })
-    expect(checkMark('fail')).toEqual({ text: '✗ Fail', tone: 'text-error' })
-    expect(checkMark('unchecked')).toEqual({ text: '– Not checked', tone: 'text-ink-muted' })
+    // The mark is a drawn glyph beside the word (v2 §8.3): ✓ and ✗ are in no built font.
+    expect(checkMark('pass')).toEqual({ text: 'Pass', tone: 'text-ink', glyph: 'check' })
+    expect(checkMark('fail')).toEqual({ text: 'Fail', tone: 'text-error', glyph: 'cross' })
+    expect(checkMark('unchecked')).toEqual({
+      text: 'Not checked',
+      tone: 'text-ink-muted',
+      glyph: 'dash',
+    })
   })
 })

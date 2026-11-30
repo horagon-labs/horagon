@@ -164,7 +164,7 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     }
   })
 
-  it('walks the real client graph: the wallet provider, its light store and the SDK client', () => {
+  it('walks the real client graph: the wallet provider, its light store and the lazy client', () => {
     const files = [...graph.keys()].map(name)
     for (const f of [
       'apps/web/components/wallet.tsx',
@@ -172,7 +172,7 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
       'apps/web/lib/key-store.ts',
       'apps/web/components/tonight-board.tsx',
       'apps/web/components/game-view.tsx',
-      'packages/sdk/src/client/index.ts',
+      'apps/web/lib/api-lazy.ts',
     ]) {
       expect(files, f).toContain(f)
     }
@@ -351,9 +351,20 @@ describe('the first load of / reaches no zod (S3)', () => {
     }
   })
 
-  it('the full client still loads where zod parses, and on / only with a claim or the faucet', () => {
-    // /game, /me and /verify keep HoragonClient (lib/api.ts) and its zod checks.
-    expect([...graph.keys()].map(name)).toContain('apps/web/lib/api.ts')
+  it('the full client loads on demand on every route: no first load reaches zod (v2 S10)', () => {
+    // /game, /me and /verify still read through HoragonClient (lib/api.ts) and its zod checks,
+    // reached by lib/api-lazy.ts with an import() beside the first paint (first screen v2 §11).
+    const files = [...graph.keys()].map(name)
+    expect(files).not.toContain('apps/web/lib/api.ts')
+    expect(files).not.toContain('apps/web/lib/chrono/evidence.ts')
+    expect(files).not.toContain('packages/sdk/src/schemas.ts')
+    expect([...graph].filter(([, v]) => v.some(isZod)).map(([f]) => name(f))).toEqual([])
+    expect([...graph].filter(([, v]) => v.includes('@horagon/sdk/client'))).toEqual([])
+    expect([...graph].filter(([, v]) => v.includes('@horagon/sdk/evidence'))).toEqual([])
+    expect(readFileSync(join(WEB, 'lib/api-lazy.ts'), 'utf8')).toContain("import('./api')")
+    for (const f of ['components/game-view.tsx', 'components/me-view.tsx', 'lib/use-trade.ts']) {
+      expect(readFileSync(join(WEB, f), 'utf8'), f).toContain('fullApi()')
+    }
     const wallet = readFileSync(join(WEB, 'components/wallet.tsx'), 'utf8')
     expect(wallet).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
     expect(wallet.match(/import\('\.\.\/lib\/api'\)/g)).toHaveLength(2)

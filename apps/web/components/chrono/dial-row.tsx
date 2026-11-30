@@ -9,6 +9,8 @@ import Link from 'next/link'
 import { useId } from 'react'
 import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
+import { Matchup } from '../feed-text'
+import { Glyph } from '../glyph'
 import { MiniDial } from './mini-dial'
 
 /** Live blue means one thing on a row: this market trades now (first-screen spec W4). */
@@ -50,7 +52,7 @@ export function DialRow(p: {
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-15 text-ivory-100">
-          {g.away} @ {g.home}
+          <Matchup away={g.away} home={g.home} />
         </span>
         {score === null ? (
           <span className="block truncate font-mono text-13 text-ash-400 tabular-nums">
@@ -86,11 +88,7 @@ export function DialRow(p: {
         )}
       </span>
       {/* Yours: a live ◆, told from the live needle by its shape (review §3.2 row 15). */}
-      {item.held && (
-        <span aria-hidden="true" className="text-15 text-live">
-          ◆
-        </span>
-      )}
+      {item.held && <Glyph name="entry" className="text-15 text-live" />}
       {/* Hidden, so it is no part of the name; a description still reads a hidden node. */}
       <span id={facts} hidden>
         {itemFacts(item)}

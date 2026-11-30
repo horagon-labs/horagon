@@ -2,6 +2,7 @@
 // Share a game (R5): the system share sheet, or the link copied, or the link shown to copy.
 import { useEffect, useState } from 'react'
 import { type ShareResult, shareAction, shareEnv, shareLabel } from '../lib/share'
+import { Glyph } from './glyph'
 
 const RESET_MS = 2_500
 
@@ -26,11 +27,10 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
       <button
         type="button"
         onClick={() => void onClick()}
-        className="min-h-11 rounded-full border border-line px-4 text-13 text-ivory-100 hover:border-brass-500"
+        className="min-h-11 rounded-full border border-line px-4 text-13 text-ink hover:border-ink"
         data-share
       >
-        <span aria-hidden="true">↗ </span>
-        {shareLabel(result)}
+        <Glyph name="arrow-out" /> {shareLabel(result)}
       </button>
       <span role="status" className="text-12 text-ash-400">
         {result === 'failed' && (

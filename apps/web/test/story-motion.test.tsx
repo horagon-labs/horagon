@@ -292,7 +292,7 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
     expect(html).not.toContain('data-test-foot')
     expect(html).toContain('role="listbox"')
     expect(html).toMatch(
-      /<p [^>]*data-count[^>]*><span aria-hidden="true" class="text-live">●<\/span> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
+      /<p [^>]*data-count[^>]*><svg aria-hidden="true" class="glyph text-live"><use href="\/glyphs.svg#live"><\/use><\/svg> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
     )
     expect(html).toMatch(/<a [^>]*id="first-open"[^>]*href="\/game\/nba-401909326"/)
     // The compact story follows the board (dial and list), as the server lays out S3.

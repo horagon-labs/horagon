@@ -60,13 +60,17 @@ export function verifyStatus(
 }
 
 /** The word beside a check: a check that could not run reads apart from a failed one. */
-export function checkMark(state: CheckState): { text: string; tone: string } {
+export function checkMark(state: CheckState): {
+  text: string
+  tone: string
+  glyph: 'check' | 'cross' | 'dash'
+} {
   switch (state) {
     case 'pass':
-      return { text: '✓ Pass', tone: 'text-ink' }
+      return { text: 'Pass', tone: 'text-ink', glyph: 'check' }
     case 'fail':
-      return { text: '✗ Fail', tone: 'text-error' }
+      return { text: 'Fail', tone: 'text-error', glyph: 'cross' }
     case 'unchecked':
-      return { text: '– Not checked', tone: 'text-ink-muted' }
+      return { text: 'Not checked', tone: 'text-ink-muted', glyph: 'dash' }
   }
 }

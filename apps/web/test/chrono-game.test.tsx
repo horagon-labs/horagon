@@ -128,7 +128,8 @@ describe('GameScreen (spec 4.2)', () => {
 
   it('reads the dial legend once, beside the agent line (culture review string 23)', () => {
     const html = screen()
-    const legend = '● Needle: the market price · ▲ Model: win chance from score and clock'
+    // The ● and ▲ are drawn glyphs (v2 §8.3), so the words are read around them.
+    const legend = `<svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#live"></use></svg> Needle: the market price · <svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#model"></use></svg> Model: win chance from score and clock`
     expect(html.split(legend)).toHaveLength(2)
     const at = html.indexOf(legend)
     expect(at).toBeGreaterThan(html.indexOf('role="img"'))

@@ -250,6 +250,6 @@ export function tapeModel(g: NightGame, box: TapeBox): Tape {
     // The legend names the lines, the model as Horagon's (fresh-eyes note 2): the first "model" a
     // reader meets at 375. The caption no longer repeats it, so both still share one row there.
     caption: `${g.away} @ ${g.home} · ${g.winner} to win`,
-    legend: g.moved ? [`▲ ${HORAGON_MODEL}`, '— Price'] : [`▲ ${HORAGON_MODEL}`],
+    legend: g.moved ? [HORAGON_MODEL, 'Price'] : [HORAGON_MODEL],
   }
 }

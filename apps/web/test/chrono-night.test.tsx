@@ -89,13 +89,13 @@ describe('NightDial (spec 3.2, 4.1)', () => {
     const html = night({ selectedId: 'nba-401810002' })
     expect(options(html).map((o) => o[1])).toEqual([false, false, true, false, false])
     expect(html).toMatch(/aria-activedescendant="[^"]*-2"/)
-    expect(html).toContain('>NYK @ ATL<')
+    expect(html).toContain('>NYK\u00a0@\u00a0ATL<')
     expect(html).toContain('Open until we read the final')
   })
 
   it('summarises the game that closes soonest when nothing is selected', () => {
     const html = night()
-    expect(html).toContain('>BOS @ MIL<')
+    expect(html).toContain('>BOS\u00a0@\u00a0MIL<')
     expect(html).toContain('>41%<')
     expect(html).toContain('>MIL to win<')
   })
@@ -111,9 +111,9 @@ describe('NightDial (spec 3.2, 4.1)', () => {
         : g,
     )
     const html = night({ items: buzzer.map((g) => boardItem(g, undefined, NOW)) })
-    expect(html).toContain('>MEM @ CLE<')
+    expect(html).toContain('>MEM\u00a0@\u00a0CLE<')
     expect(html).toContain('>CLE to win<')
-    expect(html).not.toContain('>BOS @ MIL<')
+    expect(html).not.toContain('>BOS\u00a0@\u00a0MIL<')
     // Its arc reads closed in ash, never the amber of an emergency halt.
     expect(html).not.toContain('stroke-amber-400')
   })
@@ -217,7 +217,9 @@ describe('NightDial (spec 3.2, 4.1)', () => {
       expect(words).toMatch(/<span class="hidden [^"]*text-balance[^"]*@min-\[26rem\]:block/)
       // The matchup from a 20rem dial (375: 343 px); under it the arc's label and the subject
       // name the team.
-      expect(words).toMatch(/<span class="hidden [^"]*@min-\[20rem\]:block[^"]*">MEM @ CLE<\/span>/)
+      expect(words).toMatch(
+        /<span class="hidden [^"]*@min-\[20rem\]:block[^"]*"><bdi class="ledger ">MEM\u00a0@\u00a0CLE<\/bdi><\/span>/,
+      )
       // The number keeps a 28 px line (not 32) and the lines no gap, so five fit the 26rem hub.
       expect(words).toMatch(/<span class="[^"]*font-mono text-24 leading-7[^"]*">77%<\/span>/)
       expect(html).not.toMatch(/class="[^"]*gap-[^"]*" data-readout-words/)
@@ -255,7 +257,9 @@ describe('DialRow (spec 3.2)', () => {
     // says to a voice control ("MEM @ CLE"), and the price is in it as shown.
     expect(row).not.toContain('aria-label')
     expect(row).toMatch(/^<a [^>]*><svg [^>]*aria-hidden="true"/)
-    expect(row).toContain('<span class="block truncate text-15 text-ivory-100">MEM @ CLE</span>')
+    expect(row).toContain(
+      '<span class="block truncate text-15 text-ivory-100"><bdi class="ledger ">MEM\u00a0@\u00a0CLE</bdi></span>',
+    )
     // The described-by node holds whose chance, the price, the model, the state and your position.
     const id = row.match(/aria-describedby="([^"]+)"/)?.[1]
     expect(id).toBeTruthy()
@@ -264,7 +268,9 @@ describe('DialRow (spec 3.2)', () => {
       'CLE to win, 77%, model 74%, open until our first read of the final. You hold a position',
     )
     // The diamond is said by the description, not read as a glyph.
-    expect(row).toContain('<span aria-hidden="true" class="text-15 text-live">◆</span>')
+    expect(row).toContain(
+      '<svg aria-hidden="true" class="glyph text-15 text-live"><use href="/glyphs.svg#entry"></use></svg>',
+    )
   })
 
   it('shows the mini dial, the score, whose chance, the % in mono 19 px, the move, the close from sm and your diamond', () => {
@@ -278,7 +284,7 @@ describe('DialRow (spec 3.2)', () => {
     expect(row).not.toContain('¢')
     expect(row).toContain('+27 · opened 50%<span class="hidden sm:inline"> · closes by 10:10 PM ET')
     expect(row).not.toContain('closes in')
-    expect(row).toContain('◆')
+    expect(row).toContain('/glyphs.svg#entry')
   })
 
   it('shows the close while the market trades, and no time once it stopped', () => {

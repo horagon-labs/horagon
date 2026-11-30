@@ -75,7 +75,9 @@ describe('header, rows and panels (review §4.8)', () => {
       '<button',
     )
     expect(chip).toContain('border-line')
-    expect(chip).toContain('text-ivory-100')
+    // Ink in the machine voice (v2 §4): the figures are ledger, the role name is ink.
+    expect(chip).toContain('text-ink')
+    expect(chip).toContain('ledger')
     expect(chip).not.toMatch(/lume-300|\/40/)
     const wallet = read('components', 'wallet-button.tsx')
     expect(wallet).toMatch(/border border-line px-4 text-13 text-brass-400/)
@@ -274,7 +276,9 @@ describe('the four control states (review §4.5)', () => {
     )
     const chip = classAt(board, 'aria-pressed="true"')
     for (const c of SELECTED.split(' ')) expect(chip, c).toContain(c)
-    expect(board).toContain('>★ CLE</button>')
+    expect(board).toContain(
+      '><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#star"></use></svg> CLE</button>',
+    )
   })
 
   it('shows focus on the crown amount field through its edge (it has no outline of its own)', () => {

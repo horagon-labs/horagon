@@ -107,10 +107,10 @@ describe('fillLine', () => {
   const call = { spent: 10_000_000n, avgPrice: 0.2709, from: 0.26, to: 0.28 }
   it('says whose call it was and how it moved the price, "about" until the fill is known', () => {
     expect(fillLine('buy', 'MEM', { quoted: '36.92', exact: null }, call)).toBe(
-      'You backed MEM at about 27% · your call moved the price about 26% → 28%',
+      'You backed MEM at about 27% · your call moved the price from about 26% to 28%',
     )
     expect(fillLine('buy', 'MEM', { quoted: '36.92', exact: 37_010_000n }, call)).toBe(
-      'You backed MEM at 27% · your call moved the price about 26% → 28%',
+      'You backed MEM at 27% · your call moved the price from about 26% to 28%',
     )
     // A call too small to move the whole-percent price says no move.
     expect(fillLine('buy', 'MEM', { quoted: '36.92', exact: null }, { ...call, to: 0.262 })).toBe(

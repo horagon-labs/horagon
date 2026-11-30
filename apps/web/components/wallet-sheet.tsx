@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import { FAUCET_BUTTON, readyHint, WALLET_PREPARING } from '../lib/wallet-copy'
 import { FeelToggles } from './chrono/feel-toggles'
 import { ErrorText } from './error-text'
+import { Glyph } from './glyph'
 import { KeyBackup } from './key-backup'
 import { Positions } from './positions'
 import { useWallet } from './wallet'
@@ -49,7 +50,7 @@ export default function WalletSheet(p: {
           aria-label="Close"
           className="grid size-11 place-items-center"
         >
-          ✕
+          <Glyph name="cross" />
         </button>
       </div>
       <p className="break-all font-mono text-12 text-ash-400">{address}</p>

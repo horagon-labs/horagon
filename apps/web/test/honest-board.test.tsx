@@ -135,7 +135,7 @@ describe('a pre-open row says the model number and when it opens (C19)', () => {
   it('draws no dash, no "tip-off" prefix and no Live blue', () => {
     const html = renderToStaticMarkup(<DialRow item={nyk} now={S2_NOW} />)
     const text = shown(html)
-    expect(text).toContain('MIA @ NYK7:00 PM ET')
+    expect(text).toContain('MIA\u00a0@\u00a0NYK7:00 PM ET')
     expect(text).toContain('NYK to win79% modelopens in 14 h')
     expect(text).not.toContain('—')
     expect(text).not.toContain('tip-off')
@@ -324,7 +324,7 @@ describe('the board with markets open (spec §3 S3/S4, C17)', () => {
     expect(m.calendar).toBeNull()
     const html = board({ games: open(), now })
     expect(html).toMatch(
-      /<p [^>]*data-count[^>]*><span aria-hidden="true" class="text-live">●<\/span> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
+      /<p [^>]*data-count[^>]*><svg aria-hidden="true" class="glyph text-live"><use href="\/glyphs.svg#live"><\/use><\/svg> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
     )
     expect(html).toMatch(/<a href="#first-open" class="[^"]*min-h-11[^"]*">Pick a game<\/a>/)
     expect(html).toMatch(/<a [^>]*id="first-open"[^>]*href="\/game\/nba-401909326"/)

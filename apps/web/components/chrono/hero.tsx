@@ -3,6 +3,7 @@
 // sm that fold sits under the board's list), small enough that the first game row stays above the
 // fold at 375x812. The line makes no claim that the price moves with the play: our disclosed
 // agent has per-game caps, so a price can stand still while the game goes on (R4).
+import { Glyph } from '../glyph'
 import { MECHANISM_LINE } from '../proof-rail'
 
 export const HERO_LINE =
@@ -25,15 +26,13 @@ export function HowItWorks({ className = '' }: { className?: string }) {
   return (
     <details className={`group open:basis-full ${className}`} data-how>
       <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-13 text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="group-open:rotate-90">
-          ▸
-        </span>
+        <Glyph name="caret" className="group-open:rotate-90" />
         How it works
       </summary>
       <ol className="grid gap-1 pb-1 text-13 text-ink-muted sm:grid-cols-3 sm:gap-4">
         {HERO_STEPS.map((step, i) => (
           <li key={step} className="flex gap-2">
-            <span className="font-mono text-brass-500">{i + 1}.</span>
+            <span className="font-mono text-ink">{i + 1}.</span>
             <span>{step}</span>
           </li>
         ))}
@@ -61,10 +60,7 @@ export function Hero() {
         ))}
       </h1>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <p className="flex items-center gap-2 text-14 font-medium text-ivory-100">
-          <span aria-hidden="true" className="h-px w-3.5 flex-none bg-brass-700" />
-          {HERO_SUB}
-        </p>
+        <p className="text-14 font-medium text-ivory-100">{HERO_SUB}</p>
         <HowItWorks className="max-sm:hidden" />
       </div>
     </section>

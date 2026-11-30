@@ -21,6 +21,7 @@ import { HowItWorks } from './chrono/hero'
 import { MiniDial } from './chrono/mini-dial'
 import { PracticeStrip } from './chrono/practice-strip'
 import { StoryPlate } from './chrono/story-plate'
+import { Glyph } from './glyph'
 import { NightRowList } from './last-night'
 
 /** C15: the culture's thesis, at the idle face's foot (decision 3: not in the hero). */
@@ -285,10 +286,17 @@ export function StoryCard({ story, now, variant = 'full', rows }: StoryCardProps
       {tape && wide && (
         <figure className={lgOnly ? 'hidden space-y-1 lg:block' : 'space-y-1'} data-story-tape>
           {/* In the sans, 8 px apart: caption and legend share one row at 375 where both fit
-              ("MIA @ NYK · NYK to win" and "▲ Horagon model  — Price"), else the legend wraps. */}
+              ("MIA @ NYK · NYK to win" and the model and price keys), else the legend wraps. */}
           <figcaption className="flex flex-wrap justify-between gap-x-2 text-12 text-ink-muted">
             <span>{tape.caption}</span>
-            <span>{tape.legend.join('  ')}</span>
+            <span className="flex gap-x-2">
+              {tape.legend.map((l, i) => (
+                <span key={l} className="inline-flex items-center gap-1">
+                  <Glyph name={i === 0 ? 'model' : 'line'} />
+                  {l}
+                </span>
+              ))}
+            </span>
           </figcaption>
           {narrow && (
             <TapeSvg
@@ -340,7 +348,7 @@ export function StoryCard({ story, now, variant = 'full', rows }: StoryCardProps
         // A plain <a>: /verify loads as a new document, with its own CSP (R9).
         <a href={s.proof.href} className={LINK} data-story-proof={s.proof.kind}>
           {`${s.proof.text} `}
-          <span aria-hidden="true">→</span>
+          <Glyph name="arrow" />
         </a>
       )}
       {!full && rows && rows.length > 0 && (
@@ -388,9 +396,7 @@ export function IdleFoot({
         <>
           <details className="group lg:hidden" data-more-games>
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-13 text-ink [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="text-ink-muted group-open:rotate-90">
-                ▸
-              </span>
+              <Glyph name="caret" className="text-ink-muted group-open:rotate-90" />
               {moreGames(rows, date)}
             </summary>
             <div className="space-y-2 pt-1">
@@ -409,8 +415,7 @@ export function IdleFoot({
         </>
       )}
       <PracticeStrip strip={strip} />
-      <p className="flex items-center gap-2 text-13 font-medium text-ink" data-sign-off>
-        <span aria-hidden="true" className="h-px w-3.5 flex-none bg-brass-700" />
+      <p className="text-13 font-medium text-ink" data-sign-off>
         {SIGN_OFF}
       </p>
     </div>

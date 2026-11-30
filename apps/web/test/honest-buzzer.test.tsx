@@ -310,7 +310,10 @@ describe('the first wallet action waits for its code, and checks again before it
     const t = source('lib/use-trade.ts')
     const submit = t.slice(t.indexOf('async function submit'), t.indexOf('return {\n    side,'))
     expect(submit).toContain('latestCheck.current(action, amount, side).ok')
-    expect(submit).toMatch(/whenStillOk\(\s*\(\) => import\('\.\/trade'\),\s*stillOk,/)
+    // The signer and the full client (zod) load together on the first send (v2 S10).
+    expect(submit).toMatch(
+      /whenStillOk\(\s*\(\) => Promise\.all\(\[import\('\.\/trade'\), fullApi\(\)\]\),\s*stillOk,/,
+    )
     expect(submit).not.toMatch(/!check\.ok/)
     // Pending from the hold: the stage is set before withAge, and cleared when no send started.
     const send = t.slice(t.indexOf('send: (affirmedHere)'))

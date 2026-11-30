@@ -5,6 +5,7 @@
 // "◆ 0 · 0.00" read as a broken chip.
 import type { PositionsResponse } from '@horagon/sdk'
 import { yourHour } from '../../lib/chrono/board'
+import { Glyph } from '../glyph'
 
 export function YourHour(p: {
   portfolio: PositionsResponse | undefined
@@ -19,11 +20,11 @@ export function YourHour(p: {
       type="button"
       onClick={p.onOpen}
       aria-label={`${hour.count} open ${noun}, worth ${hour.value} mUSDC`}
-      className={`min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 font-mono text-13 text-ivory-100 tabular-nums ${p.className ?? ''}`.trim()}
+      className={`min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 ledger text-13 text-ink ${p.className ?? ''}`.trim()}
     >
       {/* One flex item: the header shows the chip as inline-flex, which would drop the space. */}
       <span>
-        <span className="text-live">◆</span> {hour.count} · {hour.value}
+        <Glyph name="entry" className="text-live" /> {hour.count} · {hour.value}
       </span>
     </button>
   )

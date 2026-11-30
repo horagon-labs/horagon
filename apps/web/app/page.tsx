@@ -1,7 +1,7 @@
-// Tonight (Chronometer spec 4.1, R5; first-screen spec §3, §7): the hero, the proof rail (W6) and
-// the live board. Rendered per request, so the first HTML holds tonight's games, the record's
-// counts and the story of the newest final night (lib/server/api.ts); the board then polls in the
-// browser.
+// Tonight (Chronometer spec 4.1, R5; first-screen spec §3, §7): the hero, the mechanism rail and
+// the live board. Rendered per request, so the first HTML holds tonight's games and the story of
+// the newest final night (lib/server/api.ts); the board then polls in the browser. The record's
+// count is the proof line's, in the layout (first screen v2 §5.1).
 // While no market is open (S1 rest, S2 later, S5 after), the story card is the board's idle face,
 // in the dial's slot, and its foot holds the night's other games (A4), the Practice line (R8) and
 // the sign-off. While a Practice run is on (S6, over S1/S2/S5) the Practice card leads the idle
@@ -23,13 +23,7 @@ import { IdleFoot, StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
 import { practiceStrip } from '../lib/chrono/practice'
 import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/meta'
-import {
-  initialBoard,
-  initialLastNight,
-  initialPractice,
-  initialRecord,
-  initialStory,
-} from '../lib/server/api'
+import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
 import { agentNoteHolds, firstScreen, storyNight } from '../lib/server/first-screen'
 import { INITIAL_TIMEOUT_MS } from '../lib/server/initial'
 import { rowsOfNight } from '../lib/server/last-night'
@@ -46,19 +40,19 @@ export const metadata: Metadata = {
   twitter: { title: HOME_TITLE, description: SITE_DESCRIPTION, card: 'summary_large_image' },
 }
 
-/** The story's own wait when the first four used the whole first-frame budget. */
+/** The story's own wait when the first three used the whole first-frame budget. */
 const STORY_FLOOR_MS = 200
 
 export default async function TonightPage() {
   // Per request: the board's data is live, and the build opens no DB or RPC connection.
   await connection()
   const started = Date.now()
-  // All four under the first frame's one cap, side by side.
-  const [initial, lastNight, practice, record] = await Promise.all([
+  // All three under the first frame's one cap, side by side. The record's count is the proof
+  // line's (app/layout.tsx), peeked there and never awaited, so a down /record costs / nothing.
+  const [initial, lastNight, practice] = await Promise.all([
     initialBoard(),
     initialLastNight(),
     initialPractice(),
-    initialRecord(),
   ])
   // The story under what is left of the budget, for the night it tells (S5: the night that just
   // ended; otherwise the newest final night before it). On a miss the night's strip stands in.
@@ -95,10 +89,7 @@ export default async function TonightPage() {
   return (
     <>
       <Hero />
-      <ProofRail
-        record={record}
-        proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null}
-      />
+      <ProofRail />
       {/* The open foot follows the board whenever no idle face shows: S3/S4 (or no night to
           tell) from the first frame, and S1/S2 once the poll sees the first market open (G4).
           "How it works" under the board at 375, the compact story, then the Practice line. */}

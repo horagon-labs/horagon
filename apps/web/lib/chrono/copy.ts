@@ -176,7 +176,10 @@ export const MODEL_HINT = 'Model: live win chance from score and clock'
  * "the model". The needle is the market price, never "the crowd": the reference agent drives most
  * of its moves at this size.
  */
-export const DIAL_LEGEND = '● Needle: the market price · ▲ Model: win chance from score and clock'
+export const DIAL_LEGEND = {
+  needle: 'Needle: the market price',
+  model: 'Model: win chance from score and clock',
+} as const
 
 /**
  * Why nothing trades once the game is over (the Final, or the horn frame), open market or halted

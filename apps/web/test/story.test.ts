@@ -175,7 +175,8 @@ describe('tapeModel (C10, G1)', () => {
   it('draws the model line across the box, Q1-Q4, opened 28% at the left, 7% at the low', () => {
     const t = tapeModel(MIN_OKC, { w: 340, h: 96 })
     expect(t.caption).toBe('MIN @ OKC · MIN to win')
-    expect(t.legend).toEqual(['▲ Horagon model'])
+    // The ▲ and the line key are drawn beside the words (v2 §8.3).
+    expect(t.legend).toEqual(['Horagon model'])
     expect(t.price).toBeNull()
     expect(t.model).toMatch(/^M0,[\d.]+(L[\d.]+,[\d.]+){59}$/)
     expect(t.periods.map((p) => p.label)).toEqual(['Q1', 'Q2', 'Q3', 'Q4'])
@@ -194,7 +195,7 @@ describe('tapeModel (C10, G1)', () => {
     const pad = { top: 10, right: 20, bottom: 14, left: 30 }
     const t = tapeModel(MOVED, { w: 600, h: 132, pad })
     expect(t.caption).toBe('MIA @ NYK · NYK to win')
-    expect(t.legend).toEqual(['▲ Horagon model', '— Price'])
+    expect(t.legend).toEqual(['Horagon model', 'Price'])
     const xy = (d: string) =>
       [...d.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])])
     for (const d of [t.model, t.price as string]) {

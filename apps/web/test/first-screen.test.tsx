@@ -19,13 +19,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TonightPage from '../app/page'
 import { WalletProvider } from '../components/wallet'
 import { at, game, market } from '../lib/chrono/fixtures'
-import {
-  initialBoard,
-  initialLastNight,
-  initialPractice,
-  initialRecord,
-  initialStory,
-} from '../lib/server/api'
+import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
 import { firstScreen, storyNight } from '../lib/server/first-screen'
 import { type LastNight, rowsOfNight } from '../lib/server/last-night'
 import { storyOfNight } from '../lib/server/story'
@@ -35,7 +29,6 @@ vi.mock('../lib/server/api', () => ({
   initialBoard: vi.fn(),
   initialLastNight: vi.fn(),
   initialPractice: vi.fn(),
-  initialRecord: vi.fn(),
   initialStory: vi.fn(),
 }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
@@ -313,7 +306,6 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
     vi.mocked(initialBoard).mockResolvedValue({ games: p.games, upcoming: null, now: p.now })
     vi.mocked(initialLastNight).mockResolvedValue(p.lastNight === undefined ? LAST : p.lastNight)
     vi.mocked(initialPractice).mockResolvedValue(p.practice ?? null)
-    vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockResolvedValue(p.story === undefined ? STORY : p.story)
     return renderToStaticMarkup(<WalletProvider>{await TonightPage()}</WalletProvider>)
   }

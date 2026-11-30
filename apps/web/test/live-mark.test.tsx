@@ -125,7 +125,9 @@ describe('live: the market is open (review §3.2)', () => {
     const html = renderToStaticMarkup(
       <Tape history={history()} market={market().pubkey} home="CLE" away="MEM" />,
     )
-    expect(html).toContain('<span class="text-live">━ Market (CLE to win)</span>')
+    expect(html).toContain(
+      '<span class="text-live"><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#line"></use></svg> Market (<bdi class="ledger ">CLE</bdi> to win)</span>',
+    )
   })
 
   it('draws the share gauge live while the market trades, and muted after', () => {
@@ -162,13 +164,15 @@ describe('live: the market is open (review §3.2)', () => {
 describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', () => {
   it('marks your game on the board row with a live ◆, and leaves the MiniDial rim alone', () => {
     const row = renderToStaticMarkup(<DialRow item={boardItem(game(), held, NOW)} now={NOW} />)
-    expect(row).toContain('<span aria-hidden="true" class="text-15 text-live">◆</span>')
+    expect(row).toContain(
+      '<svg aria-hidden="true" class="glyph text-15 text-live"><use href="/glyphs.svg#entry"></use></svg>',
+    )
     const bare = renderToStaticMarkup(
       <DialRow item={boardItem(game(), undefined, NOW)} now={NOW} />,
     )
     const rim = (html: string) => html.match(/<circle [^>]*data-rim/)?.[0]
     expect(rim(row)).toBe(rim(bare))
-    expect(bare).not.toContain('◆')
+    expect(bare).not.toContain('#entry')
   })
 
   it('puts a live ◆ before the Night label of your game', () => {
@@ -181,7 +185,10 @@ describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', (
         emptyText=""
       />,
     )
-    expect(html).toMatch(/<tspan class="fill-live">◆ <\/tspan>CLE<\/text>/)
+    // A drawn ◆ (v2 §8.3) two mono cells before the label, in live.
+    expect(html).toMatch(
+      /<g><path d="M0-2.5 2.5 0 0 2.5-2.5 0Z" transform="[^"]+" class="fill-live" data-held="true"><\/path><text [^>]*>CLE<\/text><\/g>/,
+    )
     const mine = (html.match(/<g><path [^>]*class="([^"]*)"/g) ?? []).join(' ')
     expect(mine).not.toContain('lume')
   })
@@ -201,12 +208,18 @@ describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', (
         final={false}
       />,
     )
-    expect(html.match(/<span aria-hidden="true" class="text-live">◆<\/span>/g)).toHaveLength(2)
+    expect(
+      html.match(
+        /<svg aria-hidden="true" class="glyph text-live"><use href="\/glyphs.svg#entry">/g,
+      ),
+    ).toHaveLength(2)
   })
 
   it('marks the header chip with a live ◆ and ink figures', () => {
     const html = renderToStaticMarkup(<YourHour portfolio={held} onOpen={() => {}} />)
-    expect(html).toContain('<span class="text-live">◆</span>')
+    expect(html).toContain(
+      '<svg aria-hidden="true" class="glyph text-live"><use href="/glyphs.svg#entry"></use></svg>',
+    )
   })
 })
 
@@ -236,24 +249,38 @@ describe("live never colours a word (u3 §3.2; first-screen W4: an open market's
   it('uses text-live and fill-live only on a ◆, the Tape legend, the count dot or a row number', () => {
     const uses: string[] = []
     for (const file of sources) {
-      const text = readFileSync(join(root, file), 'utf8')
+      let text = readFileSync(join(root, file), 'utf8')
+      const all = text.match(/(?:text|fill)-live\b/g)?.length ?? 0
       const numbers = [...text.matchAll(/\bLIVE_NUMBER = '(?:text|fill)-live'/g)].length
       for (let i = 0; i < numbers; i++) uses.push(`${file}: (open market number)`)
-      expect(text.match(/(?:text|fill)-live\b/g)?.length ?? 0, file).toBe(
-        [...text.matchAll(/className="[^"]*\b(?:text|fill)-live\b[^"]*"[^>]*>([^<]*)</g)].length +
-          numbers,
+      // The marks are drawn (first-screen v2 §8.3): a Glyph by its name, a ◆ path by its data
+      // attribute (the dial's average entry, the Night dial's held game, the kept face).
+      const GLYPH = { entry: '◆', live: '●' } as Record<string, string>
+      text = text.replace(
+        /<Glyph name="([\w-]+)" className="[^"]*\b(?:text|fill)-live\b[^"]*" \/>/g,
+        (_, name: string) => {
+          uses.push(`${file}: ${GLYPH[name] ?? name}`)
+          return ''
+        },
       )
-      // The element's own text, wherever the formatter breaks the line.
-      for (const m of text.matchAll(
-        /className="[^"]*\b(?:text|fill)-live\b[^"]*"[^>]*>([^<]*)</g,
-      )) {
-        // The kept face draws ◆ as a path (first-screen v2 §8.3), not as a glyph in a text node.
+      text = text.replace(/<path\b[^>]*\b(?:text|fill)-live\b[^>]*>/g, (m) => {
+        uses.push(`${file}: ${/data-(?:entry|held)/.test(m) ? '◆' : m}`)
+        return ''
+      })
+      // Any other element: its own text, wherever the formatter breaks the line.
+      const others = [
+        ...text.matchAll(
+          /className="[^"]*\b(?:text|fill)-live\b[^"]*"[^>]*>([^<]*(?:<Glyph name="line" \/>[^<]*)?)</g,
+        ),
+      ]
+      for (const m of others) {
         uses.push(`${file}: ${m[0].includes('data-entry') ? '◆' : (m[1] ?? '').trim()}`)
       }
+      expect(uses.filter((u) => u.startsWith(`${file}: `)).length, file).toBe(all)
     }
     expect(uses.length).toBeGreaterThan(0)
     for (const use of uses) {
-      expect(use).toMatch(/: (?:◆ ?|━ Market \(\{props\.home\} to win\)|●|\(open market number\))$/)
+      expect(use).toMatch(/: (?:◆|<Glyph name="line" \/> Market \(|●|\(open market number\))$/)
     }
     // The number and the dot live in one place each.
     expect(uses.filter((u) => u.endsWith('(open market number)'))).toEqual([

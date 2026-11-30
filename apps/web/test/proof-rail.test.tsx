@@ -1,6 +1,6 @@
-// First screen, slice 2 "Proof rail" (first-screen spec §5 C2b, C5, C6, C6m, §6 rail counts and
-// program ids, §7 W6): the mechanism line, both programs linked to the devnet explorer, the real
-// counts from GET /record, and an H1 that claims no price move (first-screen v2 S1, R4).
+// First screen, slice 2 "Proof rail" (first-screen spec §5 C2b, C5, §7 W6): the mechanism line and
+// an H1 that claims no price move (first-screen v2 S1, R4). Since v2 S10 the counts live in the
+// proof line (test/proof-line.test.tsx) and the program ids, in full, on /limits.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,10 +37,10 @@ function part(html: string, attr: string): string {
   return html.slice(open, close + tag.length + 3)
 }
 
-describe('the proof rail (C5, C6, C6m)', () => {
-  const html = renderToStaticMarkup(<ProofRail record={TODAY} proofMarket={STORY} />)
+describe('the mechanism rail (C5; v2 S10: counts to the proof line, ids to /limits)', () => {
+  const html = renderToStaticMarkup(<ProofRail />)
 
-  it('reads the program ids from the SDK, the ones the spec names', () => {
+  it('reads the program ids from the SDK, the ones the spec names (now in full on /limits)', () => {
     expect(PM_AMM_PROGRAM_ID.toBase58()).toBe(POOLS)
     expect(HORAGON_PROGRAM_ID.toBase58()).toBe(RESULTS)
   })
@@ -52,83 +52,25 @@ describe('the proof rail (C5, C6, C6m)', () => {
     expect(text(part(html, 'data-mechanism'))).toBe(MECHANISM_LINE)
   })
 
-  it('names both programs and the real counts on the desktop rail', () => {
-    expect(text(part(html, 'data-rail-wide'))).toBe(
-      'Pools: pm-AMM GV1F…N16y ↗ · Results: Horagon program HtDJ…9qHF ↗ · 12 markets created · 12 results final on chain · How the Horagon model is checked',
-    )
-    const devnet = (k: string) => `https://explorer.solana.com/address/${k}?cluster=devnet`
-    expect(html).toContain(`href="${devnet(POOLS)}"`)
-    expect(html).toContain(`href="${devnet(RESULTS)}"`)
-    // Each link carries its program's name, so the two never read as one.
-    expect(html).toMatch(
-      new RegExp(`href="${devnet(POOLS).replace(/[?.]/g, '\\$&')}"[^>]*>pm-AMM `),
-    )
-    expect(html).toMatch(
-      new RegExp(`href="${devnet(RESULTS).replace(/[?.]/g, '\\$&')}"[^>]*>Horagon program `),
-    )
-    expect(html).toContain('href="/study"')
+  it('holds no count, no shortened id and no separator that could hang at a line end', () => {
+    expect(text(html)).toBe(`${MECHANISM_LINE}How the Horagon model is checked`)
+    expect(html).not.toContain('·')
+    expect(html).not.toContain('…')
+    expect(html).not.toMatch(/\bmarkets? created\b|results? final/)
+    expect(html).not.toContain(POOLS.slice(0, 4))
   })
 
-  it('folds to one line at 375 that opens the story market on /verify', () => {
-    const narrow = part(html, 'data-rail-narrow')
-    expect(text(narrow)).toBe('12 markets · 12 results on chain ↗')
-    expect(narrow).toContain(`href="/verify/${STORY}"`)
-    // One rail per width: the narrow one hides from sm up, the wide one below sm.
-    expect(narrow).toMatch(/class="[^"]*\bsm:hidden\b/)
-    expect(part(html, 'data-rail-wide')).toMatch(/class="[^"]*\bhidden\b[^"]*\bsm:block\b/)
-    expect(part(html, 'data-mechanism')).toMatch(/class="[^"]*\bhidden\b[^"]*\bsm:block\b/)
+  it('shows from sm up only; below sm the mechanism line is in "How it works"', () => {
+    expect(part(html, 'data-proof-rail')).toMatch(/class="[^"]*\bhidden\b[^"]*\bsm:block\b/)
   })
 
-  it('makes every link a 44 px tap target, in mono 12, with no Live blue and no style attribute', () => {
+  it('links /study with a plain <a>, a 44 px target, with no Live blue and no style attribute', () => {
     const links = html.match(/<a [^>]*>/g) ?? []
-    expect(links).toHaveLength(4)
-    for (const a of links) expect(a).toMatch(/\bmin-h-11\b/)
-    // A flex link drops the space before its arrow: the gap keeps "N16y ↗" apart (slice 2 shots).
-    for (const a of links) expect(a).toMatch(/\binline-flex\b[^"]*\bgap-1\b/)
-    expect(html).toContain('data-proof-rail')
-    expect(part(html, 'data-rail-wide')).toMatch(
-      /\bfont-mono\b[^"]*\btext-12\b|\btext-12\b[^"]*\bfont-mono\b/,
-    )
+    expect(links).toHaveLength(1)
+    expect(links[0]).toContain('href="/study"')
+    expect(links[0]).toMatch(/\bmin-h-11\b/)
     expect(html).not.toMatch(/\btext-live\b|\bbg-live\b|\bborder-live\b/)
     expect(html).not.toContain('style=')
-    // The explorer opens in a new tab; the arrow is not read out.
-    expect(html.match(/target="_blank" rel="noreferrer"/g)).toHaveLength(2)
-    expect(html.match(/<span aria-hidden="true">↗<\/span>/g)).toHaveLength(3)
-  })
-
-  it('says 1 market and 1 result in the singular', () => {
-    const one = renderToStaticMarkup(
-      <ProofRail record={{ markets: 1, final: 1 }} proofMarket={STORY} />,
-    )
-    expect(text(part(one, 'data-rail-narrow'))).toBe('1 market · 1 result on chain ↗')
-    expect(text(part(one, 'data-rail-wide'))).toContain(
-      '· 1 market created · 1 result final on chain ·',
-    )
-    const none = renderToStaticMarkup(
-      <ProofRail record={{ markets: 3, final: 0 }} proofMarket={STORY} />,
-    )
-    expect(text(part(none, 'data-rail-wide'))).toContain(
-      '· 3 markets created · 0 results final on chain ·',
-    )
-  })
-
-  it('links the Horagon program at 375 when there is no story market to open', () => {
-    const html = renderToStaticMarkup(<ProofRail record={TODAY} proofMarket={null} />)
-    const narrow = part(html, 'data-rail-narrow')
-    expect(narrow).toContain(`href="https://explorer.solana.com/address/${RESULTS}?cluster=devnet"`)
-    expect(narrow).toContain('target="_blank"')
-  })
-
-  it('shows the program links at every width and no count when the counts are unknown or zero', () => {
-    for (const record of [null, { markets: 0, final: 0 }]) {
-      const html = renderToStaticMarkup(<ProofRail record={record} proofMarket={STORY} />)
-      expect(html).not.toContain('data-rail-narrow')
-      expect(text(part(html, 'data-rail-wide'))).toBe(
-        'Pools: pm-AMM GV1F…N16y ↗ · Results: Horagon program HtDJ…9qHF ↗ · How the Horagon model is checked',
-      )
-      expect(part(html, 'data-rail-wide')).not.toMatch(/class="[^"]*\bhidden\b/)
-      expect(html).not.toMatch(/\bmarkets?\b.*created/)
-    }
   })
 })
 
@@ -151,7 +93,7 @@ describe('the hero with the rail (C5 at 375)', () => {
 })
 
 describe('the record loader (§7 W6)', () => {
-  it('keeps the counts for 60 s', () => {
+  it('keeps the counts fresh for 60 s', () => {
     expect(RECORD_TTL_MS).toBe(60_000)
   })
 
@@ -189,17 +131,17 @@ describe('last night names its winner markets (the 375 rail opens one on /verify
 describe('/ wires the rail (§7 W6)', () => {
   const src = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8')
 
-  it('loads the counts beside the board and renders the rail under a hero that claims no move', () => {
+  it('awaits no record and renders the rail under a hero that claims no move', () => {
     const page = src('app/page.tsx')
-    expect(page).toMatch(/Promise\.all\(\[[^\]]*initialRecord\(\)[^\]]*\]\)/)
-    // The story's market (C6m), the night's lead game without one. The H1 takes no `moved` (R4).
+    // The count is the proof line's, peeked in the layout (v2 §5.1): / never waits for /record.
+    expect(page).not.toMatch(/initialRecord|peekRecord|record\(/)
     expect(page).toContain('<Hero />')
-    expect(page).toContain('proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null}')
+    expect(page).toContain('<ProofRail />')
     expect(page.indexOf('<Hero')).toBeLessThan(page.indexOf('<ProofRail'))
     expect(page.indexOf('<ProofRail')).toBeLessThan(page.indexOf('<TonightBoard'))
   })
 
-  it('keeps the rail and the hero server components, so the program ids ship in HTML only', () => {
+  it('keeps the rail and the hero server components, so they ship in HTML only', () => {
     for (const f of ['components/proof-rail.tsx', 'components/chrono/hero.tsx']) {
       expect(src(f), f).not.toMatch(/^['"]use client['"]/m)
     }

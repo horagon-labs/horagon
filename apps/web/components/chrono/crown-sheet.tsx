@@ -10,6 +10,7 @@
 // does nothing; Escape closes it, and a send in flight goes on (it lives in useTrade).
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
+import { Glyph } from '../glyph'
 
 interface Box {
   left: number
@@ -86,7 +87,7 @@ export function CrownSheet(p: {
               aria-label="Close"
               className="grid size-11 place-items-center"
             >
-              ✕
+              <Glyph name="cross" />
             </button>
           </div>
           <div className="px-4 pb-4" data-sheet-body>
@@ -96,7 +97,7 @@ export function CrownSheet(p: {
         <p
           role="note"
           data-sheet-footer
-          className="shrink-0 border-t border-brass-700 bg-enamel-900 px-4 py-2 text-center text-13 font-semibold text-ivory-100"
+          className="shrink-0 border-t border-rule bg-enamel-900 px-4 py-2 text-center text-13 font-semibold text-ivory-100"
         >
           {PLAY_MONEY_NOTICE}
         </p>

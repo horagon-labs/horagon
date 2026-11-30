@@ -157,8 +157,10 @@ describe('the full story card on real ET 11-25 data (W2, C7-C12, G1)', () => {
   it('draws the tape twice, 340×96 below sm and 600×132 from sm, with its marks (C10)', () => {
     expect(html.match(/viewBox="0 0 340 96"/g)).toHaveLength(1)
     expect(html.match(/viewBox="0 0 600 132"/g)).toHaveLength(1)
-    expect(t).toContain('MIN @ OKC · MIN to win▲ Horagon model')
-    expect(t).not.toContain('— Price')
+    // The ▲ is drawn beside the words (v2 §8.3).
+    expect(t).toContain('MIN @ OKC · MIN to winHoragon model')
+    expect(html).toContain('#model"></use></svg>Horagon model')
+    expect(t).not.toContain('Price')
     expect(html.match(/>opened 28%</g)).toHaveLength(2)
     expect(html.match(/>Final 113–106</g)).toHaveLength(2)
     expect(html.match(/>7%</g)?.length ?? 0).toBeGreaterThanOrEqual(2)
@@ -198,7 +200,7 @@ describe('the full story card on real ET 11-25 data (W2, C7-C12, G1)', () => {
   it('links the result to /verify with string 20 in a 44 px plain link (C12)', () => {
     expect(html).toMatch(
       new RegExp(
-        `<a href="/verify/${MIN_OKC.market}" class="[^"]*min-h-11[^"]*"[^>]*>Result on-chain · MIN won · Check it yourself <span aria-hidden="true">→</span></a>`,
+        `<a href="/verify/${MIN_OKC.market}" class="[^"]*min-h-11[^"]*"[^>]*>Result on-chain · MIN won · Check it yourself <svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#arrow"></use></svg></a>`,
       ),
     )
   })
@@ -236,7 +238,8 @@ describe('the full story card on the moved night (C8, C8t, C10)', () => {
 
   it('draws the price line and says the buzzer price and who called', () => {
     expect(html.match(/data-tape-price/g)).toHaveLength(2)
-    expect(t).toContain('MIA @ NYK · NYK to win▲ Horagon model  — Price')
+    expect(t).toContain('MIA @ NYK · NYK to winHoragon modelPrice')
+    expect(html).toContain('#line"></use></svg>Price')
     expect(t).toContain('When trading closed, the price had NYK at 81%.')
     expect(t).toContain('14 calls · 2 by fans · 12 by the reference agent')
     expect(html).toMatch(/<a href="\/agent"[^>]*>reference agent<\/a>/)
@@ -320,7 +323,8 @@ describe('the compact story (S3/S4, a missing tape)', () => {
     expect(t).toContain('Last game night · Wed, Nov 25 · 2 upsets')
     expect(t).toContain('MIN won 113–106 from 28% before tip-off')
     expect(t).toContain('Result on-chain · MIN won · Check it yourself')
-    expect(html).not.toContain('<svg')
+    // No drawing: the link's arrow is a glyph (v2 §8.3), not a tape or a dial.
+    expect(html).not.toMatch(/<svg (?!aria-hidden="true" class="glyph )/)
     expect(html).not.toContain('data-readout')
     expect(t).not.toContain('The model had')
     expect(html).toMatch(/^<section [^>]*data-story-card="compact"/)
@@ -345,7 +349,7 @@ describe("the idle face's foot (C13, C15)", () => {
 
   it('folds the A4 rows under "5 more games from Wed, Nov 25" below lg, and lists them from lg', () => {
     expect(html).toMatch(
-      /<details class="[^"]*lg:hidden[^"]*"[^>]*><summary class="[^"]*min-h-11[^"]*"[^>]*><span aria-hidden="true"[^>]*>▸<\/span>5 more games from Wed, Nov 25 · 1 upset<\/summary>/,
+      /<details class="[^"]*lg:hidden[^"]*"[^>]*><summary class="[^"]*min-h-11[^"]*"[^>]*><svg aria-hidden="true"[^>]*><use href="\/glyphs.svg#caret"><\/use><\/svg>5 more games from Wed, Nov 25 · 1 upset<\/summary>/,
     )
     expect(html).toMatch(/class="hidden[^"]*lg:block[^"]*"[^>]*data-last-night-rows/)
     expect(html.match(/CHI 107–105 CHA/g)).toHaveLength(2)
@@ -534,9 +538,9 @@ describe('the idle face takes the dial slot while no market is open (W5)', () =>
 describe('/ lays out the first screen per state (§7 page.tsx)', () => {
   const page = read('app', 'page.tsx')
 
-  it('loads the story night after the first four, under what is left of the budget', () => {
+  it('loads the story night after the first three, under what is left of the budget', () => {
     expect(page).toMatch(
-      /Promise\.all\(\[\s*initialBoard\(\),\s*initialLastNight\(\),\s*initialPractice\(\),\s*initialRecord\(\),?\s*\]\)/,
+      /Promise\.all\(\[\s*initialBoard\(\),\s*initialLastNight\(\),\s*initialPractice\(\),?\s*\]\)/,
     )
     // The night the story tells (S5: the night that just ended, from currentNight) and the layout
     // per state are firstScreen's, pinned by behaviour in first-screen.test.tsx.
@@ -550,9 +554,7 @@ describe('/ lays out the first screen per state (§7 page.tsx)', () => {
 
   it('passes the story to the hero, the rail and the board, and the face only while idle', () => {
     expect(page).toContain('<Hero />')
-    expect(page).toMatch(
-      /proofMarket=\{story\?\.game\.market \?\? night\?\.rows\[0\]\?\.market \?\? null\}/,
-    )
+    expect(page).toContain('<ProofRail />')
     expect(page).toMatch(/<TonightBoard[^>]*idleFace=\{face\}[^>]*idleFoot=\{foot\}/s)
     expect(page).not.toContain('second=')
     expect(page.indexOf('<Hero')).toBeLessThan(page.indexOf('<ProofRail'))

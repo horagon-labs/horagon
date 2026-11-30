@@ -10,9 +10,8 @@
 import type { PracticeResponse } from '@horagon/sdk'
 import { isHoragonError } from '@horagon/sdk/errors'
 import type { ReactNode } from 'react'
-import { api } from '../lib/api'
+import { fullApi } from '../lib/api-lazy'
 import { winnerOf } from '../lib/chrono/board'
-import { proposedOutcome } from '../lib/chrono/evidence'
 import { gameDial } from '../lib/chrono/game'
 import { pollHealth } from '../lib/chrono/health'
 import { useNow } from '../lib/chrono/now'
@@ -24,6 +23,7 @@ import { GameLoading, GameScreen, NoGame } from './chrono/game-screen'
 import { GamePositions, MarketBlock, MarketPart } from './chrono/market-block'
 import { PracticeNote, PracticePlate } from './chrono/practice-plate'
 import { ErrorText } from './error-text'
+import { Matchup } from './feed-text'
 import { ShareButton } from './share-button'
 import { useWallet } from './wallet'
 
@@ -39,20 +39,27 @@ export function GameView({
   /** A Practice game's other trader, from GET /practice on the server; null when not known. */
   counterparty?: PracticeResponse['counterparty'] | null
 }) {
-  const detail = usePoll(`game:${id}`, () => api.games.get(id))
+  const detail = usePoll(`game:${id}`, async () => (await fullApi()).games.get(id))
   const { address, portfolio } = useWallet()
-  const history = usePoll(`history:${id}`, () => api.games.history(id), 15_000)
+  const history = usePoll(`history:${id}`, async () => (await fullApi()).games.history(id), 15_000)
   const game = detail.data ?? initial?.game
   const winner = game ? winnerOf(game) : undefined
   const pubkey = winner?.pubkey ?? ''
   const marketState = usePoll(
     pubkey ? `market:${pubkey}` : null,
-    () => api.markets.get(pubkey),
+    async () => (await fullApi()).markets.get(pubkey),
     SLOW_POLL_MS,
   )
   const evidence = usePoll(
     winner?.status === 'proposed' ? `evidence:${id}` : null,
-    () => api.evidence(id, 'winner'),
+    // The outcome is read where the evidence loads: its validator (zod) stays off the first load.
+    async () => {
+      const [client, { proposedOutcome }] = await Promise.all([
+        fullApi(),
+        import('../lib/chrono/evidence'),
+      ])
+      return proposedOutcome((await client.evidence(id, 'winner')).json)
+    },
     SLOW_POLL_MS,
   )
   // 0 while hydrating (lib/chrono/now.ts): the server's clock, so both renders match.
@@ -61,7 +68,7 @@ export function GameView({
   const practice = game ? isPractice(game) : false
   const practiceRead = usePoll(
     practice && fromServer === null ? 'practice' : null,
-    () => api.practice(),
+    async () => (await fullApi()).practice(),
     SLOW_POLL_MS,
   )
   const counterparty = fromServer ?? practiceRead.data?.counterparty ?? null
@@ -83,7 +90,7 @@ export function GameView({
     )
   }
 
-  const proposed = evidence.data ? proposedOutcome(evidence.data.json) : null
+  const proposed = evidence.data ?? null
   const dial = gameDial(game, winner, marketState.data?.startTs ?? null, proposed, now)
   const meta = gameMeta(game, now)
   // A Practice replay (R8) wears its plate where the share button sits: it is never shared.
@@ -103,7 +110,7 @@ export function GameView({
       counterpartyMissed={counterpartyMissed}
       heading={
         <h1 className="pt-3 text-13 font-medium uppercase tracking-[0.2em] text-brass-500">
-          {game.away} @ {game.home}
+          <Matchup away={game.away} home={game.home} />
         </h1>
       }
       aside={

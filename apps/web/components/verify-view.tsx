@@ -5,11 +5,22 @@
 // link out of the page is a plain <a>, never next/link (R33): a soft navigation would carry
 // /verify's wider connect-src (https:) into pages where the play key lives.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../lib/api'
+import { fullApi } from '../lib/api-lazy'
 import { DISABLED } from '../lib/chrono/controls'
 import { PUBLIC_RPC } from '../lib/format'
 import type { VerifyResult } from '../lib/verify'
 import { checkMark, lookupTarget, type VerifyTarget, verifyStatus } from '../lib/verify-target'
+import { FeedText } from './feed-text'
+import { Glyph } from './glyph'
+
+/** The host of an endpoint the viewer typed, or the text itself when it is no URL. */
+function hostOf(endpoint: string): string {
+  try {
+    return new URL(endpoint).host
+  } catch {
+    return endpoint
+  }
+}
 
 const LINK = 'text-ink underline underline-offset-4'
 const BUTTON = `min-h-11 rounded-card border border-rule px-4 text-13 font-semibold text-ink ${DISABLED}`
@@ -33,6 +44,8 @@ export function VerifyView(p: {
   const [result, setResult] = useState<VerifyResult | null>(null)
   const [running, setRunning] = useState(false)
   const [rpcError, setRpcError] = useState<string | null>(null)
+  // The endpoint the last check ran against: the host an RPC error names.
+  const [ranAt, setRanAt] = useState(PUBLIC_RPC)
   const [copied, setCopied] = useState(false)
   const runId = useRef(0)
 
@@ -40,6 +53,7 @@ export function VerifyView(p: {
     const id = ++runId.current
     setRunning(true)
     setRpcError(null)
+    setRanAt(rpc)
     try {
       const { rpcAccount, verifyMarket } = await import('../lib/verify')
       const r = await verifyMarket(
@@ -62,8 +76,11 @@ export function VerifyView(p: {
 
   // The server could not look the market up: ask once from the browser.
   useEffect(() => {
-    if (target !== undefined || !p.market) return
-    lookupTarget(api, p.market)
+    const market = p.market
+    if (target !== undefined || !market) return
+    // The full client (and zod) loads only on this path, never on the first load of /verify.
+    fullApi()
+      .then((api) => lookupTarget(api, market))
       .then(setTarget)
       .catch(() => setLookupFailed(true))
   }, [target, p.market])
@@ -93,7 +110,13 @@ export function VerifyView(p: {
     <section className="mx-auto max-w-3xl space-y-5 py-2">
       <header className="space-y-1">
         <h1 className="text-19 font-semibold text-ink">
-          Verify result{target ? ` · ${target.away} @ ${target.home}` : ''}
+          Verify result
+          {target && (
+            <>
+              {' · '}
+              <FeedText value={`${target.away}\u00a0@\u00a0${target.home}`} max={12} />
+            </>
+          )}
         </h1>
         {target && (
           <p className="text-13">
@@ -142,7 +165,8 @@ export function VerifyView(p: {
       )}
       {rpcError && (
         <p className="text-13 text-error">
-          The RPC did not answer ({rpcError}). Paste another endpoint and check again.
+          The RPC at <FeedText value={hostOf(ranAt)} max={60} /> did not answer:{' '}
+          <FeedText value={rpcError} max={160} />. Paste another endpoint and check again.
         </p>
       )}
 
@@ -158,7 +182,10 @@ export function VerifyView(p: {
                 data-state={c.state}
               >
                 <p className="flex items-baseline gap-2 text-13 font-semibold text-ink">
-                  <span className={`shrink-0 whitespace-nowrap ${checkMark(c.state).tone}`}>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap ${checkMark(c.state).tone}`}
+                  >
+                    <Glyph name={checkMark(c.state).glyph} />
                     {checkMark(c.state).text}
                   </span>
                   <span>{c.label}</span>
@@ -167,7 +194,9 @@ export function VerifyView(p: {
                   {c.values.map((v) => (
                     <div key={v.name}>
                       <dt className="text-12 text-ink-muted">{v.name}</dt>
-                      <dd className="break-all font-mono text-12 text-ink">{v.value}</dd>
+                      <dd className="break-all text-12 text-ink">
+                        <FeedText value={v.value} max={600} />
+                      </dd>
                     </div>
                   ))}
                 </dl>
