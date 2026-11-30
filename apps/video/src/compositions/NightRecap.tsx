@@ -168,7 +168,7 @@ export function NightRecap(p: NightRecapProps) {
             style={{
               marginTop: 18,
               display: 'grid',
-              gridTemplateColumns: `repeat(${cols}, 1fr)`,
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
               columnGap: 24,
               rowGap: 14,
               width: '100%',

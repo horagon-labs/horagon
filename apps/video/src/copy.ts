@@ -73,8 +73,9 @@ export const lowChip = (g: StoryGame) => (g.low ? `Low · ${g.low.pct} · ${g.lo
 export function cellLines(g: StoryGame): { score: string; low: string; tag: string | null } {
   const score = `${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`
   if (!g.winner || !g.low || g.winnerOpenedBps === null) {
-    const when = g.status === 'scheduled' ? 'not started' : g.status === 'final' ? 'final' : 'live'
-    return { score, low: `${g.clock} · ${when} at read`, tag: null }
+    const when =
+      g.status === 'scheduled' ? 'not started' : g.status === 'final' ? 'final' : 'live when read'
+    return { score, low: `${g.clock} · ${when}`, tag: null }
   }
   const opened = `${Math.round(g.winnerOpenedBps / 100)}%`
   return {
