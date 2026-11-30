@@ -196,13 +196,15 @@ html[data-motion="reduced"] *:not(.keep-motion):not(.xfade) {
 /* `xfade` (first screen v2 §9): a change that carries meaning (the result read's engraving
    turning ink) stays a 120 ms opacity crossfade under reduced motion. Nothing moves, the change
    still shows, and no information is removed. Same specificity as the blocks above, so it wins by
-   order. */
+   order. A moment frame and its line keep their own crossfade (opacity, then visibility after
+   120 ms, below), so the outgoing frame stays seen while the incoming one fades in. `:where()`
+   adds no specificity. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .xfade {
+  html:not([data-motion="full"]) .xfade:not(:where([data-moment-frame], [data-moment-line])) {
     transition: opacity 120ms linear;
   }
 }
-html[data-motion="reduced"] .xfade {
+html[data-motion="reduced"] .xfade:not(:where([data-moment-frame], [data-moment-line])) {
   transition: opacity 120ms linear;
 }
 

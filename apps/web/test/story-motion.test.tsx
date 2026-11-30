@@ -108,6 +108,21 @@ describe('the story draws once in CSS, the end frame as its base (§4, G1)', () 
     expect(low).not.toContain('infinite')
   })
 
+  it('keeps the moment chips a crossfade under reduced motion: the outgoing frame stays seen', () => {
+    // The reduced .xfade transition (opacity only) would drop the frames' visibility delay, so the
+    // outgoing frame would vanish at once and the new one fade in over an empty face.
+    const reduced = [
+      ...css.matchAll(/(html[^{\n]*\.xfade[^{\n]*)\{\s*transition: opacity 120ms linear;/g),
+    ].map((m) => m[1] ?? '')
+    expect(reduced).toHaveLength(2)
+    for (const sel of reduced) {
+      expect(sel).toContain(':not(:where([data-moment-frame], [data-moment-line]))')
+    }
+    expect(css).toMatch(
+      /\[data-moment-frame\],\n\[data-moment-line\] \{[\s\S]*?transition:\s*opacity 120ms linear,\s*visibility 0s linear 120ms;/,
+    )
+  })
+
   it('leaves reduced motion to the one block above: animation none, end frame shown', () => {
     const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1]
     // The one 120 ms label crossfade (.xfade) is the reduced-motion swap itself, so it stays.

@@ -89,8 +89,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </header>
             <main className="mx-auto max-w-6xl px-4 py-4 print:max-w-none print:p-0">
               {/* A screen tall at least: the footer starts below the first view, so a page that
-                  streams in under it (the first screen's slots) never moves it in view (CLS 0). */}
-              <div className="min-h-dvh print:min-h-0">{children}</div>
+                  streams in under it (the first screen's slots) never moves it in view (CLS 0).
+                  svh, not dvh: the small viewport stays put while a phone's toolbar folds away,
+                  so a scroll never moves the footer either. */}
+              <div className="min-h-svh print:min-h-0">{children}</div>
               <SiteFooter />
             </main>
             <PlayMoneyBanner />
