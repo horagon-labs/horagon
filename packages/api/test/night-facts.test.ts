@@ -4,6 +4,7 @@
 // the saved ET 11-24, 11-25 and 11-27 captures (tests/fixtures/nights), where every expected
 // time, score and price is the capture's own, and on a seeded night whose low falls after the
 // cap. The caps come from AGENT_CAP_ERAS (@horagon/sdk), never from a number typed here.
+import { readFileSync, writeFileSync } from 'node:fs'
 import type { TradeRow } from '@horagon/db'
 import {
   insertTrades,
@@ -261,6 +262,15 @@ describe('S8 on the ET 11-27 capture', () => {
       const d = GameDetailSchema.parse(await res.json())
       expect(d.activity.agent).toMatchObject({ cappedAt, capKind })
     }
+  })
+
+  it('is the night the web draws its faces from: tests/fixtures/nights/2026-11-27.night.json', () => {
+    // The web's face tests (apps/web/test/kept-face*.test.tsx) read this file, the API's own
+    // answer for the capture. Regenerate it with UPDATE_NIGHT_FIXTURES=1 after a change to /nights.
+    const file = new URL('../../../tests/fixtures/nights/2026-11-27.night.json', import.meta.url)
+    const served = `${JSON.stringify(night, null, 2)}\n`
+    if (process.env.UPDATE_NIGHT_FIXTURES === '1') writeFileSync(file, served)
+    expect(readFileSync(file, 'utf8')).toBe(served)
   })
 })
 
