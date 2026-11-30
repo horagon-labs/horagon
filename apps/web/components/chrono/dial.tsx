@@ -95,7 +95,10 @@ export interface DialProps {
    * square for another team or bot wallet; the words under the dial carry the same counts.
    */
   moves?: readonly MoveTick[]
-  /** Seconds of trading left: the closing pulse doubles its pace in the last minute. */
+  /**
+   * Seconds of trading left: while closing, the face draws the closing pulse, which doubles its
+   * pace in the last minute. Without it, no pulse.
+   */
   secsLeft?: number | null
   /** Overrides the viewer's reduced-motion setting (the gallery's twins). */
   reduced?: boolean
@@ -239,9 +242,10 @@ export function Dial(p: DialProps) {
             ))}
           </g>
         )}
-        {!p.loading && p.state === 'closing' && (
+        {!p.loading && p.state === 'closing' && p.secsLeft != null && (
           // The closing pulse (M4) at the ring's end, where the time runs out; globals.css runs
-          // it only without a reduced-motion wish, and it is invisible otherwise.
+          // it only without a reduced-motion wish, and it is invisible otherwise. Only the face
+          // that is told the seconds left (the game dial): one pulse on a page, never the crown's.
           <circle
             cx={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).x}
             cy={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).y}

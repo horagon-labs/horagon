@@ -110,8 +110,9 @@ describe('the closing pulse: only in the last minutes', () => {
     },
   )
 
-  it('is not drawn on a loading face', () => {
-    expect(dial({ state: 'closing', loading: true })).not.toContain('deadline-pulse')
+  it('is not drawn on a loading face, nor on a face not told the seconds left (the crown)', () => {
+    expect(dial({ state: 'closing', loading: true, secsLeft: 30 })).not.toContain('deadline-pulse')
+    expect(dial({ state: 'closing' })).not.toContain('deadline-pulse')
   })
 })
 

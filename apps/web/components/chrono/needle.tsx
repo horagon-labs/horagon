@@ -5,7 +5,9 @@
 // to the old angle and runs to 0 on the `linear()` spring sampled from NEEDLE_SPRING
 // (lib/chrono/motion-tokens.ts). Only `transform` animates, on the compositor, with no script per
 // frame. Reduced motion: the needle jumps, and the old and the new needle crossfade in 120 ms.
-// The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing.
+// The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing. A move that
+// lands mid-swing starts from the last price, not from the angle drawn: prices come every 3 s and
+// a swing lasts 650 ms, so that is rare, and it costs a step of the swing left, never the price.
 import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { justReturned } from '../../lib/chrono/now'
