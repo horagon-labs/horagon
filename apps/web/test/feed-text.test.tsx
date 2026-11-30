@@ -171,3 +171,26 @@ describe('/verify shows what the viewer and the RPC supply through FeedText (§4
     expect(src).not.toMatch(/(?<!=)\{v\.value\}/)
   })
 })
+
+describe('the source holds no hidden direction', () => {
+  it('has no raw bidi embedding, override or isolate in any web source file (escapes only)', () => {
+    const hidden = /[\u202a-\u202e\u2066-\u2069]/u
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name)
+        if (e.isDirectory()) {
+          if (!['node_modules', '.next', 'coverage', '.out', 'runs'].includes(e.name)) walk(p)
+        } else if (/\.(tsx?|mjs|css|md|json)$/.test(e.name)) {
+          readFileSync(p, 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+              if (hidden.test(line)) found.push(`${relative(WEB, p)}:${i + 1}`)
+            })
+        }
+      }
+    }
+    for (const d of ['app', 'components', 'lib', 'content', 'scripts', 'test']) walk(join(WEB, d))
+    expect(found.length === 0 ? [] : found).toEqual([])
+  })
+})

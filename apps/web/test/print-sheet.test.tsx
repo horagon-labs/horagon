@@ -116,7 +116,7 @@ describe("the sheet's words", () => {
   })
 
   it('keeps the host (the viewer typed it) apart, for FeedText to render', () => {
-    const typed = 'evil.example‮<b>'
+    const typed = `evil.example${String.fromCharCode(0x202e)}<b>`
     const s = printStatus(read({ run: 'done', verdict: 'match', passed: 7 }), 7, typed, null)
     expect(s).toEqual({ lead: 'Checked in this browser against ', host: typed, tail: ': 7 of 7.' })
     expect(printStatus(read({}), 7, typed, null).host).toBeNull()

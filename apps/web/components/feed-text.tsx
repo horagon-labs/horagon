@@ -11,7 +11,7 @@
  * C0 and C1 controls with DEL (\p{Cc}), and the bidi embeddings, overrides (U+202A-E) and
  * isolates (U+2066-9), written as escapes so no invisible character sits in the source.
  */
-const UNSAFE = /[\p{Cc}‪-‮⁦-⁩]/gu
+const UNSAFE = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu
 
 /**
  * The value as FeedText shows it: cleaned, then at most `max` graphemes, "…" included. Kept
