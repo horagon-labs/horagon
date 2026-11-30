@@ -1,0 +1,34 @@
+// The e2e gates (first screen v2 §12, S2): `pnpm --filter @horagon/web e2e` after `next build`.
+// Chromium only (Playwright 1.65.1 drives the cached chromium-1255), light only, English only.
+// The server is the production build under `next start` with no database and no secret
+// (scripts/lib/serve.mjs); each spec seeds the API answers its page reads (test/e2e/seed.ts).
+// Never pointed at a deployed host: the seeds answer the browser, not the server.
+import { defineConfig } from '@playwright/test'
+import { DEFAULT_PORT } from './scripts/lib/serve.mjs'
+
+const port = Number(process.env.E2E_PORT ?? DEFAULT_PORT)
+
+export default defineConfig({
+  testDir: 'test/e2e',
+  testMatch: '**/*.spec.ts',
+  outputDir: 'test/e2e/.out/results',
+  reporter: [['list']],
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  retries: 0,
+  // Other builds share this machine: two pages at a time keep the timings honest.
+  workers: 2,
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    browserName: 'chromium',
+    colorScheme: 'light',
+    locale: 'en-US',
+    timezoneId: 'America/New_York',
+  },
+  webServer: {
+    command: `node scripts/lib/serve.mjs --port ${port}`,
+    url: `http://127.0.0.1:${port}/`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+})
