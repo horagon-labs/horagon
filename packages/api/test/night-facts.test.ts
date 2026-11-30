@@ -574,6 +574,7 @@ describe('agentCap: the caps of the game era, never a flat price', () => {
     slot: 1n,
     blockTime: new Date(secs * 1000),
     botMemo: true,
+    agentName: null,
     ...over,
   })
   const run = (n: number, raw: bigint) =>

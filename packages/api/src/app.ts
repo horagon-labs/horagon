@@ -11,6 +11,7 @@ import {
   listPricePoints,
   listSnapshots,
   readFlags,
+  walletAgentNames,
   walletsWithBotMemo,
 } from '@horagon/db'
 import {
@@ -26,6 +27,8 @@ import {
   GameDetailSchema,
   GameIdSchema,
   GameSchema,
+  GameSwapsQuerySchema,
+  GameSwapsResponseSchema,
   GamesQuerySchema,
   HealthSchema,
   HistorySchema,
@@ -45,6 +48,7 @@ import {
   SignatureSchema,
   SubmitRequestSchema,
   SubmitResponseSchema,
+  SWAP_DIRECTIONS,
   TradeBuildRequestSchema,
   TxStatusSchema,
 } from '@horagon/sdk'
@@ -53,7 +57,7 @@ import { cors } from 'hono/cors'
 import { etag, RETAINED_304_HEADERS } from 'hono/etag'
 import { HTTPException } from 'hono/http-exception'
 import { requestId } from 'hono/request-id'
-import { gameActivity } from './activity'
+import { counterpartyOf, gameActivity } from './activity'
 import { ChainReader } from './chain'
 import type { ApiDeps } from './deps'
 import { disputeWindowReader } from './dispute-window'
@@ -291,7 +295,11 @@ export function createApp(deps: ApiDeps) {
         listMarketTrades(deps.db, keys),
         proposed ? disputeWindow() : Promise.resolve(null),
       ])
-      const memo = await walletsWithBotMemo(deps.db, [...new Set(trades.map((t) => t.wallet))])
+      const wallets = [...new Set(trades.map((t) => t.wallet))]
+      const [memo, names] = await Promise.all([
+        walletsWithBotMemo(deps.db, wallets),
+        walletAgentNames(deps.db, wallets),
+      ])
       // The agent trades the winner market only: its cap is counted there (activity.ts agentCap).
       const winner = g.markets.find((m) => m.kind === 0)
       const activity = gameActivity(
@@ -303,6 +311,7 @@ export function createApp(deps: ApiDeps) {
           tipoff: Math.floor(g.scheduledTipoff.getTime() / 1000),
           period: g.period,
         },
+        names,
       )
       c.header('cache-control', cacheShort)
       return c.json(toGameDetail(g, prices, deps.publicUrl, activity, windowSecs), 200)
@@ -329,6 +338,61 @@ export function createApp(deps: ApiDeps) {
       ])
       c.header('cache-control', 's-maxage=5, stale-while-revalidate=30')
       return c.json(toHistory(id, snaps, prices), 200)
+    },
+  )
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/games/{id}/swaps',
+      description:
+        "The game's newest swaps (default 50, at most 200), each with who sent it: the reference agent, another team wallet, an outside agent (a wallet that named itself with an agent:<name> memo; names are self-chosen labels, not verified), another bot, or a fan. A live display: scripts/count-fans.mjs is the official count.",
+      request: { params: z.object({ id: GameIdSchema }), query: GameSwapsQuerySchema },
+      responses: { 200: json(GameSwapsResponseSchema, 'Swaps, newest first') },
+    }),
+    async (c) => {
+      const id = c.req.valid('param').id
+      const limit = c.req.valid('query').limit ?? 50
+      const g = await getGame(deps.db, id)
+      if (!g) throw new ApiError('NOT_FOUND', 'No such game')
+      const kindOf = new Map(g.markets.map((m) => [m.pubkey, marketKindName(m.kind)]))
+      // Every swap of the game classes its wallet (bot rule (b) counts them all); the newest go out.
+      const trades = await listMarketTrades(deps.db, [...kindOf.keys()])
+      const wallets = [...new Set(trades.map((t) => t.wallet))]
+      const [memo, names] = await Promise.all([
+        walletsWithBotMemo(deps.db, wallets),
+        walletAgentNames(deps.db, wallets),
+      ])
+      const byWallet = new Map<string, typeof trades>()
+      for (const t of trades) byWallet.set(t.wallet, [...(byWallet.get(t.wallet) ?? []), t])
+      const who = new Map(
+        [...byWallet].map(([w, list]) => [w, counterpartyOf(w, list, memo, names)]),
+      )
+      const known: ReadonlySet<string> = new Set(SWAP_DIRECTIONS)
+      const newest = trades
+        .filter((t) => known.has(t.direction))
+        .reverse()
+        .slice(0, limit)
+      c.header('cache-control', cacheShort)
+      return c.json(
+        {
+          gameId: id,
+          swaps: newest.map((t) => {
+            const by = who.get(t.wallet) ?? { kind: 'fan' as const, name: null }
+            return {
+              sig: t.sig,
+              ixIndex: t.ixIndex,
+              ts: Math.floor(t.blockTime.getTime() / 1000),
+              market: t.market,
+              kind: kindOf.get(t.market) ?? 'winner',
+              direction: t.direction,
+              usdc: formatAmount(t.usdcAmount),
+              by: { kind: by.kind, wallet: t.wallet, name: by.name },
+            }
+          }),
+        },
+        200,
+      )
     },
   )
 

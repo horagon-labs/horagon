@@ -1,13 +1,17 @@
 // Who traded a game (R2b), for the game page: the reference agent, fans, and other team or bot
-// wallets. Pure: the rows come from listMarketTrades, the memo wallets from walletsWithBotMemo.
-// A live display in docs/metrics.md order; `node scripts/count-fans.mjs` is the official count.
+// wallets, with the outside agents (packages/agent-kit) picked out of the bots. Pure: the rows
+// come from listMarketTrades, the memo wallets from walletsWithBotMemo, the agent names from
+// walletAgentNames. A live display in docs/metrics.md order; `node scripts/count-fans.mjs` is the
+// official count.
 import type { TradeRow } from '@horagon/db'
 import {
   type AgentCapKind,
   agentCapEra,
   agentCapKind,
+  type CounterpartyKind,
   formatAmount,
   type GameActivity,
+  type OutsideAgents,
   REFERENCE_AGENT_WALLET,
   type TradeTally,
 } from '@horagon/sdk'
@@ -119,36 +123,91 @@ export function agentCap(
   return kind ? { cappedAt: last, capKind: kind } : none
 }
 
-/**
- * The game's swaps by class, each wallet classed once in this order: the agent (its wallet
- * exactly, whatever the memo), another listed team wallet, a bot (a `horagon:bot` swap on any
- * market, or 20 swaps on this game within 300 s), then a fan. Team and bots go to `others`.
- * A null `bot_memo` counts as false. With `cap`, the agent's tally says when it reached its
- * per-game cap (agentCap).
- */
-export function gameActivity(
-  rows: TradeRow[],
-  memoWallets: ReadonlySet<string>,
-  agent: string = REFERENCE_AGENT_WALLET,
-  cap?: CapContext,
-): GameActivity {
+function byWalletOf(rows: readonly TradeRow[]): Map<string, TradeRow[]> {
   const byWallet = new Map<string, TradeRow[]>()
   for (const r of rows) {
     const list = byWallet.get(r.wallet)
     if (list) list.push(r)
     else byWallet.set(r.wallet, [r])
   }
+  return byWallet
+}
+
+/**
+ * Who sent a wallet's swaps on this game, in this order: the reference agent (its wallet
+ * exactly), another team wallet, an outside agent (a wallet that named itself with an
+ * `agent:<name>` memo, beside the `horagon:bot` memo), another bot, then a fan. Whatever its
+ * memo, the reference agent or a team wallet is never an outside agent. `swaps` is the wallet's
+ * swaps on this game (bot rule (b)).
+ */
+export function counterpartyOf(
+  wallet: string,
+  swaps: readonly TradeRow[],
+  memoWallets: ReadonlySet<string>,
+  names: ReadonlyMap<string, string>,
+  agent: string = REFERENCE_AGENT_WALLET,
+): { kind: CounterpartyKind; name: string | null } {
+  if (wallet === agent) return { kind: 'reference-agent', name: null }
+  if (TEAM_WALLETS.has(wallet)) return { kind: 'team', name: null }
+  const name = names.get(wallet)
+  if (name !== undefined) return { kind: 'outside-agent', name }
+  const bucket = bucketOf(wallet, [...swaps], memoWallets, agent)
+  return { kind: bucket === 'fans' ? 'fan' : 'bot', name: null }
+}
+
+/**
+ * The game's swaps by class, each wallet classed once in this order: the agent (its wallet
+ * exactly, whatever the memo), another listed team wallet, a bot (a `horagon:bot` swap on any
+ * market, or 20 swaps on this game within 300 s), then a fan. Team and bots go to `others`.
+ * A null `bot_memo` counts as false. With `cap`, the agent's tally says when it reached its
+ * per-game cap (agentCap). With `names` (walletAgentNames), `outsideAgents` picks out the wallets
+ * of `others` that named themselves: a part of `others`, never counted a second time, and never
+ * the agent or a team wallet. It is absent when no outside agent traded the game.
+ */
+export function gameActivity(
+  rows: TradeRow[],
+  memoWallets: ReadonlySet<string>,
+  agent: string = REFERENCE_AGENT_WALLET,
+  cap?: CapContext,
+  names?: ReadonlyMap<string, string>,
+): GameActivity {
+  const byWallet = byWalletOf(rows)
   const sums: Record<Bucket, Sum> = { agent: empty(), fans: empty(), others: empty() }
+  const outside = empty()
+  const agents: OutsideAgents['agents'] = []
   for (const [wallet, list] of byWallet) {
-    const s = sums[bucketOf(wallet, list, memoWallets, agent)]
+    const bucket = bucketOf(wallet, list, memoWallets, agent)
+    const s = sums[bucket]
     s.wallets++
+    const name = names?.get(wallet)
+    const named = bucket === 'others' && name !== undefined && !TEAM_WALLETS.has(wallet)
+    const mine = empty()
     for (const r of list) {
       s.swaps++
       s.volume += r.usdcAmount
       const t = secs(r.blockTime)
       if (s.last === null || t > s.last) s.last = t
+      if (named) {
+        mine.swaps++
+        mine.volume += r.usdcAmount
+        if (mine.last === null || t > mine.last) mine.last = t
+      }
+    }
+    if (named && mine.last !== null) {
+      outside.wallets++
+      outside.swaps += mine.swaps
+      outside.volume += mine.volume
+      agents.push({
+        name: name as string,
+        wallet,
+        swaps: mine.swaps,
+        volumeUsdc: formatAmount(mine.volume),
+        lastTs: mine.last,
+      })
     }
   }
+  // Newest first, then by wallet: a stable order for the display.
+  agents.sort((a, b) => b.lastTs - a.lastTs || (a.wallet < b.wallet ? -1 : 1))
   const tally = (b: Bucket): TradeTally => ({
     swaps: sums[b].swaps,
     wallets: sums[b].wallets,
@@ -158,6 +217,17 @@ export function gameActivity(
     agent: { ...tally('agent'), wallet: agent, ...agentCap(rows, cap, agent) },
     fans: tally('fans'),
     others: tally('others'),
+    // Absent when no outside agent traded the game: the field stays out of older displays' way.
+    ...(agents.length > 0
+      ? {
+          outsideAgents: {
+            swaps: outside.swaps,
+            wallets: outside.wallets,
+            volumeUsdc: formatAmount(outside.volume),
+            agents,
+          },
+        }
+      : {}),
     lastFanTradeTs: sums.fans.last,
     lastAgentTradeTs: sums.agent.last,
   }
