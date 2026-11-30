@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BOARD_NOTE } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
-import { MiniDial } from '../components/chrono/mini-dial'
+import { MiniDial, MODEL_ARC_R } from '../components/chrono/mini-dial'
 import { ProofRail } from '../components/proof-rail'
 import { IdleFoot, StoryCard } from '../components/story-card'
 import { boardItem, boardModel, rowWords, scoreLine, sinceOpen } from '../lib/chrono/board'
@@ -173,7 +173,9 @@ describe('note 4: a pre-open MiniDial draws the model chance, dashed: not open y
     const html = renderToStaticMarkup(
       <MiniDial price={null} model={0.79} timeLeft={1} state="pre" />,
     )
-    expect(arcOf(html)).toBe(arcPath(50, 50, 42, MIN_ANGLE, priceToAngle(0.79)))
+    expect(arcOf(html)).toBe(arcPath(50, 50, MODEL_ARC_R, MIN_ANGLE, priceToAngle(0.79)))
+    // Off the status ring's radius (r42), in the inner band (first-screen v2 §2.2).
+    expect(MODEL_ARC_R).toBeLessThan(42 - 2)
     expect(html).toMatch(
       /<path [^>]*stroke-dasharray="[\d. ]+"[^>]*class="stroke-ink"[^>]*data-model-arc/,
     )
@@ -232,7 +234,9 @@ describe('note 4: a pre-open MiniDial draws the model chance, dashed: not open y
     const html = renderToStaticMarkup(
       <DialRow item={boardItem(nykPreOpen(), undefined, S2_NOW)} now={S2_NOW} />,
     )
-    expect(arcOf(html)).toBe(arcPath(50, 50, 42, MIN_ANGLE, priceToAngle(0.788449691204833)))
+    expect(arcOf(html)).toBe(
+      arcPath(50, 50, MODEL_ARC_R, MIN_ANGLE, priceToAngle(0.788449691204833)),
+    )
   })
 })
 
