@@ -1,67 +1,67 @@
 {
   "composition": "NightRecap-2026-11-28",
-  "durationMs": 32000,
+  "durationMs": 43009,
   "captions": [
     {
       "text": "November 28, ET. 5 games, 2 upsets.",
-      "startMs": 300,
-      "endMs": 3400,
+      "startMs": 200,
+      "endMs": 3282,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Each face stops at the winner's lowest chance.",
-      "startMs": 3900,
-      "endMs": 7800,
+      "startMs": 3832,
+      "endMs": 6551,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "An upset is marked: the winner opened at 33% or less.",
-      "startMs": 8200,
-      "endMs": 12900,
+      "startMs": 6901,
+      "endMs": 11076,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "OKC at MIL. MIL opened at 23%.",
-      "startMs": 13500,
-      "endMs": 16400,
+      "startMs": 13432,
+      "endMs": 18175,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "The lowest: MIL at 14%, Q2 3:05, down 10.",
-      "startMs": 16600,
-      "endMs": 19500,
+      "startMs": 18525,
+      "endMs": 23419,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Final: MIL 119, OKC 111.",
-      "startMs": 19700,
-      "endMs": 21300,
+      "startMs": 25319,
+      "endMs": 28703,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "5 of 5 results checked on chain.",
-      "startMs": 21900,
-      "endMs": 24900,
+      "startMs": 29253,
+      "endMs": 31630,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Our reference agent, horagon:bot, sent 207 of 207 swaps. Fans sent 0.",
-      "startMs": 25400,
-      "endMs": 28600,
+      "startMs": 32853,
+      "endMs": 38857,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Game time, kept. Play money on Solana devnet.",
-      "startMs": 29000,
-      "endMs": 31700,
+      "startMs": 39407,
+      "endMs": 42659,
       "timestampMs": null,
       "confidence": null
     }

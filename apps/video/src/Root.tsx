@@ -1,11 +1,12 @@
 // Every composition: the promo in three frames and a recap per snapshotted night (the date is a
-// prop, so a later night renders with `--props`).
+// prop, so a later night renders with `--props`). Each one is as long as its script, which follows
+// its recorded voice: a night's recap gets its length from its own date.
 import { Composition } from 'remotion'
 import './fonts'
-import { NightRecap } from './compositions/NightRecap'
+import { NightRecap, type NightRecapProps } from './compositions/NightRecap'
 import { Promo } from './compositions/Promo'
-import { recapDates } from './script'
-import { FPS, PROMO_MS, RECAP_MS, toFrame } from './timeline'
+import { promoScript, recapDates, recapScript } from './script'
+import { FPS, toFrame } from './timeline'
 
 export const PROMO_FRAMES = [
   ['Promo-1080x1920', 1080, 1920],
@@ -13,8 +14,11 @@ export const PROMO_FRAMES = [
   ['Promo-1080x1080', 1080, 1080],
 ] as const
 
+const recapFrames = (date: string) => toFrame(recapScript(date).durationMs)
+
 export function Root() {
   const dates = recapDates()
+  const date = dates[0] ?? '2026-11-27'
   return (
     <>
       {PROMO_FRAMES.map(([id, width, height]) => (
@@ -22,7 +26,7 @@ export function Root() {
           key={id}
           id={id}
           component={Promo}
-          durationInFrames={toFrame(PROMO_MS)}
+          durationInFrames={toFrame(promoScript().durationMs)}
           fps={FPS}
           width={width}
           height={height}
@@ -32,11 +36,14 @@ export function Root() {
       <Composition
         id="NightRecap"
         component={NightRecap}
-        durationInFrames={toFrame(RECAP_MS)}
+        durationInFrames={recapFrames(date)}
+        calculateMetadata={({ props }: { props: NightRecapProps }) => ({
+          durationInFrames: recapFrames(props.date),
+        })}
         fps={FPS}
         width={1080}
         height={1920}
-        defaultProps={{ date: dates[0] ?? '2026-11-27' }}
+        defaultProps={{ date } as NightRecapProps}
       />
     </>
   )

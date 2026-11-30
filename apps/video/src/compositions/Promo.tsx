@@ -1,6 +1,7 @@
-// The promo, 24 s, in three frames (1080×1920, 1920×1080, 1080×1080): the user's question, the
-// hero's face falling to the winner's low and climbing back to Final, who moved the price, the
-// result checked on chain, and the end card. The hero is computed (rules.ts pickHero).
+// The promo, in three frames (1080×1920, 1920×1080, 1080×1080): the user's question, the hero's
+// face falling to the winner's low and climbing back to Final, who moved the price, the result
+// checked on chain, and the end card. The hero is computed (rules.ts pickHero). Its length and
+// every beat follow the recorded voice (promoScript, timeline.ts).
 import { useVideoConfig } from 'remotion'
 import { captionsOf } from '../captions'
 import { Captions } from '../components/Captions'
@@ -22,7 +23,7 @@ import {
 import { END_LINE, HOOK, promoScript } from '../script'
 import { heroGame, pathOf, story } from '../story'
 import { C, FONT, MACHINE } from '../theme'
-import { PROMO, toFrame } from '../timeline'
+import { toFrame } from '../timeline'
 
 export type PromoProps = {
   audio?: AudioProps
@@ -43,22 +44,24 @@ export function Promo(p: PromoProps) {
   const s = Math.min(width, height) / 1080
   const g = heroGame()
   const path = pathOf(g.id)
-  const track = captionsOf(promoScript())
-  const heroSpan = [PROMO.fall[0], PROMO.comeback[1]] as const
+  const script = promoScript()
+  const track = captionsOf(script)
+  const scene = script.scenes
+  const heroSpan = [scene.fall[0], scene.comeback[1]] as const
   const span = (ms: number) => toFrame(ms - heroSpan[0])
   const timing = {
-    start: span(PROMO.fall[0] + 300),
-    low: span(PROMO.fall[0] + 3800),
-    leave: span(PROMO.fall[1] + 200),
-    final: span(PROMO.comeback[1] - 1500),
-    pin: span(PROMO.comeback[1] - 1200),
+    start: span(script.hero.start),
+    low: span(script.hero.low),
+    leave: span(script.hero.leave),
+    final: span(script.hero.final),
+    pin: span(script.hero.pin),
   }
   const faceSize = shape === 'tall' ? 860 : shape === 'wide' ? 720 : 470
   const pad = shape === 'tall' ? 72 : shape === 'wide' ? 120 : 64
   const [mine, nights] = disclosureLines(g, story.nights)
   return (
     <Frame audio={p.audio}>
-      <Scene span={PROMO.hook}>
+      <Scene span={scene.hook}>
         <div style={{ ...center, padding: pad }}>
           <div
             style={{
@@ -108,7 +111,7 @@ export function Promo(p: PromoProps) {
           />
         </div>
       </Scene>
-      <Scene span={PROMO.disclosure}>
+      <Scene span={scene.disclosure}>
         <div style={{ ...center, padding: pad, gap: 40 * s, alignItems: 'flex-start' }}>
           <div
             style={{
@@ -137,7 +140,7 @@ export function Promo(p: PromoProps) {
           />
         </div>
       </Scene>
-      <Scene span={PROMO.check}>
+      <Scene span={scene.check}>
         <div
           style={{
             ...center,
@@ -168,7 +171,7 @@ export function Promo(p: PromoProps) {
           />
         </div>
       </Scene>
-      <Scene span={PROMO.end} last>
+      <Scene span={scene.end} last>
         <EndCard at={0} scale={(shape === 'square' ? 0.9 : 1) * s} />
       </Scene>
       <Captions

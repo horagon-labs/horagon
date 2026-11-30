@@ -1,7 +1,8 @@
-// A night's recap, 32 s at 1080×1920: every NBA game of the ET date as a small face whose needle
-// falls from the winner's opening price to the winner's low; upsets marked by an outlined tag and
-// the word, never colour alone; the night's hero (the same rule, over this night) falling and
-// climbing back; the record line; who moved the prices; the end card.
+// A night's recap at 1080×1920: every NBA game of the ET date as a small face whose needle falls
+// from the winner's opening price to the winner's low; upsets marked by an outlined tag and the
+// word, never colour alone; the night's hero (the same rule, over this night) falling and climbing
+// back; the record line; who moved the prices; the end card. Its length and every beat follow
+// the night's recorded voice (recapScript, timeline.ts).
 import { useCurrentFrame, useVideoConfig } from 'remotion'
 import { captionsOf } from '../captions'
 import { Captions } from '../components/Captions'
@@ -26,7 +27,7 @@ import {
 import { END_LINE, recapScript } from '../script'
 import { gameOf, nightOf, pathOf, type StoryGame, story } from '../story'
 import { C, FONT, MACHINE } from '../theme'
-import { RECAP, RECAP_HERO, toFrame } from '../timeline'
+import { toFrame } from '../timeline'
 
 export type NightRecapProps = {
   /** The ET date, YYYY-MM-DD, of a snapshotted night. */
@@ -109,23 +110,26 @@ export function NightRecap(p: NightRecapProps) {
   if (!n.hero) throw new Error(`no finished game on ET ${p.date}`)
   const hero = gameOf(n.hero)
   const path = pathOf(hero.id)
-  const track = captionsOf(recapScript(p.date))
+  const script = recapScript(p.date)
+  const track = captionsOf(script)
+  const scene = script.scenes
+  const beat = script.hero
   const title = recapTitle(n)
   const rec = recordLines(n, story.record)
   const [mine, fans] = nightDisclosure(n)
-  const span = (ms: number) => toFrame(ms - RECAP.hero[0])
+  const span = (ms: number) => toFrame(ms - scene.hero[0])
   const timing = {
-    start: span(RECAP_HERO.start),
-    low: span(RECAP_HERO.low),
-    leave: span(RECAP_HERO.leave),
-    final: span(RECAP_HERO.final),
-    pin: span(RECAP_HERO.pin),
+    start: span(beat.start),
+    low: span(beat.low),
+    leave: span(beat.leave),
+    final: span(beat.final),
+    pin: span(beat.pin),
   }
   const grid = gridOf(n.games.length)
   const [facesHead, facesRule, facesWho] = recapFacesLines(n)
   return (
     <Frame audio={p.audio}>
-      <Scene span={RECAP.title}>
+      <Scene span={scene.title}>
         <div style={{ ...column, gap: 28 }}>
           <div
             style={{
@@ -152,7 +156,7 @@ export function NightRecap(p: NightRecapProps) {
           <div style={{ fontFamily: FONT.product, fontSize: 48, color: C.ink }}>{title.sub}</div>
         </div>
       </Scene>
-      <Scene span={RECAP.faces}>
+      <Scene span={scene.faces}>
         <div
           style={{
             position: 'absolute',
@@ -218,7 +222,7 @@ export function NightRecap(p: NightRecapProps) {
           </div>
         </div>
       </Scene>
-      <Scene span={RECAP.hero}>
+      <Scene span={scene.hero}>
         <div style={{ ...column, justifyContent: 'flex-start', paddingTop: 220, gap: 40 }}>
           {/* Two lines on purpose: what this face is, then which game. */}
           <div
@@ -239,7 +243,7 @@ export function NightRecap(p: NightRecapProps) {
           <HeroFace game={hero} path={path} timing={timing} size={800} s={1} />
         </div>
       </Scene>
-      <Scene span={RECAP.record}>
+      <Scene span={scene.record}>
         <div style={{ ...column, gap: 24 }}>
           <div
             style={{
@@ -272,7 +276,7 @@ export function NightRecap(p: NightRecapProps) {
           </div>
         </div>
       </Scene>
-      <Scene span={RECAP.disclosure}>
+      <Scene span={scene.disclosure}>
         <div style={{ ...column, alignItems: 'flex-start', gap: 40 }}>
           <div
             style={{
@@ -300,7 +304,7 @@ export function NightRecap(p: NightRecapProps) {
           />
         </div>
       </Scene>
-      <Scene span={RECAP.end} last>
+      <Scene span={scene.end} last>
         <EndCard at={0} scale={1} />
       </Scene>
       <Captions track={track} bottom={120} width={940} size={42} skip={[END_LINE]} />

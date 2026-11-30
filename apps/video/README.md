@@ -11,10 +11,15 @@ Everything here is play money on Solana devnet. The prices you see were moved by
 ```
 pnpm --filter @horagon/video run fetch -- 2026-11-27 2026-11-28 2026-11-29
 pnpm --filter @horagon/video run derive
+pnpm --filter @horagon/video run voice             # ELEVENLABS_API_KEY in the shell; spends credits
+pnpm --filter @horagon/video run voice:measure
 pnpm --filter @horagon/video run captions
+pnpm --filter @horagon/video run voice:track
 pnpm --filter @horagon/video run render            # or: -- --only promo|recap|stills [--out <dir>]
 pnpm --filter @horagon/video run studio            # preview in Remotion Studio
 ```
+
+`render` also takes `--frames Promo-1080x1920` (only those promo frames), `--date 2026-11-28` (only that night) and `--music-volume 0.18`.
 
 Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run`, pnpm 10 starts its own built-in `fetch` command and skips the script.
 
@@ -24,8 +29,11 @@ Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run
    - the upset rule is `isUpset` in `packages/sdk`;
    - clocks and percents use `gameClock` and `percent` in `apps/web/lib/format.ts`;
    - the result check replays `verifyMarket` over the recorded reads, offline.
-3. **captions** writes `captions/<composition>.json`, one timed track per composition, in the shape `@remotion/captions` uses.
-4. **render** bundles once, then renders the MP4s and a set of PNG stills with Remotion's CLI. The output goes outside the repo, to `<repo>/../media/video` by default (or `HORAGON_MEDIA_DIR`). Renders are never committed. If Remotion cannot download its own Chrome Headless Shell, the script uses `HORAGON_BROWSER`, or else a cached Playwright headless shell from `%LOCALAPPDATA%/ms-playwright`.
+3. **voice** (`scripts/voice.ts`) reads every line of the script aloud with ElevenLabs (voice `onwK4e9ZLuTAKqWW03F9`, model `eleven_multilingual_v2`, speed 1.08) into `audio/<composition>/<lineId>.mp3`, with the words it said beside it in `<lineId>.txt`. The key comes from `ELEVENLABS_API_KEY` in the environment only, and is never printed. A file that already exists is kept, so no credit is spent twice; `-- --force [--only <composition>]` makes them again. The voice reads `spoken(text)` (`src/spoken.ts`): plain spaces for the no-break ones, "horagon bot" for horagon:bot, and "E T" for the zone.
+4. **voice:measure** (`scripts/voice-measure.ts`) measures each file with ffprobe and ffmpeg's `silencedetect` at -40 dB: the speech ends where the trailing silence starts, and the silences inside it are its pauses. It writes `data/voice.json`, which is committed. A composition is measured only when every line has a file. A line whose recorded words differ from what the script reads now is stale: the run lists it and exits 1, the test fails, and that composition falls back to the fixed timeline until the line is made and measured again.
+5. **captions** writes `captions/<composition>.json`, one timed track per composition, in the shape `@remotion/captions` uses.
+6. **voice:track** (`scripts/voice-track.ts`) lays each line file at its line's start (`adelay`), mixes them with `amix` (`normalize=0`), brings the mix to about -16 LUFS with a two-pass `loudnorm`, and pads it to the composition's length, as `audio/<composition>/voice.wav`.
+7. **render** bundles once, then renders the MP4s and a set of PNG stills with Remotion's CLI. The audio folder is the bundle's `--public-dir`: a composition whose voice is current plays its `voice.wav`, with `audio/music/promo.mp3` (the promo) or `audio/music/recap.mp3` (the recaps) under it when that file exists. The output goes outside the repo, to `<repo>/../media/video` by default (or `HORAGON_MEDIA_DIR`). Renders are never committed. If Remotion cannot download its own Chrome Headless Shell, the script uses `HORAGON_BROWSER`, or else a cached Playwright headless shell from `%LOCALAPPDATA%/ms-playwright`.
 
 ## The rules a video follows
 
@@ -39,8 +47,10 @@ Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run
 
 | Id                                                               | Size      | Length |
 | ---------------------------------------------------------------- | --------- | ------ |
-| `Promo-1080x1920`, `Promo-1920x1080`, `Promo-1080x1080`          | as named  | 24 s   |
-| `NightRecap` (prop `date`, an ET date that has been snapshotted) | 1080×1920 | 32 s   |
+| `Promo-1080x1920`, `Promo-1920x1080`, `Promo-1080x1080`          | as named  | voice  |
+| `NightRecap` (prop `date`, an ET date that has been snapshotted) | 1080×1920 | voice  |
+
+Each composition is as long as its recorded voice (the lengths are in `captions/*.json`); a night with no recorded voice yet keeps the fixed 32 s, and the promo without one 24 s.
 
 The promo runs in this order:
 
@@ -60,9 +70,26 @@ The recap shows:
 - who moved the prices;
 - the end card.
 
-## Audio
+## Audio and timing
 
-This package generates no audio. Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume? }`, with a `staticFile` path or a URL. The voice-over is written as data in `src/script.ts`: one line per beat, with target start and end times inside its scene (`src/timeline.ts`). Every number in the voice-over is read from the story. The burned-in captions show the same lines in the product voice. A line that is already on screen as a title (the hook, the end card) is not repeated as a caption. Clocks, scores and counts in the lines use no-break spaces (`keep` in `src/script.ts`), so a burned-in caption never splits "Q2 3:05" or "4 of 10 games"; a voice reads them as spaces. In the recap, the hero's lines follow the face's own beats (`RECAP_HERO` in `src/timeline.ts`): the game while the needle falls, the low only once the face reaches it, the final at Final.
+The audio lives outside the repo, in `<repo>/../media/video/audio` (or `$HORAGON_MEDIA_DIR/audio`). The line files, the tracks and the music beds are never committed; only the measure, `data/voice.json`, is.
+
+The voice-over is written as data in `src/script.ts`: one line per beat, and every number in it is read from the story. The video is cut to the voice, and the voice is never squeezed or sped up (`src/timeline.ts`):
+
+- Each scene lasts as long as its lines take to say: a 200 ms lead-in, each line's measured speech, and a 350 ms breath after each line.
+- No scene is ever shorter than its fixed length (`PROMO`, `RECAP`). Those fixed lengths are its visual minimum, and the whole timeline for a composition with no recorded voice, so a new night still renders, silent.
+- A caption is on screen exactly while its line is spoken.
+- Each night's recap gets its own length (`calculateMetadata` in `src/Root.tsx`).
+
+The faces move with the voice:
+
+- The hero's needle falls while the game is named. It reaches the low as the low line starts, and holds it while the line is said.
+- It then climbs back, never quicker than on the fixed timeline. It reaches Final as the voice says "Final". In the promo, that is the pause after "Then the comeback." in the measured line.
+- In the recap, the low line comes only once the face is at the low, and the final line comes at Final.
+
+The burned-in captions show the same lines in the product voice. A line that is already on screen as a title (the hook, the end card) is not repeated as a caption. Clocks, scores and counts in the lines use no-break spaces (`keep` in `src/script.ts`), so a caption never splits "Q2 3:05" or "4 of 10 games"; the voice reads them as spaces.
+
+Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume? }`. Each is a path inside the public dir or a URL, and `render` fills it in. The music bed rises over 420 ms and fades out over the last 1.2 s, so it never stops on a cut. To hear the voice in Studio, run `pnpm --filter @horagon/video exec remotion studio src/index.ts --public-dir=<audio dir>`, then pass the prop.
 
 ## Snapshot notes
 

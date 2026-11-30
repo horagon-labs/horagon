@@ -1,53 +1,53 @@
 {
   "composition": "Promo",
-  "durationMs": 24000,
+  "durationMs": 36115,
   "captions": [
     {
       "text": "What was your team's chance at the low?",
-      "startMs": 300,
-      "endMs": 2900,
+      "startMs": 200,
+      "endMs": 2387,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "ATL at BOS, November 27, ET. ATL opened at 26%.",
       "startMs": 3400,
-      "endMs": 6700,
+      "endMs": 9508,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Q3 6:07. ATL down 12. Chance to win: 6%.",
-      "startMs": 7000,
-      "endMs": 9300,
+      "startMs": 9858,
+      "endMs": 15788,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Then the comeback. Final: ATL 87, BOS 86.",
-      "startMs": 9600,
-      "endMs": 13300,
+      "startMs": 16834,
+      "endMs": 21608,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Our reference agent, horagon:bot, sent 29 of 29 swaps on this market.",
-      "startMs": 13800,
-      "endMs": 16400,
+      "startMs": 22158,
+      "endMs": 27465,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Checked: the evidence hash matches the hash on chain.",
-      "startMs": 16800,
-      "endMs": 20700,
+      "startMs": 28015,
+      "endMs": 31597,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Game time, kept. Play money on Solana devnet.",
-      "startMs": 21200,
-      "endMs": 23700,
+      "startMs": 32415,
+      "endMs": 35765,
       "timestampMs": null,
       "confidence": null
     }

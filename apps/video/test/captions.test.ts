@@ -26,9 +26,17 @@ import {
   upsetRule,
   whoMoved,
 } from '../src/copy'
-import { END_LINE, HOOK, keep, promoScript, recapDates, recapScript } from '../src/script'
+import {
+  END_LINE,
+  HOOK,
+  keep,
+  promoScript,
+  recapDates,
+  recapScript,
+  type Script,
+} from '../src/script'
 import { story } from '../src/story'
-import { PROMO, RECAP, RECAP_HERO } from '../src/timeline'
+import type { PromoScene, RecapScene } from '../src/timeline'
 import { allTracks } from '../src/tracks'
 import { problems, timeProblems } from './wording'
 
@@ -91,51 +99,49 @@ describe('captions', () => {
   })
 
   it('places each line inside its scene', () => {
-    const promoScene: Record<string, readonly [number, number]> = {
-      hook: PROMO.hook,
-      game: PROMO.fall,
-      low: PROMO.fall,
-      comeback: PROMO.comeback,
-      disclosure: PROMO.disclosure,
-      check: PROMO.check,
-      end: PROMO.end,
+    const promoScene: Record<string, PromoScene> = {
+      hook: 'hook',
+      game: 'fall',
+      low: 'fall',
+      comeback: 'comeback',
+      disclosure: 'disclosure',
+      check: 'check',
+      end: 'end',
     }
-    const recapScene: Record<string, readonly [number, number]> = {
-      title: RECAP.title,
-      faces: RECAP.faces,
-      upsets: RECAP.faces,
-      hero: RECAP.hero,
-      heroLow: RECAP.hero,
-      heroFinal: RECAP.hero,
-      record: RECAP.record,
-      disclosure: RECAP.disclosure,
-      end: RECAP.end,
+    const recapScene: Record<string, RecapScene> = {
+      title: 'title',
+      faces: 'faces',
+      upsets: 'faces',
+      hero: 'hero',
+      heroLow: 'hero',
+      heroFinal: 'hero',
+      record: 'record',
+      disclosure: 'disclosure',
+      end: 'end',
     }
-    const inside = (
-      lines: { id: string; startMs: number; endMs: number }[],
-      map: typeof promoScene,
-    ) => {
-      for (const l of lines) {
-        const [a, b] = map[l.id] ?? [Number.NaN, Number.NaN]
-        expect(l.startMs, l.id).toBeGreaterThanOrEqual(a)
-        expect(l.endMs, l.id).toBeLessThanOrEqual(b)
+    const inside = <S extends string>(s: Script<S>, map: Record<string, S>) => {
+      for (const l of s.lines) {
+        const scene = map[l.id]
+        const [a, b] = scene ? s.scenes[scene] : [Number.NaN, Number.NaN]
+        expect(l.startMs, `${s.composition} ${l.id}`).toBeGreaterThanOrEqual(a)
+        expect(l.endMs, `${s.composition} ${l.id}`).toBeLessThanOrEqual(b)
       }
     }
-    inside(promoScript().lines, promoScene)
-    for (const d of recapDates()) inside(recapScript(d).lines, recapScene)
+    inside(promoScript(), promoScene)
+    for (const d of recapDates()) inside(recapScript(d), recapScene)
   })
 
   it("says the recap hero's low only once the face reaches it, and its final at Final", () => {
     for (const d of recapDates()) {
-      const lines = recapScript(d).lines
-      const low = lines.find((l) => l.id === 'heroLow')
-      const final = lines.find((l) => l.id === 'heroFinal')
-      expect(low?.startMs, d).toBeGreaterThanOrEqual(RECAP_HERO.low)
-      expect(final?.startMs, d).toBeGreaterThanOrEqual(RECAP_HERO.final)
+      const s = recapScript(d)
+      const low = s.lines.find((l) => l.id === 'heroLow')
+      const final = s.lines.find((l) => l.id === 'heroFinal')
+      expect(low?.startMs, d).toBeGreaterThanOrEqual(s.hero.low)
+      expect(final?.startMs, d).toBeGreaterThanOrEqual(s.hero.final)
       // No line before the low names the low's percent.
       const pct = story.nights.find((n) => n.date === d)?.hero
       const hero = story.nights.flatMap((n) => n.games).find((g) => g.id === pct)
-      for (const l of lines.filter((x) => x.startMs < RECAP_HERO.low)) {
+      for (const l of s.lines.filter((x) => x.startMs < s.hero.low)) {
         expect(l.text, `${d} ${l.id}`).not.toContain(`at ${hero?.low?.pct}`)
       }
     }

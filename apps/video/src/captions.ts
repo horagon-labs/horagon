@@ -1,7 +1,7 @@
 // The timed captions of each composition: the voice-over lines, in the shape @remotion/captions
-// uses ({ text, startMs, endMs, timestampMs, confidence }), so the controller can swap in the
-// timings of the generated voice later. `pnpm --filter @horagon/video run captions` writes them
-// to apps/video/captions/.
+// uses ({ text, startMs, endMs, timestampMs, confidence }), each timed to its line's measured
+// speech (timeline.ts). `pnpm --filter @horagon/video run captions` writes them to
+// apps/video/captions/.
 import type { Line, Script } from './script'
 
 export interface Caption {

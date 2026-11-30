@@ -9,6 +9,9 @@
     "studio": "remotion studio src/index.ts",
     "render": "tsx scripts/render.ts",
     "captions": "tsx scripts/captions.ts",
+    "voice": "tsx scripts/voice.ts",
+    "voice:measure": "tsx scripts/voice-measure.ts",
+    "voice:track": "tsx scripts/voice-track.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage"
   },

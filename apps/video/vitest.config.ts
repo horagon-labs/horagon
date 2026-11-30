@@ -8,7 +8,14 @@ export default defineConfig({
     testTimeout: 120_000,
     coverage: {
       provider: 'v8',
-      include: ['src/story/**/*.ts', 'src/script.ts', 'src/captions.ts', 'src/timeline.ts'],
+      include: [
+        'src/story/**/*.ts',
+        'src/script.ts',
+        'src/captions.ts',
+        'src/timeline.ts',
+        'src/spoken.ts',
+        'src/voice.ts',
+      ],
     },
   },
 })
