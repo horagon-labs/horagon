@@ -31,33 +31,37 @@ export const MARKERS = [
 /**
  * First-load bans that hold today: a hit fails the gate. web3.js loads with the first wallet
  * action on every route (R5c, test/first-load-graph.test.ts). zod leaves `/` with the lean client
- * (S3, lib/api-lean.ts): the other routes still parse with it.
+ * (S3, lib/api-lean.ts): the other routes still parse with it. The tape (lightweight-charts) and
+ * the crown (CrownPanel) leave `/game/[id]`'s first load with S4 (§11.3, §11.5): the tape loads
+ * on intent, the crown on Pusher intent or on idle.
  */
 export const FORBIDDEN = [
   { marker: 'web3.js', routes: '*' },
   { marker: 'zod', routes: ['/'] },
+  { marker: 'lightweight-charts', routes: ['/game/[id]'] },
+  { marker: 'CrownPanel', routes: ['/game/[id]'] },
 ]
 
 /**
  * First-load bans a later slice turns on (§13): printed as "pending" while the marker is still
- * there, so the number is logged, and never counted as a pass.
+ * there, so the number is logged, and never counted as a pass. None is pending since S4.
  */
-export const PENDING = [
-  { marker: 'lightweight-charts', route: '/game/[id]', slice: 'S4' },
-  { marker: 'CrownPanel', route: '/game/[id]', slice: 'S4' },
-]
+export const PENDING = []
 
 /**
  * Page routes the production server never serves: measured and printed, not gated. `--html`
  * checks that each one answers 404, or the gate fails.
  */
-export const UNSERVED = { '/dev/chrono': 'notFound() in production (app/dev/chrono/page.tsx)' }
+export const UNSERVED = {
+  '/dev/chrono': 'notFound() in production (app/dev/chrono/page.tsx)',
+  '/dev/face': 'notFound() in production (app/dev/face/page.tsx)',
+}
 
 /**
  * Gates spec §11.1 expects red on today's build, with the slice that turns each green. `/` went
- * green with S3 (221,231 → 185,650 B) and is enforced from then on.
+ * green with S3 (221,231 → 185,650 B) and `/game/[id]` with S4: every gate is enforced.
  */
-export const EXPECTED_RED = { '/game/[id]': 'S4' }
+export const EXPECTED_RED = {}
 
 export const gzipBytes = (buf) => gzipSync(buf, { level: 9 }).length
 

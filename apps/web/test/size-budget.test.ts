@@ -217,21 +217,27 @@ describe('measure', () => {
     expect(measure(game).pass).toBe(true)
   })
 
-  it('enforces the / gate: no route but /game/[id] is expected red any more', () => {
-    expect(EXPECTED_RED).toEqual({ '/game/[id]': 'S4' })
+  it('enforces every gate: no route is expected red since S4', () => {
+    expect(EXPECTED_RED).toEqual({})
   })
 
-  it('logs a pending ban without failing on it', () => {
-    const dir = writeBuild({
+  it('fails when the tape or the crown is in the first load of /game/[id] (S4)', () => {
+    for (const [marker, text] of [
+      ['lightweight-charts', '"tv-lightweight-charts"'],
+      ['CrownPanel', '"Worst case (price moves"'],
+    ] as const) {
+      const dir = writeBuild({ ...small, chunks: { ...small.chunks, 'game.js': text } })
+      const r = measure(dir)
+      expect(r.forbidden).toEqual([{ route: '/game/[id]', marker }])
+      expect(r.pending).toEqual([])
+      expect(r.pass).toBe(false)
+    }
+    // The ban is scoped to /game/[id]: the same marker on / is not a hit of this rule.
+    const home = writeBuild({
       ...small,
-      chunks: { ...small.chunks, 'game.js': '"tv-lightweight-charts"' },
+      chunks: { ...small.chunks, 'page.js': '"tv-lightweight-charts"' },
     })
-    const r = measure(dir)
-    expect(r.pending.find((p) => p.marker === 'lightweight-charts')).toMatchObject({
-      present: true,
-      slice: 'S4',
-    })
-    expect(r.pass).toBe(true)
+    expect(measure(home).forbidden).toEqual([])
   })
 })
 

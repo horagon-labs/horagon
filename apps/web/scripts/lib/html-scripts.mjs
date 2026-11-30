@@ -14,6 +14,7 @@ export const ROUTE_PATHS = {
   // The System Program's id: a well-formed public key that is no market.
   '/verify/[market]': '/verify/11111111111111111111111111111111',
   '/dev/chrono': '/dev/chrono',
+  '/dev/face': '/dev/face',
 }
 
 /** `src` of every script tag that is not `noModule`, as `static/...` build paths. */
