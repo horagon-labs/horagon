@@ -38,7 +38,8 @@ async function open(page: Page, size: { width: number; height: number }) {
   await page.setViewportSize(size)
   await wire(page)
   await page.goto('/')
-  await expect(page.locator('[data-hero-face]')).toBeVisible()
+  // In the section: a streamed part sits in a hidden holder until React moves it there.
+  await expect(page.locator('[data-hero] [data-hero-face]')).toBeVisible()
 }
 
 async function shot(page: Page, name: string) {
@@ -68,13 +69,14 @@ test('cold, with every loader late: CLS 0, the H1 first, then the hero streams i
   await observeLayoutShifts(page)
   await page.goto('/', { waitUntil: 'commit' })
   await expect(page.locator('#hero-title')).toBeVisible()
-  await expect(page.locator('[data-hero-face]')).toBeVisible()
-  await expect(page.locator('[data-cta]').first()).toBeVisible()
+  await expect(page.locator('[data-hero] [data-hero-face]')).toBeVisible()
+  await expect(page.locator('[data-hero] [data-cta]')).toBeVisible()
   // The late board and the late proof below it, then a beat for any late shift.
   await expect(page.locator('#tonight [data-board], #tonight section').first()).toBeAttached()
   await page.waitForTimeout(500)
   const { cls, shifts } = await layoutShifts(page)
   expect(cls, JSON.stringify(shifts, null, 1)).toBe(0)
+  console.log(`cold, every loader late: CLS ${cls}, ${shifts.length} shifts`)
   await scenario(page, 's2')
 })
 
@@ -105,6 +107,10 @@ for (const banner of [
       // In §7.2's order, top to bottom.
       expect(p.top, `${sel} after the one before it`).toBeGreaterThanOrEqual(last)
       last = p.top
+      if (sel === '[data-disclosure]')
+        console.log(
+          `375×812 ${banner.lines}-line: disclosure bottom y ${Math.round(p.bottom)}, fold ${Math.round(p.fold)}`,
+        )
     }
     await shot(page, `s2-375x812-${banner.lines}line`)
   })
@@ -115,6 +121,7 @@ test('S2 at 390×844: the same, at y 807', async ({ page }) => {
   const p = await inFirstViewport(page.locator('[data-disclosure]'), { banner: bannerOf(page) })
   expect(Math.round(p.fold)).toBe(807)
   expect(p.inside, `disclosure bottom y ${Math.round(p.bottom)}`).toBe(true)
+  console.log(`390×844: disclosure bottom y ${Math.round(p.bottom)}, fold ${Math.round(p.fold)}`)
   await shot(page, 's2-390x844')
 })
 
@@ -125,6 +132,10 @@ test('S2 at 1280×800: the whole first screen ends at or above y 763', async ({ 
     const p = await inFirstViewport(page.locator(sel).first(), { banner: band })
     expect(Math.round(p.fold)).toBe(763)
     expect(p.inside, `${sel} bottom y ${Math.round(p.bottom)}`).toBe(true)
+    if (sel === '[data-first-screen]')
+      console.log(
+        `1280×800: first screen bottom y ${Math.round(p.bottom)}, fold ${Math.round(p.fold)}`,
+      )
   }
   await shot(page, 's2-1280x800')
 })
@@ -134,6 +145,7 @@ test('S2 at 768×1024: the face, readout and disclosure end at or above y 987', 
   const p = await inFirstViewport(page.locator('[data-moments]'), { banner: bannerOf(page) })
   expect(Math.round(p.fold)).toBe(987)
   expect(p.inside, `face block bottom y ${Math.round(p.bottom)}`).toBe(true)
+  console.log(`768×1024: face block bottom y ${Math.round(p.bottom)}, fold ${Math.round(p.fold)}`)
   await shot(page, 's2-768x1024')
 })
 
@@ -141,7 +153,7 @@ test('S2 at 768×1024: the face, readout and disclosure end at or above y 987', 
 const shown = (page: Page) =>
   page.evaluate(() => {
     const on = (sel: string) =>
-      [...document.querySelectorAll<HTMLElement>(sel)]
+      [...document.querySelectorAll<HTMLElement>(`[data-hero] ${sel}`)]
         .filter((el) => getComputedStyle(el).visibility === 'visible')
         .map((el) => el.dataset.momentFrame ?? el.dataset.momentLine)
     return { frames: on('[data-moment-frame]'), lines: on('[data-moment-line]') }
@@ -216,6 +228,7 @@ test('S3/S4 at 375×812: the H1 says right now and the first open row starts abo
   const p = await inFirstViewport(row, { banner: bannerOf(page) })
   expect(Math.round(p.fold)).toBe(775)
   expect(p.top, `first open row top y ${Math.round(p.top)}`).toBeLessThan(775)
+  console.log(`S4 375×812: first open row top y ${Math.round(p.top)}`)
   // No hero face: the live dials are the hero (§7.7).
   await expect(page.locator('[data-hero-face]')).toHaveCount(0)
   await shot(page, 's4-375x812')

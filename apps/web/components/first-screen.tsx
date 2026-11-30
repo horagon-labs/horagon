@@ -87,8 +87,17 @@ export function HeroHead({ state }: { state: ScreenState }) {
       >
         {heroTitle(state)}
       </h1>
+      {/* Below sm each sentence of the idle lead is its own block (what, why trust, how): the
+          same five lines at 375, and the H1 stays the largest text, so it is the LCP element. */}
       <p className="mt-3 text-lead text-pretty text-ink lg:mt-5" data-lead>
-        {open ? LEAD_OPEN : LEAD_IDLE.join(' ')}
+        {open
+          ? LEAD_OPEN
+          : LEAD_IDLE.map((s, i) => (
+              <span key={s} className="block sm:inline">
+                {i > 0 && ' '}
+                {s}
+              </span>
+            ))}
       </p>
     </>
   )

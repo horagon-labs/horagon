@@ -430,7 +430,7 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
       },
     ] as const
     for (const c of cases) {
-      const html = await page(c.p)
+      const html = await page({ ...c.p, games: [...c.p.games] })
       const where = `${c.s}: ${html.match(/data-cta="[^"]*"/)?.[0]}`
       expect(html, where).toContain(`data-tense="${c.tense}"`)
       expect(html, where).toContain(`data-cta="${c.cta}"`)
