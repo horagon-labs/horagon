@@ -16,6 +16,7 @@ export function LongId({
   label,
   href,
   linkText = 'See it on the explorer',
+  marked,
 }: {
   value: string
   /** The hanging label, in the UI voice. */
@@ -23,6 +24,11 @@ export function LongId({
   /** An explorer link built from the id (explorerAddress, explorerTx), never from data. */
   href?: string
   linkText?: string
+  /**
+   * Groups (0-based) that differ from the value this one is compared with: underlined in the
+   * error rule, so the difference reads by shape as well as by colour (the result read's hash).
+   */
+  marked?: readonly number[]
 }) {
   return (
     <div
@@ -38,8 +44,16 @@ export function LongId({
           data-groups
         >
           {idGroups(value).map((g, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a group's place is its identity.
-            <span key={i} className="mr-[0.5ch] inline-block">
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: a group's place is its identity.
+              key={i}
+              className={
+                marked?.includes(i)
+                  ? 'mr-[0.5ch] inline-block text-error underline decoration-error decoration-2 underline-offset-4'
+                  : 'mr-[0.5ch] inline-block'
+              }
+              data-marked={marked?.includes(i) ? '' : undefined}
+            >
               {g}
             </span>
           ))}
