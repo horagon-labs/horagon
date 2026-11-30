@@ -880,8 +880,9 @@ describe('status, claim, positions, faucet, health', () => {
     }
     const path = Object.keys(doc.paths).find((k) => k.endsWith('/tx/{signature}')) ?? ''
     const op = doc.paths[path]?.get
+    if (!op) throw new Error('GET /tx/{signature} is not in the OpenAPI document')
     const schema = (
-      op?.responses['200'] as {
+      op.responses['200'] as {
         content: { 'application/json': { schema: { properties: Record<string, unknown> } } }
       }
     ).content['application/json'].schema
