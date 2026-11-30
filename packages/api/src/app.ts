@@ -451,7 +451,12 @@ export function createApp(deps: ApiDeps) {
       method: 'get',
       path: '/tx/{signature}',
       request: { params: z.object({ signature: SignatureSchema }) },
-      responses: { 200: json(TxStatusSchema, 'Transaction status') },
+      responses: {
+        200: json(
+          TxStatusSchema,
+          'Transaction status, with its slot and the block time of that slot (unix seconds; null while pending, or when the chain has no time for the slot yet)',
+        ),
+      },
     }),
     async (c) => c.json(await txStatus(ctx, c.req.valid('param').signature), 200),
   )

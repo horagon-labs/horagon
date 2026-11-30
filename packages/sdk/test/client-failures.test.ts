@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
   })
 
 const SIG = '1'.repeat(88)
-const status = (s: string) => ({ signature: SIG, status: s, slot: 1, error: null })
+const status = (s: string) => ({ signature: SIG, status: s, slot: 1, blockTime: null, error: null })
 const client = (steps: Step[], extra: Record<string, number> = {}) => {
   const s = scripted(steps)
   return {

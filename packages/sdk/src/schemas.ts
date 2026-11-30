@@ -277,6 +277,11 @@ export const TxStatusSchema = z.object({
   signature: SignatureSchema,
   status: z.enum(['pending', 'confirmed', 'finalized', 'failed', 'unknown']),
   slot: z.number().int().nullable(),
+  /**
+   * Unix seconds of the slot's block, from the chain's getBlockTime; null while pending or
+   * unknown, and whenever the chain has no time for that slot yet (or the read failed).
+   */
+  blockTime: z.number().int().nullable(),
   error: z
     .object({
       code: z.enum(HORAGON_ERROR_CODES),
