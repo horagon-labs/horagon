@@ -1,8 +1,8 @@
 // The HoldButton's face (first screen v2 §3.6, §2.4 "Button face 40"): the needle at the price now
 // and the ghost at the price after the call, as `faceModel` draws them on the `button` surface
 // (no case, no ticks, no model). It sits inside the bezel, whose ring the button winds; the paper
-// disc leaves that ring 4 px wide. Drawn from the crown's own price and quote, so it always
-// agrees with the dial above it. Part of the crown's chunk, loaded on intent (spec 11.3).
+// disc, edged in ink, leaves that ring 4 px wide. Drawn from the crown's own price and quote, so
+// it always agrees with the dial above it. Part of the crown's chunk, loaded on intent (spec 11.3).
 import { FACE_C, type FaceNeedle, faceModel, rotateAt } from '../../lib/chrono/face'
 import type { DialState } from '../../lib/chrono/state'
 
@@ -51,7 +51,8 @@ export function HoldFace(p: {
   )
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="absolute inset-0 size-full" data-face>
-      <circle cx={C} cy={C} r={DISC_R} className="fill-surface" />
+      {/* An ink edge keeps the paper apart from the ring once it closes in the same paper. */}
+      <circle cx={C} cy={C} r={DISC_R} strokeWidth={6} className="fill-surface stroke-ink" />
       {f.ghost && <Needle n={f.ghost} name="ghost" />}
       {f.needles.map((n) => (
         <Needle key={n.meaning} n={n} name="price" />

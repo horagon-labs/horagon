@@ -166,6 +166,10 @@ html[data-motion="reduced"] *:not(.keep-motion):not(.xfade) {
 [data-wind="full"] .wind > span i {
   transform: rotate(0deg);
 }
+/* Closed, the ring is one solid disc under the face: the two halves leave no seam at 12 and 6. */
+[data-wind="full"] .wind {
+  background-color: currentColor;
+}
 [data-wind="winding"] .wind > span:first-child i {
   transform: rotate(0deg);
   transition: transform 250ms linear;
@@ -199,6 +203,7 @@ html[data-motion="reduced"] *:not(.keep-motion):not(.xfade) {
   html:not([data-motion="full"]) [data-wind="winding"] .wind {
     opacity: 1;
     transition: opacity 500ms linear;
+    background-color: currentColor;
   }
   html:not([data-motion="full"]) :is([data-wind="full"], [data-wind="quarter"]) .wind {
     opacity: 1;
@@ -221,6 +226,7 @@ html[data-motion="reduced"] [data-wind="quarter"] .wind > span:last-child i {
 html[data-motion="reduced"] [data-wind="winding"] .wind {
   opacity: 1;
   transition: opacity 500ms linear;
+  background-color: currentColor;
 }
 html[data-motion="reduced"] :is([data-wind="full"], [data-wind="quarter"]) .wind {
   opacity: 1;

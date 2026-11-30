@@ -2,6 +2,7 @@ import { HoragonError } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HoldButton } from '../components/chrono/hold-button'
+import { DISC_R, HoldFace } from '../components/chrono/hold-face'
 import { Pusher } from '../components/chrono/pusher'
 import { errorEffect } from '../lib/chrono/errors'
 import { market } from '../lib/chrono/fixtures'
@@ -269,6 +270,25 @@ describe('HoldButton (first screen v2 §3.2, §3.6)', () => {
     expect(button()).toMatch(
       /data-progress="true"><span><i><\/i><\/span><span><i><\/i><\/span><\/span><span class="absolute inset-1 rounded-full/,
     )
+  })
+})
+
+describe('HoldFace (first screen v2 §2.4 "Button face 40", §3.6)', () => {
+  it('draws the needle at the price now and the ghost at the price after the call', () => {
+    const html = renderToStaticMarkup(<HoldFace state="live" price={0.62} ghost={0.627} />)
+    expect(html).toContain('data-needle="price"')
+    expect(html).toContain('data-needle="ghost"')
+    // The paper disc, edged in ink, leaves the bezel's ring 4 of its 20 px.
+    expect(DISC_R).toBe(80)
+    expect(html).toContain(`r="${DISC_R}" stroke-width="6" class="fill-surface stroke-ink"`)
+  })
+
+  it('draws no needle without a price, and no ghost without a quote', () => {
+    const bare = renderToStaticMarkup(<HoldFace state="live" price={null} ghost={null} />)
+    expect(bare).not.toContain('data-needle')
+    const now = renderToStaticMarkup(<HoldFace state="live" price={0.62} ghost={null} />)
+    expect(now).toContain('data-needle="price"')
+    expect(now).not.toContain('data-needle="ghost"')
   })
 })
 
