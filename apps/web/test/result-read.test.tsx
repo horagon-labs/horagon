@@ -9,6 +9,7 @@ import {
   CHAIN_STATUSES,
   type ChainStatus,
   chainStatus,
+  checksFor,
   differingGroups,
   ERROR_BOXES,
   errorBoxOf,
@@ -16,6 +17,7 @@ import {
   GLOSSARY,
   movement,
   openingSentence,
+  openingSentences,
   RUN_STATES,
   type RunState,
   reachable,
@@ -86,6 +88,71 @@ describe('the sentence matrix (§6.1)', () => {
       if (v === 'match') expect(s).not.toMatch(/^Our record says /)
       if (v === 'mismatch') expect(s).toContain('your browser found a mismatch')
     }
+  })
+
+  it("holds every sentence a page can end on in the H1's box from the first paint (CLS 0)", () => {
+    // Every way a run can end, as lib/verify.ts reports it: all pass, each check failing, the
+    // values that can go unread, and an RPC that does not answer.
+    const IDS: Check['id'][] = [
+      'owner',
+      'address',
+      'market',
+      'hash',
+      'canonical',
+      'evidence',
+      'proposer',
+    ]
+    const ends = (total: number): Array<VerifyResult | null> => {
+      const ids = IDS.slice(0, total)
+      const result = (state: (id: Check['id']) => Check['state']): VerifyResult => {
+        const checks = ids.map((id) => ({ id, state: state(id), label: id, values: [] }) as Check)
+        const kind = checks.some((c) => c.state === 'fail')
+          ? 'fail'
+          : checks.some((c) => c.state === 'unchecked')
+            ? 'unchecked'
+            : total === 7
+              ? 'match'
+              : 'wait'
+        return { checks, verdict: { kind, text: '' } } as unknown as VerifyResult
+      }
+      return [
+        null,
+        result(() => 'pass'),
+        ...ids.map((f) => result((id) => (id === f ? 'fail' : 'pass'))),
+        ...(['hash', 'proposer'] as const)
+          .filter((u) => ids.includes(u))
+          .map((u) => result((id) => (id === u ? 'unchecked' : 'pass'))),
+      ]
+    }
+    const statuses = ['open', 'halted', 'proposed', 'challenged', 'finalized', 'recycled'] as const
+    const games = [{ status: 'final' as const }, { status: 'postponed' as const }]
+    let checked = 0
+    for (const status of statuses) {
+      for (const game of games) {
+        const base = { ...FACTS, passed: 0, failure: null, stopped: null }
+        const held = new Set(openingSentences(status, game, base))
+        // Our record, read now and once its window has passed: both stay in the set.
+        const nows = status === 'proposed' ? [WINDOW_END - 60, WINDOW_END + 60] : [WINDOW_END]
+        for (const now of nows) {
+          const chain = chainStatus(status, WINDOW_END, now, game)
+          const total = checksFor(chain)
+          const shown: string[] = [
+            openingSentence(chain, 'not-run', 'unchecked', base),
+            openingSentence(chain, 'running', 'unchecked', base),
+          ]
+          for (const end of ends(total)) {
+            const r = readRun(end, end === null)
+            if (!reachable(chain, r.run, r.verdict)) continue
+            shown.push(openingSentence(chain, r.run, r.verdict, { ...base, ...r }))
+          }
+          for (const s of shown) {
+            expect(held.has(s), `${status} ${game.status} ${now}: ${s}`).toBe(true)
+            checked++
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(60)
   })
 
   it('keeps the words rules: no "!", no wager words, no "anyone" for a challenge', () => {

@@ -328,6 +328,47 @@ export function readRun(result: VerifyResult | null, rpcFailed: boolean): RunRea
   }
 }
 
+/**
+ * Every opening sentence a page can show in its life, from our record's status alone: before
+ * the run, while it runs, and each way the run can end (a match, each check that can fail, each
+ * value that can go unread, an RPC that does not answer). A proposed result can pass its window
+ * while the page is open, so it counts the window-ended sentences too. The page stacks them in
+ * one cell, so the H1's box is the tallest one's from the first paint and the run's end moves
+ * nothing below it (CLS 0, §11.5). The clock is not read: the set holds still for the page's life.
+ */
+export function openingSentences(
+  status: MarketStatus | null,
+  game: Pick<GameDetail, 'status'>,
+  f: SentenceFacts,
+): string[] {
+  const record = chainStatus(status, null, 0, game)
+  const chains: ChainStatus[] = record === 'proposed' ? ['proposed', 'window-ended'] : [record]
+  const out = new Set<string>()
+  for (const chain of chains) {
+    const total = checksFor(chain)
+    const proposal = hasProposal(chain)
+    const ids = (Object.keys(FAILED) as Check['id'][]).slice(0, total)
+    const stops = [RPC_STOPPED, ...(proposal ? Object.values(STOPPED) : [])]
+    const runs: Array<Partial<SentenceFacts> & { run: RunState; verdict: Verdict }> = [
+      { run: 'not-run', verdict: 'unchecked' },
+      { run: 'running', verdict: 'unchecked' },
+      { run: 'done', verdict: proposal ? 'match' : 'unchecked', passed: total },
+      ...ids.map((id) => ({
+        run: 'done' as const,
+        verdict: 'mismatch' as const,
+        failure: FAILED[id],
+      })),
+      ...stops.map((s) => ({ run: 'failed' as const, verdict: 'unchecked' as const, stopped: s })),
+    ]
+    for (const { run, verdict, ...facts } of runs) {
+      if (reachable(chain, run, verdict)) {
+        out.add(openingSentence(chain, run, verdict, { ...f, ...facts }))
+      }
+    }
+  }
+  return [...out]
+}
+
 /** The status the chain itself gave, once a run read it; our record's until then. */
 export function runChain(
   record: ChainStatus,

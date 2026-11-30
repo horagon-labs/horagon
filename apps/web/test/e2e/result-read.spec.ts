@@ -7,6 +7,7 @@
 // read-only and checks against the real devnet RPC. axe runs in every state.
 import { join } from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
+import { PUBLIC_RPC } from '../../lib/format'
 import { runAxe } from './axe'
 import { layoutShifts, observeLayoutShifts } from './layout-shift'
 import { ACCOUNTS, EVIDENCE, GAME, MARKET, ORDER, PATH, type Seed, seed } from './result-seed'
@@ -327,6 +328,124 @@ for (const holds of [true, false]) {
     }
     const after = await box()
     expect(after).toEqual(before)
+    const { shifts } = await layoutShifts(page)
+    const late = shifts.slice(shiftsBefore)
+    expect(late, JSON.stringify(late, null, 2)).toEqual([])
+  })
+}
+
+// The run's end swaps the H1's words and nothing else above the fold (CLS 0, §11.5): the chain's
+// answer is held until the "checking" sentence has painted, then let through. Before the fix the
+// H1 lost a line or two here and the context slot and the face moved up (or down) with it.
+const ENDS: Record<
+  'match' | 'mismatch' | 'rpc-down',
+  { seed: Seed; run: RegExp; verdict: string }
+> = {
+  match: { seed: {}, run: /^done$/, verdict: 'match' },
+  mismatch: {
+    seed: { evidence: EVIDENCE.replace('"homeScore":86', '"homeScore":85') },
+    run: /^done$/,
+    verdict: 'mismatch',
+  },
+  'rpc-down': { seed: { rpc: 'down' }, run: /^failed$/, verdict: 'unchecked' },
+}
+for (const end of ['match', 'mismatch', 'rpc-down'] as const) {
+  const s = ENDS[end]
+  for (const width of [375, 768, 1024, 1280]) {
+    test(`the run ends (${end}) at ${width}: the H1 holds its box, nothing in view moves`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: width < 768 ? 812 : width === 768 ? 1024 : 800 })
+      await observeLayoutShifts(page)
+      await seed(page, s.seed)
+      let answer = () => {}
+      const gate = new Promise<void>((done) => {
+        answer = done
+      })
+      // Registered after the seed, so it runs first: it holds the chain's answer, then falls back.
+      await page.route(
+        (u) => u.href.startsWith(PUBLIC_RPC),
+        async (route) => {
+          await gate
+          await route.fallback()
+        },
+      )
+      await page.goto(PATH)
+      const read = page.locator('[data-result-read]')
+      await expect(read).toHaveAttribute('data-run', 'running', { timeout: 30_000 })
+      await expect(page.locator('h1[data-opening]')).toContainText('checking that now')
+      // Past the fonts and the first frames: only what the run's end does is counted below.
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForTimeout(300)
+      // In the document's coordinates: with no answer the RPC field takes focus and scrolls.
+      const box = () =>
+        page.evaluate(() => {
+          const at = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
+          return {
+            opening: at('[data-opening-slot]')?.height,
+            context: (at('[data-context-slot]')?.top ?? 0) + window.scrollY,
+            face: (at('[data-result-face]')?.top ?? 0) + window.scrollY,
+            check: (at('[data-check-it]')?.top ?? 0) + window.scrollY,
+          }
+        })
+      const before = await box()
+      const running = await page.locator('h1[data-opening]').textContent()
+      const shiftsBefore = (await layoutShifts(page)).shifts.length
+      answer()
+      await expect(read).toHaveAttribute('data-run', s.run, { timeout: 30_000 })
+      await expect(read).toHaveAttribute('data-verdict', s.verdict)
+      // The words changed; the box did not.
+      expect(await page.locator('h1[data-opening]').textContent()).not.toBe(running)
+      expect(await box()).toEqual(before)
+      const { shifts } = await layoutShifts(page)
+      const late = shifts.slice(shiftsBefore)
+      // With no answer the error box comes in and the RPC field opens and takes focus inside
+      // "Check it yourself" (§6.1), which moves what is under it: everything down to that
+      // heading holds (above), the rest is a known shift, not yet held.
+      if (end !== 'rpc-down') expect(late, JSON.stringify(late, null, 2)).toEqual([])
+      // One heading, read once: the held sentences are invisible and hidden from the tree.
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      await expect(page.locator('[data-opening-held]').first()).toBeHidden()
+    })
+  }
+}
+
+// The browser's own read of our record (the server could not ask in time): the loading frame is
+// the read's own box and a screen tall, so the read replacing it moves nothing in view.
+for (const width of [375, 768, 1280]) {
+  test(`at ${width}: the loading frame gives way to the read with nothing in view moving`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 768 ? 1024 : 812 })
+    await observeLayoutShifts(page)
+    let answer = () => {}
+    const gate = new Promise<void>((done) => {
+      answer = done
+    })
+    await seed(page, { rpc: 'hang' })
+    await page.route(
+      (u) => u.pathname === `/api/v1/markets/${MARKET}`,
+      async (route) => {
+        await gate
+        await route.fallback()
+      },
+    )
+    await page.goto(PATH)
+    const frame = page.locator('[data-result-read="loading"]')
+    await expect(frame).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(300)
+    const at = await frame.boundingBox()
+    const shiftsBefore = (await layoutShifts(page)).shifts.length
+    answer()
+    const read = page.locator('[data-result-read]')
+    await expect(read).toHaveAttribute('data-run', 'running', { timeout: 30_000 })
+    const now = await read.boundingBox()
+    expect({ x: now?.x, y: now?.y, width: now?.width }).toEqual({
+      x: at?.x,
+      y: at?.y,
+      width: at?.width,
+    })
     const { shifts } = await layoutShifts(page)
     const late = shifts.slice(shiftsBefore)
     expect(late, JSON.stringify(late, null, 2)).toEqual([])

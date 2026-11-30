@@ -32,6 +32,7 @@ import {
   evidenceView,
   hasProposal,
   openingSentence,
+  openingSentences,
   type ResultSeed,
   type RunRead,
   reachable,
@@ -54,7 +55,10 @@ import { useWallet } from './wallet'
 const LINK = 'text-ink underline underline-offset-4'
 const BUTTON = `inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-rule px-4 text-13 font-medium text-ink ${DISABLED}`
 const HEX64 = /^[0-9a-f]{64}$/
-/** One cell of the context slot's grid: its layers stack, so the slot holds the taller one. */
+/** The read's box, shared by the loading frame so the swap keeps its place and width. */
+const FRAME =
+  'mx-auto max-w-[62ch] space-y-8 rounded-card bg-surface-raised px-5 py-6 outline outline-1 -outline-offset-8 outline-rule-faint sm:px-8'
+/** One cell of a slot's grid: its layers stack, so the slot holds the taller one. */
 const LAYER = 'col-start-1 row-start-1'
 /** In place of the stranger's context line when this browser's play wallet held a call here. */
 export const HOLDER_LINE = glue(
@@ -299,18 +303,25 @@ export function VerifyRun(p: VerifyRunProps) {
   }
 
   if (!seed || !slots) {
-    // Our record is being read from the browser: the page's frame, never invented numbers.
+    // Our record is being read from the browser: the page's frame, never invented numbers. The
+    // frame is the read's own box (same width, padding and outline, the face's size) and at least
+    // a screen tall, so the site's footer is already below the fold. Its key differs from the
+    // read's, so the read mounts new nodes in its place and none carries over to move (CLS 0,
+    // §11.5).
     return (
       <article
-        className="mx-auto max-w-[62ch] space-y-4 rounded-card bg-surface-raised p-5 outline outline-1 -outline-offset-8 outline-rule-faint"
+        key="loading"
+        className={`${FRAME} min-h-svh`}
         data-result-read="loading"
         aria-busy="true"
       >
-        <p className="ledger text-12 uppercase tracking-[0.12em] text-ink-muted">Result</p>
-        <h1 className="text-title font-medium text-ink">Reading our record of this result…</h1>
+        <header className="space-y-4">
+          <p className="ledger text-12 uppercase tracking-[0.12em] text-ink-muted">Result</p>
+          <h1 className="text-title font-medium text-ink">Reading our record of this result…</h1>
+        </header>
         <div
           aria-hidden="true"
-          className="mx-auto aspect-square w-[200px] rounded-full border border-rule-faint md:w-[240px]"
+          className="mx-auto aspect-square w-[236px] rounded-full border border-rule-faint md:w-[283px]"
         />
       </article>
     )
@@ -354,19 +365,39 @@ export function VerifyRun(p: VerifyRunProps) {
   const published = rows.find((c) => c.id === 'canonical')?.values[0]?.value
   const evidence = published ? evidenceView(published) : null
   const curl = result?.curl ?? null
+  const opening = sentence(chain, read, seed)
+  const held = openingSentences(seed.resolution.status, seed.game, sentenceFacts(seed))
+    .map(glue)
+    .filter((s) => s !== opening)
 
   return (
     <article
-      className="mx-auto max-w-[62ch] space-y-8 rounded-card bg-surface-raised px-5 py-6 outline outline-1 -outline-offset-8 outline-rule-faint sm:px-8"
+      key="read"
+      className={FRAME}
       data-result-read={chain}
       data-run={read.run}
       data-verdict={read.verdict}
     >
       <header className="space-y-4">
         {slots.score}
-        <h1 className="text-title font-medium text-ink" data-opening>
-          {sentence(chain, read, seed)}
-        </h1>
+        {/* The H1 holds its box from the first paint: every sentence this page can show is
+            stacked in one grid cell, the others invisible, so the run's end (a match, a
+            mismatch, no answer) swaps the words and moves nothing below (CLS 0, §11.5). */}
+        <div className="grid" data-opening-slot>
+          <h1 className={`${LAYER} text-title font-medium text-ink`} data-opening>
+            {opening}
+          </h1>
+          {held.map((s) => (
+            <div
+              key={s}
+              aria-hidden="true"
+              className={`${LAYER} invisible text-balance text-title font-medium print:hidden`}
+              data-opening-held
+            >
+              {s}
+            </div>
+          ))}
+        </div>
         {/* One slot, two layers in the same grid cell: the stranger's context line and the
             holder's pointer to Your call. The play wallet is read after the first paint, so
             the slot keeps the taller layer's height for everyone and only the words swap:
