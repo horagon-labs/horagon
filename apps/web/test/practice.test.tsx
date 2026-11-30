@@ -127,7 +127,10 @@ describe('a Practice game on the game screen', () => {
       )
     // "No one else trades this replay" must not sit beside "a disclosed agent trades".
     expect(screen(run(), 'none')).not.toContain('data-agent-line')
-    expect(screen(run(), null)).not.toContain('data-agent-line')
+    // Not known yet: the agent's place is held, hidden, so the usual answer moves nothing.
+    const unknown = screen(run(), null)
+    expect(unknown).toMatch(/<div class="invisible"><div [^>]*data-who-moved/)
+    expect(unknown).toMatch(/<div class="invisible"><div [^>]*data-agent-line/)
     expect(screen(run(), 'agent')).toContain('data-agent-line')
     // An NBA game keeps it.
     expect(screen(detail())).toContain('data-agent-line')

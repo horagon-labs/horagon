@@ -148,7 +148,7 @@ export function MarketBlock(p: {
   /** MARKET_CLOSED or MARKET_HALTED: reload the game (spec 6.1). */
   onMarketStale: () => void
   /** The disclosed bot trades this market (every NBA game; a Practice replay it trades, R8). */
-  botTrades?: boolean
+  botTrades?: boolean | null
   /** The game screen, with a MarketPart for the crown and one for the PositionCard. */
   children: ReactNode
 }) {
@@ -200,7 +200,7 @@ export function MarketBlock(p: {
         onFaucet={requestFaucet}
         stale={p.stale}
         staleLine={p.stale && where === 'sheet'}
-        botTrades={p.botTrades ?? true}
+        botTrades={p.botTrades === undefined ? true : p.botTrades}
         autoFocus={where === 'sheet'}
       />
     ) : (

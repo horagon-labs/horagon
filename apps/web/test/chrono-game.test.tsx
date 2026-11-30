@@ -242,6 +242,12 @@ describe('GameScreen (spec 4.2)', () => {
     const html = screen(true)
     expect(html).toContain('Reconnecting…')
     expect(html).toContain('data-stale')
+    // Out of the flow that places the aside, and always there (empty while the poll answers), so
+    // its arrival moves nothing (CLS 0) and the status region is in place before it speaks.
+    const line = /<p role="status" class="([^"]*)" data-reconnecting="true">/
+    expect(screen()).toMatch(line)
+    expect(html.match(line)?.[1]).toContain('absolute top-0 right-full whitespace-nowrap')
+    expect(html).toMatch(/<div class="relative ml-auto flex items-start"><p role="status"/)
   })
 })
 

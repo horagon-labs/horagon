@@ -404,6 +404,10 @@ describe('the crown in reach (first-screen v2 S4, spec 3.7, 5.4)', () => {
     const solo = panel({}, { botTrades: false })
     expect(solo).not.toContain(COMMIT_BOT)
     expect(solo).toContain(COMMIT_LIMITS)
+    // Not known yet: the line's place is held, hidden, so the usual answer moves nothing.
+    expect(panel({}, { botTrades: null })).toContain(
+      `<p class="invisible text-13">${COMMIT_BOT}</p>`,
+    )
   })
 
   it('marks the bezel slider as the sheet’s first focus, and only in the sheet', () => {

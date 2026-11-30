@@ -19,7 +19,16 @@ export const fixtures = await import(pathToFileURL(join(WEB, 'lib', 'chrono', 'f
 
 export async function loadPlaywright() {
   const dir = process.env.PLAYWRIGHT_CORE
-  return dir ? import(pathToFileURL(join(dir, 'index.mjs')).href) : import('playwright-core')
+  try {
+    return await (dir
+      ? import(pathToFileURL(join(dir, 'index.mjs')).href)
+      : import('playwright-core'))
+  } catch (e) {
+    throw new Error(
+      `playwright-core not found (${dir ?? 'not installed here'}): set PLAYWRIGHT_CORE to a local playwright-core folder`,
+      { cause: e },
+    )
+  }
 }
 
 /** `next start` on `port`, from this package's own build; resolves once it answers. */
@@ -91,14 +100,15 @@ const FAUCET_DOWN = [
  * `balance`, `counterparty` (GET /practice, which a Practice game page reads in the browser when
  * the server's first frame has none: here, always). With `failAfter`, the game poll fails after
  * that many answers (the Reconnecting line); with `quoteFails` every quote, and with `faucetFails`
- * every faucet request, is the API's NETWORK problem (`quoteFails: 'edge'`: a 503 page instead). Any other call is a 404, logged in
- * `unmocked`.
+ * every faucet request, is the API's NETWORK problem (`quoteFails: 'edge'`: a 503 page instead).
+ * `practiceDelay` holds GET /practice back that many ms, so its answer lands after the first
+ * paint, as on a slow read. Any other call is a 404, logged in `unmocked`.
  */
 export async function mockApi(context, s) {
   const f = fixtures
   const log = { unmocked: [], gameCalls: 0 }
   const m = s.game.markets[0]
-  await context.route('**/api/v1/**', (route) => {
+  await context.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname.replace(/^\/api\/v1/, '')
     if (path === `/games/${s.game.id}`) {
@@ -141,6 +151,7 @@ export async function mockApi(context, s) {
     }
     if (path === '/faucet' && s.faucetFails) return route.fulfill(network(...FAUCET_DOWN))
     if (path === '/practice') {
+      if (s.practiceDelay) await new Promise((r) => setTimeout(r, s.practiceDelay))
       return route.fulfill(
         json({ current: null, nextAt: null, counterparty: s.counterparty ?? 'none' }),
       )
@@ -209,6 +220,8 @@ export async function watchShifts(context) {
           at: e.startTime,
           sources: (e.sources ?? []).map((s) => ({
             node: s.node?.outerHTML?.slice(0, 80) ?? '(removed)',
+            // The site header (the wallet button), apart from the game screen.
+            header: s.node?.closest?.('header.sticky') != null,
             from: [s.previousRect.y, s.previousRect.height],
             to: [s.currentRect.y, s.currentRect.height],
           })),
@@ -235,11 +248,17 @@ export async function watchShifts(context) {
         const at = window.__gameAt
         const all = window.__shifts.filter((e) => at !== null && e.at > at)
         const sum = (xs) => xs.reduce((a, e) => a + e.value, 0)
+        const headerOnly = (e) => e.sources.length > 0 && e.sources.every((s) => s.header)
+        const screen = all.filter((e) => !headerOnly(e))
         return {
           gameAt: at === null ? null : Math.round(at),
           before: window.__shifts.length - all.length,
           raw: sum(all),
           cls: sum(all.filter((e) => !e.hadRecentInput)),
+          // The game screen's own shifts, and the site header's apart (it predates S4).
+          screenRaw: sum(screen),
+          headerRaw: sum(all.filter(headerOnly)),
+          count: all.length,
           entries: all,
         }
       }),

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "e2e:crown": "node test/e2e/crown-placement.e2e.mjs"
   },
   "dependencies": {
     "@horagon/api": "workspace:*",

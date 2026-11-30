@@ -128,6 +128,11 @@ export function GameScreen(p: GameScreenProps) {
   // Who trades a Practice replay is known from its counterparty (R8): the disclosure shows on a
   // replay only when the agent trades it, never beside "No one else trades this replay".
   const disclosed = winner && (!isPractice(game) || p.counterparty === 'agent')
+  // Not known yet (the server's read missed; the browser asks): hold the agent's place, hidden,
+  // so the usual answer, the agent trades it, moves nothing when it lands (CLS 0, spec 11.5).
+  const held = winner && isPractice(game) && p.counterparty == null
+  const who = (part: ReactNode) =>
+    disclosed ? part : held ? <div className="invisible">{part}</div> : null
   return (
     <div
       className="space-y-6"
@@ -137,11 +142,18 @@ export function GameScreen(p: GameScreenProps) {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4">
         <div className="space-y-3 lg:col-start-1 lg:row-start-1" data-column="left">
           <div className="space-y-3" data-game-head>
-            {/* The failing poll says so in the title row: it costs the first viewport nothing. */}
+            {/* The failing poll says so in the title row, out of the flow that places the aside:
+                it costs the first viewport nothing and moves nothing when it comes (CLS 0). */}
             <div className="flex items-start gap-3">
               {p.heading}
-              <div className="ml-auto flex items-start gap-3">
-                <Reconnecting stale={p.stale} className="pt-3" />
+              <div className="relative ml-auto flex items-start">
+                <p
+                  role="status"
+                  className="absolute top-0 right-full whitespace-nowrap pt-3 pr-3 font-mono text-12 text-error"
+                  data-reconnecting
+                >
+                  {p.stale ? 'Reconnecting…' : ''}
+                </p>
                 {p.aside}
               </div>
             </div>
@@ -176,13 +188,13 @@ export function GameScreen(p: GameScreenProps) {
               {stop > 0 ? STOP_SPOKEN : ''}
             </p>
           </div>
-          {disclosed && <WhoMoved activity={game.activity} trading={trading} />}
+          {who(<WhoMoved activity={game.activity} trading={trading} />)}
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1" data-column="right">
           {p.crown}
         </div>
         <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:pt-2">
-          {disclosed && <AgentLine activity={game.activity} />}
+          {who(<AgentLine activity={game.activity} />)}
           {winner && (
             <Tape history={p.history} market={winner.pubkey} home={game.home} away={game.away} />
           )}

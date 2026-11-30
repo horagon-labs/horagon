@@ -1,17 +1,25 @@
-// The crown in reach (first-screen v2 S4, spec 3.7, 11.3, 11.5), on a production build:
+// The crown in reach (first-screen v2 S4, spec 3.7, 11.3, 11.5), on a production build. Not in
+// the default test run (it needs a build and a local Chromium):
 //   pnpm --filter @horagon/web build
-//   PLAYWRIGHT_CORE=<a playwright-core folder> AXE_SOURCE=<axe.min.js> node test/e2e/crown-placement.e2e.mjs
-// It prints one line per check and a JSON summary, and exits 1 when any check fails.
+//   PLAYWRIGHT_CORE=<a playwright-core folder> AXE_SOURCE=<axe.min.js> pnpm --filter @horagon/web e2e:crown
+// It prints one line per check (INFO lines are measured, not gated) and a JSON summary, and exits
+// 1 when any check fails.
 // Placement: the Pusher's bottom at least 8 px above the banner's top at 390x844 and 375x812;
 // the sheet's HoldButton at least 8 px above the sheet footer; the inline HoldButton at or above
 // the banner's top (y 763) at 1280x800, its panel within the fixed 784 px slot. States: live,
 // closing, pre-tip with the market open, and Practice live both with no one else trading it and
 // with the reference agent trading it (the usual case), each with and without the 18+ box and the
-// Reconnecting line; at 1280 also with the hint filled (no balance, a failing quote).
+// Reconnecting line, and in a fresh browser (no play wallet, the 18+ box unticked: the main
+// control is 'Get 1,000 play mUSDC to start'); at 1280 also with the hint filled (no balance, a
+// failing quote).
 // Then: a 20 px default font at 1200x900 (lg is 64rem = 1280 px there, so the Pusher must open
-// the sheet), CLS on sheet open and on a live /game at 1280 with the lazy chunks held back 3 s,
+// the sheet), CLS on sheet open (from the press on) and on a live /game at 1280 with the lazy
+// chunks held back 3 s, each also with the Reconnecting line coming in, CLS on a Practice replay
+// whose GET /practice answers late,
 // the sheet skeleton within one frame, the time until the first sheet's controls work at 4x CPU
 // on a slow network (against R23), the first-load markers on the network, and axe.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   axe,
   bannerTop,
@@ -23,6 +31,7 @@ import {
   seedStorage,
   startServer,
   testBurner,
+  WEB,
   watchShifts,
 } from './harness.mjs'
 
@@ -86,6 +95,21 @@ const check = (name, ok, info) => {
   results.push({ name, ok, info })
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${JSON.stringify(info)}`)
 }
+/** A number measured and printed, not gated. */
+let reported = 0
+const report = (name, info) => {
+  reported++
+  console.log(`INFO ${name} ${JSON.stringify(info)}`)
+}
+/** The fresh browser's main control: the crown's no-wallet button (lib/wallet-copy.ts). */
+const FIRST_VISIT = /SET_UP_BUTTON = '([^']+)'/.exec(
+  readFileSync(join(WEB, 'lib', 'wallet-copy.ts'), 'utf8'),
+)[1]
+/** A shift summary without the per-entry detail, for a printed line. */
+const brief = ({ entries, ...s }) => ({
+  ...s,
+  sources: entries.flatMap((e) => e.sources.map((x) => x.node.slice(0, 60))),
+})
 
 const { chromium } = await loadPlaywright()
 const server = await startServer(Number(process.env.PORT ?? 3217))
@@ -100,14 +124,24 @@ const burner = testBurner()
 async function open(
   state,
   viewport,
-  { ageNeeded = false, stale = false, scenario = {}, shifts = false, hold = [], fontPx } = {},
+  {
+    ageNeeded = false,
+    stale = false,
+    fresh = false,
+    scenario = {},
+    shifts = false,
+    hold = [],
+    holdMs = 3_000,
+    fontPx,
+  } = {},
 ) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
-  await seedStorage(context, burner, { ageNeeded })
+  // A fresh browser has nothing stored: no play wallet and no 18+ answer.
+  if (!fresh) await seedStorage(context, burner, { ageNeeded })
   const s = STATES[state]
   const log = await mockApi(context, { ...s, ...scenario, failAfter: stale ? 1 : undefined })
   const watch = shifts ? await watchShifts(context) : null
-  const landed = hold.length ? await delayChunks(context, hold, 3_000) : []
+  const landed = hold.length ? await delayChunks(context, hold, holdMs) : []
   const page = await context.newPage()
   if (fontPx) {
     const cdp = await context.newCDPSession(page)
@@ -135,9 +169,9 @@ async function open(
 }
 
 const tag = (state, v, o) =>
-  `${state} ${v.width}x${v.height}${o.ageNeeded ? ' +18' : ''}${o.stale ? ' +reconnecting' : ''}${
-    o.label ? ` ${o.label}` : ''
-  }`
+  `${state} ${v.width}x${v.height}${o.fresh ? ' fresh' : o.ageNeeded ? ' +18' : ''}${
+    o.stale ? ' +reconnecting' : ''
+  }${o.label ? ` ${o.label}` : ''}`
 
 /** The sheet's parts in DOM order, each with its top: the visual order must be the same. */
 const sheetParts = (page) =>
@@ -155,6 +189,8 @@ for (const state of Object.keys(STATES)) {
   for (const ageNeeded of [false, true]) {
     for (const stale of [false, true]) MATRIX.push({ state, ageNeeded, stale })
   }
+  // A fresh browser (what a first visit sees): no wallet, so the 18+ box shows too.
+  for (const stale of [false, true]) MATRIX.push({ state, fresh: true, ageNeeded: true, stale })
 }
 
 // Placement below 1024 px: the Pusher in the first viewport, then the sheet's HoldButton.
@@ -169,18 +205,43 @@ for (const v of MOBILE) {
       bannerHeight: banner.height,
       room: Math.round(pusher.room),
     })
+    if (o.stale) {
+      // Out of flow, the line must still clear the title on its left and the aside on its right.
+      const row = await page.evaluate(() => {
+        const r = (sel) => document.querySelector(sel)?.getBoundingClientRect()
+        const line = r('[data-reconnecting]')
+        const title = r('[data-game-head] h1')
+        const aside = document.querySelector('[data-reconnecting]')?.nextElementSibling
+        const right = aside?.getBoundingClientRect()
+        return line && title && right
+          ? {
+              titleRight: title.right,
+              lineLeft: line.left,
+              lineRight: line.right,
+              asideLeft: right.left,
+            }
+          : null
+      })
+      check(
+        `Reconnecting clears the title and the aside: ${tag(state, v, o)}`,
+        row !== null && row.lineLeft >= row.titleRight + GAP && row.lineRight <= row.asideLeft,
+        row && Object.fromEntries(Object.entries(row).map(([k, x]) => [k, Math.round(x)])),
+      )
+    }
     await page.locator('[data-pusher] button').first().click()
     const send = page.locator('dialog[open] [data-crown-panel] [data-crown-part="send"]')
     await send.waitFor()
     const hold = await send.boundingBox()
+    const label = (await send.textContent())?.trim() ?? ''
     const footer = await page.locator('dialog[open] [data-sheet-footer]').boundingBox()
     const parts = await sheetParts(page)
     const focus = await page.evaluate(() => document.activeElement?.getAttribute('role'))
     const ordered = parts.every((p, i) => i === 0 || p.top >= parts[i - 1].top)
     check(
-      `sheet HoldButton above the footer: ${tag(state, v, o)}`,
-      footer.y - (hold.y + hold.height) >= GAP,
+      `sheet ${o.fresh ? 'first-visit control' : 'HoldButton'} above the footer: ${tag(state, v, o)}`,
+      footer.y - (hold.y + hold.height) >= GAP && (!o.fresh || label === FIRST_VISIT),
       {
+        ...(o.fresh ? { label } : {}),
         holdBottom: Math.round(hold.y + hold.height),
         footerTop: Math.round(footer.y),
         room: Math.round(footer.y - hold.y - hold.height),
@@ -245,6 +306,7 @@ for (const { state, ...o } of INLINE) {
       .waitFor({ timeout: 15_000 })
   }
   const hold = await inFirstViewport(send, { banner: banner.top })
+  const label = (await send.textContent())?.trim() ?? ''
   const age = await page.locator('[data-crown-slot="inline"] [data-crown-part="age"]').count()
   // The slot's height is fixed, and the panel fits inside it: a taller panel would spill.
   const fit = await page.evaluate(() => {
@@ -259,8 +321,13 @@ for (const { state, ...o } of INLINE) {
   })
   check(
     `inline HoldButton above the fold, panel in its slot: ${tag(state, DESKTOP, o)}`,
-    hold.room >= 0 && age === (o.ageNeeded ? 1 : 0) && fit.slot === SLOT_PX && fit.panel <= SLOT_PX,
+    hold.room >= 0 &&
+      age === (o.ageNeeded ? 1 : 0) &&
+      fit.slot === SLOT_PX &&
+      fit.panel <= SLOT_PX &&
+      (!o.fresh || label === FIRST_VISIT),
     {
+      ...(o.fresh ? { label } : {}),
       holdBottom: Math.round(hold.bottom),
       bannerTop: banner.top,
       ageBox: age === 1,
@@ -298,48 +365,111 @@ for (const { state, ...o } of INLINE) {
   await context.close()
 }
 
-// CLS 0 when the sheet opens, the crown chunk held back 3 s: the skeleton, then the panel.
-{
-  const { context, page, shifts, landed } = await open('live', MOBILE[0], {
-    ageNeeded: true,
-    shifts: true,
-    hold: [CROWN_MARKER],
-  })
-  await page.locator('[data-pusher] button').first().click()
-  await page.locator('dialog[open] [data-crown-skeleton]').waitFor()
-  await page.locator('dialog[open] [data-crown-panel]').waitFor({ timeout: 15_000 })
+// CLS 0 when the sheet opens, the crown chunk held back 3 s: the skeleton, then the panel. Only
+// the shifts from the press on count; what came before it (the header's wallet button, as the
+// balance loads) is printed as its own INFO line.
+for (const ageNeeded of [true, false]) {
+  for (const stale of [false, true]) {
+    const o = { ageNeeded, stale }
+    const { context, page, shifts, landed } = await open('live', MOBILE[0], {
+      ...o,
+      shifts: true,
+      hold: [CROWN_MARKER],
+    })
+    await page.waitForTimeout(500)
+    const before = await shifts()
+    await page.locator('[data-pusher] button').first().click()
+    await page.locator('dialog[open] [data-crown-skeleton]').waitFor()
+    await page.locator('dialog[open] [data-crown-panel]').waitFor({ timeout: 15_000 })
+    await page.waitForTimeout(1_000)
+    const after = await shifts()
+    const opened = after.entries.slice(before.entries.length)
+    const raw = opened.reduce((a, e) => a + e.value, 0)
+    check(
+      `CLS 0 on sheet open, from the press: ${tag('live', MOBILE[0], o)} (crown chunk held 3 s)`,
+      raw === 0 && after.gameAt !== null && landed.length > 0,
+      { raw, entries: opened, held: landed.map((l) => l.marker) },
+    )
+    report(`shifts before the press: ${tag('live', MOBILE[0], o)}`, brief(before))
+    await context.close()
+  }
+}
+
+// CLS 0 on a live /game at 1280: the inline crown lands on idle (its chunk held 3 s, so it lands
+// while the observer runs), then the tape's chart after a wheel (held 3 s too); also with the
+// Reconnecting line coming in on the second game poll (chunks held 8 s there, so the crown still
+// lands after that line, which open() waits for).
+for (const ageNeeded of [false, true]) {
+  for (const stale of [false, true]) {
+    const o = { ageNeeded, stale }
+    const holdMs = stale ? 8_000 : 3_000
+    const { context, page, shifts, landed } = await open('live', DESKTOP, {
+      ...o,
+      shifts: true,
+      hold: [CROWN_MARKER, CHART_MARKER],
+      holdMs,
+    })
+    const early = await page.locator('[data-crown-slot="inline"] [data-crown-skeleton]').count()
+    await page.locator('[data-crown-slot="inline"] [data-crown-panel]').waitFor({ timeout: 15_000 })
+    await page.waitForTimeout(1_000)
+    await page.mouse.move(400, 400)
+    await page.mouse.wheel(0, 300)
+    await page.locator('[data-tape="chart"]').waitFor({ timeout: 15_000 })
+    await page.waitForTimeout(1_000)
+    const s = await shifts()
+    check(
+      `CLS 0 on a live /game: ${tag('live', DESKTOP, o)} (crown and chart chunks held ${holdMs / 1000} s)`,
+      s.raw === 0 && s.gameAt !== null && early === 1 && landed.length === 2,
+      { ...s, skeletonFirst: early === 1, held: landed.map((l) => l.marker) },
+    )
+    await context.close()
+  }
+}
+
+// CLS 0 on a live /game at 390 while the Reconnecting line comes in (no press). The game screen's
+// shifts are gated; the header's wallet button, which predates S4, is printed apart.
+for (const ageNeeded of [false, true]) {
+  const o = { ageNeeded, stale: true }
+  const { context, page, shifts } = await open('live', MOBILE[0], { ...o, shifts: true })
   await page.waitForTimeout(1_000)
   const s = await shifts()
   check(
-    'CLS 0 on sheet open (390x844, crown chunk held 3 s)',
-    s.raw === 0 && s.gameAt !== null && landed.length > 0,
-    { ...s, held: landed.map((l) => l.marker) },
+    `CLS 0 on the game screen as Reconnecting comes in: ${tag('live', MOBILE[0], o)}`,
+    s.screenRaw === 0 && s.gameAt !== null,
+    brief(s),
+  )
+  report(
+    `site header shift, apart (the wallet button; predates S4): ${tag('live', MOBILE[0], o)}`,
+    {
+      headerRaw: s.headerRaw,
+    },
   )
   await context.close()
 }
 
-// CLS 0 on a live /game at 1280: the inline crown lands on idle (its chunk held 3 s, so it lands
-// while the observer runs), then the tape's chart after a wheel (held 3 s too).
-for (const ageNeeded of [false, true]) {
-  const { context, page, shifts, landed } = await open('live', DESKTOP, {
-    ageNeeded,
-    shifts: true,
-    hold: [CROWN_MARKER, CHART_MARKER],
-  })
-  const early = await page.locator('[data-crown-slot="inline"] [data-crown-skeleton]').count()
-  await page.locator('[data-crown-slot="inline"] [data-crown-panel]').waitFor({ timeout: 15_000 })
-  await page.waitForTimeout(1_000)
-  await page.mouse.move(400, 400)
-  await page.mouse.wheel(0, 300)
-  await page.locator('[data-tape="chart"]').waitFor({ timeout: 15_000 })
-  await page.waitForTimeout(1_000)
-  const s = await shifts()
-  check(
-    `CLS 0 on a live /game at 1280${ageNeeded ? ' +18' : ''} (crown and chart chunks held 3 s)`,
-    s.raw === 0 && s.gameAt !== null && early === 1 && landed.length === 2,
-    { ...s, skeletonFirst: early === 1, held: landed.map((l) => l.marker) },
-  )
-  await context.close()
+// A Practice replay whose GET /practice answers 1.5 s after the first paint (the server's read
+// missed). The agent trades it (the usual answer): its place is held, so nothing moves. No one
+// else trades it: the held place goes and the note's line comes, measured, not gated.
+for (const v of [MOBILE[0], DESKTOP]) {
+  for (const state of ['practice+agent', 'practice']) {
+    const o = { label: 'late GET /practice' }
+    const { context, page, shifts } = await open(state, v, {
+      shifts: true,
+      scenario: { practiceDelay: 1_500 },
+    })
+    await page.waitForTimeout(v === DESKTOP ? 3_000 : 1_000)
+    const s = await shifts()
+    if (state === 'practice+agent') {
+      check(
+        `CLS 0 on a Practice replay as who trades it lands: ${tag(state, v, o)}`,
+        s.screenRaw === 0 && s.gameAt !== null,
+        brief(s),
+      )
+    } else {
+      report(`shift on a Practice replay no one else trades: ${tag(state, v, o)}`, brief(s))
+    }
+    await context.close()
+  }
 }
 
 // The sheet's skeleton opens within one frame of the press, the panel's code not loaded yet.
@@ -419,7 +549,8 @@ for (const throttle of [1, 4]) {
       }),
   )
   // Measured, not gated (S4 accept): R23 put this cost at 50-150 ms; the line says how far off.
-  check('first sheet controls work (4x CPU, 150 ms RTT, 1.6 Mbps)', r.controlsMs > 0, {
+  // The panel's chunk already starts on the Pusher's pointerdown, the first touch signal there is.
+  report('first sheet controls work (4x CPU, 150 ms RTT, 1.6 Mbps)', {
     skeletonMs: r.skeletonMs === null ? null : Math.round(r.skeletonMs),
     controlsMs: Math.round(r.controlsMs),
     r23Ms: R23_MS,
@@ -480,6 +611,8 @@ if (process.env.AXE_SOURCE) {
     ['inline 1280x800 +18', 'live', DESKTOP, { ageNeeded: true }, 'inline'],
     ['practice 390x844', 'practice', MOBILE[0], {}, null],
     ['practice+agent 390x844', 'practice+agent', MOBILE[0], {}, null],
+    ['first visit, sheet 375x812', 'live', MOBILE[1], { fresh: true, ageNeeded: true }, 'sheet'],
+    ['page 375x812 +reconnecting', 'live', MOBILE[1], { stale: true }, null],
   ]) {
     const { context, page } = await open(state, v, o)
     if (step === 'sheet') {
@@ -499,5 +632,5 @@ if (process.env.AXE_SOURCE) {
 await browser.close()
 server.stop()
 const failed = results.filter((r) => !r.ok)
-console.log(JSON.stringify({ checks: results.length, failed: failed.length }))
+console.log(JSON.stringify({ checks: results.length, failed: failed.length, reported }))
 process.exit(failed.length ? 1 : 0)

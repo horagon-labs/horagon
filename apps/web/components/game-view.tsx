@@ -126,7 +126,7 @@ export function GameView({
           now={now}
           stale={health.stale}
           onMarketStale={detail.refresh}
-          botTrades={!practice || counterparty === 'agent'}
+          botTrades={!practice || (counterparty === null ? null : counterparty === 'agent')}
         >
           {screen(<MarketPart part="crown" />, <MarketPart part="positionCard" />)}
         </MarketBlock>

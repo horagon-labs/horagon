@@ -81,8 +81,10 @@ export interface CrownPanelProps {
   /**
    * The disclosed bot trades this market: every NBA game, and a Practice replay it trades (R8).
    * Beside "No one else trades this replay" the commit line would mislead, so it is left out.
+   * null: not known yet (a Practice replay whose read missed), so the line's place is held,
+   * hidden, and the usual answer moves nothing under it.
    */
-  botTrades?: boolean
+  botTrades?: boolean | null
   /** In the sheet: the bezel slider takes the focus, so arrow keys set the amount at once. */
   autoFocus?: boolean
 }
@@ -209,7 +211,9 @@ export function CrownPanel(p: CrownPanelProps) {
         )}
       </div>
       <div className="space-y-0.5 text-center text-ink-muted" data-crown-part="commit">
-        {(p.botTrades ?? true) && <p className="text-13">{COMMIT_BOT}</p>}
+        {p.botTrades !== false && (
+          <p className={p.botTrades === null ? 'invisible text-13' : 'text-13'}>{COMMIT_BOT}</p>
+        )}
         <p className="font-mono text-12">{COMMIT_LIMITS}</p>
       </div>
       {t.loaded && t.ageNeeded && (
