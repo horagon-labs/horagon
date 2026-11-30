@@ -65,6 +65,8 @@ export function GameView({
     SLOW_POLL_MS,
   )
   const counterparty = fromServer ?? practiceRead.data?.counterparty ?? null
+  // The browser's read failed too: the places held for the agent's lines go (no blank gap).
+  const counterpartyMissed = counterparty === null && practiceRead.error !== undefined
 
   if (!game) {
     // A malformed id is refused as INVALID_INPUT before the lookup: it names no game either.
@@ -98,6 +100,7 @@ export function GameView({
       stale={health.stale}
       positions={portfolio?.wallet === address ? portfolio?.positions : undefined}
       counterparty={counterparty}
+      counterpartyMissed={counterpartyMissed}
       heading={
         <h1 className="pt-3 text-13 font-medium uppercase tracking-[0.2em] text-brass-500">
           {game.away} @ {game.home}
@@ -126,7 +129,10 @@ export function GameView({
           now={now}
           stale={health.stale}
           onMarketStale={detail.refresh}
-          botTrades={!practice || (counterparty === null ? null : counterparty === 'agent')}
+          botTrades={
+            !practice ||
+            (counterparty === null ? (counterpartyMissed ? false : null) : counterparty === 'agent')
+          }
         >
           {screen(<MarketPart part="crown" />, <MarketPart part="positionCard" />)}
         </MarketBlock>

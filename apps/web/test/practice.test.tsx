@@ -112,7 +112,11 @@ describe('a Practice game on the game screen', () => {
   })
 
   it('drops the agent disclosure under the dial unless the agent trades the replay', () => {
-    const screen = (g: ReturnType<typeof run>, counterparty?: 'agent' | 'none' | null) =>
+    const screen = (
+      g: ReturnType<typeof run>,
+      counterparty?: 'agent' | 'none' | null,
+      counterpartyMissed?: boolean,
+    ) =>
       renderToStaticMarkup(
         <GameScreen
           game={g}
@@ -123,6 +127,7 @@ describe('a Practice game on the game screen', () => {
           crown={null}
           positionCard={null}
           counterparty={counterparty}
+          counterpartyMissed={counterpartyMissed}
         />,
       )
     // "No one else trades this replay" must not sit beside "a disclosed agent trades".
@@ -131,6 +136,11 @@ describe('a Practice game on the game screen', () => {
     const unknown = screen(run(), null)
     expect(unknown).toMatch(/<div class="invisible"><div [^>]*data-who-moved/)
     expect(unknown).toMatch(/<div class="invisible"><div [^>]*data-agent-line/)
+    // The browser's read failed too: the held place goes, so no blank gap stays under the dial.
+    const missed = screen(run(), null, true)
+    expect(missed).not.toContain('class="invisible"')
+    expect(missed).not.toContain('data-who-moved')
+    expect(missed).not.toContain('data-agent-line')
     expect(screen(run(), 'agent')).toContain('data-agent-line')
     // An NBA game keeps it.
     expect(screen(detail())).toContain('data-agent-line')

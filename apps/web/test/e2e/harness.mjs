@@ -102,7 +102,8 @@ const FAUCET_DOWN = [
  * that many answers (the Reconnecting line); with `quoteFails` every quote, and with `faucetFails`
  * every faucet request, is the API's NETWORK problem (`quoteFails: 'edge'`: a 503 page instead).
  * `practiceDelay` holds GET /practice back that many ms, so its answer lands after the first
- * paint, as on a slow read. Any other call is a 404, logged in `unmocked`.
+ * paint, as on a slow read; `practiceFails` answers it 503 UPSTREAM_UNAVAILABLE, every time
+ * (the browser's read fails as well as the server's). Any other call is a 404, logged in `unmocked`.
  */
 export async function mockApi(context, s) {
   const f = fixtures
@@ -152,6 +153,7 @@ export async function mockApi(context, s) {
     if (path === '/faucet' && s.faucetFails) return route.fulfill(network(...FAUCET_DOWN))
     if (path === '/practice') {
       if (s.practiceDelay) await new Promise((r) => setTimeout(r, s.practiceDelay))
+      if (s.practiceFails) return route.fulfill(problem(503, 'UPSTREAM_UNAVAILABLE'))
       return route.fulfill(
         json({ current: null, nextAt: null, counterparty: s.counterparty ?? 'none' }),
       )

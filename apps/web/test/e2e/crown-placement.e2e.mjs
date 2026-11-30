@@ -12,6 +12,8 @@
 // Reconnecting line, and in a fresh browser (no play wallet, the 18+ box unticked: the main
 // control is 'Get 1,000 play mUSDC to start'); at 1280 also with the hint filled (no balance, a
 // failing quote).
+// The Reconnecting line also at 320x640 and with a 20 px and a 24 px default font, beside the
+// share button and the plate: it must never draw over the title.
 // Then: a 20 px default font at 1200x900 (lg is 64rem = 1280 px there, so the Pusher must open
 // the sheet), CLS on sheet open (from the press on) and on a live /game at 1280 with the lazy
 // chunks held back 3 s, each also with the Reconnecting line coming in, CLS on a Practice replay
@@ -153,8 +155,10 @@ async function open(
   await page.locator('[data-pusher] button').first().waitFor()
   if (stale) await page.getByText('Reconnecting…').first().waitFor({ timeout: 15_000 })
   // A Practice page reads who else trades it from GET /practice: wait for that answer's mark.
-  if (s.counterparty === 'none') await page.locator('[data-counterparty="none"]').waitFor()
-  if (s.counterparty === 'agent') await page.locator('[data-who-moved]').waitFor()
+  if (!scenario.practiceFails) {
+    if (s.counterparty === 'none') await page.locator('[data-counterparty="none"]').waitFor()
+    if (s.counterparty === 'agent') await page.locator('[data-who-moved]').waitFor()
+  }
   // The wallet's balance has loaded: the crown shows its real first state, not the wait line.
   await page.waitForFunction(() => !document.querySelector('[data-wallet-wait]'), null, {
     timeout: 15_000,
@@ -184,6 +188,33 @@ const sheetParts = (page) =>
       })),
   )
 
+/**
+ * The Reconnecting line's box against the title and the aside: no overlap with either (the row
+ * may wrap, so the line can sit under the title rather than beside it), and the line's text fits
+ * its box.
+ */
+const reconnectingRow = (page) =>
+  page.evaluate((gap) => {
+    const line = document.querySelector('[data-reconnecting]')
+    const title = document.querySelector('[data-game-head] h1')
+    const aside = line?.nextElementSibling
+    if (!line || !title || !aside) return null
+    const a = line.getBoundingClientRect()
+    const meet = (b, g) =>
+      a.left < b.right + g && b.left < a.right + g && a.top < b.bottom && b.top < a.bottom
+    const t = title.getBoundingClientRect()
+    const r = aside.getBoundingClientRect()
+    const round = (b) => [b.left, b.top, b.right, b.bottom].map(Math.round)
+    return {
+      text: line.textContent,
+      clear: !meet(t, gap) && !meet(r, 0) && line.scrollWidth <= line.clientWidth,
+      line: round(a),
+      title: round(t),
+      aside: round(r),
+      inside: a.right <= document.documentElement.clientWidth && a.left >= 0,
+    }
+  }, GAP)
+
 const MATRIX = []
 for (const state of Object.keys(STATES)) {
   for (const ageNeeded of [false, true]) {
@@ -206,26 +237,11 @@ for (const v of MOBILE) {
       room: Math.round(pusher.room),
     })
     if (o.stale) {
-      // Out of flow, the line must still clear the title on its left and the aside on its right.
-      const row = await page.evaluate(() => {
-        const r = (sel) => document.querySelector(sel)?.getBoundingClientRect()
-        const line = r('[data-reconnecting]')
-        const title = r('[data-game-head] h1')
-        const aside = document.querySelector('[data-reconnecting]')?.nextElementSibling
-        const right = aside?.getBoundingClientRect()
-        return line && title && right
-          ? {
-              titleRight: title.right,
-              lineLeft: line.left,
-              lineRight: line.right,
-              asideLeft: right.left,
-            }
-          : null
-      })
+      const row = await reconnectingRow(page)
       check(
         `Reconnecting clears the title and the aside: ${tag(state, v, o)}`,
-        row !== null && row.lineLeft >= row.titleRight + GAP && row.lineRight <= row.asideLeft,
-        row && Object.fromEntries(Object.entries(row).map(([k, x]) => [k, Math.round(x)])),
+        row?.clear === true && row.inside && row.text === 'Reconnecting…',
+        row,
       )
     }
     await page.locator('[data-pusher] button').first().click()
@@ -239,7 +255,8 @@ for (const v of MOBILE) {
     const ordered = parts.every((p, i) => i === 0 || p.top >= parts[i - 1].top)
     check(
       `sheet ${o.fresh ? 'first-visit control' : 'HoldButton'} above the footer: ${tag(state, v, o)}`,
-      footer.y - (hold.y + hold.height) >= GAP && (!o.fresh || label === FIRST_VISIT),
+      footer.y - (hold.y + hold.height) >= GAP &&
+        (!o.fresh || (label === FIRST_VISIT && hold.y >= 0 && hold.y + hold.height <= v.height)),
       {
         ...(o.fresh ? { label } : {}),
         holdBottom: Math.round(hold.y + hold.height),
@@ -255,6 +272,36 @@ for (const v of MOBILE) {
         focus,
       },
     )
+    await context.close()
+  }
+}
+
+// The Reconnecting line at 320x640 (WCAG 1.4.10's reflow width) and with a 20 px and a 24 px
+// default font at 375x812 (WCAG 1.4.4), beside the share button (live) and the plate (Practice):
+// the row wraps there rather than draw over the title. Where the Pusher lands is printed, as the
+// first-viewport gate is set at 390x844 and 375x812 at the default font.
+for (const [v, fontPx] of [
+  [{ width: 320, height: 640 }, undefined],
+  [MOBILE[1], 20],
+  [MOBILE[1], 24],
+  [MOBILE[0], 20],
+]) {
+  for (const state of ['live', 'practice']) {
+    const o = { stale: true, label: fontPx ? `font ${fontPx}` : '' }
+    const { context, page } = await open(state, v, { ...o, fontPx })
+    const row = await reconnectingRow(page)
+    check(
+      `Reconnecting clears the title and the aside: ${tag(state, v, o)}`,
+      row?.clear === true && row.inside && row.text === 'Reconnecting…',
+      row,
+    )
+    const banner = await bannerTop(page)
+    const pusher = await inFirstViewport(page.locator('[data-pusher]'), { banner: banner.top })
+    report(`pusher against the fold: ${tag(state, v, o)}`, {
+      pusherBottom: Math.round(pusher.bottom),
+      bannerTop: banner.top,
+      room: Math.round(pusher.room),
+    })
     await context.close()
   }
 }
@@ -419,8 +466,14 @@ for (const ageNeeded of [false, true]) {
     const s = await shifts()
     check(
       `CLS 0 on a live /game: ${tag('live', DESKTOP, o)} (crown and chart chunks held ${holdMs / 1000} s)`,
-      s.raw === 0 && s.gameAt !== null && early === 1 && landed.length === 2,
-      { ...s, skeletonFirst: early === 1, held: landed.map((l) => l.marker) },
+      s.screenRaw === 0 && s.gameAt !== null && early === 1 && landed.length === 2,
+      { ...brief(s), skeletonFirst: early === 1, held: landed.map((l) => l.marker) },
+    )
+    report(
+      `site header shift, apart (the wallet button; predates S4): ${tag('live', DESKTOP, o)}`,
+      {
+        headerRaw: s.headerRaw,
+      },
     )
     await context.close()
   }
@@ -470,6 +523,36 @@ for (const v of [MOBILE[0], DESKTOP]) {
     }
     await context.close()
   }
+}
+
+// A Practice replay whose GET /practice fails in the browser as well (the server's read missed):
+// the agent's held place under the dial goes once the read fails, so no blank gap stays. The
+// shift that costs, on this degraded path only, is printed, not gated.
+for (const v of [MOBILE[0], DESKTOP]) {
+  const o = { label: 'GET /practice fails' }
+  const { context, page, shifts } = await open('practice+agent', v, {
+    shifts: true,
+    scenario: { practiceFails: true },
+  })
+  const gone = await page
+    .waitForFunction(() => !document.querySelector('.invisible [data-who-moved]'), null, {
+      timeout: 30_000,
+    })
+    .then(() => true)
+    .catch(() => false)
+  await page.waitForTimeout(500)
+  const left = await page.evaluate(() => ({
+    held: document.querySelectorAll('.invisible').length,
+    whoMoved: document.querySelectorAll('[data-who-moved]').length,
+    counterparty: document.querySelector('[data-counterparty]')?.getAttribute('data-counterparty'),
+  }))
+  check(
+    `no held blank place once GET /practice fails: ${tag('practice+agent', v, o)}`,
+    gone && left.whoMoved === 0 && left.counterparty === undefined,
+    left,
+  )
+  report(`shift as the held place goes: ${tag('practice+agent', v, o)}`, brief(await shifts()))
+  await context.close()
 }
 
 // The sheet's skeleton opens within one frame of the press, the panel's code not loaded yet.

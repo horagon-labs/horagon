@@ -242,12 +242,19 @@ describe('GameScreen (spec 4.2)', () => {
     const html = screen(true)
     expect(html).toContain('Reconnecting…')
     expect(html).toContain('data-stale')
-    // Out of the flow that places the aside, and always there (empty while the poll answers), so
-    // its arrival moves nothing (CLS 0) and the status region is in place before it speaks.
-    const line = /<p role="status" class="([^"]*)" data-reconnecting="true">/
-    expect(screen()).toMatch(line)
-    expect(html.match(line)?.[1]).toContain('absolute top-0 right-full whitespace-nowrap')
-    expect(html).toMatch(/<div class="relative ml-auto flex items-start"><p role="status"/)
+    // Always there, in a place held for it (13ch, so it grows with the font; a no-break space
+    // keeps its line box while the poll answers), so its arrival moves nothing (CLS 0) and the
+    // status region is in place before it speaks. The row wraps rather than draw over the title.
+    const line = /<p role="status" class="([^"]*)" data-reconnecting="true">([^<]*)<\/p>/
+    const calm = screen().match(line)
+    expect(calm?.[2]).toBe(' ')
+    expect(html.match(line)?.[2]).toBe('Reconnecting…')
+    expect(calm?.[1]).toBe(html.match(line)?.[1])
+    expect(calm?.[1]).toContain('min-w-[13ch]')
+    expect(calm?.[1]).toContain('whitespace-nowrap')
+    expect(calm?.[1]).not.toContain('absolute')
+    expect(html).toMatch(/<div class="flex flex-wrap items-start gap-x-3">/)
+    expect(html).toMatch(/<div class="ml-auto flex flex-wrap [^"]*"><p role="status"/)
   })
 })
 

@@ -59,6 +59,8 @@ export interface GameScreenProps {
    * only when the agent trades it: beside "No one else trades this replay" it would mislead.
    */
   counterparty?: PracticeResponse['counterparty'] | null
+  /** The browser's read of the counterparty failed too: stop holding the agent's place. */
+  counterpartyMissed?: boolean
   /** The page title ("MEM @ CLE"), at the head of the left column. */
   heading?: ReactNode
   /** Beside the title on the right: the share button, or the Practice plate. */
@@ -130,7 +132,9 @@ export function GameScreen(p: GameScreenProps) {
   const disclosed = winner && (!isPractice(game) || p.counterparty === 'agent')
   // Not known yet (the server's read missed; the browser asks): hold the agent's place, hidden,
   // so the usual answer, the agent trades it, moves nothing when it lands (CLS 0, spec 11.5).
-  const held = winner && isPractice(game) && p.counterparty == null
+  // When the browser's read fails as well (an error, or its 10 s timeout twice), the place goes,
+  // so a read that never answers leaves no blank gap under the dial.
+  const held = winner && isPractice(game) && p.counterparty == null && !p.counterpartyMissed
   const who = (part: ReactNode) =>
     disclosed ? part : held ? <div className="invisible">{part}</div> : null
   return (
@@ -142,17 +146,19 @@ export function GameScreen(p: GameScreenProps) {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4">
         <div className="space-y-3 lg:col-start-1 lg:row-start-1" data-column="left">
           <div className="space-y-3" data-game-head>
-            {/* The failing poll says so in the title row, out of the flow that places the aside:
-                it costs the first viewport nothing and moves nothing when it comes (CLS 0). */}
-            <div className="flex items-start gap-3">
+            {/* The failing poll says so in the title row, in a place always held for it (13ch, so
+                it grows with the font, and a no-break space keeps its line box while all is well):
+                it moves nothing when it comes (CLS 0). On a narrow screen
+                or a large default font the row wraps rather than draw over the title. */}
+            <div className="flex flex-wrap items-start gap-x-3">
               {p.heading}
-              <div className="relative ml-auto flex items-start">
+              <div className="ml-auto flex flex-wrap items-start justify-end gap-x-3">
                 <p
                   role="status"
-                  className="absolute top-0 right-full whitespace-nowrap pt-3 pr-3 font-mono text-12 text-error"
+                  className="min-w-[13ch] whitespace-nowrap pt-3 text-right font-mono text-12 text-error"
                   data-reconnecting
                 >
-                  {p.stale ? 'Reconnecting…' : ''}
+                  {p.stale ? 'Reconnecting…' : ' '}
                 </p>
                 {p.aside}
               </div>
