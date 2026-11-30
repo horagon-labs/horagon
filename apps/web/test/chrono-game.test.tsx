@@ -292,7 +292,7 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
     // Both places are in the HTML and CSS shows one (spec 3.7): the inline slot from 1024 px,
     // with its fixed height, and the sheet. The panel itself loads on intent or idle, so the
     // first frame holds its skeleton and none of its words.
-    expect(html).toContain('class="hidden lg:block lg:min-h-[47rem]" data-crown-slot="inline"')
+    expect(html).toContain('class="hidden lg:block lg:min-h-[49rem]" data-crown-slot="inline"')
     expect(html).toContain('data-crown-skeleton')
     expect(html).not.toContain('Worst case')
     // The server render knows nothing of the wallet yet: no 18+ box and no set-up call to action

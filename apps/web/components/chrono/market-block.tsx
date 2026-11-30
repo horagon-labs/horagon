@@ -114,10 +114,14 @@ function useIdleLoad(load: () => void) {
 }
 
 /**
- * The inline crown's slot from 1024 px: a fixed height, the panel's own with the 18+ box and a
- * hint line, so the panel landing on idle moves nothing below it (CLS 0, spec 11.5).
+ * The inline crown's slot from 1024 px: 49rem, taller than the panel in every state that comes
+ * with no input (the 18+ box, no balance with its faucet button, a failing quote, the tallest a
+ * 503 page's request line at 776 px; the placement e2e asserts the slot stays at exactly 784 px
+ * in each), so the panel landing on idle moves nothing below it (CLS 0, spec 11.5). A minimum,
+ * not a clip: when the reader opens Details themselves, the cards below make room rather than
+ * sit under the quote list.
  */
-export const INLINE_SLOT = 'hidden lg:block lg:min-h-[47rem]'
+export const INLINE_SLOT = 'hidden lg:block lg:min-h-[49rem]'
 
 export interface MarketParts {
   /** The Pusher, the inline crown slot and the sheet: right after who moved the price. */
