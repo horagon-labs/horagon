@@ -13,7 +13,7 @@ import type { ReactNode } from 'react'
 import { api } from '../lib/api'
 import { winnerOf } from '../lib/chrono/board'
 import { proposedOutcome } from '../lib/chrono/evidence'
-import { dialTicks, gameDial } from '../lib/chrono/game'
+import { gameDial } from '../lib/chrono/game'
 import { pollHealth } from '../lib/chrono/health'
 import { useNow } from '../lib/chrono/now'
 import { isPractice } from '../lib/chrono/practice'
@@ -96,7 +96,6 @@ export function GameView({
       game={game}
       history={history.data}
       dial={dial}
-      moves={dialTicks(game, winner, marketState.data?.startTs ?? null)}
       now={now}
       stale={health.stale}
       positions={portfolio?.wallet === address ? portfolio?.positions : undefined}

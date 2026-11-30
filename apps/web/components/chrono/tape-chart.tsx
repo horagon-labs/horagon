@@ -2,9 +2,10 @@
 // The Tape's chart (spec 3.2), loaded on intent by tape.tsx (spec 11.3): lightweight-charts 5.3.0
 // in Chronometer colors. Market line live, model
 // line ink, a dashed line where each quarter starts (a series primitive, the v5 plugin API),
-// run markers from runs.ts (createSeriesMarkers), and the time axis in ET (spec 5.4). Its
-// numbers are in JetBrains Mono, like every number on the page.
-import type { GameHistory } from '@horagon/sdk'
+// run markers from runs.ts (createSeriesMarkers), a tick per swap by who sent it at the plot's
+// foot (M4, another series primitive), and the time axis in ET (spec 5.4). Its numbers are in
+// JetBrains Mono, like every number on the page.
+import type { GameHistory, GameMove } from '@horagon/sdk'
 import {
   createChart,
   createSeriesMarkers,
@@ -21,6 +22,7 @@ import {
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
+import { type MoveBy, type TapeMove, tapeMoves } from '../../lib/chrono/moves'
 import { findRuns } from '../../lib/chrono/runs'
 import {
   MARKET_LINE,
@@ -32,7 +34,7 @@ import {
   tapeTime,
 } from '../../lib/chrono/tape'
 import { etClock } from '../../lib/chrono/time'
-import { COLORS } from '../../lib/chrono/tokens'
+import { COLORS, ROLES } from '../../lib/chrono/tokens'
 
 type Target = Parameters<IPrimitivePaneRenderer['draw']>[0]
 
@@ -92,12 +94,77 @@ class QuarterLines implements ISeriesPrimitive<Time> {
   }
 }
 
+/** A tick's colour and form by who moved the price: hollow, filled, a thin rule (move-glyph.tsx). */
+const RUG_TICK: Record<MoveBy, { w: number; hollow: boolean; color: string }> = {
+  agent: { w: 4, hollow: true, color: ROLES.ink },
+  fan: { w: 4, hollow: false, color: ROLES.ink },
+  other: { w: 1, hollow: false, color: ROLES['ink-muted'] },
+}
+/** The ticks' height at the plot's foot, under 0% (the scale keeps a 5% margin there). */
+const RUG_PX = 8
+
+/** Who moved the price (M4): one tick per swap at the foot of the plot, over the lines. */
+class MoveRug implements ISeriesPrimitive<Time> {
+  private chart: SeriesAttachedParameter<Time>['chart'] | null = null
+  private requestUpdate: (() => void) | null = null
+  private ticks: readonly TapeMove[] = []
+  private readonly view: IPrimitivePaneView = {
+    zOrder: () => 'top',
+    renderer: () => ({ draw: (target: Target) => this.draw(target) }),
+  }
+
+  attached(p: SeriesAttachedParameter<Time>): void {
+    this.chart = p.chart
+    this.requestUpdate = p.requestUpdate
+  }
+
+  detached(): void {
+    this.chart = null
+    this.requestUpdate = null
+  }
+
+  setTicks(ticks: readonly TapeMove[]): void {
+    this.ticks = ticks
+    this.requestUpdate?.()
+  }
+
+  paneViews(): readonly IPrimitivePaneView[] {
+    return [this.view]
+  }
+
+  private draw(target: Target): void {
+    const chart = this.chart
+    if (!chart) return
+    // biome-ignore lint/correctness/useHookAtTopLevel: fancy-canvas's drawing scope, not a hook
+    target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+      const y = mediaSize.height - RUG_PX
+      for (const t of this.ticks) {
+        const x = chart.timeScale().timeToCoordinate(t.time as UTCTimestamp)
+        if (x === null) continue
+        const r = RUG_TICK[t.by]
+        const left = Math.round(x - r.w / 2)
+        if (r.hollow) {
+          context.fillStyle = ROLES['surface-raised']
+          context.fillRect(left, y, r.w, RUG_PX)
+          context.strokeStyle = r.color
+          context.lineWidth = 1
+          context.strokeRect(left + 0.5, y + 0.5, r.w - 1, RUG_PX - 1)
+        } else {
+          context.fillStyle = r.color
+          context.fillRect(left, y, r.w, RUG_PX)
+        }
+      }
+    })
+  }
+}
+
 interface Handles {
   chart: IChartApi
   market: ISeriesApi<'Line'>
   model: ISeriesApi<'Line'>
   markers: ISeriesMarkersPluginApi<Time>
   quarters: QuarterLines
+  rug: MoveRug
 }
 
 const toData = (points: Point[]) =>
@@ -119,6 +186,8 @@ export interface TapeProps {
   market: string
   home: string
   away: string
+  /** The winner market's swaps and who sent each (M4); none where the page names no trader. */
+  moves?: readonly GameMove[]
 }
 
 /** The chart in its box, the size of tape.tsx's static frame, so the swap moves nothing. */
@@ -166,7 +235,16 @@ export function TapeChart(props: TapeProps) {
     })
     const quarters = new QuarterLines(font)
     market.attachPrimitive(quarters)
-    handles.current = { chart, market, model, markers: createSeriesMarkers(model, []), quarters }
+    const rug = new MoveRug()
+    market.attachPrimitive(rug)
+    handles.current = {
+      chart,
+      market,
+      model,
+      markers: createSeriesMarkers(model, []),
+      quarters,
+      rug,
+    }
     fitted.current = false
     return () => {
       chart.remove()
@@ -185,6 +263,9 @@ export function TapeChart(props: TapeProps) {
       fitted.current = true
     }
     h.quarters.setStarts(periodStarts(props.history.snapshots))
+    // The chart's time scale is every time of either line, as the still Tape's slots are.
+    const slots = [...new Set([...s.market, ...s.model].map((p) => p.time))].sort((a, b) => a - b)
+    h.rug.setTicks(tapeMoves(props.moves, slots))
     const times = new Set(s.model.map((p) => p.time))
     const teams = { home: props.home, away: props.away }
     h.markers.setMarkers(
@@ -193,7 +274,7 @@ export function TapeChart(props: TapeProps) {
         time: m.time as UTCTimestamp,
       })),
     )
-  }, [props.history, props.market, props.home, props.away])
+  }, [props.history, props.market, props.home, props.away, props.moves])
 
   return <div ref={box} className="size-full" data-tape-chart />
 }

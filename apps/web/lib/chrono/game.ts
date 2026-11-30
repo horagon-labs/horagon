@@ -1,10 +1,9 @@
 // The game screen's dial (spec 4.2, 4.3): the state table, the needle (a proposal turns it
 // toward the proposed side), and the time ring from the market's real start_ts once the market
 // state has loaded; tip-off - 60 min stands in until then, as on the board.
-import type { Game, GameActivity, MarketSummary, Outcome } from '@horagon/sdk'
+import type { Game, MarketSummary, Outcome } from '@horagon/sdk'
 import { effectiveTime } from '@horagon/sdk/math'
 import { timeLeftFraction } from './geometry'
-import { type MoveTick, moveTicks } from './moves'
 import {
   type DialState,
   deriveDialState,
@@ -36,17 +35,6 @@ type GameFields = Pick<
 /** Where the time ring starts: the market's real start_ts, else tip-off - 60 min. */
 export const ringStart = (game: Pick<Game, 'scheduledTipoff'>, startTs: number | null): number =>
   startTs ?? Math.floor(Date.parse(game.scheduledTipoff) / 1000) - PRE_OPEN_SECS
-
-/**
- * The dial's move ticks (M4): the winner market's moves on the same time ring gameDial draws.
- * None without a market.
- */
-export const dialTicks = (
-  game: Pick<Game, 'scheduledTipoff'> & { activity?: Pick<GameActivity, 'moves'> },
-  market: Pick<MarketSummary, 'endTs'> | undefined,
-  startTs: number | null,
-): MoveTick[] =>
-  market ? moveTicks(game.activity?.moves, ringStart(game, startTs), market.endTs) : []
 
 export function gameDial(
   game: GameFields,

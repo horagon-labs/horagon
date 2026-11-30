@@ -161,7 +161,7 @@ export const GameActivitySchema = z.object({
   /**
    * Every swap on the winner market, oldest first: its block time and who sent it, classed as the
    * tallies are (`agent` the reference agent, `fan`, `other` for team wallets and bots). The game
-   * page draws one tick per move on the dial. Absent when the API had no winner market to read.
+   * page draws one tick per move on its Tape. Absent when the API had no winner market to read.
    */
   moves: z
     .array(z.object({ ts: UnixSecondsSchema, by: z.enum(['agent', 'fan', 'other']) }))

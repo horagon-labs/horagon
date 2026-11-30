@@ -22,9 +22,10 @@ export type ColorToken = keyof typeof COLORS
 
 /**
  * The roles by their own names (first-screen v2 §8.1), for what is drawn outside the CSS, where
- * no utility class reaches: the share images (components/og). New code names a role here rather
- * than an old name. Plain values, so a client chunk that imports COLORS keeps none of this;
- * test/chrono-tokens.test.ts holds each equal to its COLORS twin.
+ * no utility class reaches: the share images (components/og) and the Tape's canvas, which loads
+ * on intent (tape-chart.tsx). New code names a role here rather than an old name. Plain values, so
+ * a first-load chunk that imports COLORS keeps none of this; test/chrono-tokens.test.ts holds each
+ * equal to its COLORS twin.
  */
 export const ROLES = {
   surface: '#f7f6f2',

@@ -1,17 +1,18 @@
-// "The needle tells who moved it" (M4): a tick per move on the dial's time ring, coloured and
-// shaped by who sent it, counted from the API's moves and never inferred; the words right after
-// the price name the shapes and who moved it last; the closing pulse is drawn only in a market's
-// last minutes; a needle's first frame stays the plain markup every other test reads.
+// "The needle tells who moved it" (M4): the words right after the price say who moved it, and
+// the Tape carries one tick per swap by who sent it (v2 §2.3 row 6), counted from the API's moves
+// and never inferred. The dial draws no who-moved mark (§2.1 drops them; §2.2 one pattern per
+// meaning). The closing pulse is drawn only in a market's last minutes.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { WhoMoved } from '../components/chrono/agent-line'
 import { Dial, type DialProps } from '../components/chrono/dial'
 import { GameScreen } from '../components/chrono/game-screen'
+import { stillSlots, Tape } from '../components/chrono/tape'
 import { lastMoveLead, whoMoved } from '../lib/agent'
-import { activity, detail, game, market, NOW } from '../lib/chrono/fixtures'
-import { dialTicks, gameDial, ringStart } from '../lib/chrono/game'
-import { timeLeftFraction } from '../lib/chrono/geometry'
-import { lastMover, moveTicks } from '../lib/chrono/moves'
+import { chartSeries } from '../lib/chart'
+import { activity, detail, game, history, market, NOW } from '../lib/chrono/fixtures'
+import { gameDial, ringStart } from '../lib/chrono/game'
+import { lastMover, tapeMoves } from '../lib/chrono/moves'
 
 const BASE: DialProps = {
   price: 0.62,
@@ -23,75 +24,97 @@ const BASE: DialProps = {
 }
 const dial = (over: Partial<DialProps> = {}) => renderToStaticMarkup(<Dial {...BASE} {...over} />)
 
-const START = NOW - 6_000
-const END = NOW + 4_000
+// The history fixture's times: t + 0, 60, 100, 120, 180, 240, 300, 400.
+const t = NOW - 900
+const MKT = market().pubkey
+const SLOTS = (() => {
+  const s = chartSeries(history(), MKT)
+  return stillSlots(s.market, s.model)
+})()
 const MOVES = [
-  { ts: START + 600, by: 'agent' as const },
-  { ts: START + 1_800, by: 'fan' as const },
-  { ts: START + 3_000, by: 'other' as const },
-  { ts: NOW - 30, by: 'agent' as const },
+  { ts: t - 50, by: 'agent' as const },
+  { ts: t + 100, by: 'fan' as const },
+  { ts: t + 230, by: 'other' as const },
+  { ts: t + 9_000, by: 'agent' as const },
 ]
 
-const count = (html: string, by: string) => html.split(`data-move="${by}"`).length - 1
+const count = (html: string, by: string) => html.split(`data-tape-move="${by}"`).length - 1
 
-describe('moveTicks: each move where the ring ended when it landed', () => {
-  it('places a move at 360 × the share of the ring left at its block time', () => {
-    const ticks = moveTicks(MOVES, START, END)
-    expect(ticks.map((t) => t.by)).toEqual(['agent', 'fan', 'other', 'agent'])
-    MOVES.forEach((m, i) => {
-      expect(ticks[i]?.angle).toBeCloseTo(360 * timeLeftFraction(START, END, m.ts), 1)
-    })
-    // Every move is on spent time: never inside the arc still to trade.
-    const left = 360 * timeLeftFraction(START, END, NOW)
-    for (const t of ticks) expect(t.angle).toBeGreaterThanOrEqual(left)
+describe('tapeMoves: each move on the last Tape time at or before it landed', () => {
+  it("snaps to the Tape's own times, so the chart can always place a tick", () => {
+    expect(SLOTS).toEqual([0, 60, 100, 120, 180, 240, 300, 400].map((d) => t + d))
+    expect(tapeMoves(MOVES, SLOTS)).toEqual([
+      // Before the first time: the first; on a time: that time; between: the one before.
+      { time: t, by: 'agent' },
+      { time: t + 100, by: 'fan' },
+      { time: t + 180, by: 'other' },
+      // After the last time: the last.
+      { time: t + 400, by: 'agent' },
+    ])
   })
 
   it('draws nothing it was not given, and names the newest mover', () => {
-    expect(moveTicks(undefined, START, END)).toEqual([])
-    expect(moveTicks([], START, END)).toEqual([])
+    expect(tapeMoves(undefined, SLOTS)).toEqual([])
+    expect(tapeMoves([], SLOTS)).toEqual([])
+    expect(tapeMoves(MOVES, [])).toEqual([])
     expect(lastMover(MOVES)).toBe('agent')
     expect(lastMover([{ ts: 1, by: 'fan' }])).toBe('fan')
     expect(lastMover(undefined)).toBeNull()
   })
 
-  it('uses the time ring of gameDial: the market start, else tip-off - 60 min', () => {
+  it('keeps the time ring of gameDial: the market start, else tip-off - 60 min', () => {
     const g = game()
-    const m = market()
     const tip = Math.floor(Date.parse(g.scheduledTipoff) / 1000)
     expect(ringStart(g, null)).toBe(tip - 3_600)
-    expect(ringStart(g, START)).toBe(START)
-    const ticks = dialTicks({ ...g, activity: activity({ moves: MOVES }) }, m, START)
-    expect(ticks).toEqual(moveTicks(MOVES, START, m.endTs))
-    // The ring and the ticks agree: the live arc ends where a move landing now would sit.
-    const d = gameDial(g, m, START, null, NOW)
-    const now = moveTicks([{ ts: NOW, by: 'fan' }], START, m.endTs)[0]?.angle ?? 0
-    expect(now).toBeCloseTo(360 * d.timeLeft, 0)
-    expect(dialTicks({ ...g, activity: activity({ moves: MOVES }) }, undefined, START)).toEqual([])
+    expect(ringStart(g, t)).toBe(t)
   })
 })
 
-describe('the ticks on the Dial: coloured and shaped by who moved the price', () => {
-  const ticks = moveTicks(MOVES, START, END)
-
-  it('draws one mark per move: a brass bar, an ink dot, a hollow muted square', () => {
-    const html = dial({ moves: ticks })
-    expect(html).toContain('data-moves="4"')
-    expect([count(html, 'agent'), count(html, 'fan'), count(html, 'other')]).toEqual([2, 1, 1])
-    expect(html).toMatch(/<line [^>]*class="stroke-brass" data-move="agent"/)
-    expect(html).toMatch(/<circle [^>]*r="2" class="fill-ink" data-move="fan"/)
-    expect(html).toMatch(
-      /<rect [^>]*class="fill-surface-raised stroke-ink-muted" data-move="other"/,
+describe('the ticks on the Tape: shaped by who moved the price', () => {
+  const tape = (moves?: typeof MOVES) =>
+    renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" moves={moves} />,
     )
+
+  it("draws one tick per move at its time's place: hollow bar, filled bar, thin rule", () => {
+    const html = tape(MOVES)
+    expect(html).toContain('data-tape-moves="4"')
+    expect([count(html, 'agent'), count(html, 'fan'), count(html, 'other')]).toEqual([2, 1, 1])
+    expect(html).toMatch(
+      /class="[^"]*border border-ink bg-surface-raised" [^>]*data-tape-move="agent"/,
+    )
+    expect(html).toMatch(/class="[^"]*w-1 bg-ink" [^>]*data-tape-move="fan"/)
+    expect(html).toMatch(/class="[^"]*w-px bg-ink-muted" [^>]*data-tape-move="other"/)
+    // Slot middles of 8 slots: the first at 6.25%, t + 100 at 31.25%, the last at 93.75%.
+    expect(html).toMatch(/left:6\.25%" data-tape-move="agent"/)
+    expect(html).toMatch(/left:31\.25%" data-tape-move="fan"/)
+    expect(html).toMatch(/left:93\.75%" data-tape-move="agent"/)
   })
 
-  it('draws no tick on a loading face, nor without moves', () => {
-    expect(dial({ moves: ticks, loading: true })).not.toContain('data-move')
-    expect(dial({ moves: [] })).not.toContain('data-moves')
-    expect(dial()).not.toContain('data-moves')
+  it('names the three shapes in its legend, only when it draws ticks', () => {
+    const html = tape(MOVES)
+    for (const by of ['agent', 'fan', 'other']) expect(html).toContain(`data-move-glyph="${by}"`)
+    expect(html).toMatch(/data-move-glyph="agent"><\/span>Our bot/)
+    expect(html).toMatch(/data-move-glyph="fan"><\/span>Fans/)
+    expect(html).toMatch(/data-move-glyph="other"><\/span>Others/)
+    // Only the shapes drawn: with our bot alone, one entry.
+    const bot = tape(MOVES.filter((m) => m.by === 'agent'))
+    expect(bot.match(/data-move-glyph=/g)).toHaveLength(1)
+    expect(bot).toMatch(
+      /<span data-tape-legend="true">(<span[^>]*>){2}<\/span>Our bot<\/span><\/span>/,
+    )
+    for (const none of [tape(), tape([])]) {
+      expect(none).not.toContain('data-tape-move')
+      expect(none).not.toContain('data-move-glyph')
+    }
   })
+})
 
-  it('keeps every tick in reduced motion: nothing about them moves', () => {
-    expect(count(dial({ moves: ticks, reduced: true }), 'agent')).toBe(2)
+describe('the dial draws no who-moved mark (v2 §2.1, §2.2)', () => {
+  it('keeps no tick of a move on any face', () => {
+    for (const state of ['live', 'closing', 'closed', 'resolved'] as const) {
+      expect(dial({ state, secsLeft: 30 })).not.toMatch(/data-move|data-tape-move/)
+    }
   })
 })
 
@@ -151,19 +174,13 @@ describe('the words right after the price name who moved it (M4)', () => {
     }
   })
 
-  it('draws each count beside its tick shape when the dial has ticks', () => {
-    const html = renderToStaticMarkup(<WhoMoved activity={fans} trading marks />)
-    expect(html).toContain('Moves: <svg')
-    for (const by of ['agent', 'fan', 'other']) expect(html).toContain(`data-move-glyph="${by}"`)
-    expect(html).toMatch(/data-move-glyph="agent">.*<\/svg>our bot 2/)
-    expect(html).toMatch(/data-move-glyph="fan">.*<\/svg>fans 1/)
-    expect(html).toMatch(/data-move-glyph="other">.*<\/svg>others 1/)
-    // The words are the same words: a reader of the text alone loses nothing.
-    expect(html.replace(/<svg[\s\S]*?<\/svg>/g, '')).toContain(whoMoved(fans, true).tally)
-    expect(renderToStaticMarkup(<WhoMoved activity={fans} trading />)).not.toContain('<svg')
+  it('keeps the counts as plain words under the dial', () => {
+    const html = renderToStaticMarkup(<WhoMoved activity={fans} trading />)
+    expect(html).toContain(whoMoved(fans, true).tally)
+    expect(html).not.toContain('data-move-glyph')
   })
 
-  it('draws the ticks on the game page only beside those words', () => {
+  it("draws the Tape's ticks on the game page only beside those words", () => {
     const g = detail({
       activity: activity({
         agent: { swaps: 2, wallets: 1, volumeUsdc: '20', wallet: 'Agent' },
@@ -171,25 +188,21 @@ describe('the words right after the price name who moved it (M4)', () => {
       }),
     })
     const m = g.markets[0]
-    const screen = (moves = dialTicks(g, m, START)) =>
-      renderToStaticMarkup(
-        <GameScreen
-          game={g}
-          history={undefined}
-          dial={gameDial(g, m, START, null, NOW)}
-          moves={moves}
-          now={NOW}
-          stale={false}
-          crown={null}
-          positionCard={null}
-        />,
-      )
-    const html = screen()
+    const html = renderToStaticMarkup(
+      <GameScreen
+        game={g}
+        history={history()}
+        dial={gameDial(g, m, t, null, NOW)}
+        now={NOW}
+        stale={false}
+        crown={null}
+        positionCard={null}
+      />,
+    )
     expect(count(html, 'agent')).toBe(2)
     expect(html).toContain('data-move-glyph="agent"')
     expect(html).toContain('our bot 2')
-    const none = screen([])
-    expect(none).not.toContain('data-move')
-    expect(none).not.toContain('data-move-glyph')
+    // Nothing on the dial: the ticks are the Tape's alone.
+    expect(html.slice(0, html.indexOf('data-tape='))).not.toContain('data-tape-move')
   })
 })
