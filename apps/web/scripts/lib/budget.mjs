@@ -67,7 +67,8 @@ export const gzipBytes = (buf) => gzipSync(buf, { level: 9 }).length
 
 /** `server/app/game/[id]/page_client-reference-manifest.js` → `/game/[id]`. */
 export function routeOf(manifestRel) {
-  const path = manifestRel.split(sep).join('/')
+  // Either separator: a path from relative() uses the host's, and a recorded one may use the other.
+  const path = manifestRel.split(sep).join('/').replaceAll('\\', '/')
   const m = /^server\/app\/(.*?)\/?page_client-reference-manifest\.js$/.exec(path)
   if (!m) return null
   const segs = (m[1] ?? '').split('/').filter(Boolean)
