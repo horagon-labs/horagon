@@ -217,6 +217,9 @@ export const RING_BAND_OUTER = 92
  */
 export const WEIGHT_STEP = 1.25
 
+/** The challenged case's rim in rendered px (§2.3 row 14, "2 px error rim"), at every size. */
+export const CHALLENGED_RIM_PX = 2
+
 /** The gap between the price and our model past which the stood-still wedge is drawn (§2.1). */
 export const WEDGE_MIN_GAP = 0.04
 
@@ -636,20 +639,30 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
   // and MIN_STROKE_PX clear of the outer rim. Where both cannot hold (the 96 px story readout:
   // 0.9 px between the rims) the case falls back to the single rim, as on the row, and the
   // Practice words stay. Ruling to log in §17.
+  // The challenged rim is CHALLENGED_RIM_PX rendered at every size, and at least WEIGHT_STEP
+  // over the NBA rim: where the 1 px floor holds the single rim (the story, the row), a 2-unit
+  // rim would be drawn as that same hairline, a result under review told apart by colour alone.
+  // Its centre moves in from r97 only as far as keeps it inside the 200-unit box, never into the
+  // ring band.
   let face: FaceModel['case'] = null
   if (has('case')) {
     const challenged = state === 'challenged'
     const hair = stroke(0.75)
+    const single = stroke(1.5)
     const innerRim = up3(Math.max(97 - Math.max(2.5, 3 / px), RING_BAND_OUTER + hair / 2))
     const fits = (97 - hair / 2 - (innerRim + hair / 2)) * px >= MIN_STROKE_PX - 1e-9
     const practice = input.practice === true && density.case !== 'single' && fits
-    const width = challenged ? stroke(2) : practice ? hair : stroke(1.5)
+    const heavy = up3(Math.max(stroke(2), CHALLENGED_RIM_PX / px, WEIGHT_STEP * single))
+    const width = challenged ? heavy : practice ? hair : single
+    const outer = challenged
+      ? up3(Math.max(RING_BAND_OUTER + heavy / 2, Math.min(97, C - heavy / 2)))
+      : 97
     face = {
       meaning: challenged ? 'case-challenged' : practice ? 'case-practice' : 'case-nba',
       band: 'case',
       primitive: 'rim',
       form: challenged ? 'heavy' : practice ? 'double' : 'single',
-      radii: practice && !challenged ? [97, innerRim] : [97],
+      radii: practice && !challenged ? [97, innerRim] : [outer],
       width,
       tone: challenged ? 'error' : 'ink',
       cut: input.stale && !challenged ? arcPath(C, C, 97, ...STALE_CASE) : null,

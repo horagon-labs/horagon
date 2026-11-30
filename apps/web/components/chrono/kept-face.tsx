@@ -83,7 +83,9 @@ function FaceSvg({ f }: { f: FaceModel }) {
           x2={C}
           y2={C - n.length}
           strokeWidth={n.width}
-          strokeLinecap="round"
+          // A dashed needle (toward a proposal) gets butt caps, as the dashed ring does: round
+          // ones would eat half the stroke into each end of every gap.
+          strokeLinecap={n.dash ? 'butt' : 'round'}
           strokeDasharray={n.dash}
         />
       </g>

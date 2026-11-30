@@ -10,6 +10,7 @@ import { Dial } from '../components/chrono/dial'
 import { KeptFace } from '../components/chrono/kept-face'
 import {
   BOT_SETS_PRICE,
+  CHALLENGED_RIM_PX,
   FACE_DENSITY,
   FACE_SIZES,
   type FaceInput,
@@ -633,6 +634,45 @@ describe('the shape grammar (§2.2): one geometry per meaning', () => {
     expect(faceModel(S.halted, { surface: 'game', size: 288 }).ring?.dash).toBe('3 3')
     expect(faceModel(S.proposed, { surface: 'game', size: 288 }).ring?.dash).toBe('1.5 3')
   })
+
+  it('keeps every gap at MIN_DASH_PX in the markup, after what a round cap eats of it', () => {
+    // Read from the rendered SVG: each dashed element's own width and cap. A round (or square)
+    // cap reaches half the stroke past each end of a dash, so the gap as seen is the gap less
+    // one stroke width; a butt cap keeps the gap as written.
+    const attr = (tag: string, name: string) => new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1]
+    let dashed = 0
+    for (const input of [...Object.values(S), ...extra]) {
+      for (const surface of Object.keys(FACE_SIZES) as FaceSurface[]) {
+        for (const size of FACE_SIZES[surface]) {
+          const html = render(input, surface, size, false)
+          const px = size / 200
+          for (const [tag] of html.matchAll(/<(?:line|path|circle)\b[^>]*>/g)) {
+            const dash = attr(tag, 'stroke-dasharray')
+            if (!dash) continue
+            const width = Number(attr(tag, 'stroke-width') ?? 1)
+            const cap = attr(tag, 'stroke-linecap') ?? 'butt'
+            const eaten = cap === 'butt' ? 0 : width
+            const segs = dash.split(' ').map(Number)
+            const at = `${surface} ${size} ${cap} ${dash}@${width}`
+            segs.forEach((seg, k) => {
+              const seen = k % 2 === 1 ? seg - eaten : seg + eaten
+              expect(seen * px, at).toBeGreaterThanOrEqual(MIN_DASH_PX - 1e-9)
+            })
+            dashed++
+          }
+        }
+      }
+    }
+    expect(dashed).toBeGreaterThan(0)
+    // The proposed needle is dashed with butt caps, on the server face and the client Dial alike.
+    const needle = /<line[^>]*stroke-dasharray[^>]*>/
+    const face = needle.exec(render(S.proposed, 'story', 96, false))?.[0] ?? ''
+    expect(face).toContain('stroke-linecap="butt"')
+    const dial = renderToStaticMarkup(
+      <Dial price={1} modelProb={0.96} timeLeft={0} state="proposed" label="x" />,
+    )
+    expect(needle.exec(dial)?.[0]).toContain('stroke-linecap="butt"')
+  })
 })
 
 /** The marks a face drew, as the density table names them. */
@@ -776,6 +816,37 @@ describe('the density budget (§2.4), at every size', () => {
     expect(story.case?.form).toBe('single')
     expect(story.lines).toContain(PRACTICE_FACE_LINE)
     expect(faceModel(S.practice, { surface: 'hero', size: 200 }).case?.form).toBe('double')
+  })
+
+  it('draws the challenged rim 2 px and a weight over the NBA rim at every size with a case', () => {
+    // Measured in rendered px, not by label: where the 1 px floor holds the NBA rim (the story,
+    // the row), a result under review must still be a heavier rim, not the same hairline in red.
+    let sizes = 0
+    for (const [surface, size] of cases) {
+      const challenged = faceModel(S.challenged, { surface, size }).case
+      const nba = faceModel(S.live, { surface, size }).case
+      if (!challenged || !nba) continue
+      const at = `${surface} ${size}`
+      expect(challenged.meaning, at).toBe('case-challenged')
+      expect(nba.meaning, at).toBe('case-nba')
+      const [heavy, single] = [challenged.width * (size / 200), nba.width * (size / 200)]
+      expect(heavy, at).toBeGreaterThanOrEqual(CHALLENGED_RIM_PX - 1e-9)
+      expect(heavy / single, at).toBeGreaterThanOrEqual(WEIGHT_STEP)
+      // Inside the 200-unit box as far as the ring band allows.
+      const [r] = challenged.radii as [number]
+      expect(r - challenged.width / 2, at).toBeGreaterThanOrEqual(RING_BAND_OUTER - 1e-9)
+      sizes++
+    }
+    // The hero's three, game, sheet, inline, story and row: every size that draws a case.
+    expect(sizes).toBe(8)
+    const px = (surface: FaceSurface, size: number) => {
+      const f = faceModel(S.challenged, { surface, size })
+      return Math.round((f.case?.width ?? 0) * f.px * 100) / 100
+    }
+    expect(px('story', 96)).toBe(2)
+    expect(px('row', 48)).toBe(2)
+    expect(px('hero', 200)).toBe(2)
+    expect(px('game', 288)).toBe(2.88)
   })
 
   it('renders each size from the hero to the button with its marks in the markup', () => {
