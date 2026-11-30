@@ -26,6 +26,9 @@ export async function runStep<T>(
   }
 }
 
+/** The hourly gate of `roundSteps`: the schedule, the treasury (and its faucet claim), the archive. */
+export const HOURLY_SECS = 3_600
+
 export type RoundStep = 'tick' | 'schedule' | 'treasury' | 'archive'
 
 /**

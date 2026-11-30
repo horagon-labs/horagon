@@ -1,9 +1,9 @@
 // The Practice process (R8): systemd user unit `horagon-practice` on the VPS, beside the keeper,
 // with the same .env.keeper and the same attestor. Every 5 s one round (`PracticeArena`): its
-// own Keeper ticks the PRACTICE games, and at 10, 12, 14, 16, 18 and 20:00 UTC a new run replays
-// a recorded game at 6x once its guards pass. It never touches an NBA game, and the main keeper
-// never touches a PRACTICE one. It refuses to start without PRACTICE_SOURCE_URL or
-// HORAGON_PUBLIC_URL. SIGTERM ends the round in progress; a second signal exits at once.
+// own Keeper ticks the PRACTICE games, and back to back at any hour (one footprint, 56 min,
+// apart: slots.ts) a new run replays a recorded game at 6x once its guards pass. It never
+// touches an NBA game, and the main keeper never touches a PRACTICE one. It refuses to start
+// without PRACTICE_SOURCE_URL or HORAGON_PUBLIC_URL. SIGTERM ends the round in progress; a second signal exits at once.
 
 import { heartbeat } from '@horagon/db'
 import { errorSummary, HoragonProgram } from '@horagon/sdk'

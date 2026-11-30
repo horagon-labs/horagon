@@ -1,34 +1,53 @@
-// When a Practice run may start (R8): at 10, 12, 14, 16, 18 and 20:00 UTC, at most 6 a day. A
-// run takes about 50 min from its start to the finalize, so two runs never overlap. Pure.
+// When a Practice run may start (R8, K1): back to back, at any hour of the UTC day. A run holds
+// PRACTICE_FOOTPRINT_SECS from its slot: its market opens at once, the replayed tip-off comes
+// 10 min later, end_ts 30 min after that (the program refuses a propose before end_ts), then the
+// dispute window and the finalize. The next run may start one footprint after the last run's
+// slot, so two runs never overlap, and a slot falls on the minute. Which slot actually starts is
+// the guards' call (round.ts): the NBA skip, an unsettled run, the balances. Pure.
+import { DEFAULT_DISPUTE_WINDOW_SECS } from '@horagon/sdk'
+import { PRACTICE_LEAD_SECS, PRACTICE_TIMINGS } from './runs'
 
-/** The UTC hours a run starts at. */
-export const PRACTICE_SLOTS_UTC: readonly number[] = [10, 12, 14, 16, 18, 20]
-/** A slot can still start this long after its time (a restart, a slow round), not later. */
-export const PRACTICE_SLOT_GRACE_SECS = 600
+/** Slots fall on the minute: a run started in a round of that minute belongs to it. */
+export const PRACTICE_SLOT_SECS = 60
 /**
- * What a run occupies from its start: the market, the replayed game, the Final, the 15-min
- * window and the finalize, with margin. No NBA window may overlap it.
+ * After the finalize is due (end_ts + the dispute window), this long for the propose and the
+ * finalize to land: each waits for the next 5 s round, a send and its confirmation.
  */
-export const PRACTICE_FOOTPRINT_SECS = 90 * 60
+export const PRACTICE_SETTLE_MARGIN_SECS = 60
+/**
+ * What a run occupies from its slot: the 10 min lead, end_ts 30 min after the tip-off (6x of
+ * S + 3h), the 900 s dispute window (`Config` today) and the margin: 3,360 s, 56 min. The
+ * measured replays reach their Final 22.9 to 29.3 min after the tip-off, inside end_ts, so the
+ * game never sets it: the propose waits for end_ts either way.
+ */
+export const PRACTICE_FOOTPRINT_SECS =
+  PRACTICE_LEAD_SECS +
+  PRACTICE_TIMINGS.endOffsetSecs +
+  DEFAULT_DISPUTE_WINDOW_SECS +
+  PRACTICE_SETTLE_MARGIN_SECS
+/** No run starts while an NBA market is open or opens within this long (real nights first). */
+export const PRACTICE_NBA_CLEAR_SECS = 90 * 60
+/**
+ * A run still unsettled this long past its footprint is stuck: no slot is promised until it
+ * settles. Within it, the next slot is promised a minute at a time, as the run settles late.
+ */
+export const PRACTICE_SLOT_GRACE_SECS = 600
 
-const DAY = 86_400
+/** The slot (minute) that holds `t` (unix seconds). */
+export const slotOf = (t: number): number => Math.floor(t / PRACTICE_SLOT_SECS) * PRACTICE_SLOT_SECS
 
-/** The slot starts of the UTC day that holds `now` (unix seconds). */
-function slotsOfDay(now: number): number[] {
-  const day = Math.floor(now / DAY) * DAY
-  return PRACTICE_SLOTS_UTC.map((h) => day + h * 3600)
+/** The earliest slot after the footprints of runs started at `starts` (unix seconds). */
+export function spacedFrom(starts: readonly number[]): number {
+  return Math.max(0, ...starts.map((s) => slotOf(s) + PRACTICE_FOOTPRINT_SECS))
 }
 
-/** The slot whose start is at most PRACTICE_SLOT_GRACE_SECS before `now`, else null. */
-export function dueSlot(now: number): number | null {
-  return slotsOfDay(now).find((s) => now >= s && now < s + PRACTICE_SLOT_GRACE_SECS) ?? null
+/** The slot of `now`, when it is clear of every earlier run's footprint, else null. */
+export function dueSlot(now: number, starts: readonly number[]): number | null {
+  const slot = slotOf(now)
+  return slot >= spacedFrom(starts) ? slot : null
 }
 
-/** The next `count` slot starts strictly after `now`. */
-export function nextSlots(now: number, count: number): number[] {
-  const out: number[] = []
-  for (let day = now; out.length < count; day += DAY) {
-    for (const s of slotsOfDay(day)) if (s > now && out.length < count) out.push(s)
-  }
-  return out
+/** The first slot strictly after `now`'s own, clear of the runs' footprints. */
+export function nextSlot(now: number, starts: readonly number[]): number {
+  return Math.max(slotOf(now) + PRACTICE_SLOT_SECS, spacedFrom(starts))
 }

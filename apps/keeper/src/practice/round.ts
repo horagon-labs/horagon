@@ -1,7 +1,8 @@
 // One round of the Practice process (R8), every 5 s: its own Keeper ticks the PRACTICE games
 // (create, halt at the buzzer, draft, auto-propose with `replay` evidence, finalize, recycle),
-// and at each slot a new run starts once its guards pass. A failed guard skips the slot and
-// says why. FLAG_PRACTICE off starts no run; a run in flight still settles.
+// and at each slot (slots.ts: a minute clear of the last run's footprint) a new run starts once
+// its guards pass. A failed guard skips the slot, says why once, and the next minute tries
+// again. FLAG_PRACTICE off starts no run; a run in flight still settles.
 import {
   countGames,
   type Db,
@@ -24,15 +25,22 @@ import {
   PRACTICE_LEAD_SECS,
   PRACTICE_SEED,
   PRACTICE_SEEDS,
-  PRACTICE_SPEED,
+  PRACTICE_TIMINGS,
   type PracticeRunRow,
   practiceRun,
-  scaleTimings,
 } from './runs'
-import { dueSlot, nextSlots, PRACTICE_FOOTPRINT_SECS, PRACTICE_SLOT_GRACE_SECS } from './slots'
+import {
+  dueSlot,
+  nextSlot,
+  PRACTICE_FOOTPRINT_SECS,
+  PRACTICE_NBA_CLEAR_SECS,
+  PRACTICE_SLOT_GRACE_SECS,
+  PRACTICE_SLOT_SECS,
+  slotOf,
+} from './slots'
 
-/** The Practice keeper's timings: the main keeper's defaults at 6x. */
-export const PRACTICE_TIMINGS = scaleTimings(DEFAULT_TIMINGS, PRACTICE_SPEED)
+export { PRACTICE_TIMINGS } from './runs'
+
 /** An NBA game's window opens this long before its tip-off: its market's create. */
 const NBA_LEAD_SECS = DEFAULT_TIMINGS.createLeadSecs
 /** And closes at its Final, or at end_ts at the latest. */
@@ -166,13 +174,23 @@ export function nbaWindow(g: GameWithMarkets): [number, number] | null {
   return [tip - NBA_LEAD_SECS, Math.min(close, tip + NBA_CLOSE_SECS)]
 }
 
+/**
+ * The latest close of the NBA windows that overlap [start, start + 90 min], or null when none
+ * does. A run's footprint (56 min) ends inside those 90 min, so it settles before the window.
+ */
+export function nbaBlockEnd(nba: readonly GameWithMarkets[], start: number): number | null {
+  const end = start + PRACTICE_NBA_CLEAR_SECS
+  let close: number | null = null
+  for (const g of nba) {
+    const w = nbaWindow(g)
+    if (w !== null && w[0] < end && start < w[1]) close = Math.max(close ?? w[1], w[1])
+  }
+  return close
+}
+
 /** True when an NBA window overlaps [start, start + 90 min]: real nights come first. */
 export function nbaBlocks(nba: readonly GameWithMarkets[], start: number): boolean {
-  const end = start + PRACTICE_FOOTPRINT_SECS
-  return nba.some((g) => {
-    const w = nbaWindow(g)
-    return w !== null && w[0] < end && start < w[1]
-  })
+  return nbaBlockEnd(nba, start) !== null
 }
 
 /** Why the run of this slot must not start, or null when every guard holds. Pure. */
@@ -197,32 +215,43 @@ const FUNDS_SKIPS: ReadonlySet<SkipReason> = new Set(['sol-floor', 'sol-authorit
 const startOf = (g: GameWithMarkets) =>
   Math.floor(g.scheduledTipoff.getTime() / 1000) - PRACTICE_LEAD_SECS
 
+/** How far ahead a next tip-off is promised. */
+export const PROMISE_HORIZON_SECS = 3 * 86_400
+
+/** The run starts of these Practice games (unix seconds). */
+export const startsOf = (practice: readonly GameWithMarkets[]): number[] => practice.map(startOf)
+
 export interface NextInput {
   now: number
-  /** The coming slot starts, earliest first. */
-  slots: readonly number[]
-  /** NBA games near those slots. */
+  /** NBA games of the coming PROMISE_HORIZON_SECS. */
   nba: readonly GameWithMarkets[]
   /** Practice games of the last days. */
   practice: readonly GameWithMarkets[]
 }
 
 /**
- * The first slot the run guards will not skip, as far as the games tell (the balances are the
- * caller's), else null. A challenged run holds back every later run until a guardian proposes it
- * again, and so does a run still unsettled past its footprint: no slot is promised while either
- * waits. A run in flight holds back the slots inside its footprint only. Pure.
+ * The first slot after the one holding `now` that the run guards will not skip, as far as the
+ * games tell (the balances are the caller's), within PROMISE_HORIZON_SECS, else null: one
+ * footprint after the last run's slot, past every NBA block. A challenged run holds back every
+ * later run until a guardian proposes it again, and so does a run still unsettled
+ * PRACTICE_SLOT_GRACE_SECS past its footprint: no slot is promised while either waits. Pure.
  */
 export function nextFreeSlot(i: NextInput): number | null {
-  const runs = i.practice.filter((g) => unsettled(g, i.now))
-  const stuck = runs.some(
+  const stuck = i.practice.some(
     (g) =>
-      g.markets.some((m) => m.kind === 0 && m.status === 'challenged') ||
-      startOf(g) + PRACTICE_FOOTPRINT_SECS <= i.now,
+      unsettled(g, i.now) &&
+      (g.markets.some((m) => m.kind === 0 && m.status === 'challenged') ||
+        slotOf(startOf(g)) + PRACTICE_FOOTPRINT_SECS + PRACTICE_SLOT_GRACE_SECS <= i.now),
   )
   if (stuck) return null
-  const settledBy = Math.max(0, ...runs.map((g) => startOf(g) + PRACTICE_FOOTPRINT_SECS))
-  return i.slots.find((s) => s >= settledBy && !nbaBlocks(i.nba, s)) ?? null
+  const until = i.now + PROMISE_HORIZON_SECS
+  let s = nextSlot(i.now, startsOf(i.practice))
+  while (s <= until) {
+    const close = nbaBlockEnd(i.nba, s)
+    if (close === null) return s
+    s = Math.max(s + PRACTICE_SLOT_SECS, Math.ceil(close / PRACTICE_SLOT_SECS) * PRACTICE_SLOT_SECS)
+  }
+  return null
 }
 
 const SKIP_TEXT: Readonly<Record<SkipReason, string>> = {
@@ -292,8 +321,8 @@ const read = async <T>(fn: () => Promise<T>): Promise<T | null> => {
 }
 
 export class PracticeArena {
-  /** Slots already tried by this process: a slot is tried once. */
-  private readonly tried = new Set<number>()
+  /** The last slot this process tried: a slot is tried once, and slots only move forward. */
+  private tried: number | null = null
   /** The last skip, kept for the heartbeat until a run starts. */
   private lastSkip: SkipReason | null = null
   /** The balance guards' last answer (a skip reason or null) and when it was read. */
@@ -333,13 +362,16 @@ export class PracticeArena {
     }
 
     let started: string | null = null
-    const slot = dueSlot(now)
-    if (slot !== null && !this.tried.has(slot) && !this.ranFor(practice, slot)) {
-      this.tried.add(slot)
+    // A run started before a restart moves the slot past its footprint: never two for one slot.
+    const slot = dueSlot(now, startsOf(practice))
+    if (slot !== null && slot !== this.tried) {
+      this.tried = slot
       const reason = await this.guard(slot, now, practice)
       if (reason) {
+        // Every minute is a slot: a skip is logged when its reason changes, not each minute.
+        if (reason !== this.lastSkip)
+          this.d.log.info({ slot, reason }, `practice slot skipped: ${SKIP_TEXT[reason]}`)
         this.lastSkip = reason
-        this.d.log.info({ slot, reason }, `practice slot skipped: ${SKIP_TEXT[reason]}`)
       } else {
         const run = practiceRun({
           n: await countGames(this.d.db, 'PRACTICE'),
@@ -363,16 +395,6 @@ export class PracticeArena {
     }
   }
 
-  /** A run already started for this slot (by this process before a restart). */
-  private ranFor(practice: readonly GameWithMarkets[], slot: number): boolean {
-    const from = (slot + PRACTICE_LEAD_SECS) * 1000
-    const to = (slot + PRACTICE_LEAD_SECS + PRACTICE_SLOT_GRACE_SECS) * 1000
-    return practice.some((g) => {
-      const t = g.scheduledTipoff.getTime()
-      return t >= from && t <= to
-    })
-  }
-
   private async guard(
     slot: number,
     now: number,
@@ -384,7 +406,7 @@ export class PracticeArena {
       start: slot,
       now,
       flagOn,
-      nba: await this.nbaNear(slot, slot + PRACTICE_FOOTPRINT_SECS),
+      nba: await this.nbaNear(slot, slot + PRACTICE_NBA_CLEAR_SECS),
       practice,
       attestorLamports: 0n,
       solFloorLamports: 0n,
@@ -449,12 +471,8 @@ export class PracticeArena {
    */
   private async nextAt(now: number, practice: readonly GameWithMarkets[]): Promise<number | null> {
     if (!(await readFlags(this.d.db)).FLAG_PRACTICE) return null
-    const slots = nextSlots(now, 18)
-    const first = slots[0]
-    const last = slots.at(-1)
-    if (first === undefined || last === undefined) return null
-    const nba = await this.nbaNear(first, last + PRACTICE_FOOTPRINT_SECS)
-    const free = nextFreeSlot({ now, slots, nba, practice })
+    const nba = await this.nbaNear(now, now + PROMISE_HORIZON_SECS + PRACTICE_NBA_CLEAR_SECS)
+    const free = nextFreeSlot({ now, nba, practice })
     if (free === null) return null
     if (this.funds === null || now - this.funds.at >= FUNDS_RECHECK_SECS) await this.readFunds(now)
     const reason = this.funds?.reason ?? null

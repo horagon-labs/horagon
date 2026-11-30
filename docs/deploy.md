@@ -206,20 +206,20 @@ The Practice process (R8, `horagon-practice`) runs beside the keeper on the VPS 
    `journalctl --user -u horagon-practice -n 20 -o cat`: it logs `practice started` with 12
    recordings. From then on every keeper deploy restarts it.
 4. Deploy the web (above): the `PRACTICE` plate, `/practice` and the strip on `/` ship with it.
-5. `horagon-ops flag on FLAG_PRACTICE`: the next slot (10, 12, 14, 16, 18 or 20:00 UTC) starts
-   a run unless an NBA market is near.
+5. `horagon-ops flag on FLAG_PRACTICE`: the next minute starts a run unless an NBA market is
+   near; after it, runs follow back to back, 56 min apart, at any hour.
 6. Watch the first run end to end (`horagon-ops status`, the `practice` heartbeat, the game
    page): create, live, the halt at the buzzer, the propose about 40 min after the start, the
    finalize once the dispute window has passed (900 s in `Config` today).
    When the first run is meant to prove a new create path (a release that changes how a market
    id is chosen, say) before an NBA night, it has to start before that night's first NBA create,
    which comes at tip-off - 60 min. A slot is skipped when an NBA window opens within 90 min of
-   it, so on a day with afternoon games even the 20:00 UTC slot can be skipped: turn the flag on
-   in time for a slot that ends before the first create, or skip the proof and check the first
+   it, so on a day with afternoon games even a 20:00 UTC start can be skipped: turn the flag on
+   in time for a run that ends before the first create, or skip the proof and check the first
    NBA create live instead (its `market_id_reservations` row, and no `market id taken` warning
    in the keeper journal).
 7. Keep SOL in both wallets a run uses. The Authority PDA pays each run's market rent (about
-   0.036 SOL, up to 6 runs a day): no run starts unless it still holds 2 NBA nights of markets
-   after the run's own, so top it up with `horagon-ops fund-authority <sol>` if more runs are
-   wanted. The attestor pays the fees: no run starts under PRACTICE_SOL_FLOOR (1.0 SOL); top it
+   0.036 SOL, up to 26 runs a day, about 0.94 SOL): no run starts unless it still holds 2 NBA
+   nights of markets after the run's own, so top it up with `horagon-ops fund-authority <sol>`
+   if more runs are wanted. The attestor pays the fees: no run starts under PRACTICE_SOL_FLOOR (1.0 SOL); top it
    up from the devnet faucet.

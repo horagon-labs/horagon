@@ -843,11 +843,20 @@ fan finds a working loop at any hour. Nothing counts a PRACTICE market: `docs/me
 league NBA only. It runs its own keeper for PRACTICE games, and the main keeper runs NBA games
 only, so neither ever touches the other's markets. The main keeper's indexer indexes both.
 
-- **When.** A run starts at 10, 12, 14, 16, 18 or 20:00 UTC (up to 10 min late after a
-  restart). Its market opens at once with 300 mUSDC, the replayed tip-off is 10 min later,
-  end_ts 30 min after that. The keeper halts at the buzzer, drafts, proposes the recording's
-  final score itself (evidence source replay, linking the file under PRACTICE_SOURCE_URL),
-  and finalizes after the dispute window (900 s in `Config` today): about 55 min from the start.
+- **When.** Back to back at any hour of the UTC day (K1): a run starts on the minute, one
+  footprint (56 min) after the last run's start, unless a guard skips it; a skipped minute is
+  tried again the next minute. Its market opens at once with 300 mUSDC, the replayed tip-off is
+  10 min later, end_ts 30 min after that. The keeper halts at the buzzer, drafts, proposes the
+  recording's final score itself at end_ts (evidence source replay, linking the file under
+  PRACTICE_SOURCE_URL), and finalizes after the dispute window (900 s in `Config` today): about
+  55 min from the start, so the footprint is 10 + 30 + 15 min plus 1 min for the sends. The 12
+  recordings reach their Final 22.9 to 29.3 min after the tip-off, so a run's market is open
+  about 33 to 40 min and none is open for 16.5 to 22.9 min until the next one opens (37 min of
+  a day with no NBA game have no market open or opening within 20 min). Closing that needs the
+  next market to open during the last run's dispute window, or an end_ts per recording: both
+  are a ruling, not this cadence. On a day with no NBA game that is 26 runs, 00:00 to 23:20 UTC.
+  On an NBA day the last run starts 90 min before the first NBA create and runs come back the
+  minute the night's last NBA window closes.
 - **Guards.** Before a run starts, in this order: FLAG_PRACTICE on (else `flag-off`), no other
   Practice run unsettled (`run-unsettled`), no NBA market open or opening between the start and
   90 min after it (`nba-window`: real nights first), every balance read (`balance-unread`), the
@@ -855,13 +864,22 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   the Authority PDA, which pays each market's rent, still holding the `sol-authority` reserve
   (2 NBA nights of markets) after the run's own market (`sol-authority`, pages
   `practice-sol-authority`), and the treasury plus the keeper wallet holding the next 36 h of NBA
-  seeds plus 300 mUSDC (`seed-short`). A failed guard skips that slot and logs why; the next slot
-  tries again.
+  seeds plus 300 mUSDC (`seed-short`). A failed guard skips that minute and logs why when the
+  reason changes; the next minute tries again.
+- **Budget.** Worst case, every seed lost and nothing back at the recycle: 26 runs a day x 300 =
+  7,800 mUSDC a day, 62,400 for 12-08..12-15. The keeper's hourly faucet claim (1,000 mUSDC)
+  brings up to 24,000 a day, 192,000 for those 8 days; a day of Practice plus a 15-game NBA night
+  at 1,000 a game is 22,800. Practice alone needs 8 successful claims a day; with fewer,
+  `seed-short` pauses it before an NBA seed is touched. SOL has no automatic refill: 26 markets
+  a day x 0.036 SOL of rent is 0.94 SOL a day from the Authority, 7.5 SOL for the 8 days, so
+  top it up (`horagon-ops fund-authority`) or `sol-authority` pauses Practice first. The numbers
+  come from the code's constants: `pnpm --filter @horagon/keeper exec vitest run
+  test/practice-cadence.test.ts --silent=false` prints them with the day simulations.
 - **Heartbeat.** Row `practice`: its round, `nextAt`, the last skip reason (`skipped`) and its
   failure count. `nextAt` is the next tip-off the guards will not skip: null with the flag off,
   while a balance guard fails (`sol-floor`, `sol-authority`, `seed-short`, rechecked every
-  minute, so a top-up shows within one), and while a run is challenged or still unsettled 90 min
-  after its start. `/` and `/practice` show it, so neither promises a run that cannot start.
+  minute, so a top-up shows within one), and while a run is challenged or still unsettled
+  10 min past its footprint (66 min after its start). `/` and `/practice` show it, so neither promises a run that cannot start.
 - **Turn off.** `horagon-ops flag off FLAG_PRACTICE` starts no new run; a run in flight still
   halts, proposes and finalizes. To stop the process: `systemctl --user stop horagon-practice`
   (a run in flight then waits; the main keeper never settles it, so start it again later or

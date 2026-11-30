@@ -30,6 +30,7 @@ import {
   type SkipInput,
 } from '../src/practice/round'
 import { PRACTICE_FIXTURES_DIR, PracticeFeed } from '../src/practice/runs'
+import { PRACTICE_FOOTPRINT_SECS } from '../src/practice/slots'
 import { LAMPORTS_PER_MARKET } from '../src/treasury'
 import { account } from './chain-fixtures'
 import { createdMarketId, PracticeChain, program, STATUS } from './practice-chain'
@@ -152,6 +153,8 @@ async function roundsTo(until: number, step = 5): Promise<string[]> {
 
 const ID = 'practice-401910007p0'
 const TIP = SLOT + 600
+/** The next run's slot, back to back (K1): one footprint, 56 min, after the first one's. */
+const NEXT = SLOT + PRACTICE_FOOTPRINT_SECS
 /** MEM@CLE went Final 9,173.8 recorded seconds after its tip-off, 9,293.8 here: 1,549 s at 6x. */
 const FINAL = TIP + 1_549
 
@@ -194,6 +197,14 @@ describe('a Practice round', () => {
     expect(alerts).toEqual([])
     // The whole loop: 10 min to tip-off, 30 to end_ts, 15 of window, so 55 min from the slot.
     expect(now - SLOT).toBeLessThanOrEqual(55 * 60 + 10)
+    // Back to back (K1): the next run is promised one footprint after the slot, and starts then.
+    expect((await arena.round()).nextAt).toBe(NEXT + 600)
+    await roundsTo(NEXT - 5)
+    expect(await getGame(h.db, 'practice-401910007p1')).toBeNull()
+    await roundsTo(NEXT)
+    expect((await getGame(h.db, 'practice-401910007p1'))?.scheduledTipoff.getTime()).toBe(
+      (NEXT + 600) * 1000,
+    )
   })
 
   it('creates its market under a random id stored before the create is sent (R9)', async () => {
@@ -268,11 +279,14 @@ describe('a Practice round', () => {
     lamports = SOL - 1n
     expect(await arena.round()).toMatchObject({ started: null, skipped: 'sol-floor' })
     expect(alerts.map(([k]) => k)).toEqual(['practice-sol-floor'])
-    // A slot is tried once: a later round of the same slot does not start it.
+    // A slot is tried once: a later round of the same minute does not start it...
     lamports = 2n * SOL
-    now += 60
+    now += 30
     expect(await arena.round()).toMatchObject({ started: null })
     expect(await getGame(h.db, ID)).toBeNull()
+    // ...and the next minute is a slot of its own.
+    now += 30
+    expect(await arena.round()).toMatchObject({ started: ID, skipped: null })
   })
 
   it("skips while the Authority's SOL is short of 2 NBA nights of markets plus its own", async () => {
@@ -311,12 +325,15 @@ describe('a Practice round', () => {
     expect(FUNDS_RECHECK_SECS).toBe(60)
     authority = 0n
     expect(await arena.round()).toMatchObject({ skipped: 'sol-authority', nextAt: null })
-    // Between slots the balances are read again once a minute.
+    // Within the slot's minute the last answer stands; the next minute reads them again.
     authority = SOL
     now += 30
     expect((await arena.round()).nextAt).toBeNull()
     now += 30
-    expect((await arena.round()).nextAt).toBe(SLOT + 7_200 + 600)
+    expect(await arena.round()).toMatchObject({
+      started: ID,
+      nextAt: SLOT + 60 + PRACTICE_FOOTPRINT_SECS + 600,
+    })
     // A balance that cannot be read changes nothing.
     arena = arenaOf({
       balances: {
@@ -328,11 +345,12 @@ describe('a Practice round', () => {
       },
     })
     now = SLOT + 1_800
-    expect((await arena.round()).nextAt).toBe(SLOT + 7_200 + 600)
+    expect((await arena.round()).nextAt).toBe(SLOT + 60 + PRACTICE_FOOTPRINT_SECS + 600)
   })
 
   it('promises no next tip-off with too little mUSDC, or under the SOL floor', async () => {
-    // Between slots: no slot is due, only the promise is checked.
+    // A run in flight: no slot is due inside its footprint, only the promise is checked.
+    expect((await arena.round()).started).toBe(ID)
     now = SLOT + 1_800
     funds = 0n
     expect(await arena.round()).toMatchObject({ skipped: null, nextAt: null })
@@ -342,12 +360,12 @@ describe('a Practice round', () => {
     expect((await arena.round()).nextAt).toBeNull()
     lamports = 2n * SOL
     now += FUNDS_RECHECK_SECS
-    expect((await arena.round()).nextAt).toBe(SLOT + 7_200 + 600)
+    expect((await arena.round()).nextAt).toBe(NEXT + 600)
   })
 
   it('announces the next tip-off: the next slot no NBA window blocks', async () => {
     const r = await arena.round()
-    expect(r.nextAt).toBe(SLOT + 7_200 + 600)
+    expect(r.nextAt).toBe(NEXT + 600)
     await upsertScheduledGames(h.db, [
       {
         id: 'nba-401920001',
@@ -356,7 +374,7 @@ describe('a Practice round', () => {
         gameDate: '2026-12-06',
         home: 'BOS',
         away: 'NYK',
-        // 15:00 UTC: its window [14:00, 18:00] blocks the 14:00 and 16:00 slots.
+        // 15:00 UTC: its window [14:00, 18:00] holds back every slot after 12:30 until 18:00.
         scheduledTipoff: new Date(Date.parse('2026-12-06T15:00:00Z')),
         status: 'scheduled',
         p0: 0.5,
@@ -467,7 +485,7 @@ describe('practiceSkip, the guards', () => {
   })
 
   it('promises no slot while a run waits for a guardian or is overdue, none inside a run in flight', () => {
-    const slots = [SLOT + 7_200, SLOT + 14_400]
+    const F = PRACTICE_FOOTPRINT_SECS
     const run = (status: string, start: number) =>
       game({
         id: 'practice-x',
@@ -476,20 +494,29 @@ describe('practiceSkip, the guards', () => {
         markets: [{ kind: 0, status }] as GameWithMarkets['markets'],
       })
     const at = (now: number, practice: GameWithMarkets[]) =>
-      nextFreeSlot({ now, slots, nba: [], practice })
-    expect(at(SLOT, [])).toBe(SLOT + 7_200)
-    // A run in flight since SLOT settles within its 90 min, before the next slot.
-    expect(at(SLOT + 600, [run('open', SLOT)])).toBe(SLOT + 7_200)
-    // A run whose 90 min run past a slot holds that slot back.
-    expect(at(SLOT + 600, [run('open', SLOT + 1_801)])).toBe(SLOT + 14_400)
+      nextFreeSlot({ now, nba: [], practice })
+    // No run behind: the next minute.
+    expect(at(SLOT, [])).toBe(SLOT + 60)
+    expect(at(SLOT + 30, [])).toBe(SLOT + 60)
+    // A run in flight since SLOT: one footprint after its slot.
+    expect(at(SLOT + 600, [run('open', SLOT)])).toBe(SLOT + F)
+    expect(at(SLOT + 600, [run('open', SLOT + 1_801)])).toBe(SLOT + 1_800 + F)
+    // Settled early, the spacing still holds: the promise made during the run is kept.
+    expect(at(SLOT + 3_300, [run('finalized', SLOT)])).toBe(SLOT + F)
     // Challenged: it waits for a guardian, so no slot is promised.
     expect(at(SLOT + 3_000, [run('challenged', SLOT)])).toBeNull()
-    // Still unsettled 90 min after its start: stuck, no slot is promised.
-    expect(at(SLOT + 5_400, [run('halted', SLOT)])).toBeNull()
-    expect(at(SLOT + 5_400, [run('recycled', SLOT)])).toBe(SLOT + 7_200)
-    // An NBA window still blocks a slot: tip-off 13:00 holds [12:00, 16:00].
+    // Settling late: the next minute, a minute at a time, until 10 min past its footprint.
+    expect(at(SLOT + F + 30, [run('proposed', SLOT)])).toBe(SLOT + F + 60)
+    expect(at(SLOT + F + 599, [run('halted', SLOT)])).toBe(SLOT + F + 600)
+    expect(at(SLOT + F + 600, [run('halted', SLOT)])).toBeNull()
+    expect(at(SLOT + 5_400, [run('recycled', SLOT)])).toBe(SLOT + 5_460)
+    // An NBA window holds slots back until it closes: tip-off 13:00 holds [12:00, 16:00].
     const nba = [game({ scheduledTipoff: tip('2026-12-06T13:00:00Z') })]
-    expect(nextFreeSlot({ now: SLOT, slots, nba, practice: [] })).toBe(SLOT + 14_400)
+    expect(nextFreeSlot({ now: SLOT, nba, practice: [] })).toBe(SLOT + 14_400)
+    // Its window opens at 14:00: the last free slot is 12:30, 90 min before.
+    const later = [game({ scheduledTipoff: tip('2026-12-06T15:00:00Z') })]
+    expect(nextFreeSlot({ now: SLOT + 1_740, nba: later, practice: [] })).toBe(SLOT + 1_800)
+    expect(nextFreeSlot({ now: SLOT + 1_800, nba: later, practice: [] })).toBe(SLOT + 21_600)
   })
 
   it("skips when the Authority's SOL would not cover the NBA reserve after the run's market", () => {

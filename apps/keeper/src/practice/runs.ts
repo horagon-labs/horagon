@@ -7,7 +7,7 @@ import type { ReplayGame } from '@horagon/sdk/replay'
 import { p0For, type Ratings } from '../elo'
 import { replayFeed } from '../feeds/replay'
 import { easternDate, type Feed, type FeedSnapshot, gameIdOf } from '../feeds/types'
-import type { SeedPolicy, Timings } from '../planner'
+import { DEFAULT_TIMINGS, type SeedPolicy, type Timings } from '../planner'
 
 /** Game time runs this many times faster than wall time. */
 export const PRACTICE_SPEED = 6
@@ -43,6 +43,9 @@ export function scaleTimings(t: Timings, speed: number): Timings {
     secondSourceWaitSecs: s(t.secondSourceWaitSecs),
   }
 }
+
+/** The Practice keeper's timings: the main keeper's defaults at 6x. */
+export const PRACTICE_TIMINGS = scaleTimings(DEFAULT_TIMINGS, PRACTICE_SPEED)
 
 /** Run n's replay tag: "p" and n in base 36, so it starts with a letter (replayFeed's rule). */
 export const tagFor = (n: number) => `p${n.toString(36)}`

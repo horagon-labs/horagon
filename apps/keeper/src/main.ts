@@ -36,6 +36,7 @@ import { indexOnce } from './indexer'
 import {
   dueEvery,
   FailureStreak,
+  HOURLY_SECS,
   type IndexStep,
   indexSteps,
   PeriodicLoop,
@@ -54,7 +55,6 @@ import { treasuryTick } from './treasury'
 
 const TICK_MS = 5_000
 const INDEX_MS = 5_000
-const HOURLY_SECS = 3_600
 const ATA_WATCH_SECS = 600
 /** The sponsor budget marks the API logs are paged within about this long. */
 const SPONSOR_MARKS_SECS = 60
