@@ -53,7 +53,58 @@ export const CHECK = {
   onChain: 'Hash on chain',
   propose: 'Proposal',
   finalize: 'Finalize',
+  /** Said once under the signatures when both transactions, read from the RPC, carry it. */
+  bothOnMarket: 'Both transactions carry this GameMarket, read from the chain',
+  /** Said of a signature only echoed by the API, its transaction not read or not on it. */
+  fromApi: 'from the API',
 } as const
+
+/**
+ * A signature row's label: "Proposal signature" and its status; "from the API" too unless its
+ * transaction, read from the chain, carries this GameMarket (then CHECK.bothOnMarket says so once).
+ */
+export function sigLabel(
+  kind: string,
+  status: string | null,
+  onMarket: boolean | null,
+  sep = '\n',
+): string {
+  const parts = [`${kind} signature`]
+  if (status) parts.push(status)
+  if (onMarket !== true) parts.push(CHECK.fromApi)
+  return parts.join(sep)
+}
+
+/** Short labels a frame shows beside real values. */
+export const LABEL = {
+  wallet: 'Wallet',
+  final: 'Final',
+  lowestOfNight: 'Lowest of the night',
+} as const
+
+/** What a face's number means: "ATL to win", then "ATL won" at the result. */
+export const faceCaption = (winner: string | null, won: boolean) =>
+  won ? `${winner} won` : `${winner} to win`
+
+/** The date engraved on a face: "2026-11-27 · ET". */
+export const engraving = (g: Pick<StoryGame, 'date'>) => `${g.date} · ET`
+
+/**
+ * The recap grid's disclosure, under the faces: every needle there moves through a price, so who
+ * moved those prices sits with them.
+ */
+export function recapFacesDisclosure(n: Pick<StoryNight, 'calls'>): string {
+  const c = swaps(n.calls)
+  // Two lines on purpose (the frame breaks at the newline): who, then how many.
+  return `Price moves: ${AGENT_NAME},\n${c.agent} of ${c.total} swaps this night`
+}
+
+/** The recap grid's words: the head, the upset rule and the disclosure, in reading order. */
+export const recapFacesLines = (n: Pick<StoryNight, 'calls'>): string[] => [
+  RECAP_FACES_HEAD,
+  upsetRule(),
+  recapFacesDisclosure(n),
+]
 
 /** "ATL at BOS · Nov 27 · ET" */
 export const gameEyebrow = (g: Pick<StoryGame, 'away' | 'home' | 'date'>) =>

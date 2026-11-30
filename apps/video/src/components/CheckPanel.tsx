@@ -2,7 +2,7 @@
 // (both from the replayed /verify checks), the verdict in the web's own words, then the proposal
 // and finalize signatures in full, grouped in 4s, in the machine voice.
 import { useCurrentFrame, useVideoConfig } from 'remotion'
-import { CHECK, readLine } from '../copy'
+import { CHECK, readLine, sigLabel } from '../copy'
 import type { StoryGame } from '../story'
 import { C, FONT, MACHINE } from '../theme'
 import { LongId } from './LongId'
@@ -54,7 +54,7 @@ export function CheckPanel(p: {
               color: C.muted,
             }}
           >
-            {label.replace('\n', ' · ')}
+            {label.replaceAll('\n', ' · ')}
           </div>
           <LongId label="" value={value} perRow={p.perRow} fontSize={fs} labelWidth={0} />
         </div>
@@ -70,9 +70,13 @@ export function CheckPanel(p: {
     </div>
   )
   const match = enter(frame, sec(1.5), fps, 420)
+  // Every signature shown was read from the chain and carries this GameMarket.
+  const onMarket = [r.proposeSig, r.finalizeSig].every(
+    (sig, k) => !sig || r.sigOnMarket[k] === true,
+  )
   const sigs = [
-    [CHECK.propose, r.proposeSig, r.sigStatus[0]],
-    [CHECK.finalize, r.finalizeSig, r.sigStatus[1]],
+    [CHECK.propose, r.proposeSig, r.sigStatus[0], r.sigOnMarket[0]],
+    [CHECK.finalize, r.finalizeSig, r.sigStatus[1], r.sigOnMarket[1]],
   ] as const
   return (
     <div style={{ width: p.width, display: 'flex', flexDirection: 'column', gap: 30 * s }}>
@@ -108,10 +112,10 @@ export function CheckPanel(p: {
         <Tick size={40 * s} />
         <span style={{ flex: 1 }}>{r.verdict}</span>
       </div>
-      {sigs.map(([label, sig, status], k) =>
+      {sigs.map(([kind, sig, status, onIt], k) =>
         sig ? (
-          <div key={label}>
-            {row(`${label} signature${status ? `\n${status}` : ''}`, sig, 2.2 + k * 0.5)}
+          <div key={kind}>
+            {row(sigLabel(kind, status ?? null, onIt ?? null), sig, 2.2 + k * 0.5)}
           </div>
         ) : null,
       )}
@@ -119,11 +123,13 @@ export function CheckPanel(p: {
         style={{
           ...MACHINE,
           fontSize: 22 * s,
+          lineHeight: 1.6,
           color: C.muted,
           opacity: enter(frame, sec(3.1), fps, 240),
         }}
       >
-        {readLine(r.rpc)}
+        {onMarket && <div>{CHECK.bothOnMarket}</div>}
+        <div>{readLine(r.rpc)}</div>
       </div>
     </div>
   )

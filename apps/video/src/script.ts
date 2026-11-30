@@ -13,7 +13,7 @@ import {
   swaps,
 } from './story'
 import { UPSET_MAX_BPS } from './story/rules'
-import { PROMO, RECAP } from './timeline'
+import { PROMO, RECAP, RECAP_HERO } from './timeline'
 
 /** Who speaks: the product (Space Grotesk) or the machine (JetBrains Mono). */
 export type Voice = 'product' | 'machine'
@@ -37,6 +37,12 @@ export const HOOK = "What was your team's chance at the low?"
 
 const pctOf = (bps: number) => `${Math.round(bps / 100)}%`
 
+/**
+ * Holds a unit together on one caption line: a game clock ("Q2 3:05"), a count ("4 of 10 games"),
+ * a date ("November 29"). Its spaces become no-break spaces, which a voice reads as spaces.
+ */
+export const keep = (s: string) => s.replace(/ /g, '\u00a0')
+
 export function promoScript(s: Story = defaultStory): Script {
   const h = heroGame(s)
   const low = h.low
@@ -52,28 +58,28 @@ export function promoScript(s: Story = defaultStory): Script {
       { id: 'hook', text: HOOK, startMs: 300, endMs: 2900, voice: 'product' },
       {
         id: 'game',
-        text: `${h.away} at ${h.home}, ${dateWords(h.date)}, ET. ${h.winner} opened at ${h.moments.open?.pct ?? low.pct}.`,
+        text: `${h.away} at ${h.home}, ${keep(dateWords(h.date))}, ET. ${h.winner} opened at ${h.moments.open?.pct ?? low.pct}.`,
         startMs: PROMO.fall[0] + 200,
         endMs: PROMO.fall[0] + 3500,
         voice: 'product',
       },
       {
         id: 'low',
-        text: `${low.clock}. ${h.winner} ${margin(low)}. Chance to win: ${low.pct}.`,
+        text: `${keep(low.clock)}. ${h.winner} ${keep(margin(low))}. Chance to win: ${low.pct}.`,
         startMs: PROMO.fall[0] + 3800,
         endMs: PROMO.fall[1] - 100,
         voice: 'product',
       },
       {
         id: 'comeback',
-        text: `Then the comeback. Final: ${h.winner} ${final.winnerScore}, ${h.loser} ${final.loserScore}.`,
+        text: `Then the comeback. Final: ${keep(`${h.winner} ${final.winnerScore}`)}, ${keep(`${h.loser} ${final.loserScore}`)}.`,
         startMs: PROMO.comeback[0] + 200,
         endMs: PROMO.comeback[1] - 300,
         voice: 'product',
       },
       {
         id: 'disclosure',
-        text: `Our reference agent, horagon:bot, sent ${calls.agent} of ${calls.total} swaps on this market.`,
+        text: `Our reference agent, horagon:bot, sent ${keep(`${calls.agent} of ${calls.total} swaps`)} on this market.`,
         startMs: PROMO.disclosure[0] + 200,
         endMs: PROMO.disclosure[1] - 200,
         voice: 'product',
@@ -102,19 +108,21 @@ export function recapScript(date: string, s: Story = defaultStory): Script {
   const h = gameOf(n.hero, s)
   const low = h.low
   const final = h.moments.final
-  if (!low || !final || !h.winner) throw new Error(`night hero ${h.id} lacks a low or a final`)
+  if (!low || !final || !h.winner || !h.loser) {
+    throw new Error(`night hero ${h.id} lacks a low or a final`)
+  }
   const calls = swaps(n.calls)
   const count =
     n.unfinished > 0
-      ? `${n.finals} of ${n.games.length} games final when we read it.`
-      : `${n.games.length} games, ${n.upsets} ${n.upsets === 1 ? 'upset' : 'upsets'}.`
+      ? `${keep(`${n.finals} of ${n.games.length} games`)} final when we read it.`
+      : `${keep(`${n.games.length} games`)}, ${keep(`${n.upsets} ${n.upsets === 1 ? 'upset' : 'upsets'}`)}.`
   return {
     composition: `NightRecap-${date}`,
     durationMs: RECAP.end[1],
     lines: [
       {
         id: 'title',
-        text: `${dateWords(date)}, ET. ${count}`,
+        text: `${keep(dateWords(date))}, ET. ${count}`,
         startMs: 300,
         endMs: RECAP.title[1] - 200,
         voice: 'product',
@@ -133,23 +141,39 @@ export function recapScript(date: string, s: Story = defaultStory): Script {
         endMs: RECAP.faces[1] - 300,
         voice: 'product',
       },
+      // Three lines on the face's own beats: the game while the needle falls, the low only once
+      // the face reaches it, the final once the face reads Final.
       {
         id: 'hero',
-        text: `The lowest: ${h.winner} at ${low.pct}, ${low.clock}, ${margin(low)}. Final: ${final.winnerScore}–${final.loserScore}.`,
-        startMs: RECAP.hero[0] + 300,
+        text: `${h.away} at ${h.home}. ${h.winner} opened at ${h.moments.open?.pct ?? low.pct}.`,
+        startMs: RECAP_HERO.start,
+        endMs: RECAP_HERO.low - 200,
+        voice: 'product',
+      },
+      {
+        id: 'heroLow',
+        text: `The lowest: ${h.winner} at ${low.pct}, ${keep(low.clock)}, ${keep(margin(low))}.`,
+        startMs: RECAP_HERO.low,
+        endMs: RECAP_HERO.final - 200,
+        voice: 'product',
+      },
+      {
+        id: 'heroFinal',
+        text: `Final: ${keep(`${h.winner} ${final.winnerScore}`)}, ${keep(`${h.loser} ${final.loserScore}`)}.`,
+        startMs: RECAP_HERO.final,
         endMs: RECAP.hero[1] - 300,
         voice: 'product',
       },
       {
         id: 'record',
-        text: `${n.checked} of ${n.finals} results checked on chain.`,
+        text: `${keep(`${n.checked} of ${n.finals} results`)} checked on chain.`,
         startMs: RECAP.record[0] + 300,
         endMs: RECAP.record[1] - 300,
         voice: 'product',
       },
       {
         id: 'disclosure',
-        text: `Our reference agent, horagon:bot, sent ${calls.agent} of ${calls.total} swaps. Fans sent ${calls.fans}.`,
+        text: `Our reference agent, horagon:bot, sent ${keep(`${calls.agent} of ${calls.total} swaps`)}. Fans sent ${calls.fans}.`,
         startMs: RECAP.disclosure[0] + 200,
         endMs: RECAP.disclosure[1] - 200,
         voice: 'product',

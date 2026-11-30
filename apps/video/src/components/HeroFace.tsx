@@ -5,7 +5,7 @@
 // where the price stood when trading stopped.
 import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
 import { timeLeftFraction } from '../../../web/lib/chrono/geometry'
-import { finalLine, LEGEND, lowChip, whoMoved } from '../copy'
+import { engraving, faceCaption, finalLine, LABEL, LEGEND, lowChip, whoMoved } from '../copy'
 import type { PathPoint, StoryGame } from '../story'
 import { C, FONT, MACHINE } from '../theme'
 import { Face } from './Face'
@@ -119,8 +119,8 @@ export function HeroFace(p: {
         ring={ring}
         ringOpacity={ringOut}
         number={pinned ? null : at.pct.replace('%', '')}
-        caption={pinned ? `${g.winner} won` : `${g.winner} to win`}
-        engraving={`${g.date} · ET`}
+        caption={faceCaption(g.winner, pinned)}
+        engraving={engraving(g)}
         settle={settle}
       />
       <div
@@ -140,7 +140,9 @@ export function HeroFace(p: {
           <span>
             {homeScore} {g.home}
           </span>
-          <span style={{ color: C.muted, marginLeft: 12 * s }}>{pinned ? 'Final' : at.clock}</span>
+          <span style={{ color: C.muted, marginLeft: 12 * s }}>
+            {pinned ? LABEL.final : at.clock}
+          </span>
         </div>
         <div style={{ position: 'relative', height: 64 * s, width: '100%' }}>
           {atLow && !pinned && (

@@ -11,7 +11,14 @@ import { type AudioProps, Frame, shapeOf } from '../components/Frame'
 import { HeroFace } from '../components/HeroFace'
 import { LongId } from '../components/LongId'
 import { Scene } from '../components/Scene'
-import { DISCLOSURE_HEAD, disclosureLines, gameEyebrow } from '../copy'
+import {
+  DISCLOSURE_HEAD,
+  disclosureLines,
+  engraving,
+  faceCaption,
+  gameEyebrow,
+  LABEL,
+} from '../copy'
 import { END_LINE, HOOK, promoScript } from '../script'
 import { heroGame, pathOf, story } from '../story'
 import { C, FONT, MACHINE } from '../theme'
@@ -121,7 +128,7 @@ export function Promo(p: PromoProps) {
             <div>{nights}</div>
           </div>
           <LongId
-            label="Wallet"
+            label={LABEL.wallet}
             value={story.agentWallet}
             perRow={shape === 'wide' ? 11 : 6}
             fontSize={30 * s}
@@ -131,15 +138,24 @@ export function Promo(p: PromoProps) {
         </div>
       </Scene>
       <Scene span={PROMO.check}>
-        <div style={{ ...center, padding: pad, flexDirection: 'row', gap: 96 * s }}>
+        <div
+          style={{
+            ...center,
+            padding: pad,
+            // Lifted clear of the burned-in captions where the frame is short.
+            paddingBottom: pad + (shape === 'square' ? 170 : shape === 'wide' ? 110 : 0) * s,
+            flexDirection: 'row',
+            gap: 96 * s,
+          }}
+        >
           {shape === 'wide' && (
             // The face the check is about: pinned at the result, its CloseIndex kept.
             <Face
               size={520 * s}
               prob={1}
               close={g.closed}
-              caption={`${g.winner} won`}
-              engraving={`${g.date} · ET`}
+              caption={faceCaption(g.winner, true)}
+              engraving={engraving(g)}
             />
           )}
           <CheckPanel

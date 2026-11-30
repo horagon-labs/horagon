@@ -3,7 +3,7 @@
   "durationMs": 32000,
   "captions": [
     {
-      "text": "November 29, ET. 4 of 10 games final when we read it.",
+      "text": "November 29, ET. 4 of 10 games final when we read it.",
       "startMs": 300,
       "endMs": 3400,
       "timestampMs": null,
@@ -24,21 +24,35 @@
       "confidence": null
     },
     {
-      "text": "The lowest: MIA at 28%, Q4 1:32, level. Final: 124–119.",
+      "text": "MIA at CLE. MIA opened at 36%.",
       "startMs": 13500,
+      "endMs": 16400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "The lowest: MIA at 28%, Q4 1:32, tied.",
+      "startMs": 16600,
+      "endMs": 19500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Final: MIA 124, CLE 119.",
+      "startMs": 19700,
       "endMs": 21300,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "3 of 4 results checked on chain.",
+      "text": "3 of 4 results checked on chain.",
       "startMs": 21900,
       "endMs": 24900,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "Our reference agent, horagon:bot, sent 272 of 272 swaps. Fans sent 0.",
+      "text": "Our reference agent, horagon:bot, sent 272 of 272 swaps. Fans sent 0.",
       "startMs": 25400,
       "endMs": 28600,
       "timestampMs": null,

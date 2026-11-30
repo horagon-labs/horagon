@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { recapDates } from '../src/script'
-import { PROMO, RECAP, toFrame } from '../src/timeline'
+import { PROMO, RECAP, RECAP_HERO, toFrame } from '../src/timeline'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = resolve(here, '..')
@@ -101,6 +101,7 @@ if (!only || only === 'stills') {
   for (const date of recapDates()) {
     stills.push(['NightRecap', ms(RECAP.title[0] + 1800), `recap-${date}-title`, [props(date)]])
     stills.push(['NightRecap', ms(RECAP.faces[1] - 600), `recap-${date}-faces`, [props(date)]])
+    stills.push(['NightRecap', ms(RECAP_HERO.low + 800), `recap-${date}-hero`, [props(date)]])
     stills.push(['NightRecap', ms(RECAP.record[0] + 1800), `recap-${date}-record`, [props(date)]])
   }
   for (const [id, frame, name, extra] of stills) {

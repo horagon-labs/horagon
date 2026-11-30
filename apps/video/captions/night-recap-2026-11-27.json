@@ -3,7 +3,7 @@
   "durationMs": 32000,
   "captions": [
     {
-      "text": "November 27, ET. 11 games, 5 upsets.",
+      "text": "November 27, ET. 11 games, 5 upsets.",
       "startMs": 300,
       "endMs": 3400,
       "timestampMs": null,
@@ -24,21 +24,35 @@
       "confidence": null
     },
     {
-      "text": "The lowest: ATL at 6%, Q3 6:07, down 12. Final: 87–86.",
+      "text": "ATL at BOS. ATL opened at 26%.",
       "startMs": 13500,
+      "endMs": 16400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "The lowest: ATL at 6%, Q3 6:07, down 12.",
+      "startMs": 16600,
+      "endMs": 19500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Final: ATL 87, BOS 86.",
+      "startMs": 19700,
       "endMs": 21300,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "11 of 11 results checked on chain.",
+      "text": "11 of 11 results checked on chain.",
       "startMs": 21900,
       "endMs": 24900,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "Our reference agent, horagon:bot, sent 318 of 319 swaps. Fans sent 1.",
+      "text": "Our reference agent, horagon:bot, sent 318 of 319 swaps. Fans sent 1.",
       "startMs": 25400,
       "endMs": 28600,
       "timestampMs": null,

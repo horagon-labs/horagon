@@ -16,17 +16,17 @@ import {
   cellLines,
   DISCLOSURE_HEAD,
   gameEyebrow,
+  LABEL,
   nightDisclosure,
-  RECAP_FACES_HEAD,
   readLine,
+  recapFacesLines,
   recapTitle,
   recordLines,
-  upsetRule,
 } from '../copy'
 import { END_LINE, recapScript } from '../script'
 import { gameOf, nightOf, pathOf, type StoryGame, story } from '../story'
 import { C, FONT, MACHINE } from '../theme'
-import { RECAP, toFrame } from '../timeline'
+import { RECAP, RECAP_HERO, toFrame } from '../timeline'
 
 export type NightRecapProps = {
   /** The ET date, YYYY-MM-DD, of a snapshotted night. */
@@ -44,7 +44,18 @@ const column = {
   padding: 72,
 } as const
 
-function Cell(p: { g: StoryGame; at: number; size: number }) {
+/**
+ * The grid for a night's game count: three columns of small faces for a full slate, two columns
+ * of larger ones for six games or fewer, so a short night fills the frame instead of its top half.
+ */
+export function gridOf(count: number): { cols: number; face: number; lowFont: number } {
+  if (count <= 6) return { cols: 2, face: 270, lowFont: 24 }
+  return { cols: 3, face: count > 9 ? 176 : 220, lowFont: 19 }
+}
+
+const GRID_GAP = 24
+
+function Cell(p: { g: StoryGame; at: number; size: number; lowFont: number }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const g = p.g
@@ -68,7 +79,7 @@ function Cell(p: { g: StoryGame; at: number; size: number }) {
     >
       <Face size={p.size} prob={prob} open={open} density="mini" />
       <div style={{ ...MACHINE, fontSize: 27, color: C.ink, marginTop: 4 }}>{lines.score}</div>
-      <div style={{ ...MACHINE, fontSize: 21, color: C.muted, whiteSpace: 'nowrap' }}>
+      <div style={{ ...MACHINE, fontSize: p.lowFont, color: C.muted, whiteSpace: 'nowrap' }}>
         {lines.low}
       </div>
       <div style={{ height: 40, display: 'flex', alignItems: 'center', opacity: tagIn }}>
@@ -104,14 +115,14 @@ export function NightRecap(p: NightRecapProps) {
   const [mine, fans] = nightDisclosure(n)
   const span = (ms: number) => toFrame(ms - RECAP.hero[0])
   const timing = {
-    start: span(RECAP.hero[0] + 300),
-    low: span(RECAP.hero[0] + 3400),
-    leave: span(RECAP.hero[0] + 4600),
-    final: span(RECAP.hero[1] - 1900),
-    pin: span(RECAP.hero[1] - 1600),
+    start: span(RECAP_HERO.start),
+    low: span(RECAP_HERO.low),
+    leave: span(RECAP_HERO.leave),
+    final: span(RECAP_HERO.final),
+    pin: span(RECAP_HERO.pin),
   }
-  const cols = 3
-  const faceSize = n.games.length > 9 ? 176 : 220
+  const grid = gridOf(n.games.length)
+  const [facesHead, facesRule, facesWho] = recapFacesLines(n)
   return (
     <Frame audio={p.audio}>
       <Scene span={RECAP.title}>
@@ -146,10 +157,12 @@ export function NightRecap(p: NightRecapProps) {
           style={{
             position: 'absolute',
             inset: 0,
-            padding: '90px 56px 0',
+            // The bottom keeps clear of the burned-in captions.
+            padding: '80px 56px 300px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            justifyContent: 'center',
             gap: 18,
           }}
         >
@@ -161,37 +174,67 @@ export function NightRecap(p: NightRecapProps) {
               letterSpacing: '-0.01em',
             }}
           >
-            {RECAP_FACES_HEAD}
+            {facesHead}
           </div>
-          <div style={{ ...MACHINE, fontSize: 26, color: C.muted }}>{upsetRule()}</div>
+          <div style={{ ...MACHINE, fontSize: 26, color: C.muted }}>{facesRule}</div>
           <div
             style={{
               marginTop: 18,
-              display: 'grid',
-              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              columnGap: 24,
+              // Rows wrap and the last, shorter row is centred under the full ones.
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              columnGap: GRID_GAP,
               rowGap: 14,
-              width: '100%',
+              width: grid.cols === 2 ? 760 : '100%',
             }}
           >
             {n.games.map((g, i) => (
-              <Cell key={g.id} g={g} at={toFrame(300 + i * 90)} size={faceSize} />
+              <div
+                key={g.id}
+                style={{
+                  width: `calc((100% - ${(grid.cols - 1) * GRID_GAP}px) / ${grid.cols})`,
+                  display: 'flex',
+                  justifyContent: 'center',
+                }}
+              >
+                <Cell g={g} at={toFrame(300 + i * 90)} size={grid.face} lowFont={grid.lowFont} />
+              </div>
             ))}
+          </div>
+          {/* Every needle above moves through a price: who moved those prices sits with them. */}
+          <div
+            style={{
+              ...MACHINE,
+              fontSize: 24,
+              lineHeight: 1.5,
+              color: C.ink,
+              marginTop: 18,
+              textAlign: 'center',
+              whiteSpace: 'pre-line',
+            }}
+          >
+            {facesWho}
           </div>
         </div>
       </Scene>
       <Scene span={RECAP.hero}>
-        <div style={{ ...column, justifyContent: 'flex-start', paddingTop: 150, gap: 40 }}>
+        <div style={{ ...column, justifyContent: 'flex-start', paddingTop: 220, gap: 40 }}>
+          {/* Two lines on purpose: what this face is, then which game. */}
           <div
             style={{
               ...MACHINE,
               fontSize: 30,
+              lineHeight: 1.5,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
               color: C.muted,
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
             }}
           >
-            {`Lowest of the night · ${gameEyebrow(hero)}`}
+            <div style={{ color: C.ink }}>{LABEL.lowestOfNight}</div>
+            <div>{gameEyebrow(hero)}</div>
           </div>
           <HeroFace game={hero} path={path} timing={timing} size={800} s={1} />
         </div>
@@ -248,7 +291,7 @@ export function NightRecap(p: NightRecapProps) {
             <div>{fans}</div>
           </div>
           <LongId
-            label="Wallet"
+            label={LABEL.wallet}
             value={story.agentWallet}
             perRow={6}
             fontSize={30}

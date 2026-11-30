@@ -18,7 +18,7 @@ pnpm --filter @horagon/video run studio            # preview in Remotion Studio
 
 Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run`, pnpm 10 starts its own built-in `fetch` command and skips the script.
 
-1. **fetch** (`scripts/fetch.ts`) saves the answers to `data/<ET date>/`. Each file keeps its URL, its fetch time and its HTTP status. The answers saved are `/nights/{date}`, `/games?date=`, and for each NBA game `/games/{id}`, `/games/{id}/history` and `/evidence/{id}/winner` (the raw bytes and their sha256). `/record` is saved once per run. For every proposed result, fetch also runs the web's own `/verify` checks (`apps/web/lib/verify.ts`) against the public devnet RPC. It records every account and every byte those checks read, plus the confirmation status of the proposal and finalize signatures.
+1. **fetch** (`scripts/fetch.ts`) saves the answers to `data/<ET date>/`. Each file keeps its URL, its fetch time and its HTTP status. The answers saved are `/nights/{date}`, `/games?date=`, and for each NBA game `/games/{id}`, `/games/{id}/history` and `/evidence/{id}/winner` (the raw bytes and their sha256). `/record` is saved once per run. For every proposed result, fetch also runs the web's own `/verify` checks (`apps/web/lib/verify.ts`) against the public devnet RPC. It records every account and every byte those checks read, plus the confirmation status of the proposal and finalize signatures and each one's transaction (`getTransaction`: slot, block time, error and every account key). `fetch -- --tx-only <dates>` adds only those transaction reads to chain files already saved, and changes nothing else; the public RPC rate-limits, so the script retries with a growing pause.
 2. **derive** (`scripts/derive.ts`) writes `src/data/story.json` from the saved answers, using the product's pure functions:
    - the hero's moments come from `nightMoments` in `packages/api/src/nights.ts`. These are the pinned S8 rules. Production's `/nights` does not serve them yet, so derive recomputes them from `/history`, the way `nightGame` does;
    - the upset rule is `isUpset` in `packages/sdk`;
@@ -32,7 +32,7 @@ Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run
 - **Hero.** The hero is the finished game whose eventual winner had the lowest market chance at any point: the winner's low. A finished game is final, with its result checked on chain. Ties go to the later game clock. The rule is `pickHero` in `src/story/rules.ts`, and the code applies it to each night and across all nights. Nobody picks the hero by hand. `derive` prints the hero it computed, and `test/story.test.ts` checks it against the rule.
 - **Upset.** The winner opened at 33% or less (`UPSET_MAX_BPS`). An upset is marked by an outlined tag and the word "Upset", never by colour alone.
 - **Disclosure.** Under every moving face sits "Price moves: Reference agent (horagon:bot), n of m swaps". Each composition also has its own disclosure scene with the wallet in full. The fan count is shown as read, and nothing says a crowd or fans moved a price.
-- **Check.** The sha256 of the published evidence is shown beside the hash stored in the GameMarket account. The verdict uses the web's `/verify` words. The proposal and finalize signatures appear in full, mono, in groups of 4.
+- **Check.** The sha256 of the published evidence is shown beside the hash stored in the GameMarket account. The verdict uses the web's `/verify` words. The proposal and finalize signatures appear in full, mono, in groups of 4. The API serves the signatures; the chain ties them to the market: `derive` marks each one `sigOnMarket` only when its transaction, read from the RPC, succeeded and its account keys include this GameMarket, and the frame then says "Both transactions carry this GameMarket, read from the chain". A signature that was not read, or that does not carry the GameMarket, is labelled "from the API" instead. `test/story.test.ts` checks every saved signature against its GameMarket.
 - **Words.** No country, city or person, and ET/UTC times only. Never bet, wager, odds, gamble, luck or crowd, and no exclamation mark (`test/wording.ts`). The end card reads "Game time, kept.", horagon.xyz, and "Play money on Solana devnet".
 
 ## Compositions
@@ -53,8 +53,8 @@ The promo runs in this order:
 
 The recap shows:
 
-- every game of the night as a small face, with its needle falling from the winner's open to the winner's low;
-- the upsets;
+- every game of the night as a small face, with its needle falling from the winner's open to the winner's low, and under the grid who moved those prices (the reference agent's share of the night's swaps). Six games or fewer get two columns of larger faces; the last row is centred;
+- the upsets, marked by an outlined tag and its words, never by colour alone;
 - the night's hero;
 - the record line: results checked on chain, and `/record`;
 - who moved the prices;
@@ -62,7 +62,7 @@ The recap shows:
 
 ## Audio
 
-This package generates no audio. Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume? }`, with a `staticFile` path or a URL. The voice-over is written as data in `src/script.ts`: one line per beat, with target start and end times inside its scene (`src/timeline.ts`). Every number in the voice-over is read from the story. The burned-in captions show the same lines in the product voice. A line that is already on screen as a title (the hook, the end card) is not repeated as a caption.
+This package generates no audio. Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume? }`, with a `staticFile` path or a URL. The voice-over is written as data in `src/script.ts`: one line per beat, with target start and end times inside its scene (`src/timeline.ts`). Every number in the voice-over is read from the story. The burned-in captions show the same lines in the product voice. A line that is already on screen as a title (the hook, the end card) is not repeated as a caption. Clocks, scores and counts in the lines use no-break spaces (`keep` in `src/script.ts`), so a burned-in caption never splits "Q2 3:05" or "4 of 10 games"; a voice reads them as spaces. In the recap, the hero's lines follow the face's own beats (`RECAP_HERO` in `src/timeline.ts`): the game while the needle falls, the low only once the face reaches it, the final at Final.
 
 ## Snapshot notes
 

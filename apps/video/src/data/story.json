@@ -111,6 +111,7 @@
             "proposeSig": "1iCatrMmXYuScEqwU61YDFkKjNDMXEUKZy7oi6oWBS1bmQtRFn7mFCPZe6DHiKghsFUCdByuQEXm6ju6htVeEnZ",
             "finalizeSig": "9MxbeFpcQUQsuyHwypj1dsfZ5KwcdDRRmQHj7JmWHyRBJPi5Pe9zRtcE3hJAQrRbM5iwDchmYkQdYxfT4Lhj2Py",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909326/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -254,6 +255,7 @@
             "proposeSig": "Ta8CFNaV5wtF82w7EXEwjdxAyDmTurYLwUyCvT3tdPGgYQS1FvPdakpA6EboiMnaNdgbTw4G3JrxNoqvoxdy9Gh",
             "finalizeSig": "4M8cLCF9MUUwDfBWpFvDopQr7Lb5xoWtL2cvKYkjKe8rPqVbAUZUH52aMBZRamp9m4sMKE3PMY7a5Q1NfTcg2CGb",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909327/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -379,6 +381,7 @@
             "proposeSig": "4i3LEr3aKLvmLYJEdbVss4v8GSxF7Mf96ehiNGAQUiAnbkTw2UEB95mCfcRqXjQn5NnQ1Djd2TUDVHqxNVBHJiHx",
             "finalizeSig": "5XRPkDTbP6NHNYidhhcKdTb18RYzMMCnjj3EcqHN2twHs9kNi9GCapwVUWGaa9qJM5m4kvVYbZGV7ntvACBkbhNi",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909328/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -522,6 +525,7 @@
             "proposeSig": "4D4LeK7UpJtScELfCpsufAgqvX7HrNLyeau8Ud6nhXvubhA26Ld3T1vEgj9zUQq9tzKPbQV89etNpUWaJWBaPAQK",
             "finalizeSig": "5kmaM9cNDJkLMF6nzF734FT5b2Q91XnsbhGvmV6JqvYrP3q4L4DQB7FBPcqkjygSoDdnEDC3hAYCeKTmH1XzpU3Z",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909329/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -665,6 +669,7 @@
             "proposeSig": "4rqtXiHWGaPf3UsAbr1dPFhMr4PwmwcBFksNPPGbCJi5bxV6bwKdKf4sGEc4oGM2zL25fG53ZevM2gZzRo5nYAco",
             "finalizeSig": "57SC87M6oThBTVBMvepPBCt3oevmjqQrDchzgB6V9Kyzsdx7DJXp3xj5TmZLjnZ1BHTQN9DXrxHzXgcgua86SSax",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909330/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -790,6 +795,7 @@
             "proposeSig": "2n55mNKCgJSxkuc8WR2FnMJdKRdE9acDiiD5xtaBa8JB6TEWLyNv1zwEhnHb76A67HNdjBSRLySv2m4L9GcRGocm",
             "finalizeSig": "3QQXX83TbboYwuPsL9B3yfpoSbFGNKoqswYPqMZstkP8gaWMkvD5MSk9NN3skCeYCKU3SD2V2xXBDy4EXMmn4drT",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909331/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -933,6 +939,7 @@
             "proposeSig": "52Kcp52EHLzs29XEef8YhVDMmFf15YrWz1fDXAAz5CVXJvJHRFUvuVhALitgRKj5HhvXVQCT8sn9iYuhq7J1TCUs",
             "finalizeSig": "24fev5BhDmbfRCRdRbE9TVbfEoZFScy5j2D21qbhGD5bksHxG4an153SGtncjDseMrRCGL2rJWdSBmQYY7tDWQMP",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909332/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1076,6 +1083,7 @@
             "proposeSig": "66mtQq3NewVyNU498WergVnfpqmuwW8UTeghhfysmiJgkDrMd8L1VtYgPvrLZRH4hncqXJNpDEFukYX8MBUh3bEe",
             "finalizeSig": "3xdzYhkE4TtSwKzD8VDesapirFFPqUfmFyKj64vhuAhuQtCmKALaRVigm1kBG2S8JV6oh7UX2GrYZYWuJK7CobtK",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909333/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1219,6 +1227,7 @@
             "proposeSig": "3GNwuLGrCd3jxfbzGMfHMaT8CfUdVQq94tiR2w8yCFXZsQopHsbcBfePUTrpcRuGw7BiB1DoNvGkPbLGhmGvgkrU",
             "finalizeSig": "5buzXATtFmT7L4mWgvxJqHb6AYzBh7Bg1NDSjDuWRLA8GGjSndXXbQfujALmbCsjVwT44AnoqX1QSU17NYYCHRuL",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909334/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1362,6 +1371,7 @@
             "proposeSig": "2rQFwAmVoTXqsKQSEFpbyGSxW7Vbq2ie9ZUxDBqGRtbsF5GqX6TMVmgq2LBMQsdDkUmrABYHxKuM4VdMS1LdntrV",
             "finalizeSig": "38Jw89XeaLQXaVXHNWcChE15cK6pZabYMs8KtrG4UaeunPsVJGVYppB7QW8tHbWerbMqyw8s4RacndJWQNdm7JfR",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909335/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1487,6 +1497,7 @@
             "proposeSig": "3uHS2eboqonJX3NgoKp1ZaE7ymbtWk91jHoEmMsg6g7QzNQFCV3Nahvo2dLVXn55Va4gL6Ex1xGAdnKJarPRTWkj",
             "finalizeSig": "5xNcW15t48zwBwASj7mRRrsTRz5t5Jp9kaPcdz6oGg9ACRoU5yRcpcDpAxueWbX8hJk4A9fNCePhN2zvTYrVm4ew",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909336/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1631,6 +1642,7 @@
             "proposeSig": "5SVVa7oHkTLK69JRkAkEm2SHj5hLextz1CeR4yWtkACSuqymsc7MbjBdAoSegmcenBfPGPCfFhkiurf1iXgmCkrJ",
             "finalizeSig": "3DNeXfZ2KkQhUpP5gpB4oFsrmrZ9MGyDCFbJbEjmqLHDY2fsFB829rL4qHdZ8H4oKFv75HGiEj3xKbSYeFEkakPE",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910046/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1756,6 +1768,7 @@
             "proposeSig": "42gthvHewdKbVU2mLezGuEjCWZWRYReyeWzN691myME2DUe7gA6bf34ktLhaVagn7ieQgtR9wAkiYykwvQPMwiok",
             "finalizeSig": "4LawSWMmeQCccEegC5nPPGnz45sSMeZMiLwnm35MedkRmgqhQ9mpKosiADXnVx9PcF2UtKE62cho1KQ5ppT7Sfkh",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910047/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -1899,6 +1912,7 @@
             "proposeSig": "5n2T1uHkssJihfKLvjfhqawtNgj4oaY5ZTkSer85cQYdKsP8KxzjLUdSR9Fh2AW9C71gEuzQJxYCE8P64tL7Gt5b",
             "finalizeSig": "2p8ou4kAoqbKWB3kAwCQK594vqW3phUiAzYRRu6HnLcttyYC5xER6wGjmR2tgpEY92ui2goV2H7xcVMwuhPGDqy9",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910048/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -2042,6 +2056,7 @@
             "proposeSig": "67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3",
             "finalizeSig": "rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -2185,6 +2200,7 @@
             "proposeSig": "2QviW5RZJwBRkuZHPdnQTNXByvnRdZAh2MneaWQvEmLMpYxPXCxyEyoTzo3jiCzBAESoh5rBwokP3nyyjaYY3KCc",
             "finalizeSig": "3DMzNWSAjeQQJMbaDjQueaiYfaMDZ4TLvF3FpMLTQ7HPVdgUpnPCrBQ2rVUZbgEdGdswLFbbjqifcBhQcpo5MmoD",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910050/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -2347,6 +2363,7 @@
             "proposeSig": "5shhZKzgFUki1gBj614z4yGFA6kdFz4p2UEYhjjQtFRAfgMp1ujRfNZWMPirCC4BGd71y8vEkYrE2kNXjEQaTStt",
             "finalizeSig": "4EeFwMw7bygTLWFQhip9Y6P3w2UhjjsWQyuq3TLcXKVtksWiJqjHKLoGUY8L1VuB7sLLDTuVnZjphDSjbhxBiN44",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910054/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -2472,6 +2489,7 @@
             "proposeSig": "39VqiB8WF9YK5imjCpi5K13MzwiJHofyMVxGLvzMivKN54x6HBVUsrxcyMqbKSxmBQaGrvpon76zFX3aRzZp7K79",
             "finalizeSig": "3uevyHzVbve9QJoTk6L2AHiWjjWkCVK1evVdP5DAbU4ADb4oVDbTfaoD46f95UTP4LdFMtG3xthv8zNRJTjPbbi4",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
@@ -2615,6 +2633,7 @@
             "proposeSig": "3FqfXmqeaFDfyjRvxy74gNXJKPtmR4Xc6NRWXYwPDd732aGYqooCNmG6Q6ojBZocemqQqtmaxTnMQhb8NhUNWGWc",
             "finalizeSig": "aGngvHFjSqGxKmbjaXrAhdNmvgPixivyqH3Wk76HaUNYgyPHKjhThLUs61zpSLDhMdL13AQ6as2AzsqtMD71j8r",
             "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910052/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",

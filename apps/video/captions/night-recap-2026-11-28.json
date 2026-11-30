@@ -3,7 +3,7 @@
   "durationMs": 32000,
   "captions": [
     {
-      "text": "November 28, ET. 5 games, 2 upsets.",
+      "text": "November 28, ET. 5 games, 2 upsets.",
       "startMs": 300,
       "endMs": 3400,
       "timestampMs": null,
@@ -24,21 +24,35 @@
       "confidence": null
     },
     {
-      "text": "The lowest: MIL at 14%, Q2 3:05, down 10. Final: 119–111.",
+      "text": "OKC at MIL. MIL opened at 23%.",
       "startMs": 13500,
+      "endMs": 16400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "The lowest: MIL at 14%, Q2 3:05, down 10.",
+      "startMs": 16600,
+      "endMs": 19500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Final: MIL 119, OKC 111.",
+      "startMs": 19700,
       "endMs": 21300,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "5 of 5 results checked on chain.",
+      "text": "5 of 5 results checked on chain.",
       "startMs": 21900,
       "endMs": 24900,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "Our reference agent, horagon:bot, sent 207 of 207 swaps. Fans sent 0.",
+      "text": "Our reference agent, horagon:bot, sent 207 of 207 swaps. Fans sent 0.",
       "startMs": 25400,
       "endMs": 28600,
       "timestampMs": null,

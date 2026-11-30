@@ -45,10 +45,10 @@ export function dateShort(date: string): string {
   }).format(new Date(`${date}T12:00:00Z`))
 }
 
-/** The score from a side: "down 17", "up 3", "level". */
+/** The score from a side: "down 17", "up 3", "tied". */
 export function margin(m: { winnerScore: number; loserScore: number }): string {
   const d = m.winnerScore - m.loserScore
-  return d === 0 ? 'level' : d < 0 ? `down ${-d}` : `up ${d}`
+  return d === 0 ? 'tied' : d < 0 ? `down ${-d}` : `up ${d}`
 }
 
 /** Swaps on one market, or a whole night: the agent's share. */
