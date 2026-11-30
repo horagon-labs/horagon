@@ -117,42 +117,134 @@ html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
   transition: none;
 }
 
-/* The needle (M4, components/chrono/needle.tsx): one spring, sampled into linear() from
-   NEEDLE_SPRING in lib/chrono/motion-tokens.ts (test/needle-spring.test.ts keeps them equal). The
-   needle's own transform already holds the new price; the inner group starts turned back to the
-   old one and runs to 0, so only transform animates. Reduced motion (the block above) removes the
-   swing, and the component crossfades the old and the new needle instead. */
+/* The needle (M4, components/chrono/needle.tsx): the A2 spring, its bounce growing with the size
+   of the move (clutch.ts springBounce), sampled into one linear() per bounce in NEEDLE_BOUNCES at
+   NEEDLE_VISUAL_SECS (lib/chrono/motion-tokens.ts; test/needle-spring.test.ts keeps them equal).
+   The needle's own transform already holds the new price; the inner group starts turned back to
+   the old one and runs to 0, so only transform animates. Reduced motion (the block above) removes
+   the swing, and the component crossfades the old and the new needle instead. */
 .needle-swing {
-  animation: needle-swing 650ms
-    linear(
-      0,
-      0.0393,
-      0.1344,
-      0.258,
-      0.3907,
-      0.5194,
-      0.6363,
-      0.7371,
-      0.8204,
-      0.8863,
-      0.9365,
-      0.9731,
-      0.9982,
-      1.0144,
-      1.0236,
-      1.0277,
-      1.0283,
-      1.0266,
-      1.0236,
-      1.0199,
-      1.0162,
-      1.0126,
-      1.0094,
-      1.0067,
-      1.0045,
-      1
-    )
-    both;
+  animation: needle-swing 650ms both;
+}
+.needle-swing[data-bounce="0"] {
+  animation-timing-function: linear(
+    0,
+    0.0385,
+    0.1299,
+    0.2463,
+    0.3694,
+    0.4878,
+    0.5949,
+    0.6878,
+    0.7655,
+    0.8286,
+    0.8785,
+    0.9169,
+    0.9458,
+    0.967,
+    0.9819,
+    0.9922,
+    0.9989,
+    1.0029,
+    1.0052,
+    1.0061,
+    1.0063,
+    1.0059,
+    1.0053,
+    1.0045,
+    1.0037,
+    1
+  );
+}
+.needle-swing[data-bounce="1"] {
+  animation-timing-function: linear(
+    0,
+    0.0389,
+    0.1321,
+    0.252,
+    0.3798,
+    0.5031,
+    0.615,
+    0.7116,
+    0.7919,
+    0.8564,
+    0.9065,
+    0.9441,
+    0.9713,
+    0.9901,
+    1.0024,
+    1.0098,
+    1.0137,
+    1.0151,
+    1.0149,
+    1.0137,
+    1.0119,
+    1.01,
+    1.0081,
+    1.0063,
+    1.0048,
+    1
+  );
+}
+.needle-swing[data-bounce="2"] {
+  animation-timing-function: linear(
+    0,
+    0.0393,
+    0.1344,
+    0.258,
+    0.3907,
+    0.5194,
+    0.6363,
+    0.7371,
+    0.8204,
+    0.8863,
+    0.9365,
+    0.9731,
+    0.9982,
+    1.0144,
+    1.0236,
+    1.0277,
+    1.0283,
+    1.0266,
+    1.0236,
+    1.0199,
+    1.0162,
+    1.0126,
+    1.0094,
+    1.0067,
+    1.0045,
+    1
+  );
+}
+.needle-swing[data-bounce="3"] {
+  animation-timing-function: linear(
+    0,
+    0.0396,
+    0.1367,
+    0.2642,
+    0.4021,
+    0.5367,
+    0.6591,
+    0.7645,
+    0.8509,
+    0.9186,
+    0.9689,
+    1.0041,
+    1.0269,
+    1.0398,
+    1.0453,
+    1.0456,
+    1.0424,
+    1.0371,
+    1.0309,
+    1.0246,
+    1.0186,
+    1.0133,
+    1.0089,
+    1.0053,
+    1.0026,
+    1
+  );
 }
 @keyframes needle-swing {
   from {
@@ -179,10 +271,13 @@ html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
   }
 }
 
-/* The closing pulse (M4): only in a market's last 5 minutes, only for a viewer who has not asked
-   for less motion (the media query and the app's switch both), so it is never ambient. A ring at
-   the time ring's end grows and fades once a second, twice in the last minute (PULSE_MS). Without
-   it the face loses nothing: the wide ring, the blinking ticks and "closes in" still say it. */
+/* The closing pulse: a logged exception to v2 §9's motion table, which lists the 1 s tick blink as
+   the only closing motion; the approved M4 plan ("deadline pulse") adds it. Its meaning is the
+   pace of the time left: a ring at the time ring's end grows and fades once a second in a
+   market's last 5 minutes, and twice a second in its last minute (PULSE_MS), the one mark that
+   tells the last minute apart. Drawn only while closing, only on the face told the seconds left
+   (one per page); transform and opacity only. With reduced motion (the media query or the app's
+   switch) it stays unseen and still, and the words "closes in" carry the time. */
 .deadline-pulse {
   opacity: 0;
   transform-box: fill-box;

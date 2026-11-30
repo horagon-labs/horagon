@@ -1,15 +1,18 @@
 'use client'
-// A needle that swings on one CSS spring (spec 2.4, 9; M4). The `transform` attribute always
+// A needle that swings on a CSS spring (spec 2.4, 9; M4). The `transform` attribute always
 // holds the newest angle, so the server's first frame, a re-render and a test all read the true
 // price. A move then plays as `.needle-swing` (app/globals.css): an inner group starts turned back
-// to the old angle and runs to 0 on the `linear()` spring sampled from NEEDLE_SPRING
-// (lib/chrono/motion-tokens.ts). Only `transform` animates, on the compositor, with no script per
-// frame. Reduced motion: the needle jumps, and the old and the new needle crossfade in 120 ms.
-// The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing. A move that
+// to the old angle and runs to 0 on a `linear()` spring sampled in lib/chrono/motion-tokens.ts.
+// The overshoot grows with the size of the move (A2, R8: clutch.ts springBounce picks the
+// curve). Only `transform` animates, on the compositor, with no script per frame. Reduced
+// motion: the needle jumps, and the old and the new needle crossfade in 120 ms. The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing. A move that
 // lands mid-swing starts from the last price, not from the angle drawn: prices come every 3 s and
 // a swing lasts 650 ms, so that is rare, and it costs a step of the swing left, never the price.
 import { type CSSProperties, type ReactNode, useState } from 'react'
+import { springBounce } from '../../lib/chrono/clutch'
 import { useMotionReduced } from '../../lib/chrono/feel'
+import { SWEEP } from '../../lib/chrono/geometry'
+import { needleBounce } from '../../lib/chrono/motion-tokens'
 import { justReturned } from '../../lib/chrono/now'
 
 export const rotateAbout = (angle: number, center = 100): string =>
@@ -24,6 +27,8 @@ interface Move {
   /** Reduced motion at the move: a crossfade; else `swing` decides. */
   fade: boolean
   swing: boolean
+  /** The sampled curve of this move's bounce (the sweep is the whole price, 0..1). */
+  bounce: number
 }
 
 export function Needle(props: {
@@ -38,7 +43,14 @@ export function Needle(props: {
   const { angle, center = 100 } = props
   const reduced = useMotionReduced()
   const cut = props.cut === true
-  const [move, setMove] = useState<Move>({ angle, from: angle, n: 0, fade: false, swing: false })
+  const [move, setMove] = useState<Move>({
+    angle,
+    from: angle,
+    n: 0,
+    fade: false,
+    swing: false,
+    bounce: 0,
+  })
   if (move.angle !== angle) {
     // A new price: decided once, during render, so the move and its frame commit together.
     const still = cut || justReturned()
@@ -48,6 +60,7 @@ export function Needle(props: {
       n: move.n + 1,
       fade: reduced && !still,
       swing: !reduced && !still,
+      bounce: needleBounce(springBounce((angle - move.angle) / SWEEP)),
     })
   }
   const swing = move.swing && !cut
@@ -83,6 +96,7 @@ export function Needle(props: {
               } as CSSProperties
             }
             data-swing
+            data-bounce={move.bounce}
           >
             {props.children}
           </g>

@@ -1,15 +1,20 @@
-// The needle's one CSS spring (M4, v2 §9): the `linear()` in app/globals.css is sampled from the
-// motion spring of NEEDLE_SPRING, settles within 650 ms, and overshoots within ±0.02 of the JS
-// spring itself. Only transform animates; reduced motion keeps its 120 ms crossfade by opacity;
-// the closing pulse runs only with no reduced-motion wish. The CSS is read as written.
+// The needle's CSS spring (M4, v2 §9; culture A2, R8): one `linear()` per bounce in
+// app/globals.css, each sampled from motion's spring at NEEDLE_VISUAL_SECS, settling within
+// 650 ms; a move picks the curve of its springBounce, so the overshoot grows with the size of the
+// move and stays within ±0.02 of the old useSpring's (0.6 s, springBounce). Only transform
+// animates; reduced motion keeps its 120 ms crossfade by opacity; the closing pulse runs only with
+// no reduced-motion wish. The CSS is read as written.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spring } from 'motion'
 import { describe, expect, it } from 'vitest'
+import { springBounce } from '../lib/chrono/clutch'
 import {
+  NEEDLE_BOUNCES,
   NEEDLE_MS,
-  NEEDLE_SPRING,
   NEEDLE_STOPS,
+  NEEDLE_VISUAL_SECS,
+  needleBounce,
   PULSE_LAST_SECS,
   PULSE_MS,
   sampledEase,
@@ -34,17 +39,20 @@ function keyframes(name: string): string {
   return m[1]
 }
 
-/** The JS spring, 0 → 1, as motion runs it. */
-const js = () => {
-  const g = spring({ keyframes: [0, 1], ...NEEDLE_SPRING })
+/** A JS spring, 0 → 1, as motion runs it. */
+const js = (bounce: number, visualDuration = NEEDLE_VISUAL_SECS) => {
+  const g = spring({ keyframes: [0, 1], visualDuration, bounce })
   return (ms: number) => g.next(ms).value
 }
 
-const swing = rule('.needle-swing')
-const stops = (/linear\(([^)]*)\)/.exec(swing)?.[1] ?? '').split(',').map((v) => Number(v.trim()))
+/** The stops of the curve for bounce `i`, as written in the CSS. */
+const stopsOf = (i: number): number[] =>
+  (/linear\(([^)]*)\)/.exec(rule(`.needle-swing[data-bounce="${i}"]`))?.[1] ?? '')
+    .split(',')
+    .map((v) => Number(v.trim()))
 
-/** The CSS curve at `ms`: evenly spaced stops, joined by straight lines (CSS `linear()`). */
-function cssAt(ms: number): number {
+/** A CSS curve at `ms`: evenly spaced stops, joined by straight lines (CSS `linear()`). */
+function cssAt(stops: readonly number[], ms: number): number {
   const x = (Math.min(Math.max(ms, 0), NEEDLE_MS) / NEEDLE_MS) * (stops.length - 1)
   const i = Math.min(Math.floor(x), stops.length - 2)
   const a = stops[i] as number
@@ -52,44 +60,71 @@ function cssAt(ms: number): number {
   return a + (b - a) * (x - i)
 }
 
-describe('the needle spring (M4)', () => {
-  it('is the JS spring of NEEDLE_SPRING, sampled into linear() over NEEDLE_MS', () => {
-    expect(swing).toMatch(new RegExp(`^ ?animation: needle-swing ${NEEDLE_MS}ms linear\\(`))
-    expect(stops).toHaveLength(NEEDLE_STOPS)
-    const f = js()
-    expect(`linear(${stops.join(', ')})`).toBe(sampledEase(f))
+/** The highest value a curve reaches over 2 s. */
+const peak = (f: (ms: number) => number): number => {
+  let p = 0
+  for (let ms = 0; ms <= 2_000; ms++) p = Math.max(p, f(ms))
+  return p
+}
+
+const TIERS = NEEDLE_BOUNCES.map((b, i) => ({ b, i }))
+
+describe('the needle spring (M4, A2)', () => {
+  it('runs NEEDLE_MS with no curve of its own; each bounce sets its own', () => {
+    expect(rule('.needle-swing')).toBe(` animation: needle-swing ${NEEDLE_MS}ms both; `)
   })
 
-  it('settles within 650 ms: within 0.005 of the price from then on, on it at the end', () => {
+  it.each(TIERS)('samples the JS spring of bounce $b into linear() over NEEDLE_MS', ({ b, i }) => {
+    const stops = stopsOf(i)
+    expect(stops).toHaveLength(NEEDLE_STOPS)
+    expect(`linear(${stops.join(', ')})`).toBe(sampledEase(js(b)))
+  })
+
+  it.each(TIERS)('settles within 650 ms at bounce $b, on the price at the end', ({ b, i }) => {
     expect(NEEDLE_MS).toBeLessThanOrEqual(650)
+    const stops = stopsOf(i)
     expect(stops.at(-1)).toBe(1)
-    const f = js()
+    const f = js(b)
     let cssSettled = 0
     let jsSettled = 0
     for (let ms = 0; ms <= 2_000; ms++) {
-      if (Math.abs(cssAt(ms) - 1) > 0.005) cssSettled = ms
+      if (Math.abs(cssAt(stops, ms) - 1) > 0.005) cssSettled = ms
       if (Math.abs(f(ms) - 1) > 0.005) jsSettled = ms
     }
     expect(cssSettled).toBeLessThan(650)
     expect(jsSettled).toBeLessThan(650)
   })
 
-  it('overshoots within ±0.02 of the JS spring, and follows it within 0.02 throughout', () => {
-    const f = js()
-    let cssPeak = 0
-    let jsPeak = 0
+  it.each(TIERS)('follows the JS spring of bounce $b within 0.02 throughout', ({ b, i }) => {
+    const stops = stopsOf(i)
+    const f = js(b)
     let worst = 0
-    for (let ms = 0; ms <= 2_000; ms++) {
-      jsPeak = Math.max(jsPeak, f(ms))
-      if (ms <= NEEDLE_MS) {
-        cssPeak = Math.max(cssPeak, cssAt(ms))
-        worst = Math.max(worst, Math.abs(cssAt(ms) - f(ms)))
-      }
-    }
-    // A real overshoot, the spring's own: the needle swings past the price and comes back.
-    expect(jsPeak - 1).toBeGreaterThan(0.01)
-    expect(Math.abs(cssPeak - 1 - (jsPeak - 1))).toBeLessThanOrEqual(0.02)
+    for (let ms = 0; ms <= NEEDLE_MS; ms++)
+      worst = Math.max(worst, Math.abs(cssAt(stops, ms) - f(ms)))
     expect(worst).toBeLessThanOrEqual(0.02)
+  })
+
+  it('overshoots more for a bigger move, within ±0.02 of the old 0.6 s spring at every size', () => {
+    let last = 0
+    for (let pts = 0; pts <= 30; pts++) {
+      const bounce = springBounce(pts / 100)
+      const i = needleBounce(bounce)
+      expect(Math.abs((NEEDLE_BOUNCES[i] as number) - bounce)).toBeLessThanOrEqual(0.025 + 1e-9)
+      const over = peak((ms) => cssAt(stopsOf(i), ms)) - 1
+      const old = peak(js(bounce, 0.6)) - 1
+      expect(Math.abs(over - old)).toBeLessThanOrEqual(0.02)
+      expect(over).toBeGreaterThanOrEqual(last)
+      last = over
+    }
+    // A small move barely passes the price; a big one swings well past it and comes back.
+    expect(peak((ms) => cssAt(stopsOf(0), ms)) - 1).toBeLessThan(0.01)
+    expect(peak((ms) => cssAt(stopsOf(3), ms)) - 1).toBeGreaterThan(0.04)
+  })
+
+  it('maps a bounce to the nearest curve', () => {
+    expect([0.15, 0.17, 0.18, 0.225, 0.26, 0.3, 0.9, -1].map(needleBounce)).toEqual([
+      0, 0, 1, 2, 2, 3, 3, 0,
+    ])
   })
 
   it('animates transform only, from the old angle back to the new one', () => {
