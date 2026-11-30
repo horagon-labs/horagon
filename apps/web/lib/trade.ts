@@ -50,6 +50,25 @@ export function signBuilt(txBase64: string, signer: Keypair): string {
   return Buffer.from(tx.serialize()).toString('base64')
 }
 
+/**
+ * Who pays the fee of a built transaction, read from the transaction itself: its first static
+ * account, the one the chain charges. Undefined when the bytes do not read as a transaction.
+ */
+export function feePayerOf(txBase64: string): string | undefined {
+  try {
+    const tx = VersionedTransaction.deserialize(Buffer.from(txBase64, 'base64'))
+    return tx.message.staticAccountKeys[0]?.toBase58()
+  } catch {
+    return undefined
+  }
+}
+
+/** The built transaction's payer: the one in its bytes, and only when the API names the same. */
+function payerOfBuilt(built: { tx: string; feePayer?: string }): string | undefined {
+  const payer = feePayerOf(built.tx)
+  return payer !== undefined && payer === built.feePayer ? payer : undefined
+}
+
 /** The same error, now naming `signature` the way the SDK's own client does. */
 function namingSignature(err: HoragonError, signature: string): HoragonError {
   const named = new HoragonError(err.code, err.message, {
@@ -133,7 +152,8 @@ async function submitAndWait(
 /**
  * The error for a transaction that landed and failed. It does not name the signature the SDK's
  * way (a named signature reads as "may still land"); it carries it as LANDED facts instead, with
- * whether the play wallet was the fee payer (`feePayer` of the built transaction).
+ * whether the play wallet was the fee payer: the built transaction's own payer, read from its
+ * bytes, which the API's `feePayer` must name too (else the payer counts as unknown).
  */
 function landedFailure(
   { signature, status }: Sent,
@@ -192,7 +212,7 @@ export async function executeTrade(
     if (sent.status.status !== 'failed') {
       return { ...sent, quote: built.quote, requoted: attempt > 0 }
     }
-    const failure = landedFailure(sent, built.feePayer, signer.publicKey.toBase58())
+    const failure = landedFailure(sent, payerOfBuilt(built), signer.publicKey.toBase58())
     // It landed and failed, so it cannot land again: one new quote is safe.
     if (attempt === 0 && isSlippage(failure)) {
       onStage('requoting')
@@ -218,7 +238,7 @@ export async function claimAll(
   for (const built of txs) {
     const sent = await submitAndWait(client, signBuilt(built.tx, signer))
     if (sent.status.status === 'failed') {
-      throw landedFailure(sent, built.feePayer, signer.publicKey.toBase58())
+      throw landedFailure(sent, payerOfBuilt(built), signer.publicKey.toBase58())
     }
     signatures.push(sent.signature)
     onClaimed(sent.signature)

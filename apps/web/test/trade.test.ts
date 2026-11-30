@@ -13,6 +13,7 @@ import {
   claimAll,
   executeTrade,
   failedSignature,
+  feePayerOf,
   type TradeClient,
   type TradeStage,
 } from '../lib/trade'
@@ -22,15 +23,15 @@ const sponsor = Keypair.generate()
 const user = Keypair.generate()
 const SIG = '5'.repeat(88)
 
-/** An unsigned sponsored tx: sponsor pays, the user signs the instruction. */
-function unsignedTx(): string {
+/** An unsigned sponsored tx: sponsor pays (unless `payer` says who), the user signs. */
+function unsignedTx(payer = sponsor.publicKey): string {
   const ix = new TransactionInstruction({
     programId: SystemProgram.programId,
     keys: [{ pubkey: user.publicKey, isSigner: true, isWritable: true }],
     data: Buffer.alloc(0),
   })
   const message = MessageV0.compile({
-    payerKey: sponsor.publicKey,
+    payerKey: payer,
     instructions: [ix],
     recentBlockhash: '11111111111111111111111111111111',
   })
@@ -373,10 +374,39 @@ describe('executeTrade, honest phases (first screen v2 §3.3, S6)', () => {
     const build = client.trade.build
     client.trade.build = async (req) => ({
       ...(await build(req)),
+      tx: unsignedTx(user.publicKey),
       feePayer: user.publicKey.toBase58(),
     })
     const err = await executeTrade(client, user, REQ).catch((e: unknown) => e)
     expect(landedOf(err)).toEqual({ signature: SIG, walletPaidFee: true })
+  })
+
+  it("reads the payer from the transaction's bytes, never from the API's word alone", async () => {
+    const program = { code: 'PROGRAM_ERROR', message: 'refused', programCode: 6001 } as const
+    // The API names the sponsor, but the transaction makes the play wallet pay: it may have paid.
+    const lying = fakeClient({ chain: [program] })
+    const build = lying.client.trade.build
+    lying.client.trade.build = async (req) => ({
+      ...(await build(req)),
+      tx: unsignedTx(user.publicKey),
+    })
+    const err = await executeTrade(lying.client, user, REQ).catch((e: unknown) => e)
+    expect(landedOf(err)).toEqual({ signature: SIG, walletPaidFee: true })
+    // The API names the play wallet while the sponsor pays: unknown, so never "nothing left".
+    const odd = fakeClient({ chain: [program] })
+    const build2 = odd.client.trade.build
+    odd.client.trade.build = async (req) => ({
+      ...(await build2(req)),
+      feePayer: user.publicKey.toBase58(),
+    })
+    const err2 = await executeTrade(odd.client, user, REQ).catch((e: unknown) => e)
+    expect(landedOf(err2)).toEqual({ signature: SIG, walletPaidFee: true })
+  })
+
+  it('reads the fee payer of a built transaction, and nothing from bytes that are not one', () => {
+    expect(feePayerOf(unsignedTx())).toBe(sponsor.publicKey.toBase58())
+    expect(feePayerOf(unsignedTx(user.publicKey))).toBe(user.publicKey.toBase58())
+    expect(feePayerOf('AAAA')).toBeUndefined()
   })
 
   it('keeps a twice-landed slippage failure landed after its one new quote', async () => {
