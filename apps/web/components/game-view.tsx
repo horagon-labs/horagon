@@ -4,7 +4,9 @@
 // result is proposed, the published evidence JSON names the proposed side, so the needle can
 // turn toward it. No new endpoint: both are routes the SDK client already has. The server's first
 // frame (R5, lib/server/initial.ts) draws the game, its real price included, until the first
-// poll answers; without it the page opens on a dial with no needle.
+// poll answers; without it the page opens on a dial with no needle. A Practice replay's other
+// trader comes from the server's GET /practice; when that read missed (slow or failed), the
+// browser reads it once a minute, so the disclosure is never dropped for the whole visit.
 import type { PracticeResponse } from '@horagon/sdk'
 import { isHoragonError } from '@horagon/sdk/errors'
 import type { ReactNode } from 'react'
@@ -30,7 +32,7 @@ const SLOW_POLL_MS = 60_000
 export function GameView({
   id,
   initial,
-  counterparty = null,
+  counterparty: fromServer = null,
 }: {
   id: string
   initial?: InitialGame
@@ -56,6 +58,13 @@ export function GameView({
   // 0 while hydrating (lib/chrono/now.ts): the server's clock, so both renders match.
   const now = useNow() || (initial?.now ?? 0)
   const health = pollHealth(detail)
+  const practice = game ? isPractice(game) : false
+  const practiceRead = usePoll(
+    practice && fromServer === null ? 'practice' : null,
+    () => api.practice(),
+    SLOW_POLL_MS,
+  )
+  const counterparty = fromServer ?? practiceRead.data?.counterparty ?? null
 
   if (!game) {
     // A malformed id is refused as INVALID_INPUT before the lookup: it names no game either.
@@ -76,7 +85,10 @@ export function GameView({
   const dial = gameDial(game, winner, marketState.data?.startTs ?? null, proposed, now)
   const meta = gameMeta(game, now)
   // A Practice replay (R8) wears its plate where the share button sits: it is never shared.
-  const practice = isPractice(game)
+  // When the agent trades it, who moved the price under the dial says so (spec 5.3), so the note
+  // under the title does not say it a second time: one fact, once, and the Pusher stays in the
+  // first phone viewport. "No one else trades" has no other place, so the note keeps it.
+  const noteCounterparty = counterparty === 'agent' && winner ? null : counterparty
   const screen = (crown: ReactNode, positionCard: ReactNode) => (
     <GameScreen
       game={game}
@@ -98,7 +110,7 @@ export function GameView({
           <ShareButton title={fullTitle(meta.title)} text={meta.title} />
         )
       }
-      note={practice ? <PracticeNote game={game} counterparty={counterparty} /> : null}
+      note={practice ? <PracticeNote game={game} counterparty={noteCounterparty} /> : null}
       crown={crown}
       positionCard={positionCard}
     />

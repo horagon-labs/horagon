@@ -133,6 +133,34 @@ describe('a Practice game on the game screen', () => {
     expect(screen(detail())).toContain('data-agent-line')
   })
 
+  it('says once that the agent trades a replay: under the dial, not again in the note', () => {
+    const g = run()
+    const html = renderToStaticMarkup(
+      <GameScreen
+        game={g}
+        history={history()}
+        dial={gameDial(g, g.markets[0], null, null, NOW)}
+        now={NOW}
+        stale={false}
+        crown={null}
+        positionCard={null}
+        counterparty="agent"
+        note={<PracticeNote game={g} counterparty={null} />}
+      />,
+    )
+    expect(html).toContain('data-who-moved')
+    expect(html).toContain('our disclosed bot sets this price')
+    expect(html).not.toContain(COUNTERPARTY_AGENT)
+    const src = readFileSync(join(WEB, 'components', 'game-view.tsx'), 'utf8')
+    // The game view drops the note's agent line only where who moved shows (a winner market).
+    expect(src).toContain("const noteCounterparty = counterparty === 'agent' && winner ? null")
+    expect(src).toMatch(/<PracticeNote game=\{game\} counterparty=\{noteCounterparty\} \/>/)
+    // A missed server read is filled from the browser, never left out for the visit.
+    expect(src).toMatch(
+      /practice && fromServer === null \? 'practice' : null,\s*\(\) => api\.practice\(\)/,
+    )
+  })
+
   it('titles the page and the card "Practice · MEM @ CLE …"', () => {
     const m = gameMeta(run(), NOW)
     expect(m.title).toBe('Practice · MEM @ CLE · CLE to win 77%')
