@@ -6,7 +6,7 @@
 // blue: on `/` blue means an NBA market is open (§4).
 import type { Game } from '@horagon/sdk'
 import { useState } from 'react'
-import { api } from '../../lib/api'
+import { leanApi } from '../../lib/api-lean'
 import { practicePrice, practiceScore } from '../../lib/chrono/practice-live'
 import { usePoll } from '../../lib/use-poll'
 
@@ -17,7 +17,7 @@ export function PracticeLive({ run }: { run: Game }) {
   // The run as last read; null once it is no longer the current run.
   const [shown, setShown] = useState<Game | null>(run)
   const on = shown !== null && shown.status !== 'final'
-  const poll = usePoll(on ? 'practice' : null, () => api.practice(), PRACTICE_POLL_MS)
+  const poll = usePoll(on ? 'practice' : null, () => leanApi.practice(), PRACTICE_POLL_MS)
   const read = on ? poll.data : undefined
   if (read) {
     // Each answer is a new object; a price can move with no new game row, so any answer counts.

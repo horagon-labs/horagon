@@ -108,8 +108,8 @@ function resolveLocal(from: string, spec: string): string | null {
 /** A specifier the walk must follow: the app's alias and the workspace packages. */
 const mustResolve = (spec: string) => spec.startsWith('@/') || spec.startsWith('@horagon/')
 
-/** Every client module, with the bare specifiers it imports by value. */
-function clientGraph() {
+/** Every client module under `entries`, with the bare specifiers it imports by value. */
+function clientGraph(entries: readonly string[] = ENTRIES) {
   const client = new Map<string, string[]>()
   const unresolved: string[] = []
   const seen = new Set<string>()
@@ -129,7 +129,7 @@ function clientGraph() {
       }
     }
   }
-  for (const e of ENTRIES) visit(e, false)
+  for (const e of entries) visit(e, false)
   return { client, unresolved }
 }
 
@@ -254,5 +254,82 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
         }
       }
     }
+  })
+})
+
+/** The built files a workspace entry loads: its dist file and every chunk it imports, in turn. */
+function builtFiles(spec: string): string[] {
+  const start = workspaceExport(spec)
+  if (start === null || /\.tsx?$/.test(start)) return []
+  const files = [start]
+  for (let i = 0; i < files.length; i++) {
+    const text = readFileSync(files[i] as string, 'utf8')
+    for (const m of text.matchAll(/(?:from|import)\s*["'](\.\/[^"']+)["']/g)) {
+      const next = join(dirname(files[i] as string), m[1] as string)
+      if (!files.includes(next)) files.push(next)
+    }
+  }
+  return files
+}
+
+// S3 (first screen v2 §11.2): `/` reads its three browser calls through lib/api-lean.ts, with
+// typed guards, so its first load carries no zod: zod v4 was 26,970 B of the layout chunk and
+// zod/v4/core 5,407 B of rootMain (instrumentation-client.ts). The size script bans the ZodError
+// marker on `/` in the build itself; this walk names the import that would bring it back.
+describe('the first load of / reaches no zod (S3)', () => {
+  const HOME = [
+    'app/layout.tsx',
+    'app/page.tsx',
+    'app/error.tsx',
+    'app/not-found.tsx',
+    'app/global-error.tsx',
+  ].map((f) => join(WEB, f))
+  const { client: home, unresolved: missed } = clientGraph(HOME)
+  const files = [...home.keys()].map(name)
+  const isZod = (spec: string) => spec === 'zod' || spec.startsWith('zod/')
+
+  it('walks the client modules of /, the three lean calls among them', () => {
+    expect(missed).toEqual([])
+    for (const f of [
+      'apps/web/components/wallet.tsx',
+      'apps/web/components/tonight-board.tsx',
+      'apps/web/components/chrono/practice-live.tsx',
+      'apps/web/lib/api-lean.ts',
+      'apps/web/lib/trade-shared.ts',
+    ]) {
+      expect(files, f).toContain(f)
+    }
+  })
+
+  it('no client module of / imports zod, the full client or the SDK client', () => {
+    expect([...home].filter(([, v]) => v.some(isZod)).map(([f]) => name(f))).toEqual([])
+    expect(files).not.toContain('apps/web/lib/api.ts')
+    expect(files).not.toContain('packages/sdk/src/schemas.ts')
+    expect(files.filter((f) => f.startsWith('packages/sdk/src/client/'))).toEqual([])
+    expect([...home].filter(([, v]) => v.includes('@horagon/sdk/client'))).toEqual([])
+  })
+
+  it('the built SDK entries / uses import no zod, chunks included', () => {
+    const used = new Set([...home.values()].flat().filter((s) => s.startsWith('@horagon/sdk')))
+    expect(used.size).toBeGreaterThan(0)
+    for (const spec of used) {
+      for (const file of builtFiles(spec)) {
+        expect(readFileSync(file, 'utf8'), `${spec}: ${name(file)}`).not.toMatch(
+          /(?:from|import)\s*["']zod(?:\/[^"']*)?["']/,
+        )
+      }
+    }
+  })
+
+  it('the full client still loads where zod parses, and on / only with a claim or the faucet', () => {
+    // /game, /me and /verify keep HoragonClient (lib/api.ts) and its zod checks.
+    expect([...graph.keys()].map(name)).toContain('apps/web/lib/api.ts')
+    const wallet = readFileSync(join(WEB, 'components/wallet.tsx'), 'utf8')
+    expect(wallet).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
+    expect(wallet.match(/import\('\.\.\/lib\/api'\)/g)).toHaveLength(2)
+  })
+
+  it('instrumentation-client.ts, the first script of every route, imports nothing', () => {
+    expect(parse(join(WEB, 'instrumentation-client.ts')).values).toEqual([])
   })
 })

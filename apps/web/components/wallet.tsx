@@ -28,7 +28,7 @@ import {
   useState,
 } from 'react'
 import type { GateAction, Send } from '../lib/age-gate'
-import { api } from '../lib/api'
+import { leanApi } from '../lib/api-lean'
 import { AGE_KEY, BURNER_KEY, exportSecret, type StoredBurner } from '../lib/key-store'
 import { singleFlight } from '../lib/single-flight'
 import { usePoll } from '../lib/use-poll'
@@ -161,8 +161,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [core])
 
   const address = burner?.address ?? null
+  // The header reads it on every page, `/` included: the lean client, without zod (S3).
   const portfolio = usePoll(address && `portfolio:${address}`, () =>
-    api.portfolio(address as string),
+    leanApi.portfolio(address as string),
   )
   const refreshPortfolio = portfolio.refresh
 
@@ -171,7 +172,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       void claimFlight.run(async () => {
         setClaimRun({ claiming: true, claimed: [], error: undefined })
         try {
-          const { claimAll } = await import('../lib/trade')
+          // The signer and the full client load with the run (R5c, S3).
+          const [{ claimAll }, { api }] = await Promise.all([
+            import('../lib/trade'),
+            import('../lib/api'),
+          ])
           // Each claim shows as it lands, so a later failure still lists the ones before it.
           await claimAll(api, signer, (sig) =>
             setClaimRun((run) => ({ ...run, claimed: [...run.claimed, sig] })),
@@ -193,8 +198,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         fundBusy.current = true
         setFund({ busy: true })
         // The faucet call loads with the request (R5c); a failed load shows as its error.
-        import('../lib/faucet')
-          .then(({ requestFunds }) => requestFunds(api, kp.publicKey.toBase58()))
+        Promise.all([import('../lib/faucet'), import('../lib/api')])
+          .then(([{ requestFunds }, { api }]) => requestFunds(api, kp.publicKey.toBase58()))
           .then((note) => {
             setFund({ busy: false, note })
             refreshPortfolio()

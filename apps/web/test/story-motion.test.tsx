@@ -502,7 +502,7 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
 describe("the board's poll shows the server's newest answer, within one poll (G4)", () => {
   it('asks the server before the browser copy: cache "no-cache" on the same /games request', async () => {
     const seen: Array<[unknown, RequestInit | undefined]> = []
-    // The client binds fetch when it is built: stub first, then load the module afresh.
+    // The full client binds fetch when it is built: stub first, then load the modules afresh.
     vi.stubGlobal('fetch', async (input: unknown, init?: RequestInit) => {
       seen.push([input, init])
       return new Response(JSON.stringify({ games: [] }), {
@@ -510,9 +510,10 @@ describe("the board's poll shows the server's newest answer, within one poll (G4
       })
     })
     vi.resetModules()
-    const { api, boardApi } = await import('../lib/api')
+    const { api } = await import('../lib/api')
+    const { leanApi } = await import('../lib/api-lean')
     try {
-      await expect(boardApi.games.list()).resolves.toEqual([])
+      await expect(leanApi.games()).resolves.toEqual([])
       await expect(api.games.list()).resolves.toEqual([])
     } finally {
       vi.unstubAllGlobals()
@@ -528,11 +529,12 @@ describe("the board's poll shows the server's newest answer, within one poll (G4
     expect(other?.[1]).not.toHaveProperty('cache')
   })
 
-  it('polls the board through that client; the other pages keep theirs', () => {
-    const api = read('lib', 'api.ts')
-    expect(api).toMatch(/export const boardApi = new HoragonClient\(\{[^}]*cache: 'no-cache'/s)
+  it('polls the board through the lean client of / (S3); the other pages keep theirs', () => {
+    const lean = read('lib', 'api-lean.ts')
+    expect(lean).toContain("read('/games', parseGames, 'games', 'no-cache')")
+    expect(read('lib', 'api.ts')).not.toContain('no-cache')
     const board = read('components', 'tonight-board.tsx')
-    expect(board).toContain("usePoll('games', () => boardApi.games.list())")
+    expect(board).toContain("usePoll('games', () => leanApi.games())")
     expect(board).not.toMatch(/\bapi\.games\.list\(\)/)
   })
 })
