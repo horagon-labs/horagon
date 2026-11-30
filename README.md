@@ -5,11 +5,11 @@
 ### Game time, kept.
 
 Every NBA game gets one live market, "will the home team win?", on pm-AMM.<br>
-Its liquidity drains with the game clock, so one deposit carries a game from an hour before tip-off to the final.<br>
-Solana devnet, play money.
+Its liquidity runs down with the time left to a deadline set 3 h after tip-off, so one deposit carries a game from an hour before tip-off to the final.<br>
+Solana devnet, play-money mUSDC.
 
 <a href="https://github.com/horagon-labs/horagon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/horagon-labs/horagon/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-<a href="#play-money"><img alt="Play money on devnet" src="https://img.shields.io/badge/money-play%20money%20on%20devnet-b45309?style=flat-square"></a>
+<a href="#play-money"><img alt="Play-money on devnet" src="https://img.shields.io/badge/money-play--money%20on%20devnet-b45309?style=flat-square"></a>
 <a href="#what-is-real-and-what-is-planned"><img alt="Status: live on devnet" src="https://img.shields.io/badge/status-live%20on%20devnet-0b6e4f?style=flat-square"></a>
 <a href="#why-the-pm-amm"><img alt="Built on pm-AMM" src="https://img.shields.io/badge/built%20on-pm--AMM-4338ca?style=flat-square"></a>
 <a href="#security-notes"><img alt="Not audited" src="https://img.shields.io/badge/audit-none-6b7280?style=flat-square"></a>
@@ -24,9 +24,9 @@ The Hawks were down 17 at the Celtics. Beside the score sat a second number, the
 <a id="the-hawks-night"></a>
 <p align="center"><img alt="The Hawks' chance to win on their game's market, ET 2026-11-27: the price line falls from 26% to 8% in the first quarter and holds there through the second, rises to 40% at the Hawks' first lead late in the third, swings with each lead change in the fourth, then runs flat at 69.5% from Q4 2:37 to the final while the dotted model line keeps moving. Every price move was made by horagon:bot, the disclosed reference agent. Play-money on devnet." src="docs/media/atl-bos-price-chart.png" width="720"></p>
 
-On devnet our disclosed agent makes almost every trade so far, and in that game every one: the line is `horagon:bot`, a team wallet, tracking our win model. It never counts as a fan. With 2:37 left the agent hit its per-game budget, and the price stood still at 69.5% through a tie at 83. The game kept going. The price did not.
+Until people arrive, one disclosed team wallet, `horagon:bot`, trades each market toward our win model. So far it has made almost every trade, and in that game every one; it never counts as a fan. With 2:37 left it hit its per-game budget, and the price stood still at 69.5% through a tie at 83. The game kept going. The price did not.
 
-So we paced the agent by game time and shipped it the next day. That night the Bucks' chance fell to 14.0% at 10 down, and they won 119–111. The agent was still trading with 45 seconds left, and the price closed at 92.8%. This time the price moved until the final seconds.
+So we made the agent spend its budget in step with the game clock, and shipped that the next day. That night the Bucks' chance fell to 14.0% at 10 down, and they won 119–111. The agent was still trading with 45 seconds left, and the price closed at 92.8%. This time the price moved until the final seconds.
 
 <a id="play-money"></a>
 
@@ -37,7 +37,9 @@ So we paced the agent by game time and shipped it the next day. That night the B
 
 ### Try it in 30 seconds
 
-Open [www.horagon.xyz](https://www.horagon.xyz). No install, no SOL: a play wallet lives in your browser and our API pays the devnet fee. On an NBA night every game has a market ([schedule](https://www.horagon.xyz/api/v1/games)); at any other hour, [Practice](https://www.horagon.xyz/practice) replays a recorded real game at 6x on a live devnet market.
+Open [www.horagon.xyz](https://www.horagon.xyz). No install, no SOL: a play wallet lives in your browser, one tap on "Get 1,000 play mUSDC" funds it from the faucet, and our API pays the devnet fee. On an NBA night every game has a market ([schedule](https://www.horagon.xyz/api/v1/games)); at any other hour, [Practice](https://www.horagon.xyz/practice) replays a recorded real game at 6x on a live devnet market.
+
+<p align="center"><img alt="A game page on www.horagon.xyz during a Practice replay of BOS at DEN, Q2 8:21, 40 to 30: the game dial's needle, the market price, reads 27% for DEN to win, the model mark sits at 28%, and the trade panel beside it quotes 10 mUSDC on DEN, fee 2%. Practice never counts. Play-money on devnet." src="docs/media/practice-game-page.png" width="720"></p>
 
 **Why trust the result.** The keeper proposes each result on chain with the sha256 of its public evidence, a guardian has 15 minutes to challenge, and [/verify](https://www.horagon.xyz/verify/BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9) re-runs seven checks in your browser. On ET 2026-11-28 and 11-29 the keeper proposed all 15 results by itself, and 15 of 15 matched the nba.com box score, period by period.
 
@@ -52,10 +54,10 @@ A game already keeps a clock, a score and a final buzzer. "Game time, kept" mean
 1. **An hour before tip-off it opens.** The Horagon program creates the pool at our Elo price and seeds it with 1,000 mUSDC, all the liquidity the game gets.
 2. **While the game runs, it trades.** Anyone 18 or older buys a side from a browser wallet holding 0 SOL. The keeper reads the score every 15 seconds.
 3. **When the game ends, it closes.** When the clock has read 0:00 in Q4 or overtime for 10 s with the score not tied, or on the first Final read, the keeper halts the market: Horagon's liquidity comes out, and trading stops.
-4. **From the end time, the result goes on chain.** The keeper checks ESPN's final against balldontlie and proposes it with the sha256 of the evidence; a mismatch pages a guardian instead.
+4. **From `end_ts`, the result goes on chain.** `end_ts` is fixed 3 h after the scheduled tip-off, because pm-AMM needs its deadline when the pool is created ([why 3 h](#why-the-pm-amm)). From then the keeper checks ESPN's final against balldontlie and proposes it with the sha256 of the evidence; a mismatch pages a guardian instead.
 5. **After a 900 s challenge window, it settles.** `finalize` resolves the pool, `recycle` returns the rest to the treasury, and winners claim.
 
-**The game dial.** Every game page shows the game on one dial: the needle is the market price, the mark is our win model, the ring is the time left. The model reads the score the way the pm-AMM paper models an outcome, after a 1994 random-walk model of basketball scores: the normal CDF of the home margin plus a pre-game drift, over σ√(time left) ([`win-probability.ts`](packages/sdk/src/model/win-probability.ts)). When needle and mark part, you see it.
+**The game dial.** Every game page shows the game on one dial: the needle is the market price, the mark is our win model, the ring is the time left. The model reads the score the way the pm-AMM paper models an outcome, after "A Brownian Motion Model for the Progress of Sports Scores" ([JASA, 1994](https://doi.org/10.1080/01621459.1994.10476851)), fitted to basketball: the normal CDF of the home margin plus a pre-game drift, over σ√(time left) ([`win-probability.ts`](packages/sdk/src/model/win-probability.ts)). When needle and mark part, you see it.
 
 <a id="why-the-pm-amm"></a>
 
@@ -81,15 +83,15 @@ An LMSR or constant-product pool loses fastest near 0 and 1, where every game en
 
 Counted from the chain under rules pre-registered before the first counted market ([`docs/metrics.md`](docs/metrics.md)); team wallets are listed in [`docs/metrics-wallets.json`](docs/metrics-wallets.json) and never count. Read from the API on 2026-11-30.
 
-| ET night   | Markets final on chain | Results proposed by                         | Agent swaps | Fan swaps | Agent hit its budget |
-| ---------- | ---------------------- | ------------------------------------------- | ----------- | --------- | -------------------- |
-| 2026-11-27 | 11 of 11               | a guardian, by hand, after an nba.com check | 318         | 1         | 7 of 11              |
-| 2026-11-28 | 5 of 5                 | the keeper; 5 of 5 match nba.com            | 207         | 0         | 0 of 5               |
-| 2026-11-29 | 10 of 10               | the keeper; 10 of 10 match nba.com          | 448         | 0         | 0 of 10              |
+| ET night   | Markets final on chain | Results proposed by                         | Agent swaps | Fan swaps | Agent hit a cap |
+| ---------- | ---------------------- | ------------------------------------------- | ----------- | --------- | --------------- |
+| 2026-11-27 | 11 of 11               | a guardian, by hand, after an nba.com check | 318         | 1         | 7 of 11         |
+| 2026-11-28 | 5 of 5                 | the keeper; 5 of 5 match nba.com            | 207         | 0         | 0 of 5          |
+| 2026-11-29 | 10 of 10               | the keeper; 10 of 10 match nba.com          | 448         | 0         | 0 of 10         |
 
 All 38 NBA markets Horagon has opened, the 12 shakedown markets of ET 11-24 and 11-25 included, are final on chain ([`/api/v1/record`](https://www.horagon.xyz/api/v1/record)). The pre-registered headline number, 3-Night Fans (human wallets that trade on at least 3 different nights between ET 11-27 and 12-10), has a target of 100 and stands at 0.
 
-The first night taught us the most. The agent ran out of budget or swaps in 7 of 11 games, six before Q4, including every game decided by 5 points or fewer: close games burn the budget fastest, and they matter most. On the Heat at the Knicks the price stood at 37.3% from Q3 6:38 while the Knicks came back from 23 down, tied the game twice and led twice in the fourth. The agent also once traded 9 s after another wallet, against its own 90 s rule. Both fixes went live the next day.
+The first night taught us the most. The agent ran out of budget or swaps in 7 of 11 games, every game decided by 5 points or fewer among them, and six of the 7 before Q4: close games burn the budget fastest, and they matter most. On the Heat at the Knicks the price stood at 37.3% from Q3 6:38, with the Knicks 9 down. They had been 23 down in the second quarter, and in the fourth, under that still price, they tied the game twice and led twice. The agent also once traded 9 s after another wallet, against its own 90 s rule. Both fixes went live the next day.
 
 <a id="reference-agent"></a>
 
@@ -97,7 +99,13 @@ The first night taught us the most. The agent ran out of budget or swaps in 7 of
 
 One team wallet, [`7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z`](https://explorer.solana.com/address/7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z?cluster=devnet), trades toward the win model so a market with no traders still prices the game. It was listed as `team-burner` in a public commit before its first swap, and refuses to start unless listed. Every swap carries the `horagon:bot` memo; the game page and [`/agent`](https://www.horagon.xyz/agent) ([source](apps/web/app/agent/page.tsx)) show its swaps apart, and [`scripts/count-fans.mjs`](scripts/count-fans.mjs) is the official count.
 
-It trades only after tip-off, on a fresh model read, and when no other wallet has traded for 90 seconds, checked on chain. When the price is more than 4 points from its target it buys one side, never sells, to within 2 points: at most 100 mUSDC a swap, 2,000 mUSDC and 60 swaps a game. It also trades Practice markets ([`/api/v1/practice`](https://www.horagon.xyz/api/v1/practice)). It ran a dry run first and has run live (not a dry run) since 2026-11-27; `/agent` reads its current mode from its heartbeat. Code: [`apps/keeper/src/agent`](apps/keeper/src/agent).
+It trades only after tip-off, on a fresh model read, and when no other wallet has traded for 90 seconds, checked on chain. Then:
+
+- **When:** the price is more than 4 points from its target.
+- **How:** it buys one side, never sells, until the price is within 2 points.
+- **How much:** at most 100 mUSDC a swap, and 2,000 mUSDC and 60 swaps a game.
+
+It also trades Practice markets ([`/api/v1/practice`](https://www.horagon.xyz/api/v1/practice)). After a dry run it has run live since 2026-11-27; `/agent` reads its current mode from its heartbeat. Code: [`apps/keeper/src/agent`](apps/keeper/src/agent).
 
 Agent and pool are both team money. It keeps a price honest to the model until people arrive; it is not there to look like them.
 
@@ -112,7 +120,7 @@ A deterministic simulation replays the 20 recorded games of ET 11-27 and 11-25 t
 
 | Simulation, ET 11-27 / 11-25           | Before (40 swaps, unpaced) | Paced     |
 | -------------------------------------- | -------------------------- | --------- |
-| Mean \|price - model\| in Q4, points   | 19.7 / 25.0                | 5.9 / 8.9 |
+| Mean \|price - model\| in Q4, points   | 19.7 / 25.0                | 6.1 / 9.6 |
 | Side switches within 120 s             | 59 / 43                    | 0 / 0     |
 | Games out of swaps or budget before Q4 | 6 / 6                      | 0 / 0     |
 
@@ -181,14 +189,14 @@ Only what is on the deployed branch (`tier2`) today is called built. Production 
 
 Built for the Solana Foundation hackathon "Perps and Prediction Markets" (2026) and its bounty "Best use of the pm-AMM by PREDICT". Submission deadline: 2026-12-08, 21:00 UTC.
 
-| Criterion                | Where Horagon stands                                                                                                                                                                                                                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Traction**             | Close to zero, said plainly: 26 counted markets, 973 agent swaps reported apart, 1 fan swap; 3-Night Fans 0 of a pre-registered 100.                                                                                                                                                                                 |
-| **Why the pm-AMM**       | The score moves like the paper's random walk, and √(time left) liquidity lets one deposit carry a game with no maker; the fixed `end_ts` is measured on 268 games.                                                                                                                                                   |
-| **Narrative**            | A market that opens, trades and closes on the game's own clock, on every game of the night (26 of 26), with results anyone can re-check. It answers "Game-day mode for prediction markets" in Solana's [Requests for Startups 2026](https://solana.com/request-for-startups).                                        |
-| **Depth of integration** | A program PDA owns every pool through CPI into six pm-AMM instructions; a port of the curve within 0.0011% of six devnet swaps; a sponsor that decodes pm-AMM instructions; an indexer of every trade.                                                                                                               |
-| **Product today**        | Live on devnet end to end, from create to claim; Practice at any hour; `/verify`.                                                                                                                                                                                                                                    |
-| **Standalone potential** | Sports were 77 to 81% of Kalshi's volume from May to July 2026 ([Pew Research](https://www.pewresearch.org/short-reads/2026/09/23/prediction-markets-trading-volume-doubled-between-may-and-july-largely-driven-by-sports/)). The collateral mint is a `Config` field; the SDK and API are open to any app or agent. |
+| Criterion                | Where Horagon stands                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Traction**             | Close to zero, said plainly: 26 counted markets, 973 agent swaps reported apart, 1 fan swap; 3-Night Fans 0 of a pre-registered 100.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Why the pm-AMM**       | The score moves like the paper's random walk, and √(time left) liquidity lets one deposit carry a game with no maker; the fixed `end_ts` is measured on 268 games.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Narrative**            | A market that opens, trades and closes on the game's own clock, on every game of the night (26 of 26), with results anyone can re-check. It answers "Game-day mode for prediction markets" in Solana's [Requests for Startups 2026](https://solana.com/request-for-startups).                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Depth of integration** | A program PDA owns every pool through CPI into six pm-AMM instructions; a port of the curve within 0.0011% of six devnet swaps; a sponsor that decodes pm-AMM instructions; an indexer of every trade.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Product today**        | Live on devnet end to end, from create to claim; Practice at any hour; `/verify`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Standalone potential** | Sports were 77 to 81% of Kalshi's monthly volume from May to July 2026, by [Pew Research's monthly figures](https://www.pewresearch.org/chart/sports-is-the-top-source-of-trading-volume-on-both-kalshi-and-polymarket/) ([article](https://www.pewresearch.org/short-reads/2026/09/23/prediction-markets-trading-volume-doubled-between-may-and-july-largely-driven-by-sports/)). The way to sustain it is already wired: every swap pays pm-AMM's 1% creator fee into Horagon's treasury (play-money today). What carries over: the SDK and API v1 for any app or agent, the collateral mint as one `Config` field, and the MCP server and agent kit once deployed. |
 
 ## Architecture
 
@@ -270,27 +278,7 @@ A mainnet RPC URL or genesis hash stops the keeper, `horagon-ops` and the sponso
 
 ## API errors
 
-Every API v1 error is an RFC 9457 problem (`application/problem+json`) with Horagon's `code`, a `detail` and a `hint` that says what to do next ([`problem.ts`](packages/api/src/problem.ts)). Its `type` is `https://www.horagon.xyz/docs/errors#<code>`, which redirects here.
-
-<details>
-<summary><b>The twelve error codes</b></summary>
-
-| Code                    | HTTP | Means                                                            |
-| ----------------------- | ---- | ---------------------------------------------------------------- |
-| `INVALID_INPUT`         | 400  | A parameter or body field is missing or wrong; `detail` names it |
-| `SPONSOR_REJECTED`      | 400  | The sponsor's allowlist refused the transaction                  |
-| `MAINNET_DISABLED`      | 400  | Something points at mainnet; Horagon runs on devnet only         |
-| `NOT_FOUND`             | 404  | No game, market, evidence or route there                         |
-| `MARKET_CLOSED`         | 409  | The market no longer trades                                      |
-| `MARKET_HALTED`         | 409  | Trading on the market is halted                                  |
-| `SLIPPAGE_EXCEEDED`     | 409  | The price moved past the slippage limit                          |
-| `MISSING_TOKEN_ACCOUNT` | 409  | A token account the transaction needs does not exist             |
-| `INSUFFICIENT_FUNDS`    | 409  | Too little mUSDC, shares or SOL                                  |
-| `RATE_LIMITED`          | 429  | Too many requests; `Retry-After` says when to retry              |
-| `PROGRAM_ERROR`         | 422  | The program or pm-AMM refused; `programCode` holds its code      |
-| `NETWORK`               | 502  | The RPC, database or faucet failed; an unexpected fault is 500   |
-
-</details>
+Every API v1 error is an RFC 9457 problem (`application/problem+json`) with Horagon's `code`, a `detail` and a `hint` that says what to do next ([`problem.ts`](packages/api/src/problem.ts)). Its `type`, `https://www.horagon.xyz/docs/errors#<code>`, redirects to the twelve codes in [`docs/errors.md`](docs/errors.md).
 
 ## How it was built
 
@@ -315,14 +303,14 @@ Source map (UTC). API = https://www.horagon.xyz/api/v1, read 2026-11-30 06:42-07
 Hawks ATL@BOS nba-401909330, ET 11-27: 8% at 17 down = /games/{id}/history 01:43:44 Q2 8:44 20-37, BOS 0.922 (price 26.4% at the open, down to 7.8% by Q1 end 01:36:11 14-29, no trade in Q2; alt text); 40% = /history 02:44:02 Q3 0:25 70-69, BOS 0.600 at 02:44:16; 87-86 = /nights; agent only = /games/{id} activity (29 agent swaps, 0 fans); cap at Q4 2:37 = cappedAt 03:11:50, budget; 69.5% = /nights closed 0.6948; tie at 83 = /history 03:16:21. Chart drawn from /history by r11/voice/media/make-atl-bos-chart.cjs, footer set to PLAY_MONEY_NOTICE (packages/sdk/src/notice.ts), re-rendered 2026-11-30.
 Bucks OKC@MIL nba-401910049, ET 11-28: 14.0% at 10 down = /nights/2026-11-28 low 0.1402 Q2 3:05 44-54; 119-111, 92.8% = /nights closed 0.9283; 45 s left = lastAgentTradeTs 03:13:01, /history Q4 0:45; agent only = activity (51 swaps, 0 fans); 04:00:29 and 04:15:33 = devnet blockTime of propose 67TFTL5x and finalize rBw87t1N; end_ts 04:00:00 = endTs 1795924800; hash = sha256 of /evidence = resolutions[0].evidenceHash.
 Pacing live ~17:55 on 11-28 = ledger (4668643). 15 of 15 = ledger 2026-11-30 00:10, 05:01.
-Night table, 655, 973, 1 fan swap, 26 markets, 7/0/0 capped = /games/{id} activity for each game of /nights/2026-11-27..29. 38 of 38 = /record. 12 shakedown = r11/facts.md. Six before Q4, close games, 37.3% from Q3 6:38, 9 s = r11/night-2026-11-27.md, r11/voice/story-bible.md. Knicks back from 23 = /games/nba-401909326/history: MIA max lead 23 (Q2); after the last price change 01:40:30 NYK led 92-91 and 94-93, tied 93-93 and 95-95 in Q4 (r11 note said 'cut to 2', wrong).
+Night table, 655, 973, 1 fan swap, 26 markets, 7/0/0 capped ('a cap': six budget, one swaps, MIA@NYK 40 of 40) = /games/{id} activity for each game of /nights/2026-11-27..29. 38 of 38 = /record. 12 shakedown = r11/facts.md. Six before Q4, close games, 37.3% from Q3 6:38, 9 s = r11/night-2026-11-27.md, r11/voice/story-bible.md. Knicks 23 down in Q2, 9 down at the freeze = /games/nba-401909326/history: MIA max lead 23 at 01:00:32 Q2 54-31; last price change 01:40:30 at Q3 6:38 70-61; after the last price change 01:40:30 NYK led 92-91 and 94-93, tied 93-93 and 95-95 in Q4 (r11 note said 'cut to 2', wrong).
 3-Night Fans (human wallets, at least 3 different nights), target 100, ET 11-27..12-10 = docs/metrics.md; 0 = activity.fans (one wallet, one night).
-1,000 mUSDC = seedUsdc; Elo K 20, home 100 = packages/sdk/src/model/elo.ts; 15 s, 10 s horn = apps/keeper/src/planner.ts; 900 s = Config, docs/runbook.md.
+1,000 mUSDC = seedUsdc; faucet button 'Get 1,000 play mUSDC' = apps/web/lib/wallet-copy.ts FAUCET_BUTTON; end_ts 3 h = apps/keeper/src/planner.ts, spikes/src/end-ts.ts; JASA 1994 paper = packages/sdk/src/model/win-probability.ts (Brownian model), DOI from Crossref; Elo K 20, home 100 = packages/sdk/src/model/elo.ts; 15 s, 10 s horn = apps/keeper/src/planner.ts; 900 s = Config, docs/runbook.md.
 268 games, 2 h 32 min, 36, 5 = spikes/src/end-ts.ts on spikes/data, r11/facts.md. Heat 10 s = /games/nba-401909326/history 02:44:50 Q4 0:10 106-105, tip 00:00. Halts 3-10 s, median 5 s = story-bible. A third of depth = r11/facts.md. 2%, 1% = pm-AMM, docs/spikes.md.
-Agent numbers (60 s, 90 s, 4/2 points, 100/2,000/60, 10% OT, 8 reads, 120/20 s, 10%/55%) = apps/keeper/src/agent/config.ts, pace.ts. Simulation = apps/keeper/scripts/agent-pace.ts (previous README). 0 of 15 capped = cappedAt null.
-Practice 6x, back to back since 05:22 on 11-30 = docs/runbook.md, ledger. 0fa2065 = /health.
+Agent numbers (60 s, 90 s, 4/2 points, 100/2,000/60, 10% OT, 8 reads, 120/20 s, 10%/55%) = apps/keeper/src/agent/config.ts, pace.ts. Simulation = output of `pnpm --filter @horagon/keeper exec tsx scripts/agent-pace.ts --only baseline,agent` at 0fa2065, 2026-11-30 (Q4 gap baseline 19.7/25.0, agent 6.1/9.6; flips 59/43 vs 0/0; cap out < Q4 6/6 vs 0/0). 0 of 15 capped = cappedAt null.
+Practice 6x, back to back since 05:22 on 11-30 = docs/runbook.md, ledger. Game page image = headless Edge screenshot of /game/practice-401910015pd on 2026-11-30 ~08:28 (Q2 8:21, BOS 40 DEN 30, price 27%, model 28%), docs/media/practice-game-page.png. 1% creator fee per swap into the PDA treasury = docs/spikes.md S2. 0fa2065 = /health.
 14 of 14 = scripts/check-claims.mjs, 2026-11-30. S1/S3a/S5 figures = spikes/results, packages/sdk/test/fixtures/s1-swaps.json, previous README.
 3,410 tests, 19 skipped = pnpm test at 0fa2065, this worktree, 2026-11-30 ~07:25.
 Sponsor limits = packages/api/src/sponsor/validate.ts, spike S3a; 2,986,880 and +1,488,440 = docs/spikes.md S3a. Upgrade authority = ops/check-upgrade-authority.mjs, 2026-11-30.
-77-81% = Pew Research link. First commit = git log e8ff40d; a42801b = merge of the tier0 branch (spike report 7be6a0e). Deadline = hackathon page, ledger.
+77-81% = Pew chart data table (sports / all topics on Kalshi, $M): May 12,981.4/16,813.8 = 77.2%, Jun 26,610.4/33,002.6 = 80.6%, Jul 31,395.7/40,103.1 = 78.3%. API errors table = docs/errors.md (packages/api/src/problem.ts STATUS_BY_CODE). First commit = git log e8ff40d; a42801b = merge of the tier0 branch (spike report 7be6a0e). Deadline = hackathon page, ledger.
 -->

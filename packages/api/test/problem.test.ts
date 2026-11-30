@@ -12,7 +12,7 @@ import {
   STATUS_BY_CODE,
 } from '../src/problem'
 
-describe('problem types: on the site, documented in the README', () => {
+describe('problem types: on the site, documented in docs/errors.md', () => {
   it('points every type at www.horagon.xyz, one fragment per code', () => {
     expect(PROBLEM_TYPE_BASE).toBe('https://www.horagon.xyz/docs/errors')
     expect(problemType('NOT_FOUND')).toBe('https://www.horagon.xyz/docs/errors#not_found')
@@ -25,15 +25,17 @@ describe('problem types: on the site, documented in the README', () => {
     expect(problemBody(new Error('boom')).type).toBe('https://www.horagon.xyz/docs/errors#network')
   })
 
-  it('lists every code with its status in the README table the type redirects to', () => {
-    const readme = readFileSync(join(import.meta.dirname, '..', '..', '..', 'README.md'), 'utf8')
-    // GitHub names the heading's anchor #api-errors, where /docs/errors redirects.
-    expect(readme).toMatch(/^## API errors$/m)
+  it('lists every code with its status in the docs/errors.md table the type redirects to', () => {
+    const root = join(import.meta.dirname, '..', '..', '..')
+    const doc = readFileSync(join(root, 'docs', 'errors.md'), 'utf8')
+    // /docs/errors redirects to this file; the README links to it.
+    expect(doc).toMatch(/^# API errors$/m)
+    expect(readFileSync(join(root, 'README.md'), 'utf8')).toContain('(docs/errors.md)')
     for (const code of HORAGON_ERROR_CODES) {
       const row = new RegExp(`^\\| \`${code}\` +\\| ${STATUS_BY_CODE[code]} +\\|`, 'm')
-      expect(readme, code).toMatch(row)
+      expect(doc, code).toMatch(row)
     }
-    expect(readme).not.toContain('horagon.com')
+    expect(doc).not.toContain('horagon.com')
   })
 })
 
