@@ -3,9 +3,15 @@
 // and the signature in full in groups of 4. The phase words never say what only a confirmed
 // status may say.
 import { parseAmount } from '@horagon/sdk/amount'
+import { HORAGON_ERROR_CODES } from '@horagon/sdk/errors'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LandedFailedBox, ReceiptCard, UnsureCard } from '../components/chrono/call-result'
+import {
+  LandedFailedBox,
+  limitsAnchor,
+  ReceiptCard,
+  UnsureCard,
+} from '../components/chrono/call-result'
 import { idGroups, LongId } from '../components/long-id'
 import {
   failedTitle,
@@ -232,6 +238,18 @@ describe('landed and failed (§10.1)', () => {
     expect(slip).toContain('Get a new quote and call again.')
     // No hint from the API: no empty line.
     expect(box(true)).not.toContain('data-landed-hint')
+  })
+
+  it('links to its code on /limits, and only for a code /limits lists', () => {
+    expect(box(true, undefined, 'SLIPPAGE_EXCEEDED')).toMatch(
+      /<a href="\/limits#error-SLIPPAGE_EXCEEDED"[^>]*data-landed-limits[^>]*>What this error means<\/a>/,
+    )
+    expect(box(true, undefined, 'PROGRAM_ERROR')).toContain('href="/limits#error-PROGRAM_ERROR"')
+    // A code the API never sends has no entry: no link that lands nowhere.
+    expect(box(true, undefined, 'SOMETHING_NEW')).not.toContain('data-landed-limits')
+    expect(limitsAnchor('SOMETHING_NEW')).toBeNull()
+    // Every API code has its anchor (/limits renders them: test/limits.test.tsx).
+    for (const code of HORAGON_ERROR_CODES) expect(limitsAnchor(code)).toBe(`error-${code}`)
   })
 })
 

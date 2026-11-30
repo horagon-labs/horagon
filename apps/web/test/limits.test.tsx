@@ -5,11 +5,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { HORAGON_PROGRAM_ID, type Night, NightSchema, PM_AMM_PROGRAM_ID } from '@horagon/sdk'
+import { HORAGON_ERROR_CODES } from '@horagon/sdk/errors'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Mock } from 'vitest'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LimitsPage from '../app/limits/page'
 import { GET } from '../app/verify/route'
+import { limitsAnchor } from '../components/chrono/call-result'
 import { LongId } from '../components/long-id'
 import { botFacts, CHECK_ERRORS, CHECK_SENTENCES, LIMITS_TITLE, REPO, SOURCES } from '../lib/limits'
 import { latestStory, peekRecord } from '../lib/server/api'
@@ -183,5 +185,16 @@ describe('GET /verify (§5.1): 307 to the latest result, or to /limits#check', (
   it('falls back from the story to the told night, then to limits', () => {
     expect(verifyIndexTarget(null, TOLD)).toBe(`/verify/${TOLD.rows[0]?.market}`)
     expect(verifyIndexTarget(null, { rows: [] })).toBe('/limits#check')
+  })
+})
+
+describe('/limits carries every anchor a failed send links to (S6 x S10)', () => {
+  it('has an entry, by id, for every code LandedFailedBox can link', async () => {
+    const html = await page({ markets: 14, final: 12 })
+    for (const code of HORAGON_ERROR_CODES) {
+      const anchor = limitsAnchor(code)
+      expect(anchor, code).not.toBeNull()
+      expect(html, code).toContain(`id="${anchor}"`)
+    }
   })
 })

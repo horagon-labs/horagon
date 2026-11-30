@@ -1,5 +1,6 @@
 'use client'
 import { parseAmount } from '@horagon/sdk/amount'
+import { HORAGON_ERROR_CODES } from '@horagon/sdk/errors'
 // What came of a call (first screen v2 §3.5, §10.1), at the end of the crown, under its HoldButton:
 // - the receipt card, only for a confirmed or finalized GET /tx/{signature}: its heading takes the
 //   focus once (tabIndex -1), with the 64 px face, the summary, the ledger line, the chain's time,
@@ -251,7 +252,27 @@ export function LandedFailedBox({
       <p className="font-mono text-12 text-ink-muted [overflow-wrap:anywhere]">
         {code} · {reason}
       </p>
-      <ExplorerLink signature={landed.signature} />
+      <p className="flex flex-wrap gap-x-4">
+        {/* The code's entry on /limits (§10.1): what it means and what to do. */}
+        {limitsAnchor(code) && (
+          <a
+            href={`/limits#${limitsAnchor(code)}`}
+            className="inline-flex min-h-11 items-center text-13 text-ink underline underline-offset-4"
+            data-landed-limits
+          >
+            What this error means
+          </a>
+        )}
+        <ExplorerLink signature={landed.signature} />
+      </p>
     </div>
   )
+}
+
+/**
+ * The /limits anchor of a send's error code (`error-<code>`, app/limits/page.tsx), or null for a
+ * code /limits does not list: every API error code is listed there, so the link never dangles.
+ */
+export function limitsAnchor(code: string): string | null {
+  return (HORAGON_ERROR_CODES as readonly string[]).includes(code) ? `error-${code}` : null
 }
