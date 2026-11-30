@@ -1,0 +1,571 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910059/history",
+  "fetchedAt": "2026-11-30T00:44:22.901Z",
+  "status": 200,
+  "body": {
+    "gameId": "nba-401910059",
+    "snapshots": [],
+    "prices": [
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998615,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998623,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998631,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998639,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998648,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998660,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998669,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998675,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998689,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998695,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998702,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998712,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998719,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998729,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998737,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998745,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998751,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998758,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998767,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998774,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998784,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998791,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998797,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998807,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998814,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998820,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998826,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998835,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998847,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998853,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998860,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998869,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998874,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998882,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998888,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998893,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998907,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998912,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998921,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998928,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998935,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998942,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998952,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998958,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998967,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998974,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998984,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998991,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795998997,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999004,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999010,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999015,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999029,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999036,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999047,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999052,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999060,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999066,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999073,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999079,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999086,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999092,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999102,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999107,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999115,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999123,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999129,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999140,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999145,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999156,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999162,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999169,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999174,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999181,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999187,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999193,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999199,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999206,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999212,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999223,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999233,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999241,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999250,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999257,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999264,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999270,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999277,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999287,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999294,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999300,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999309,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999315,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999326,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999331,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999340,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999346,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999352,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999361,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999368,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999374,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999380,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999387,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999394,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999400,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999406,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999415,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999420,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999428,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999435,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999441,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999448,
+        "price": 0.661000042620505
+      },
+      {
+        "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+        "ts": 1795999454,
+        "price": 0.661000042620505
+      }
+    ]
+  }
+}

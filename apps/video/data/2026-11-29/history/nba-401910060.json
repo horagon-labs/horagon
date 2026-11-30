@@ -1,0 +1,10 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910060/history",
+  "fetchedAt": "2026-11-30T00:44:25.153Z",
+  "status": 200,
+  "body": {
+    "gameId": "nba-401910060",
+    "snapshots": [],
+    "prices": []
+  }
+}

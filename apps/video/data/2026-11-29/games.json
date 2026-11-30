@@ -1,0 +1,277 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-29",
+  "fetchedAt": "2026-11-30T00:43:49.323Z",
+  "status": 200,
+  "body": {
+    "games": [
+      {
+        "id": "nba-401910054",
+        "league": "NBA",
+        "home": "CLE",
+        "away": "MIA",
+        "scheduledTipoff": "2026-11-29T20:30:00.000Z",
+        "status": "final",
+        "homeScore": 119,
+        "awayScore": 124,
+        "period": 4,
+        "clockSecs": null,
+        "featured": false,
+        "modelProb": 0,
+        "markets": [
+          {
+            "pubkey": "ATDhJcbxLvpGUxgdNjZjoPTR3Tyk9PbjuoedtiuuUsAQ",
+            "kind": "winner",
+            "status": "recycled",
+            "endTs": 1795995000,
+            "initialPriceBps": 6381,
+            "seedUsdc": "1000",
+            "price": 0.43943652779583,
+            "priceTs": 1795993800,
+            "outcome": "no"
+          }
+        ],
+        "updatedAt": "2026-11-29T23:57:02.025Z"
+      },
+      {
+        "id": "nba-401910051",
+        "league": "NBA",
+        "home": "MEM",
+        "away": "LAL",
+        "scheduledTipoff": "2026-11-29T21:00:00.000Z",
+        "status": "final",
+        "homeScore": 95,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": null,
+        "featured": true,
+        "modelProb": 0,
+        "markets": [
+          {
+            "pubkey": "G8qMLfgZULCyVoBVyT8yZRxveoK4cMvbF4Biu3fh2DXU",
+            "kind": "winner",
+            "status": "recycled",
+            "endTs": 1795996800,
+            "initialPriceBps": 4399,
+            "seedUsdc": "1000",
+            "price": 0.239652708635332,
+            "priceTs": 1795994552,
+            "outcome": "no"
+          }
+        ],
+        "updatedAt": "2026-11-29T23:57:02.025Z"
+      },
+      {
+        "id": "nba-401910052",
+        "league": "NBA",
+        "home": "SAS",
+        "away": "BOS",
+        "scheduledTipoff": "2026-11-29T21:00:00.000Z",
+        "status": "final",
+        "homeScore": 126,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
+        "featured": true,
+        "modelProb": 1,
+        "markets": [
+          {
+            "pubkey": "EEfkoJTJbviMuVUdJaqevgWb6dzZ6tAYJeZzYuXkgA5k",
+            "kind": "winner",
+            "status": "recycled",
+            "endTs": 1795996800,
+            "initialPriceBps": 7044,
+            "seedUsdc": "1000",
+            "price": 0.921829755749454,
+            "priceTs": 1795994706,
+            "outcome": "yes"
+          }
+        ],
+        "updatedAt": "2026-11-29T23:57:02.025Z"
+      },
+      {
+        "id": "nba-401910053",
+        "league": "NBA",
+        "home": "UTA",
+        "away": "PHX",
+        "scheduledTipoff": "2026-11-29T22:00:00.000Z",
+        "status": "final",
+        "homeScore": 112,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
+        "featured": false,
+        "modelProb": 1,
+        "markets": [
+          {
+            "pubkey": "AEV2RLBFXVen7DPGPHaYQM5GhwDgtRDZbsHczKkL5TG7",
+            "kind": "winner",
+            "status": "halted",
+            "endTs": 1796000400,
+            "initialPriceBps": 4048,
+            "seedUsdc": "1000",
+            "price": 0.549309463468134,
+            "priceTs": 1795998193,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-30T00:23:12.857Z"
+      },
+      {
+        "id": "nba-401910055",
+        "league": "NBA",
+        "home": "DET",
+        "away": "ORL",
+        "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+        "status": "live",
+        "homeScore": 68,
+        "awayScore": 68,
+        "period": 3,
+        "clockSecs": 186,
+        "featured": true,
+        "modelProb": 0.672596878214105,
+        "markets": [
+          {
+            "pubkey": "XauVD8QoYN57XTkDPREpbcxLHp1UciNSEu624PkLdnX",
+            "kind": "winner",
+            "status": "open",
+            "endTs": 1796004000,
+            "initialPriceBps": 7873,
+            "seedUsdc": "1000",
+            "price": 0.772601570076469,
+            "priceTs": 1795999428,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-30T00:43:36.591Z"
+      },
+      {
+        "id": "nba-401910056",
+        "league": "NBA",
+        "home": "NYK",
+        "away": "ATL",
+        "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+        "status": "live",
+        "homeScore": 74,
+        "awayScore": 93,
+        "period": 3,
+        "clockSecs": 203,
+        "featured": true,
+        "modelProb": 0.0459204911157396,
+        "markets": [
+          {
+            "pubkey": "576NzXptnhMpWfBDa49gHF91qPrWjWDDYnfVYBz7hsLi",
+            "kind": "winner",
+            "status": "open",
+            "endTs": 1796004000,
+            "initialPriceBps": 7308,
+            "seedUsdc": "1000",
+            "price": 0.124970049420064,
+            "priceTs": 1795999420,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-30T00:42:08.274Z"
+      },
+      {
+        "id": "nba-401910057",
+        "league": "NBA",
+        "home": "TOR",
+        "away": "DEN",
+        "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+        "status": "live",
+        "homeScore": 75,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 250,
+        "featured": false,
+        "modelProb": 0.105773822064971,
+        "markets": [
+          {
+            "pubkey": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+            "kind": "winner",
+            "status": "open",
+            "endTs": 1796004000,
+            "initialPriceBps": 5026,
+            "seedUsdc": "1000",
+            "price": 0.423050975561659,
+            "priceTs": 1795999420,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-30T00:43:37.527Z"
+      },
+      {
+        "id": "nba-401910058",
+        "league": "NBA",
+        "home": "POR",
+        "away": "NOP",
+        "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+        "status": "live",
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 535,
+        "featured": false,
+        "modelProb": 0.683144827661191,
+        "markets": [
+          {
+            "pubkey": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+            "kind": "winner",
+            "status": "open",
+            "endTs": 1796004000,
+            "initialPriceBps": 8413,
+            "seedUsdc": "1000",
+            "price": 0.662160828635573,
+            "priceTs": 1795999420,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-30T00:43:38.464Z"
+      },
+      {
+        "id": "nba-401910059",
+        "league": "NBA",
+        "home": "GSW",
+        "away": "LAC",
+        "scheduledTipoff": "2026-11-30T01:30:00.000Z",
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "period": 0,
+        "clockSecs": null,
+        "featured": false,
+        "modelProb": 0.661049683994467,
+        "markets": [
+          {
+            "pubkey": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+            "kind": "winner",
+            "status": "open",
+            "endTs": 1796013000,
+            "initialPriceBps": 6610,
+            "seedUsdc": "1000",
+            "price": 0.661000042620505,
+            "priceTs": 1795999420,
+            "outcome": null
+          }
+        ],
+        "updatedAt": "2026-11-29T23:57:02.025Z"
+      },
+      {
+        "id": "nba-401910060",
+        "league": "NBA",
+        "home": "SAC",
+        "away": "MIN",
+        "scheduledTipoff": "2026-11-30T02:00:00.000Z",
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "period": 0,
+        "clockSecs": null,
+        "featured": false,
+        "modelProb": 0.269704184657237,
+        "markets": [],
+        "updatedAt": "2026-11-29T23:57:02.025Z"
+      }
+    ]
+  }
+}

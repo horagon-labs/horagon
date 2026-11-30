@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909327/winner",
+  "fetchedAt": "2026-11-30T00:42:42.645Z",
+  "status": 200,
+  "sha256": "90b5541d10d980721f2c7743fe836acfbf6d928fa03fac20e5e9a86841e59947",
+  "raw": "{\"away\":\"MIL\",\"awayScore\":98,\"gameId\":\"401909327\",\"home\":\"DET\",\"homeScore\":113,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[24,29],[24,21],[42,26],[23,22]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T03:30:45Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/mil-vs-det-0022600065/box-score\"},{\"fetchedAt\":\"2026-11-28T03:30:45Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/mil-vs-det-0022600065/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

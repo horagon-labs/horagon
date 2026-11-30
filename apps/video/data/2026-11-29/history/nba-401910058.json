@@ -1,0 +1,6763 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910058/history",
+  "fetchedAt": "2026-11-30T00:44:20.023Z",
+  "status": 200,
+  "body": {
+    "gameId": "nba-401910058",
+    "snapshots": [
+      {
+        "ts": 1795993993,
+        "homeScore": 2,
+        "awayScore": 0,
+        "period": 1,
+        "clockSecs": 696,
+        "modelProb": 0.868121590581517
+      },
+      {
+        "ts": 1795994012,
+        "homeScore": 2,
+        "awayScore": 0,
+        "period": 1,
+        "clockSecs": 676,
+        "modelProb": 0.86746573052648
+      },
+      {
+        "ts": 1795994027,
+        "homeScore": 2,
+        "awayScore": 2,
+        "period": 1,
+        "clockSecs": 655,
+        "modelProb": 0.838585603315097
+      },
+      {
+        "ts": 1795994060,
+        "homeScore": 4,
+        "awayScore": 2,
+        "period": 1,
+        "clockSecs": 630,
+        "modelProb": 0.865942335533655
+      },
+      {
+        "ts": 1795994076,
+        "homeScore": 4,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 608,
+        "modelProb": 0.820835346765428
+      },
+      {
+        "ts": 1795994095,
+        "homeScore": 6,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 586,
+        "modelProb": 0.850489866523119
+      },
+      {
+        "ts": 1795994112,
+        "homeScore": 6,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 577,
+        "modelProb": 0.850140726784731
+      },
+      {
+        "ts": 1795994129,
+        "homeScore": 6,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 563,
+        "modelProb": 0.849595550325472
+      },
+      {
+        "ts": 1795994147,
+        "homeScore": 7,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 563,
+        "modelProb": 0.863685653672197
+      },
+      {
+        "ts": 1795994184,
+        "homeScore": 8,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 563,
+        "modelProb": 0.876844816816169
+      },
+      {
+        "ts": 1795994204,
+        "homeScore": 8,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 538,
+        "modelProb": 0.876107905098313
+      },
+      {
+        "ts": 1795994220,
+        "homeScore": 8,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 526,
+        "modelProb": 0.87575246156501
+      },
+      {
+        "ts": 1795994241,
+        "homeScore": 11,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 505,
+        "modelProb": 0.909874102951949
+      },
+      {
+        "ts": 1795994445,
+        "homeScore": 11,
+        "awayScore": 5,
+        "period": 1,
+        "clockSecs": 484,
+        "modelProb": 0.909499748120262
+      },
+      {
+        "ts": 1795994464,
+        "homeScore": 11,
+        "awayScore": 6,
+        "period": 1,
+        "clockSecs": 484,
+        "modelProb": 0.898744070606901
+      },
+      {
+        "ts": 1795994482,
+        "homeScore": 11,
+        "awayScore": 7,
+        "period": 1,
+        "clockSecs": 484,
+        "modelProb": 0.887085770900123
+      },
+      {
+        "ts": 1795994499,
+        "homeScore": 13,
+        "awayScore": 7,
+        "period": 1,
+        "clockSecs": 470,
+        "modelProb": 0.909249794166757
+      },
+      {
+        "ts": 1795994532,
+        "homeScore": 13,
+        "awayScore": 7,
+        "period": 1,
+        "clockSecs": 450,
+        "modelProb": 0.908892205610182
+      },
+      {
+        "ts": 1795994547,
+        "homeScore": 13,
+        "awayScore": 9,
+        "period": 1,
+        "clockSecs": 436,
+        "modelProb": 0.88585314724923
+      },
+      {
+        "ts": 1795994565,
+        "homeScore": 15,
+        "awayScore": 9,
+        "period": 1,
+        "clockSecs": 423,
+        "modelProb": 0.908408553037432
+      },
+      {
+        "ts": 1795994580,
+        "homeScore": 15,
+        "awayScore": 9,
+        "period": 1,
+        "clockSecs": 407,
+        "modelProb": 0.908121478922935
+      },
+      {
+        "ts": 1795994615,
+        "homeScore": 15,
+        "awayScore": 9,
+        "period": 1,
+        "clockSecs": 390,
+        "modelProb": 0.907816105318461
+      },
+      {
+        "ts": 1795994632,
+        "homeScore": 15,
+        "awayScore": 9,
+        "period": 1,
+        "clockSecs": 369,
+        "modelProb": 0.907438400099019
+      },
+      {
+        "ts": 1795994647,
+        "homeScore": 15,
+        "awayScore": 11,
+        "period": 1,
+        "clockSecs": 356,
+        "modelProb": 0.883770801571285
+      },
+      {
+        "ts": 1795994849,
+        "homeScore": 15,
+        "awayScore": 11,
+        "period": 1,
+        "clockSecs": 337,
+        "modelProb": 0.883271136486338
+      },
+      {
+        "ts": 1795994868,
+        "homeScore": 15,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 304,
+        "modelProb": 0.839033911012151
+      },
+      {
+        "ts": 1795994888,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 291,
+        "modelProb": 0.868561681962507
+      },
+      {
+        "ts": 1795994903,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 283,
+        "modelProb": 0.868309058090766
+      },
+      {
+        "ts": 1795994917,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 269,
+        "modelProb": 0.867865706889898
+      },
+      {
+        "ts": 1795994954,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 235,
+        "modelProb": 0.866782304729013
+      },
+      {
+        "ts": 1795994973,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 215,
+        "modelProb": 0.866140566355753
+      },
+      {
+        "ts": 1795994992,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 199,
+        "modelProb": 0.865624798621101
+      },
+      {
+        "ts": 1795995028,
+        "homeScore": 17,
+        "awayScore": 14,
+        "period": 1,
+        "clockSecs": 185,
+        "modelProb": 0.865171764973074
+      },
+      {
+        "ts": 1795995095,
+        "homeScore": 17,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 185,
+        "modelProb": 0.850059670298823
+      },
+      {
+        "ts": 1795995113,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 166,
+        "modelProb": 0.891750105625427
+      },
+      {
+        "ts": 1795995131,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 162,
+        "modelProb": 0.891660342043294
+      },
+      {
+        "ts": 1795995148,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 139,
+        "modelProb": 0.891143478366481
+      },
+      {
+        "ts": 1795995165,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 125,
+        "modelProb": 0.890828279650289
+      },
+      {
+        "ts": 1795995185,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 115,
+        "modelProb": 0.890602875558174
+      },
+      {
+        "ts": 1795995204,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 111,
+        "modelProb": 0.890512654096753
+      },
+      {
+        "ts": 1795995223,
+        "homeScore": 20,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 102,
+        "modelProb": 0.890309533177564
+      },
+      {
+        "ts": 1795995258,
+        "homeScore": 21,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 102,
+        "modelProb": 0.902608987537078
+      },
+      {
+        "ts": 1795995273,
+        "homeScore": 23,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 85,
+        "modelProb": 0.923937284603871
+      },
+      {
+        "ts": 1795995288,
+        "homeScore": 23,
+        "awayScore": 15,
+        "period": 1,
+        "clockSecs": 79,
+        "modelProb": 0.923873548093094
+      },
+      {
+        "ts": 1795995319,
+        "homeScore": 23,
+        "awayScore": 16,
+        "period": 1,
+        "clockSecs": 79,
+        "modelProb": 0.913540273357067
+      },
+      {
+        "ts": 1795995334,
+        "homeScore": 23,
+        "awayScore": 17,
+        "period": 1,
+        "clockSecs": 79,
+        "modelProb": 0.902192611721803
+      },
+      {
+        "ts": 1795995350,
+        "homeScore": 23,
+        "awayScore": 17,
+        "period": 1,
+        "clockSecs": 60,
+        "modelProb": 0.901848887283424
+      },
+      {
+        "ts": 1795995385,
+        "homeScore": 23,
+        "awayScore": 17,
+        "period": 1,
+        "clockSecs": 52,
+        "modelProb": 0.901704240109817
+      },
+      {
+        "ts": 1795995405,
+        "homeScore": 23,
+        "awayScore": 19,
+        "period": 1,
+        "clockSecs": 50,
+        "modelProb": 0.875492177508955
+      },
+      {
+        "ts": 1795995423,
+        "homeScore": 23,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 50,
+        "modelProb": 0.860719570633682
+      },
+      {
+        "ts": 1795995441,
+        "homeScore": 23,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 41,
+        "modelProb": 0.860417345366669
+      },
+      {
+        "ts": 1795995478,
+        "homeScore": 23,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 34,
+        "modelProb": 0.860181812272486
+      },
+      {
+        "ts": 1795995497,
+        "homeScore": 24,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 34,
+        "modelProb": 0.875046240922124
+      },
+      {
+        "ts": 1795995514,
+        "homeScore": 25,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 34,
+        "modelProb": 0.888769747118257
+      },
+      {
+        "ts": 1795995532,
+        "homeScore": 25,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 31,
+        "modelProb": 0.888701624763014
+      },
+      {
+        "ts": 1795995552,
+        "homeScore": 25,
+        "awayScore": 20,
+        "period": 1,
+        "clockSecs": 13,
+        "modelProb": 0.888292587197139
+      },
+      {
+        "ts": 1795995570,
+        "homeScore": 25,
+        "awayScore": 21,
+        "period": 1,
+        "clockSecs": 13,
+        "modelProb": 0.874459095315965
+      },
+      {
+        "ts": 1795995589,
+        "homeScore": 25,
+        "awayScore": 22,
+        "period": 1,
+        "clockSecs": 13,
+        "modelProb": 0.859472750001936
+      },
+      {
+        "ts": 1795995625,
+        "homeScore": 25,
+        "awayScore": 23,
+        "period": 1,
+        "clockSecs": 0,
+        "modelProb": 0.842791829439218
+      },
+      {
+        "ts": 1795995762,
+        "homeScore": 25,
+        "awayScore": 23,
+        "period": 2,
+        "clockSecs": 720,
+        "modelProb": 0.842791829439218
+      },
+      {
+        "ts": 1795995795,
+        "homeScore": 25,
+        "awayScore": 23,
+        "period": 2,
+        "clockSecs": 709,
+        "modelProb": 0.842346396936521
+      },
+      {
+        "ts": 1795995815,
+        "homeScore": 25,
+        "awayScore": 25,
+        "period": 2,
+        "clockSecs": 693,
+        "modelProb": 0.805272172652232
+      },
+      {
+        "ts": 1795995834,
+        "homeScore": 25,
+        "awayScore": 25,
+        "period": 2,
+        "clockSecs": 678,
+        "modelProb": 0.804436015912193
+      },
+      {
+        "ts": 1795995851,
+        "homeScore": 25,
+        "awayScore": 25,
+        "period": 2,
+        "clockSecs": 670,
+        "modelProb": 0.803987961479013
+      },
+      {
+        "ts": 1795995867,
+        "homeScore": 25,
+        "awayScore": 27,
+        "period": 2,
+        "clockSecs": 654,
+        "modelProb": 0.761318011257777
+      },
+      {
+        "ts": 1795995882,
+        "homeScore": 25,
+        "awayScore": 27,
+        "period": 2,
+        "clockSecs": 639,
+        "modelProb": 0.760209668657764
+      },
+      {
+        "ts": 1795995901,
+        "homeScore": 27,
+        "awayScore": 27,
+        "period": 2,
+        "clockSecs": 623,
+        "modelProb": 0.801325602953798
+      },
+      {
+        "ts": 1795995920,
+        "homeScore": 27,
+        "awayScore": 29,
+        "period": 2,
+        "clockSecs": 598,
+        "modelProb": 0.757139173928277
+      },
+      {
+        "ts": 1795995939,
+        "homeScore": 30,
+        "awayScore": 29,
+        "period": 2,
+        "clockSecs": 580,
+        "modelProb": 0.818553134941755
+      },
+      {
+        "ts": 1795995972,
+        "homeScore": 31,
+        "awayScore": 29,
+        "period": 2,
+        "clockSecs": 580,
+        "modelProb": 0.837007045260731
+      },
+      {
+        "ts": 1795995990,
+        "homeScore": 32,
+        "awayScore": 29,
+        "period": 2,
+        "clockSecs": 568,
+        "modelProb": 0.853773136309311
+      },
+      {
+        "ts": 1795996009,
+        "homeScore": 32,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 552,
+        "modelProb": 0.817147310353853
+      },
+      {
+        "ts": 1795996029,
+        "homeScore": 32,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 545,
+        "modelProb": 0.816793544435488
+      },
+      {
+        "ts": 1795996049,
+        "homeScore": 32,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 542,
+        "modelProb": 0.81664164558792
+      },
+      {
+        "ts": 1795996068,
+        "homeScore": 32,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 537,
+        "modelProb": 0.816388099908038
+      },
+      {
+        "ts": 1795996089,
+        "homeScore": 34,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 523,
+        "modelProb": 0.852179385183334
+      },
+      {
+        "ts": 1795996109,
+        "homeScore": 34,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 514,
+        "modelProb": 0.851858634488172
+      },
+      {
+        "ts": 1795996124,
+        "homeScore": 36,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 502,
+        "modelProb": 0.883015421402835
+      },
+      {
+        "ts": 1795996144,
+        "homeScore": 36,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 487,
+        "modelProb": 0.88267241124375
+      },
+      {
+        "ts": 1795996199,
+        "homeScore": 37,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 481,
+        "modelProb": 0.896519090471599
+      },
+      {
+        "ts": 1795996221,
+        "homeScore": 37,
+        "awayScore": 31,
+        "period": 2,
+        "clockSecs": 474,
+        "modelProb": 0.896397419245506
+      },
+      {
+        "ts": 1795996450,
+        "homeScore": 37,
+        "awayScore": 32,
+        "period": 2,
+        "clockSecs": 474,
+        "modelProb": 0.882375267935475
+      },
+      {
+        "ts": 1795996484,
+        "homeScore": 37,
+        "awayScore": 33,
+        "period": 2,
+        "clockSecs": 474,
+        "modelProb": 0.867060172606565
+      },
+      {
+        "ts": 1795996503,
+        "homeScore": 37,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 462,
+        "modelProb": 0.849992461792244
+      },
+      {
+        "ts": 1795996519,
+        "homeScore": 37,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 459,
+        "modelProb": 0.849884128637027
+      },
+      {
+        "ts": 1795996537,
+        "homeScore": 37,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 443,
+        "modelProb": 0.849305128005091
+      },
+      {
+        "ts": 1795996551,
+        "homeScore": 37,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 433,
+        "modelProb": 0.848942209612693
+      },
+      {
+        "ts": 1795996571,
+        "homeScore": 37,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 418,
+        "modelProb": 0.848396335655439
+      },
+      {
+        "ts": 1795996778,
+        "homeScore": 39,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 405,
+        "modelProb": 0.880801345376556
+      },
+      {
+        "ts": 1795996792,
+        "homeScore": 39,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 392,
+        "modelProb": 0.880505647043076
+      },
+      {
+        "ts": 1795996847,
+        "homeScore": 40,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 376,
+        "modelProb": 0.894718837623344
+      },
+      {
+        "ts": 1795996866,
+        "homeScore": 41,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 376,
+        "modelProb": 0.907967673140278
+      },
+      {
+        "ts": 1795996882,
+        "homeScore": 41,
+        "awayScore": 34,
+        "period": 2,
+        "clockSecs": 367,
+        "modelProb": 0.907861740969036
+      },
+      {
+        "ts": 1795996899,
+        "homeScore": 41,
+        "awayScore": 36,
+        "period": 2,
+        "clockSecs": 357,
+        "modelProb": 0.879711341357567
+      },
+      {
+        "ts": 1795996945,
+        "homeScore": 41,
+        "awayScore": 37,
+        "period": 2,
+        "clockSecs": 357,
+        "modelProb": 0.863639907257411
+      },
+      {
+        "ts": 1795996959,
+        "homeScore": 41,
+        "awayScore": 37,
+        "period": 2,
+        "clockSecs": 344,
+        "modelProb": 0.86325778173288
+      },
+      {
+        "ts": 1795997015,
+        "homeScore": 42,
+        "awayScore": 37,
+        "period": 2,
+        "clockSecs": 332,
+        "modelProb": 0.879145886622573
+      },
+      {
+        "ts": 1795997035,
+        "homeScore": 42,
+        "awayScore": 38,
+        "period": 2,
+        "clockSecs": 332,
+        "modelProb": 0.862904754969227
+      },
+      {
+        "ts": 1795997055,
+        "homeScore": 42,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 332,
+        "modelProb": 0.845232587022271
+      },
+      {
+        "ts": 1795997070,
+        "homeScore": 42,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 306,
+        "modelProb": 0.844264949154699
+      },
+      {
+        "ts": 1795997090,
+        "homeScore": 42,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 305,
+        "modelProb": 0.844227631423367
+      },
+      {
+        "ts": 1795997107,
+        "homeScore": 42,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 284,
+        "modelProb": 0.843442254104731
+      },
+      {
+        "ts": 1795997123,
+        "homeScore": 42,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 280,
+        "modelProb": 0.843292292036182
+      },
+      {
+        "ts": 1795997154,
+        "homeScore": 43,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 280,
+        "modelProb": 0.861372223243508
+      },
+      {
+        "ts": 1795997173,
+        "homeScore": 44,
+        "awayScore": 39,
+        "period": 2,
+        "clockSecs": 279,
+        "modelProb": 0.877953737132262
+      },
+      {
+        "ts": 1795997190,
+        "homeScore": 44,
+        "awayScore": 41,
+        "period": 2,
+        "clockSecs": 254,
+        "modelProb": 0.842314723611283
+      },
+      {
+        "ts": 1795997210,
+        "homeScore": 44,
+        "awayScore": 41,
+        "period": 2,
+        "clockSecs": 245,
+        "modelProb": 0.841975211810989
+      },
+      {
+        "ts": 1795997228,
+        "homeScore": 44,
+        "awayScore": 41,
+        "period": 2,
+        "clockSecs": 223,
+        "modelProb": 0.841142910757668
+      },
+      {
+        "ts": 1795997264,
+        "homeScore": 44,
+        "awayScore": 41,
+        "period": 2,
+        "clockSecs": 216,
+        "modelProb": 0.840877388344006
+      },
+      {
+        "ts": 1795997285,
+        "homeScore": 44,
+        "awayScore": 42,
+        "period": 2,
+        "clockSecs": 216,
+        "modelProb": 0.820728649501383
+      },
+      {
+        "ts": 1795997301,
+        "homeScore": 44,
+        "awayScore": 42,
+        "period": 2,
+        "clockSecs": 196,
+        "modelProb": 0.819779899200806
+      },
+      {
+        "ts": 1795997321,
+        "homeScore": 46,
+        "awayScore": 42,
+        "period": 2,
+        "clockSecs": 182,
+        "modelProb": 0.858477444715107
+      },
+      {
+        "ts": 1795997338,
+        "homeScore": 46,
+        "awayScore": 42,
+        "period": 2,
+        "clockSecs": 166,
+        "modelProb": 0.858004825835572
+      },
+      {
+        "ts": 1795997356,
+        "homeScore": 48,
+        "awayScore": 44,
+        "period": 2,
+        "clockSecs": 146,
+        "modelProb": 0.857414346565146
+      },
+      {
+        "ts": 1795997373,
+        "homeScore": 48,
+        "awayScore": 44,
+        "period": 2,
+        "clockSecs": 126,
+        "modelProb": 0.856824347428755
+      },
+      {
+        "ts": 1795997390,
+        "homeScore": 48,
+        "awayScore": 44,
+        "period": 2,
+        "clockSecs": 121,
+        "modelProb": 0.856676942768886
+      },
+      {
+        "ts": 1795997580,
+        "homeScore": 48,
+        "awayScore": 44,
+        "period": 2,
+        "clockSecs": 118,
+        "modelProb": 0.856588520724591
+      },
+      {
+        "ts": 1795997599,
+        "homeScore": 48,
+        "awayScore": 47,
+        "period": 2,
+        "clockSecs": 103,
+        "modelProb": 0.792397039186185
+      },
+      {
+        "ts": 1795997617,
+        "homeScore": 48,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 88,
+        "modelProb": 0.740599597270574
+      },
+      {
+        "ts": 1795997782,
+        "homeScore": 48,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 71,
+        "modelProb": 0.739129813843337
+      },
+      {
+        "ts": 1795997801,
+        "homeScore": 48,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 61,
+        "modelProb": 0.738258558474288
+      },
+      {
+        "ts": 1795997819,
+        "homeScore": 48,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 58,
+        "modelProb": 0.737996206761409
+      },
+      {
+        "ts": 1795997836,
+        "homeScore": 49,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 58,
+        "modelProb": 0.764611159067115
+      },
+      {
+        "ts": 1795997853,
+        "homeScore": 50,
+        "awayScore": 49,
+        "period": 2,
+        "clockSecs": 43,
+        "modelProb": 0.788738704734647
+      },
+      {
+        "ts": 1795997891,
+        "homeScore": 50,
+        "awayScore": 52,
+        "period": 2,
+        "clockSecs": 37,
+        "modelProb": 0.707770132329954
+      },
+      {
+        "ts": 1795997909,
+        "homeScore": 50,
+        "awayScore": 52,
+        "period": 2,
+        "clockSecs": 12,
+        "modelProb": 0.705175434643721
+      },
+      {
+        "ts": 1795997962,
+        "homeScore": 50,
+        "awayScore": 53,
+        "period": 2,
+        "clockSecs": 12,
+        "modelProb": 0.675081826020845
+      },
+      {
+        "ts": 1795997979,
+        "homeScore": 50,
+        "awayScore": 54,
+        "period": 2,
+        "clockSecs": 12,
+        "modelProb": 0.643799928649207
+      },
+      {
+        "ts": 1795997997,
+        "homeScore": 50,
+        "awayScore": 54,
+        "period": 2,
+        "clockSecs": 0,
+        "modelProb": 0.642173560900712
+      },
+      {
+        "ts": 1795998908,
+        "homeScore": 50,
+        "awayScore": 54,
+        "period": 3,
+        "clockSecs": 717,
+        "modelProb": 0.641764813195013
+      },
+      {
+        "ts": 1795998940,
+        "homeScore": 50,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 692,
+        "modelProb": 0.571766196266742
+      },
+      {
+        "ts": 1795998959,
+        "homeScore": 50,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 677,
+        "modelProb": 0.569209799661998
+      },
+      {
+        "ts": 1795998973,
+        "homeScore": 52,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 657,
+        "modelProb": 0.633402502278201
+      },
+      {
+        "ts": 1795998991,
+        "homeScore": 52,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 642,
+        "modelProb": 0.631254126237064
+      },
+      {
+        "ts": 1795999010,
+        "homeScore": 52,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 635,
+        "modelProb": 0.630243331815953
+      },
+      {
+        "ts": 1795999049,
+        "homeScore": 53,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 635,
+        "modelProb": 0.663069600258898
+      },
+      {
+        "ts": 1795999067,
+        "homeScore": 53,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 623,
+        "modelProb": 0.661525305344314
+      },
+      {
+        "ts": 1795999121,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 605,
+        "modelProb": 0.691317196431428
+      },
+      {
+        "ts": 1795999140,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 594,
+        "modelProb": 0.690059700346763
+      },
+      {
+        "ts": 1795999327,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 592,
+        "modelProb": 0.689830022334699
+      },
+      {
+        "ts": 1795999345,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 575,
+        "modelProb": 0.687864627080484
+      },
+      {
+        "ts": 1795999363,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 568,
+        "modelProb": 0.687048432168105
+      },
+      {
+        "ts": 1795999380,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 560,
+        "modelProb": 0.686110623592849
+      },
+      {
+        "ts": 1795999398,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 545,
+        "modelProb": 0.684337607178747
+      },
+      {
+        "ts": 1795999416,
+        "homeScore": 54,
+        "awayScore": 56,
+        "period": 3,
+        "clockSecs": 535,
+        "modelProb": 0.683144827661191
+      },
+      {
+        "ts": 1795999435,
+        "homeScore": 56,
+        "awayScore": 59,
+        "period": 3,
+        "clockSecs": 510,
+        "modelProb": 0.646284235493415
+      },
+      {
+        "ts": 1795999454,
+        "homeScore": 56,
+        "awayScore": 59,
+        "period": 3,
+        "clockSecs": 489,
+        "modelProb": 0.64330204339544
+      }
+    ],
+    "prices": [
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989640,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989656,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989666,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989678,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989689,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989699,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989711,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989723,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989736,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989748,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989759,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989767,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989777,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989789,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989797,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989808,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989817,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989834,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989847,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989855,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989865,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989874,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989886,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989895,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989912,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989926,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989939,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989951,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989959,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989970,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989981,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795989992,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990000,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990013,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990024,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990032,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990042,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990054,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990064,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990080,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990090,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990099,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990109,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990117,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990129,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990140,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990154,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990167,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990177,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990193,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990206,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990214,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990226,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990238,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990255,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990269,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990280,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990291,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990299,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990310,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990321,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990333,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990341,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990352,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990363,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990374,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990385,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990396,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990406,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990418,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990426,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990438,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990448,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990460,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990472,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990481,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990491,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990504,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990515,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990531,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990543,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990555,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990569,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990576,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990589,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990599,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990610,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990618,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990627,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990640,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990653,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990663,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990676,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990685,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990695,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990702,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990715,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990725,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990736,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990748,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990760,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990769,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990780,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990792,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990806,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990819,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990828,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990841,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990854,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990862,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990870,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990881,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990892,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990901,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990917,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990931,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990939,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990949,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990957,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990968,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990980,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990992,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795990998,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991008,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991016,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991026,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991037,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991049,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991061,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991072,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991079,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991090,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991104,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991125,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991134,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991144,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991156,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991166,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991179,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991190,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991199,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991210,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991217,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991227,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991237,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991247,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991259,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991269,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991280,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991289,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991302,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991309,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991320,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991332,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991339,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991346,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991354,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991369,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991381,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991391,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991404,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991415,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991424,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991437,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991450,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991463,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991476,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991492,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991500,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991511,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991522,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991535,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991545,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991558,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991569,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991579,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991588,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991599,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991606,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991618,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991626,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991636,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991648,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991659,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991667,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991679,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991691,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991701,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991716,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991733,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991745,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991750,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991760,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991773,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991783,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991792,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991803,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991811,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991821,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991834,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991841,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991857,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991862,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991872,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991883,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991896,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991906,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991917,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991929,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991937,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991950,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991961,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991969,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991980,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795991989,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992005,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992014,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992022,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992034,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992040,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992053,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992064,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992078,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992089,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992097,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992107,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992116,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992129,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992137,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992149,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992160,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992172,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992183,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992191,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992202,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992214,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992226,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992241,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992255,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992265,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992276,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992291,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992308,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992320,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992331,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992342,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992353,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992366,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992375,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992390,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992395,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992409,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992418,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992430,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992437,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992450,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992457,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992469,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992477,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992488,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992497,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992509,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992519,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992532,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992545,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992556,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992566,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992578,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992589,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992602,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992616,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992630,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992643,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992654,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992662,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992674,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992681,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992692,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992701,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992710,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992717,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992734,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992747,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992757,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992766,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992776,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992787,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992799,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992812,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992822,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992834,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992845,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992858,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992869,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992883,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992892,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992903,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992914,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992922,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992933,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992945,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992957,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992970,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992977,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992985,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795992992,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993002,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993014,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993023,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993028,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993033,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993044,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993055,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993064,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993076,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993088,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993098,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993109,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993117,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993128,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993137,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993152,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993163,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993175,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993186,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993198,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993224,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993245,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993258,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993272,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993283,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993299,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993313,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993322,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993336,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993348,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993356,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993367,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993373,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993387,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993402,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993416,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993424,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993435,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993448,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993460,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993468,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993480,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993497,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993509,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993524,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993540,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993557,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993571,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993584,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993595,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993603,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993615,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993623,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993638,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993653,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993664,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993674,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993684,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993696,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993707,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993718,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993726,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993738,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993750,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993760,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993772,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993786,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993800,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993819,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993829,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993841,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993856,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993865,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993877,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993884,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993895,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993902,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993913,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993920,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993931,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993940,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993949,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993957,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993966,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993975,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993985,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795993995,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994006,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994014,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994025,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994031,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994043,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994049,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994060,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994066,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994077,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994082,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994093,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994104,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994116,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994131,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994137,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994146,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994151,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994163,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994173,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994183,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994188,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994198,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994206,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994215,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994225,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994239,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994244,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994252,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994259,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994267,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994274,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994286,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994296,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994309,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994321,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994329,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994339,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994344,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994355,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994366,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994375,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994385,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994394,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994409,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994418,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994427,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994436,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994446,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994451,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994463,
+        "price": 0.841300009829411
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994469,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994481,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994487,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994495,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994502,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994509,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994518,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994526,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994537,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994547,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994552,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994560,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994567,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994573,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994580,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994585,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994594,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994599,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994608,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994616,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994623,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994630,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994635,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994646,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994651,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994660,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994668,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994684,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994691,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994698,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994706,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994714,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994720,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994725,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994736,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994743,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994754,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994762,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994769,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994775,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994780,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994785,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994793,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994803,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994811,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994817,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994825,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994831,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994837,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994843,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994852,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994861,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994868,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994875,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994881,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994889,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994897,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994903,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994910,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994918,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994924,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994934,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994942,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994949,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994956,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994962,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994968,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994980,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994986,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994992,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795994999,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995009,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995017,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995022,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995027,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995036,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995045,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995056,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995064,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995075,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995080,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995088,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995096,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995103,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995112,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995119,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995126,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995132,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995138,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995147,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995154,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995160,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995166,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995173,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995179,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995186,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995193,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995199,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995205,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995211,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995217,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995224,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995229,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995237,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995242,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995253,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995260,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995265,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995273,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995278,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995287,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995296,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995303,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995308,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995317,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995322,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995329,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995336,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995341,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995349,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995354,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995360,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995367,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995375,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995384,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995389,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995400,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995407,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995416,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995425,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995431,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995440,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995445,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995453,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995460,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995467,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995477,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995482,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995490,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995497,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995503,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995513,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995519,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995526,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995532,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995539,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995552,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995558,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995564,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995569,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995574,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995584,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995589,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995597,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995611,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995623,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995628,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995635,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995643,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995649,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995658,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995663,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995673,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995678,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995687,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995694,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995699,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995707,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995714,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995720,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995728,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995734,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995741,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995747,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995756,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995763,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995768,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995777,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995784,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995794,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995802,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995809,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995815,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995821,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995827,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995834,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995839,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995850,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995855,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995866,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995871,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995881,
+        "price": 0.863229220261175
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995886,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995896,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995903,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995908,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995919,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995924,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995936,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995941,
+        "price": 0.834620066791636
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995948,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995955,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995960,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995971,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995979,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995985,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995991,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795995997,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996003,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996009,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996014,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996022,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996030,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996037,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996043,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996049,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996056,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996062,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996069,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996075,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996082,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996090,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996097,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996104,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996110,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996117,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996123,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996128,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996137,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996145,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996150,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996156,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996162,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996172,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996179,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996184,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996193,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996199,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996204,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996219,
+        "price": 0.812232602862662
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996228,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996239,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996246,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996252,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996259,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996267,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996275,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996285,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996292,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996297,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996304,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996311,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996323,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996331,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996339,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996348,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996354,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996361,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996367,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996372,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996380,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996385,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996394,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996401,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996406,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996414,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996421,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996427,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996434,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996444,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996450,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996455,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996465,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996470,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996479,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996485,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996492,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996501,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996506,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996512,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996520,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996527,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996535,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996540,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996550,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996555,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996565,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996571,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996578,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996589,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996594,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996603,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996610,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996616,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996625,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996630,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996636,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996643,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996649,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996655,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996665,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996672,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996678,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996684,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996691,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996700,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996708,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996719,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996724,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996729,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996741,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996752,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996759,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996765,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996772,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996778,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996783,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996791,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996800,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996817,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996824,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996834,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996840,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996847,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996852,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996864,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996877,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996889,
+        "price": 0.841366681191622
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996900,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996909,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996920,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996932,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996938,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996946,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996953,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996960,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996967,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996977,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996984,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795996995,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997000,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997009,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997015,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997020,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997029,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997035,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997040,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997048,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997055,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997060,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997069,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997074,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997084,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997091,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997096,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997107,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997115,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997125,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997132,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997138,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997143,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997154,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997159,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997172,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997177,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997189,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997194,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997208,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997213,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997222,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997230,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997235,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997246,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997253,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997262,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997267,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997277,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997287,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997295,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997302,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997309,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997319,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997326,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997332,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997338,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997350,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997358,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997366,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997373,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997383,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997389,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997395,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997405,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997411,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997422,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997428,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997438,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997445,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997451,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997457,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997469,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997478,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997486,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997494,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997501,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997510,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997516,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997523,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997534,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997540,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997547,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997556,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997567,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997578,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997587,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997593,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997599,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997606,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997612,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997619,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997625,
+        "price": 0.862154970898414
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997631,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997641,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997648,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997654,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997660,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997666,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997673,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997682,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997688,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997694,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997705,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997710,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997719,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997728,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997736,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997745,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997752,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997759,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997770,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997776,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997782,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997790,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997796,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997802,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997808,
+        "price": 0.836862892834117
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997814,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997823,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997837,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997846,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997853,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997860,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997869,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997876,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997885,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997896,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997902,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997909,
+        "price": 0.805956125602872
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997915,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997926,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997932,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997939,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997946,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997955,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997961,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997967,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997974,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997979,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997986,
+        "price": 0.780598336392458
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795997992,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998004,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998014,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998025,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998031,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998042,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998049,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998055,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998065,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998072,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998078,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998089,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998095,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998105,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998111,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998117,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998123,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998131,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998137,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998143,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998153,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998158,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998167,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998173,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998180,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998187,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998193,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998199,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998206,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998211,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998219,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998224,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998229,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998236,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998242,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998247,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998252,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998257,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998263,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998269,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998277,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998284,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998289,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998298,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998306,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998314,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998322,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998328,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998334,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998341,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998346,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998352,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998364,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998370,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998376,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998382,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998388,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998394,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998399,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998407,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998414,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998419,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998427,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998433,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998438,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998445,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998451,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998456,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998465,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998471,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998478,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998486,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998491,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998496,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998504,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998510,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998515,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998523,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998529,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998534,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998542,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998549,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998554,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998560,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998567,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998572,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998580,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998586,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998591,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998599,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998610,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998615,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998623,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998631,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998639,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998648,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998660,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998669,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998675,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998689,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998695,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998702,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998712,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998719,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998729,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998737,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998745,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998751,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998758,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998767,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998774,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998784,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998791,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998797,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998807,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998814,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998820,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998826,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998835,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998847,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998853,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998860,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998869,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998874,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998882,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998888,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998893,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998907,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998912,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998921,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998928,
+        "price": 0.739856367432806
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998935,
+        "price": 0.709073088818664
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998942,
+        "price": 0.709073088818664
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998952,
+        "price": 0.709073088818664
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998958,
+        "price": 0.683004234300429
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998967,
+        "price": 0.683004234300429
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998974,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998984,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998991,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795998997,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999004,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999010,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999015,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999029,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999036,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999047,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999052,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999060,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999066,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999073,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999079,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999086,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999092,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999102,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999107,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999115,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999123,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999129,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999140,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999145,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999156,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999162,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999169,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999174,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999181,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999187,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999193,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999199,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999206,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999212,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999223,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999233,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999241,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999250,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999257,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999264,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999270,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999277,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999287,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999294,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999300,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999309,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999315,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999326,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999331,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999340,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999346,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999352,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999361,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999368,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999374,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999380,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999387,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999394,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999400,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999406,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999415,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999420,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999428,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999435,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999441,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999448,
+        "price": 0.662160828635573
+      },
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "ts": 1795999454,
+        "price": 0.662160828635573
+      }
+    ]
+  }
+}

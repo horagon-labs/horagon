@@ -1,0 +1,79 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910058",
+  "fetchedAt": "2026-11-30T00:44:18.224Z",
+  "status": 200,
+  "body": {
+    "id": "nba-401910058",
+    "league": "NBA",
+    "home": "POR",
+    "away": "NOP",
+    "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+    "status": "live",
+    "homeScore": 56,
+    "awayScore": 59,
+    "period": 3,
+    "clockSecs": 489,
+    "featured": false,
+    "modelProb": 0.64330204339544,
+    "markets": [
+      {
+        "pubkey": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "kind": "winner",
+        "status": "open",
+        "endTs": 1796004000,
+        "initialPriceBps": 8413,
+        "seedUsdc": "1000",
+        "price": 0.662160828635573,
+        "priceTs": 1795999454,
+        "outcome": null
+      }
+    ],
+    "updatedAt": "2026-11-30T00:44:15.294Z",
+    "rules": [
+      "Winner market: YES if POR (home) wins, overtime included. Buy NOP = buy NO.",
+      "A market closes at the final buzzer (the keeper halts it on the first Final read), or 3 hours after the scheduled tip-off at the latest. The keeper also halts a market if it has not started 24 hours after the scheduled tip-off, if it is postponed or canceled, or if every score feed goes silent for more than 10 minutes in Q4 or overtime.",
+      "A guardian can also halt a market by hand, for example when the score feed is down near the close or shows something wrong. A halt cannot be undone.",
+      "Postponed games: a makeup game within 7 days of the scheduled tip-off decides the market; otherwise it resolves NO. Redeeming a YES + NO pair for 1 mUSDC works at any time.",
+      "Results are proposed with public evidence and can be challenged by a guardian during the challenge window before they become final. The window is a setting in the program's Config that the admin key can change, from 60 s to 7 days. Play money on devnet: no real value, no prizes."
+    ],
+    "resolutions": [
+      {
+        "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+        "kind": "winner",
+        "status": "open",
+        "outcome": null,
+        "evidenceHash": null,
+        "evidenceUrl": null,
+        "createSig": "3WbzsbZP4mnqbFUDYF95UucELgyfyUcuPoqPVF7RFEw9Mp8UVPeCtqaRS6eQen8ZprXPwXW5xJG6JygdFRHmKA6H",
+        "haltSig": null,
+        "proposeSig": null,
+        "finalizeSig": null,
+        "recycleSig": null,
+        "externalLp": false,
+        "gameMarket": "7CxaE7mBhDD4rboB4FdNoibXtMMZ18ykkBVEayUTrks5",
+        "proposedAt": null,
+        "challengeEndsAt": null
+      }
+    ],
+    "activity": {
+      "agent": {
+        "swaps": 12,
+        "wallets": 1,
+        "volumeUsdc": "293.190814",
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+      },
+      "fans": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "others": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "lastFanTradeTs": null,
+      "lastAgentTradeTs": 1795998973
+    }
+  }
+}

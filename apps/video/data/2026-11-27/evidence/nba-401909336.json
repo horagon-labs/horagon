@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909336/winner",
+  "fetchedAt": "2026-11-30T00:43:20.933Z",
+  "status": 200,
+  "sha256": "afc5b2611f9e4566c550bf23daf779ffb286b61a0b060ac698756438db9af1ea",
+  "raw": "{\"away\":\"GSW\",\"awayScore\":94,\"gameId\":\"401909336\",\"home\":\"POR\",\"homeScore\":116,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[37,11],[30,33],[24,34],[25,16]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T05:32:16Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/gsw-vs-por-0022600074/box-score\"},{\"fetchedAt\":\"2026-11-28T05:32:16Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/gsw-vs-por-0022600074/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

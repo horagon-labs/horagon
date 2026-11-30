@@ -1,0 +1,69 @@
+{
+  "composition": "NightRecap-2026-11-29",
+  "durationMs": 32000,
+  "captions": [
+    {
+      "text": "November 29, ET. 4 of 10 games final when we read it.",
+      "startMs": 300,
+      "endMs": 3400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Each face stops at the winner's lowest chance.",
+      "startMs": 3900,
+      "endMs": 7800,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "An upset is marked: the winner opened at 33% or less.",
+      "startMs": 8200,
+      "endMs": 12900,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "MIA at CLE. MIA opened at 36%.",
+      "startMs": 13500,
+      "endMs": 16400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "The lowest: MIA at 28%, Q4 1:32, tied.",
+      "startMs": 16600,
+      "endMs": 19500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Final: MIA 124, CLE 119.",
+      "startMs": 19700,
+      "endMs": 21300,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "3 of 4 results checked on chain.",
+      "startMs": 21900,
+      "endMs": 24900,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Our reference agent, horagon:bot, sent 272 of 272 swaps. Fans sent 0.",
+      "startMs": 25400,
+      "endMs": 28600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "Game time, kept. Play money on Solana devnet.",
+      "startMs": 29000,
+      "endMs": 31700,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

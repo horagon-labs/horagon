@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909334/winner",
+  "fetchedAt": "2026-11-30T00:43:12.368Z",
+  "status": 200,
+  "sha256": "18da0f302525e3e27ffebd29c4f2d783e6653853a01ea903e0e202b20a6fd531",
+  "raw": "{\"away\":\"DEN\",\"awayScore\":120,\"gameId\":\"401909334\",\"home\":\"UTA\",\"homeScore\":107,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[22,27],[31,25],[32,33],[22,35]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T05:30:43Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/den-vs-uta-0022600072/box-score\"},{\"fetchedAt\":\"2026-11-28T05:30:44Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/den-vs-uta-0022600072/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

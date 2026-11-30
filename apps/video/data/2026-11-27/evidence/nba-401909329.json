@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909329/winner",
+  "fetchedAt": "2026-11-30T00:42:51.171Z",
+  "status": 200,
+  "sha256": "f8832d059825a91bd42711177f3887868fccc2e3906da82f190c034408a65527",
+  "raw": "{\"away\":\"BKN\",\"awayScore\":100,\"gameId\":\"401909329\",\"home\":\"TOR\",\"homeScore\":124,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[31,27],[32,28],[39,24],[22,21]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T03:33:04Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/bkn-vs-tor-0022600067/box-score\"},{\"fetchedAt\":\"2026-11-28T03:33:05Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/bkn-vs-tor-0022600067/box-score\"}],\"status\":\"final\",\"v\":1}"
+}
