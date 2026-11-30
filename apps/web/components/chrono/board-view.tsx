@@ -26,8 +26,8 @@ import {
 } from '../../lib/chrono/board'
 import { SELECTED } from '../../lib/chrono/controls'
 import type { Health } from '../../lib/chrono/health'
+import type { BoardGlyphs } from '../board-glyphs'
 import { ErrorText } from '../error-text'
-import { Glyph } from '../glyph'
 import { DialRow } from './dial-row'
 import { NightDial } from './night-dial'
 
@@ -48,6 +48,8 @@ export interface BoardViewProps {
   onSelect: (id: string) => void
   hoverId: string | null
   onHover: (id: string | null) => void
+  /** The marks, drawn on the server (components/board-glyphs.tsx): no glyph code ships here. */
+  glyphs: BoardGlyphs
   /**
    * The idle lead (first-screen S6, the Practice card): before the idle face below lg, above the
    * list in the right column from lg. Shown only with the face, while no market is open.
@@ -98,14 +100,14 @@ export function BoardView(p: BoardViewProps) {
         first={i.id === firstOpen}
         lit={p.hoverId === i.id}
         onHover={p.onHover}
+        mark={p.glyphs.entry}
       />
     </li>
   )
   const count =
     model.openNow > 0 ? (
       <p className="text-13 text-ink sm:basis-full" data-count>
-        <Glyph name="live" className="text-live" /> {model.openNow}{' '}
-        {model.openNow === 1 ? 'market' : 'markets'} open now ·{' '}
+        {p.glyphs.live} {model.openNow} {model.openNow === 1 ? 'market' : 'markets'} open now ·{' '}
         {/* min-h-11: a 44 px tap target inside the 13 px line. */}
         <a
           href="#first-open"
@@ -173,9 +175,9 @@ export function BoardView(p: BoardViewProps) {
               data-follow
             >
               <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 text-13 text-ash-400 hover:text-ivory-100 [&::-webkit-details-marker]:hidden">
-                <Glyph name={p.follows.length > 0 ? 'star' : 'star-open'} />
+                {p.follows.length > 0 ? p.glyphs.star : p.glyphs.starOpen}
                 {followSummary(p.follows, p.showAll && p.follows.length > 0)}
-                <Glyph name="caret-down" className="group-open:rotate-180" />
+                {p.glyphs.caret}
               </summary>
               <fieldset className="mt-2 flex flex-wrap gap-2">
                 <legend className="sr-only">Follow teams</legend>
@@ -187,7 +189,7 @@ export function BoardView(p: BoardViewProps) {
                     onClick={() => p.onToggleFollow(t)}
                     className={`min-h-11 rounded-full border border-line px-3 text-13 text-ash-400 aria-pressed:text-ivory-100 ${SELECTED}`}
                   >
-                    <Glyph name={p.follows.includes(t) ? 'star' : 'star-open'} /> {t}
+                    {p.follows.includes(t) ? p.glyphs.star : p.glyphs.starOpen} {t}
                   </button>
                 ))}
               </fieldset>

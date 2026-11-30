@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import type { Game } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { NightDial, RestFace } from '../components/chrono/night-dial'
 import { boardLabel, boardModel, calendarLink, restLine, stoppedLine } from '../lib/chrono/board'
@@ -28,9 +29,10 @@ const scheduled = (iso: string, over: Partial<Game> = {}) =>
   game({ status: 'scheduled', scheduledTipoff: iso, markets: [], ...over })
 const finals = (): Game[] => evening().map((g) => ({ ...g, status: 'final' as const }))
 
-const board = (over: Partial<BoardViewProps> = {}) =>
+const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
   renderToStaticMarkup(
     <BoardView
+      glyphs={boardGlyphs()}
       games={evening()}
       portfolio={undefined}
       now={NOW}
@@ -213,7 +215,7 @@ describe('All stopped (string 21)', () => {
 })
 
 describe('the rest face of the Night dial', () => {
-  const rest = (over: Partial<BoardViewProps> = {}) =>
+  const rest = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
     board({ games: [], upcoming: { tip: FRI7, count: 4 }, now: REST_NOW, ...over })
 
   it('draws 12 · 3 · 6 · 9 at r 80 with ET under the 6, and says string 3 in the middle', () => {

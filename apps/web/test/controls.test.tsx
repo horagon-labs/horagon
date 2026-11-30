@@ -7,6 +7,7 @@ import type { Resolution } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { AgeCheckbox, AgeDialog } from '../components/age-dialog'
+import { boardGlyphs, entryMark } from '../components/board-glyphs'
 import { BoardView } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
 import { FeelForm } from '../components/chrono/feel-toggles'
@@ -71,7 +72,9 @@ describe('header, rows and panels (review §4.8)', () => {
 
   it('edges the header chips in rule (3.89 on the white header), words in ink, ◆ in live', () => {
     const chip = classAt(
-      renderToStaticMarkup(<YourHour portfolio={portfolio([position()])} onOpen={noop} />),
+      renderToStaticMarkup(
+        <YourHour mark={entryMark()} portfolio={portfolio([position()])} onOpen={noop} />,
+      ),
       '<button',
     )
     expect(chip).toContain('border-line')
@@ -262,6 +265,7 @@ describe('the four control states (review §4.5)', () => {
     )
     const board = renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={evening()}
         portfolio={undefined}
         now={NOW}

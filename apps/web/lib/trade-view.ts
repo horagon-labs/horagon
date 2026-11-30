@@ -2,8 +2,8 @@
 // trade-panel.tsx: the send button, the quote's key, and which amount a direction starts from.
 import type { Position, Quote, Side, TradeAction } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
+import { SET_UP_BUTTON } from './faucet-copy'
 import type { TradeStage } from './trade-shared'
-import { SET_UP_BUTTON } from './wallet-copy'
 
 export const QUOTE_DEBOUNCE_MS = 300
 export const QUOTE_POLL_MS = 5_000

@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs, entryMark } from '../components/board-glyphs'
 import { Dial } from '../components/chrono/dial'
 import { needleClass, RING, ringClass } from '../components/chrono/dial-look'
 import { DialRow } from '../components/chrono/dial-row'
@@ -163,7 +164,9 @@ describe('live: the market is open (review §3.2)', () => {
 
 describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', () => {
   it('marks your game on the board row with a live ◆, and leaves the MiniDial rim alone', () => {
-    const row = renderToStaticMarkup(<DialRow item={boardItem(game(), held, NOW)} now={NOW} />)
+    const row = renderToStaticMarkup(
+      <DialRow item={boardItem(game(), held, NOW)} now={NOW} mark={boardGlyphs().entry} />,
+    )
     expect(row).toContain(
       '<svg aria-hidden="true" class="glyph text-15 text-live"><use href="/glyphs.svg#entry"></use></svg>',
     )
@@ -216,7 +219,9 @@ describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', (
   })
 
   it('marks the header chip with a live ◆ and ink figures', () => {
-    const html = renderToStaticMarkup(<YourHour portfolio={held} onOpen={() => {}} />)
+    const html = renderToStaticMarkup(
+      <YourHour mark={entryMark()} portfolio={held} onOpen={() => {}} />,
+    )
     expect(html).toContain(
       '<svg aria-hidden="true" class="glyph text-live"><use href="/glyphs.svg#entry"></use></svg>',
     )
@@ -286,8 +291,9 @@ describe("live never colours a word (u3 §3.2; first-screen W4: an open market's
     expect(uses.filter((u) => u.endsWith('(open market number)'))).toEqual([
       `${join('components', 'chrono', 'dial-row.tsx')}: (open market number)`,
     ])
+    // The count dot is drawn on the server and handed to the board (components/board-glyphs.tsx).
     expect(uses.filter((u) => u.endsWith(': ●'))).toEqual([
-      `${join('components', 'chrono', 'board-view.tsx')}: ●`,
+      `${join('components', 'board-glyphs.tsx')}: ●`,
     ])
   })
 

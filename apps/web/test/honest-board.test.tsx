@@ -5,6 +5,7 @@
 import type { Game } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs, entryMark } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
 import { HERO_LINE, HERO_STEPS, HERO_SUB, Hero } from '../components/chrono/hero'
@@ -68,9 +69,10 @@ const scheduled = (id: string, away: string, home: string, tip: string, modelPro
 
 const friday = (): Game[] => FRIDAY.map(([id, a, h, tip, p]) => scheduled(id, a, h, tip, p))
 
-const board = (over: Partial<BoardViewProps> = {}) =>
+const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
   renderToStaticMarkup(
     <BoardView
+      glyphs={boardGlyphs()}
       games={friday()}
       portfolio={undefined}
       now={S2_NOW}
@@ -450,7 +452,9 @@ describe('the rest line is date-true (C22)', () => {
 
 describe('the header chip hides at 0 open positions (C25)', () => {
   it('renders nothing for a wallet with none, and the chip with one', () => {
-    expect(renderToStaticMarkup(<YourHour portfolio={portfolio([])} onOpen={noop} />)).toBe('')
+    expect(
+      renderToStaticMarkup(<YourHour mark={entryMark()} portfolio={portfolio([])} onOpen={noop} />),
+    ).toBe('')
   })
 })
 

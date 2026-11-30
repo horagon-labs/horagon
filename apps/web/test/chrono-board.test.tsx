@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { Gallery } from '../components/chrono/gallery'
 import { boardModel, followChips, followSummary } from '../lib/chrono/board'
@@ -10,9 +11,10 @@ import { DIAL_STATES } from '../lib/chrono/state'
 const noop = () => {}
 const OK = { stale: false, error: undefined }
 
-const board = (over: Partial<BoardViewProps> = {}) =>
+const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
   renderToStaticMarkup(
     <BoardView
+      glyphs={boardGlyphs()}
       games={evening()}
       portfolio={portfolio([position()])}
       now={NOW}

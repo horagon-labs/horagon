@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
+import { entryMark } from '../components/board-glyphs'
 import { ChronoMotion } from '../components/chrono/motion'
 import { HomeMark } from '../components/chrono/wordmark'
 import { PlayMoneyBanner } from '../components/play-money-banner'
@@ -72,7 +73,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <ProofLine record={peekRecord()} />
             <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5">
               <HomeMark />
-              <WalletButton />
+              {/* The chip's ◆ is drawn here, on the server: no glyph code in the layout chunk. */}
+              <WalletButton entry={entryMark()} />
             </header>
             <main className="mx-auto max-w-6xl px-4 py-4">
               {children}

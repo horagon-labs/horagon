@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { describe, expect, it, vi } from 'vitest'
 import LimitsPage from '../app/limits/page'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView } from '../components/chrono/board-view'
 import { Gallery } from '../components/chrono/gallery'
 import { Hero } from '../components/chrono/hero'
@@ -81,6 +82,7 @@ describe('every short label the pages render is glued (§4)', () => {
       renderToStaticMarkup(<Gallery />),
       renderToStaticMarkup(
         <BoardView
+          glyphs={boardGlyphs()}
           games={evening()}
           portfolio={portfolio([position()])}
           now={NOW}

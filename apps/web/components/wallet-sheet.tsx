@@ -3,7 +3,8 @@
 // Loaded on the first open (components/wallet-button.tsx), so it is not part of a page's first
 // load. Closing the sheet unmounts it, which also hides a shown secret key again.
 import { useEffect, useRef } from 'react'
-import { FAUCET_BUTTON, readyHint, WALLET_PREPARING } from '../lib/wallet-copy'
+import { FAUCET_BUTTON } from '../lib/faucet-copy'
+import { readyHint, WALLET_PREPARING } from '../lib/wallet-copy'
 import { FeelToggles } from './chrono/feel-toggles'
 import { ErrorText } from './error-text'
 import { Glyph } from './glyph'

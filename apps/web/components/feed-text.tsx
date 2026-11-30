@@ -9,21 +9,23 @@
 
 /**
  * C0 and C1 controls with DEL (\p{Cc}), and the bidi embeddings, overrides (U+202A-E) and
- * isolates (U+2066-9). Written as a string so the escapes stay readable in the source.
+ * isolates (U+2066-9), written as escapes so no invisible character sits in the source.
  */
-// biome-ignore lint/complexity/useRegexLiterals: a literal would hold the invisible characters.
-const UNSAFE = new RegExp('[\\p{Cc}\\u202A-\\u202E\\u2066-\\u2069]', 'gu')
+const UNSAFE = /[\p{Cc}‪-‮⁦-⁩]/gu
 
-const graphemes = (s: string): string[] =>
-  typeof Intl.Segmenter === 'function'
-    ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s), (g) => g.segment)
-    : Array.from(s)
-
-/** The value as FeedText shows it: cleaned, then at most `max` graphemes, "…" included. */
+/**
+ * The value as FeedText shows it: cleaned, then at most `max` graphemes, "…" included. Kept
+ * small, as the board's rows run it in the browser (v2 §11: S10 adds 0 B of client JS). A value
+ * of at most `max` UTF-16 units holds at most `max` graphemes, so it is returned whole; only a
+ * longer one is split into graphemes (into code points where Intl.Segmenter is missing).
+ */
 export function feedText(value: string | number, max = 80): string {
   const clean = String(value).replace(UNSAFE, '')
-  const parts = graphemes(clean)
-  return parts.length > max ? `${parts.slice(0, Math.max(0, max - 1)).join('')}…` : clean
+  if (clean.length <= max) return clean
+  const parts = Intl.Segmenter
+    ? Array.from(new Intl.Segmenter().segment(clean), (g) => g.segment)
+    : Array.from(clean)
+  return parts.length > max ? `${parts.slice(0, max - 1).join('')}…` : clean
 }
 
 export function FeedText({

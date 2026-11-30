@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import type { Game } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { TonightBoard } from '../components/tonight-board'
 import { WalletProvider } from '../components/wallet'
 import { type Frame, faceGone, frameKey, frameStale, TURN_GRACE_SECS } from '../lib/chrono/board'
@@ -264,6 +265,7 @@ describe('TonightBoard asks for a new frame when its own stops fitting', () => {
       const html = renderToStaticMarkup(
         <WalletProvider>
           <TonightBoard
+            glyphs={boardGlyphs()}
             initial={p.initial}
             state={p.state}
             idleFace={faces ? <p data-test-face>FACE</p> : undefined}

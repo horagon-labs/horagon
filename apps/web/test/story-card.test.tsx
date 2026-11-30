@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { type Game, type Night, type NightGame, NightSchema } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { HowItWorks } from '../components/chrono/hero'
 import { rotateAbout } from '../components/chrono/needle'
@@ -421,9 +422,10 @@ describe('the idle face takes the dial slot while no market is open (W5)', () =>
     scheduled('nba-401909326', 'MIA', 'NYK', '2026-11-28T00:00:00.000Z', 0.788),
     scheduled('nba-401909327', 'MIL', 'DET', '2026-11-28T00:30:00.000Z', 0.917),
   ]
-  const board = (over: Partial<BoardViewProps> = {}) =>
+  const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
     renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={friday()}
         portfolio={undefined}
         now={S2_NOW}

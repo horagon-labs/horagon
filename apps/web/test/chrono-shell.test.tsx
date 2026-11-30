@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { dynamicParams, GET, generateStaticParams } from '../app/icons/[file]/route'
 import manifest from '../app/manifest'
 import { AgeDialog } from '../components/age-dialog'
+import { entryMark } from '../components/board-glyphs'
 import { HomeIcon, MARK_NEEDLE } from '../components/chrono/dial-mark'
 import { FeelForm } from '../components/chrono/feel-toggles'
 import { Wordmark } from '../components/chrono/wordmark'
@@ -125,7 +126,7 @@ describe('YourHour (spec 3.2)', () => {
   ])
 
   it('shows the open positions and their value now', () => {
-    const html = renderToStaticMarkup(<YourHour portfolio={two} onOpen={noop} />)
+    const html = renderToStaticMarkup(<YourHour mark={entryMark()} portfolio={two} onOpen={noop} />)
     // One flex item, so the inline-flex header chip keeps the space after the ◆.
     expect(html).toContain(
       '><span><svg aria-hidden="true" class="glyph text-live"><use href="/glyphs.svg#entry"></use></svg> 2 · 12.90</span></button>',
@@ -134,14 +135,23 @@ describe('YourHour (spec 3.2)', () => {
   })
 
   it('says position for one, and nothing at all without a wallet', () => {
-    const one = renderToStaticMarkup(<YourHour portfolio={portfolio([position()])} onOpen={noop} />)
+    const one = renderToStaticMarkup(
+      <YourHour mark={entryMark()} portfolio={portfolio([position()])} onOpen={noop} />,
+    )
     expect(one).toContain('aria-label="1 open position, worth 10.85 mUSDC"')
-    expect(renderToStaticMarkup(<YourHour portfolio={undefined} onOpen={noop} />)).toBe('')
+    expect(
+      renderToStaticMarkup(<YourHour mark={entryMark()} portfolio={undefined} onOpen={noop} />),
+    ).toBe('')
   })
 
   it('fits the 375 px header with a wallet: chips never wrap, YourHour and the address from sm', () => {
     const html = renderToStaticMarkup(
-      <YourHour portfolio={two} onOpen={noop} className="hidden sm:inline-flex" />,
+      <YourHour
+        mark={entryMark()}
+        portfolio={two}
+        onOpen={noop}
+        className="hidden sm:inline-flex"
+      />,
     )
     expect(html).toMatch(/class="[^"]*shrink-0 [^"]*whitespace-nowrap[^"]*hidden sm:inline-flex"/)
     // Centred in its pill once the header makes it a flex box.
@@ -151,8 +161,8 @@ describe('YourHour (spec 3.2)', () => {
       'utf8',
     )
     // Below sm the sheet lists the positions and shows the address: the balance pill alone fits.
-    expect(button).toContain(
-      '<YourHour portfolio={own} onOpen={() => open(true)} className="hidden sm:inline-flex" />',
+    expect(button).toMatch(
+      /<YourHour\s+portfolio=\{own\}\s+onOpen=\{\(\) => open\(true\)\}\s+mark=\{entry\}\s+className="hidden sm:inline-flex"\s*\/>/,
     )
     expect(button).toMatch(/className="[^"]*shrink-0 whitespace-nowrap[^"]*"\s*>\s*\{balance/)
     expect(button).toContain('<span className="hidden sm:inline"> · {shortKey(address)}</span>')

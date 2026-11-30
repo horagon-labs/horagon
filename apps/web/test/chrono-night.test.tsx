@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { DialRow } from '../components/chrono/dial-row'
 import { NightDial } from '../components/chrono/night-dial'
 import { boardItem, itemFacts, itemLabel, listOrder } from '../lib/chrono/board'
@@ -249,7 +250,7 @@ describe('NightDial (spec 3.2, 4.1)', () => {
 
 describe('DialRow (spec 3.2)', () => {
   const cle = boardItem(game(), held, NOW)
-  const row = renderToStaticMarkup(<DialRow item={cle} now={NOW} />)
+  const row = renderToStaticMarkup(<DialRow item={cle} now={NOW} mark={boardGlyphs().entry} />)
 
   it('is one link to the game, named by its visible words and described by the facts (WCAG 2.5.3)', () => {
     expect(row).toContain('href="/game/nba-401810001"')

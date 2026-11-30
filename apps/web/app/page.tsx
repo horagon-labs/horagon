@@ -13,6 +13,7 @@
 // loads the data and renders what it picks.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
+import { boardGlyphs } from '../components/board-glyphs'
 import { AgentNote } from '../components/chrono/agent-line'
 import { Hero, HowItWorks } from '../components/chrono/hero'
 import { PracticeCard } from '../components/chrono/practice-card'
@@ -96,6 +97,7 @@ export default async function TonightPage() {
       <TonightBoard
         initial={initial}
         state={screen.state}
+        glyphs={boardGlyphs()}
         idleLead={lead}
         idleFace={face}
         idleFoot={foot}

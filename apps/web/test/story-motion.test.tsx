@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { type Game, type Night, type NightGame, NightSchema } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
@@ -258,9 +259,10 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
           }
         : g,
     )
-  const board = (over: Partial<BoardViewProps> = {}) =>
+  const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
     renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={friday()}
         portfolio={undefined}
         now={at('2026-11-27T22:58:00Z')}
@@ -424,6 +426,7 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
       return renderToStaticMarkup(
         <WalletProvider>
           <TonightBoard
+            glyphs={boardGlyphs()}
             initial={p.initial}
             state={p.state}
             idleFace={<p data-test-face>FACE</p>}

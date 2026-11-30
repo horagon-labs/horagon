@@ -5,7 +5,7 @@
 // The set-up button (SET_UP_WALLET) waits for the wallet's key code on its first tap (R5c): it
 // says so, and a load that fails says so beside it.
 import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { shortKey, usdc } from '../lib/format'
 import { SET_UP_WALLET, SOMETHING_WRONG, WALLET_PREPARING } from '../lib/wallet-copy'
 import { NightChip } from './chrono/night-chip'
@@ -18,7 +18,8 @@ const WalletSheet = dynamic(() => import('./wallet-sheet'), {
   loading: () => <p className="text-13 text-ash-400">Loading the wallet…</p>,
 })
 
-export function WalletButton() {
+/** `entry`: YourHour's ◆, rendered by the layout on the server (components/board-glyphs.tsx). */
+export function WalletButton({ entry }: { entry: ReactNode }) {
   const { loaded, address, walletsCreated, portfolio, openGate, preparing } = useWallet()
   const [failed, setFailed] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -72,7 +73,12 @@ export function WalletButton() {
   return (
     <div className="flex items-center gap-2">
       {nights !== undefined && <NightChip nights={nights} className="hidden sm:inline-flex" />}
-      <YourHour portfolio={own} onOpen={() => open(true)} className="hidden sm:inline-flex" />
+      <YourHour
+        portfolio={own}
+        onOpen={() => open(true)}
+        mark={entry}
+        className="hidden sm:inline-flex"
+      />
       <button
         type="button"
         onClick={() => open(false)}

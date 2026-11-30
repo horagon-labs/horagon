@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { HERO_LINE, HERO_STEPS, HERO_SUB, Hero } from '../components/chrono/hero'
 import { TonightBoard } from '../components/tonight-board'
 import { WalletProvider } from '../components/wallet'
@@ -14,7 +15,7 @@ const page = (initial: InitialBoard) =>
   renderToStaticMarkup(
     <WalletProvider>
       <Hero />
-      <TonightBoard initial={initial} />
+      <TonightBoard glyphs={boardGlyphs()} initial={initial} />
     </WalletProvider>,
   )
 

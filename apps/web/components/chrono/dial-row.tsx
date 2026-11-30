@@ -6,11 +6,10 @@
 // it is Live blue with its move since open (first-screen spec C19, C20). The whole row is one link
 // to the game, named by its visible words (WCAG 2.5.3) and described by the facts they show in part.
 import Link from 'next/link'
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
 import { Matchup } from '../feed-text'
-import { Glyph } from '../glyph'
 import { MiniDial } from './mini-dial'
 
 /** Live blue means one thing on a row: this market trades now (first-screen spec W4). */
@@ -25,6 +24,8 @@ export function DialRow(p: {
   /** Hovered here or on the Night dial (spec 4.1). */
   lit?: boolean
   onHover?: (id: string | null) => void
+  /** The ◆ shown on a row you hold, drawn on the server (components/board-glyphs.tsx). */
+  mark?: ReactNode
 }) {
   const { item } = p
   const facts = useId()
@@ -88,7 +89,7 @@ export function DialRow(p: {
         )}
       </span>
       {/* Yours: a live ◆, told from the live needle by its shape (review §3.2 row 15). */}
-      {item.held && <Glyph name="entry" className="text-15 text-live" />}
+      {item.held && p.mark}
       {/* Hidden, so it is no part of the name; a description still reads a hidden node. */}
       <span id={facts} hidden>
         {itemFacts(item)}
