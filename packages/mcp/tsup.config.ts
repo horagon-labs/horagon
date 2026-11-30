@@ -1,11 +1,11 @@
 import { defineConfig } from 'tsup'
 
 // @horagon/sdk is a workspace package that is not on npm, so it is bundled in: the published
-// server needs only the packages under `dependencies`.
+// server needs only the packages under `dependencies`. The package is the `horagon-mcp` binary
+// alone: no library entry, so no types that would point at the unpublished SDK.
 export default defineConfig({
-  entry: { index: 'src/index.ts', cli: 'src/cli.ts' },
+  entry: { cli: 'src/cli.ts' },
   format: ['esm'],
-  dts: { entry: { index: 'src/index.ts' } },
   sourcemap: true,
   clean: true,
   target: 'es2022',
