@@ -127,18 +127,26 @@ export function CtaBlock({ cta }: { cta: Cta }) {
   )
 }
 
-/** The CTA's same-size fallback (§10): "Play along" disabled, while its data is out. */
-export function CtaFallback() {
+/**
+ * The CTA's same-size fallback (§10): "Play along" and a static, true line. While its data may
+ * still stream in, the button is disabled; `settled` (the data did not come in CTA_LATE_MS) makes
+ * it a plain link to /practice, which tells the next practice time itself. Same box either way.
+ */
+export function CtaFallback({ settled = false }: { settled?: boolean }) {
+  const look = cls(BUTTON, 'border border-rule bg-transparent')
   return (
-    <div className={CTA_BOX} data-cta="fallback">
-      {/* A disabled button, not a link: nothing to go to until the data is in. */}
-      <button
-        type="button"
-        disabled
-        className={cls(BUTTON, 'border border-rule bg-transparent text-ink-muted')}
-      >
-        {CTA_FALLBACK.label}
-      </button>
+    <div className={CTA_BOX} data-cta="fallback" data-cta-settled={settled ? '' : undefined}>
+      {settled ? (
+        <a href={CTA_FALLBACK.href} className={cls(look, 'text-ink')}>
+          <span>{CTA_FALLBACK.label}</span>
+          <ArrowRight />
+        </a>
+      ) : (
+        // A disabled button while the data may still come: nothing to go to yet.
+        <button type="button" disabled className={cls(look, 'text-ink-muted')}>
+          {CTA_FALLBACK.label}
+        </button>
+      )}
       <p className={SUB} data-cta-sub>
         {CTA_FALLBACK.sub}
       </p>

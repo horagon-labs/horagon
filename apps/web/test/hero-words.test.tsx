@@ -286,6 +286,30 @@ describe('the CTA block by state, first match wins (§7.3)', () => {
     expect(box(renderToStaticMarkup(<CtaFallback />))).toBe(
       box(renderToStaticMarkup(<CtaBlock cta={all.rest} />)),
     )
+    expect(box(renderToStaticMarkup(<CtaFallback settled />))).toBe(
+      box(renderToStaticMarkup(<CtaBlock cta={all.rest} />)),
+    )
+  })
+
+  // A fallback may stay for good (the data never came): its line must not read as a check that
+  // is still running, and it must stay true whatever the data would have said.
+  it('the CTA fallback says a static, true line, never a check in progress', () => {
+    const progress = /check|load|wait|fetch|getting|finding|…|\.\.\./i
+    expect(CTA_FALLBACK.sub).not.toMatch(progress)
+    expect(sp(CTA_FALLBACK.sub)).toBe('A real NBA game, replayed 6× faster')
+    for (const settled of [false, true]) {
+      const html = renderToStaticMarkup(<CtaFallback settled={settled} />)
+      expect(text(html), String(settled)).not.toMatch(progress)
+      expect(text(html)).toContain(sp(CTA_FALLBACK.sub))
+    }
+    // While the data may still stream in, nothing to go to; settled, a plain link to /practice.
+    const pending = renderToStaticMarkup(<CtaFallback />)
+    expect(pending).toMatch(/<button type="button" disabled=""/)
+    expect(pending).not.toContain('<a ')
+    const settled = renderToStaticMarkup(<CtaFallback settled />)
+    expect(settled).toContain('href="/practice"')
+    expect(settled).toContain('data-cta-settled')
+    expect(settled).not.toContain('disabled')
     const check = renderToStaticMarkup(<CheckLink market={G.market} whose="last night's" />)
     expect(text(renderToStaticMarkup(<CheckFallback />))).toBe(CHECK_FALLBACK)
     expect(check).toContain('data-check="link"')

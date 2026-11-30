@@ -38,7 +38,10 @@ export const isOpenState = (s: ScreenState): boolean => s === 'preopen' || s ===
 
 export const heroTitle = (s: ScreenState): string => (isOpenState(s) ? H1_OPEN : H1_IDLE)
 
-/** The CTA's data waits at most this long; then its same-size fallback stays (§7.3, §11.5). */
+/**
+ * The tense waits at most this long for the board (§7.3, §11.5); the CTA's own box shows its
+ * same-size fallback from the first paint until its data streams in (CTA_LATE_MS).
+ */
 export const CTA_CAP_MS = 400
 
 /** A Practice run counts as on for "Play along now" from this long before its tip-off (§7.3). */
@@ -53,8 +56,20 @@ export interface Cta {
   sub: string | null
 }
 
-/** The fallback while the CTA's data is out (§10): never more lines than any data line. */
-export const CTA_FALLBACK = { label: 'Play along', sub: 'Checking the next practice time' }
+/**
+ * The fallback while the CTA's data is out (§10): never more lines than any data line. Its line
+ * is static and true whatever the data says (what playing along is), never a check in progress:
+ * the slot streams the real CTA into the same box when its data comes in (CTA_LATE_MS), and
+ * when it never does, this line stays as true as it was, with the button a link to /practice.
+ */
+export const CTA_FALLBACK = {
+  label: 'Play along',
+  sub: `A real NBA game, replayed ${PRACTICE_SPEED}×${NB}faster`,
+  href: '/practice',
+}
+
+/** The CTA's data may still stream into its box until this long after the request (§7.3). */
+export const CTA_LATE_MS = 6_000
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

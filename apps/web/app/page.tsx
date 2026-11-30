@@ -51,6 +51,7 @@ import {
 } from '../lib/server/first-screen'
 import {
   CTA_CAP_MS,
+  CTA_LATE_MS,
   ctaOf,
   heroDraws,
   isOpenState,
@@ -129,11 +130,16 @@ function startLoads(): Loads {
 const boardLeft = (loads: Loads) =>
   Math.max(STORY_FLOOR_MS, INITIAL_TIMEOUT_MS - (Date.now() - loads.started))
 
-/** The CTA (§7.3): its data within CTA_CAP_MS of the request, else the fallback stays. */
+/**
+ * The CTA (§7.3): the page's Suspense shows the same-size fallback from the first paint, and the
+ * real CTA streams into the same box when its data comes, up to CTA_LATE_MS after the request.
+ * Data that never comes (or a board that did not answer) leaves the fallback settled: its static,
+ * true line and a link to /practice, never a check that reads as still running.
+ */
 async function CtaSlot({ loads, state }: { loads: Loads; state: ScreenState }) {
-  const left = Math.max(0, CTA_CAP_MS - (Date.now() - loads.started))
+  const left = Math.max(0, CTA_LATE_MS - (Date.now() - loads.started))
   const got = await within(Promise.all([loads.board, loads.practice]), left)
-  if (!got || got[0].games === undefined) return <CtaFallback />
+  if (!got || got[0].games === undefined) return <CtaFallback settled />
   const [b, practice] = got
   return (
     <CtaBlock

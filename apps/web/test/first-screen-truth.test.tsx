@@ -15,6 +15,7 @@ import TonightPage from '../app/page'
 import { WalletProvider } from '../components/wallet'
 import { at, game } from '../lib/chrono/fixtures'
 import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
+import { CTA_CAP_MS, CTA_LATE_MS } from '../lib/server/hero'
 import { HERO_STORY_MS, INITIAL_TIMEOUT_MS, type InitialBoard } from '../lib/server/initial'
 import { type LastNight, lastNightRowText, rowsOfNight } from '../lib/server/last-night'
 import { storyOfNight } from '../lib/server/story'
@@ -283,4 +284,71 @@ describe('a story with no frame to draw: the night is told once (review finding 
     for (const r of LAST.rows)
       expect(count(textOf(html), lastNightRowText(r))).toBeLessThanOrEqual(1)
   })
+})
+
+describe('the CTA fallback never reads as a check that never ends (carry-over a)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const page = async (p: { board: Partial<InitialBoard>; practice: () => Promise<unknown> }) => {
+    vi.mocked(initialBoard).mockResolvedValue({
+      games: TONIGHT,
+      upcoming: null,
+      now: NOW,
+      ...p.board,
+    })
+    vi.mocked(initialLastNight).mockResolvedValue(LAST)
+    vi.mocked(initialPractice).mockImplementation(
+      p.practice as () => ReturnType<typeof initialPractice>,
+    )
+    vi.mocked(initialStory).mockResolvedValue(STORY)
+    const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    return await new Response(prelude).text()
+  }
+  const ctaOfHtml = (html: string) =>
+    /<div [^>]*data-cta="[^"]*"[^>]*>[\s\S]*?<p [^>]*data-cta-sub[^>]*>[\s\S]*?<\/p><\/div>/.exec(
+      html,
+    )?.[0] ?? ''
+
+  it('data after the 400 ms cap streams the real CTA into the same box', async () => {
+    const late = () =>
+      new Promise((resolve) =>
+        setTimeout(
+          () => resolve({ current: null, nextAt: NOW + 47 * 60, counterparty: 'none' }),
+          CTA_CAP_MS + 300,
+        ),
+      )
+    const html = await page({ board: {}, practice: late })
+    const cta = ctaOfHtml(html)
+    expect(cta).toContain('data-cta="practice-next"')
+    expect(cta).toContain('href="/practice"')
+    expect(textOf(cta)).toMatch(/in 47 min/)
+    expect(cta).not.toContain('data-cta="fallback"')
+  })
+
+  it('a board that did not answer settles the fallback: its static line, a link to /practice', async () => {
+    const html = await page({ board: { games: undefined }, practice: async () => null })
+    const cta = ctaOfHtml(html)
+    expect(cta).toContain('data-cta="fallback"')
+    expect(cta).toContain('data-cta-settled')
+    expect(cta).toContain('href="/practice"')
+    expect(textOf(cta)).not.toMatch(/check|load|wait/i)
+  })
+
+  it('data later than CTA_LATE_MS leaves the settled fallback, not a running check', async () => {
+    // initialPractice has its own cap, so a read ends; this one ends after the CTA stopped waiting.
+    const tooLate = () =>
+      new Promise((resolve) =>
+        setTimeout(
+          () => resolve({ current: null, nextAt: NOW + 47 * 60, counterparty: 'none' }),
+          CTA_LATE_MS + 500,
+        ),
+      )
+    const t0 = Date.now()
+    const html = await page({ board: {}, practice: tooLate })
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(CTA_LATE_MS)
+    const cta = ctaOfHtml(html)
+    expect(cta).toContain('data-cta="fallback"')
+    expect(cta).toContain('data-cta-settled')
+    expect(textOf(cta)).not.toMatch(/check|load|wait/i)
+  }, 20_000)
 })
