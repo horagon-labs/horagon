@@ -1,10 +1,11 @@
 // Every tool, through a real MCP client, against recorded real API responses and recorded RPC
 // answers (test/fixtures, recorded by scripts/record-fixtures.ts; each exchange keeps its fetch
 // time and URL).
-import { REFERENCE_AGENT_WALLET } from '@horagon/sdk'
+import { GAME_MARKET_STATUSES, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { clearTxCache } from '../src/chain'
 import { BANNED_WORDS } from '../src/format'
+import { fanSentence } from '../src/tools/why-moved'
 import { call, connect, type Fixture, loadFixture, replayDeps } from './replay'
 
 const ORL_WAS = 'nba-401910046'
@@ -138,6 +139,26 @@ describe('why_did_price_move', () => {
     // A window that ends early cannot say that nobody traded after it.
     expect(r.json.stoodStill).toBeNull()
     expect(replay.calls.filter((c) => c === 'getTransaction').length).toBeLessThan(39)
+    // The on-chain tally counts the swaps of the window, the same count as the window line.
+    const inWindow = r.json.summary as { swapsInWindow: Record<string, { swaps: number }> }
+    const n = Object.values(inWindow.swapsInWindow).reduce((t, c) => t + c.swaps, 0)
+    expect(n).toBeGreaterThan(0)
+    expect(r.summary).toContain(`${n} swaps read on chain`)
+    expect(r.summary).toContain(`read on chain (the ${n} swaps of the window): agent ${n},`)
+  })
+
+  it('says when fans read on this game alone outnumber the official fan count', () => {
+    expect(fanSentence({ swaps: 0, wallets: 0 }, 0)).toEqual({
+      text: 'No fan traded in this window.',
+      caveat: null,
+    })
+    const plain = fanSentence({ swaps: 2, wallets: 1 }, 5)
+    expect(plain.caveat).toBeNull()
+    expect(plain.text).toBe('Fans sent 2 swaps from 1 wallets in this window.')
+    const over = fanSentence({ swaps: 4, wallets: 2 }, 1)
+    expect(over.text).toContain("by this game's swaps alone")
+    expect(over.text).toContain('counts 1 fan swaps on this game')
+    noBannedWords(over.text)
   })
 
   it('refuses a window that ends before it starts', async () => {
@@ -151,6 +172,62 @@ describe('why_did_price_move', () => {
     expect(r.summary).toMatch(/before/)
   })
 })
+
+const GAME_URL = /\/games\/nba-\d+$/
+
+/** Edits the recorded body of the game's API answer (its resolution row). */
+function tamperApi(f: Fixture, edit: (res: Record<string, unknown>) => void): Fixture {
+  return {
+    ...f,
+    exchanges: f.exchanges.map((e) => {
+      if (e.rpc || !GAME_URL.test(e.url)) return e
+      const body = JSON.parse(e.body) as { resolutions: Array<Record<string, unknown>> }
+      edit(body.resolutions[0] as Record<string, unknown>)
+      return { ...e, body: JSON.stringify(body) }
+    }),
+  }
+}
+
+/**
+ * Edits the recorded GameMarket account bytes in the getAccountInfo answer: `status` (Borsh
+ * variant index) and the proposed outcome byte (0 = yes, 1 = no), at their offsets in the layout
+ * decodeGameMarket reads.
+ */
+function tamperGameMarket(f: Fixture, edit: { status?: number; outcome?: 0 | 1 }): Fixture {
+  const game = f.exchanges.find((e) => !e.rpc && GAME_URL.test(e.url))
+  const gameMarket = (
+    JSON.parse(game?.body ?? '{}') as { resolutions: Array<{ gameMarket: string }> }
+  ).resolutions[0]?.gameMarket
+  return {
+    ...f,
+    exchanges: f.exchanges.map((e) => {
+      const [method, params] = e.rpc?.[0] ?? []
+      if (method !== 'getAccountInfo' || (params as unknown[])[0] !== gameMarket) return e
+      const body = JSON.parse(e.body) as { result: { value: { data: [string, string] } } }
+      const data = Buffer.from(body.result.value.data[0], 'base64')
+      // discriminator, market, marketId, kind, league[8], then the externalGameId string.
+      const idLen = data.readUInt32LE(8 + 32 + 8 + 1 + 8)
+      const status = 8 + 32 + 8 + 1 + 8 + 4 + idLen + 4 + 4 + 8 + 8 + 8
+      if (edit.status !== undefined) data[status] = edit.status
+      if (edit.outcome !== undefined) {
+        expect(data[status + 1]).toBe(1) // Some(outcome)
+        data[status + 2] = edit.outcome
+      }
+      body.result.value.data[0] = data.toString('base64')
+      return { ...e, body: JSON.stringify(body) }
+    }),
+  }
+}
+
+const statusIndex = (s: (typeof GAME_MARKET_STATUSES)[number]) => GAME_MARKET_STATUSES.indexOf(s)
+
+const notFinal = (status: (typeof GAME_MARKET_STATUSES)[number]) =>
+  tamperApi(tamperGameMarket(loadFixture('verify'), { status: statusIndex(status) }), (res) => {
+    res.finalizeSig = null
+    res.recycleSig = null
+  })
+
+type CheckRow = { name: string; status: string; detail: string; values?: Record<string, unknown> }
 
 function tamper(f: Fixture, edit: (body: string) => string): Fixture {
   return {
@@ -182,11 +259,107 @@ describe('verify_resolution', () => {
     // The accounts and transactions were read from the RPC, not taken from the API.
     expect(replay.calls.filter((c) => c === 'getAccountInfo')).toHaveLength(2)
     expect(replay.calls.filter((c) => c === 'getTransaction')).toHaveLength(2)
-    expect(r.summary).toContain('VERIFIED')
+    expect(r.summary).toContain('VERIFIED (')
+    expect(r.json.final).toBe(true)
+    expect(r.summary).toContain('computed e49abe9c...44cc, on chain e49abe9c...44cc')
     expect(r.summary).toContain(
       '5SVVa7oHkTLK69JRkAkEm2SHj5hLextz1CeR4yWtkACSuqymsc7MbjBdAoSegmcenBfPGPCfFhkiurf1iXgmCkrJ',
     )
+    // Each transaction holds the instruction it is named for, decoded by its discriminator.
+    expect(checks.find((c) => c.name === 'propose-transaction')?.values?.expected).toBe(
+      'proposeResult',
+    )
+    expect(checks.find((c) => c.name === 'finalize-transaction')?.values?.expected).toBe('finalize')
     noBannedWords(r.summary)
+  })
+
+  it('says a halted market has no result yet, with no failed check (ATL @ NYK, recorded)', async () => {
+    const { deps, replay } = replayDeps(loadFixture('verify-pending'))
+    const r = await call(await connect(deps), 'verify_resolution', { gameId: 'nba-401910056' })
+    expect(r.isError).toBe(false)
+    expect(r.json).toMatchObject({
+      verdict: 'not-resolved',
+      final: false,
+      onChainStatus: 'halted',
+      apiStatus: 'halted',
+    })
+    const checks = r.json.checks as CheckRow[]
+    expect(checks.filter((c) => c.status === 'fail')).toHaveLength(0)
+    expect(checks.map((c) => c.name)).toEqual(['game-market-account', 'game-identity'])
+    expect(r.summary).toContain('no result on chain yet (on chain: halted)')
+    expect(r.summary).not.toMatch(/FAIL/)
+    // No evidence URI was fetched and no transaction read: there is nothing on chain to check.
+    expect(replay.calls).toEqual([
+      expect.stringMatching(/\/games\/nba-401910056$/),
+      'getAccountInfo',
+    ])
+    noBannedWords(r.summary)
+  })
+
+  it('calls a proposed result verified so far, not final, with its challenge end from Config', async () => {
+    const { deps, replay } = replayDeps(notFinal('proposed'), { extra: [loadFixture('config')] })
+    const r = await call(await connect(deps), 'verify_resolution', { gameId: ORL_WAS })
+    expect(r.json).toMatchObject({
+      verdict: 'verified-not-final',
+      final: false,
+      onChainStatus: 'proposed',
+    })
+    const checks = r.json.checks as CheckRow[]
+    const proposedAt = Date.parse(
+      checks.find((c) => c.name === 'result-on-chain')?.values?.proposedAt as string,
+    )
+    // proposedAt + Config's dispute window (900 s), read on chain (recorded in config.json).
+    expect(r.json.challengeEndsAt).toBe(
+      new Date(proposedAt + 900_000).toISOString().replace('.000Z', 'Z'),
+    )
+    expect(r.summary).toContain(
+      `VERIFIED so far, not final (on chain: proposed; a guardian can still challenge it until ${r.json.challengeEndsAt as string})`,
+    )
+    expect(checks.find((c) => c.name === 'finalize-transaction')?.status).toBe('skip')
+    expect(checks.find((c) => c.name === 'pm-amm-resolution')?.status).toBe('skip')
+    // The GameMarket, then Config: the pm-AMM market resolves only at finalize.
+    expect(replay.calls.filter((c) => c === 'getAccountInfo')).toHaveLength(2)
+  })
+
+  it('calls a challenged result not final', async () => {
+    const { deps } = replayDeps(notFinal('challenged'))
+    const r = await call(await connect(deps), 'verify_resolution', { gameId: ORL_WAS })
+    expect(r.json.verdict).toBe('verified-not-final')
+    expect(r.summary).toContain(
+      'VERIFIED so far, not final (on chain: challenged; a guardian challenged it',
+    )
+  })
+
+  it('fails when the propose and finalize signatures are swapped', async () => {
+    const f = tamperApi(loadFixture('verify'), (res) => {
+      const p = res.proposeSig
+      res.proposeSig = res.finalizeSig
+      res.finalizeSig = p
+    })
+    const { deps } = replayDeps(f)
+    const r = await call(await connect(deps), 'verify_resolution', { gameId: ORL_WAS })
+    expect(r.json.verdict).toBe('failed')
+    const checks = r.json.checks as CheckRow[]
+    const propose = checks.find((c) => c.name === 'propose-transaction')
+    const finalize = checks.find((c) => c.name === 'finalize-transaction')
+    expect(propose?.status).toBe('fail')
+    expect(propose?.detail).toContain('(found: finalize)')
+    expect(finalize?.status).toBe('fail')
+    expect(finalize?.detail).toContain('(found: proposeResult)')
+  })
+
+  it('fails when the outcome on chain disagrees with a valid evidence score', async () => {
+    const { deps } = replayDeps(tamperGameMarket(loadFixture('verify'), { outcome: 0 }))
+    const r = await call(await connect(deps), 'verify_resolution', { gameId: ORL_WAS })
+    expect(r.json.verdict).toBe('failed')
+    const checks = r.json.checks as CheckRow[]
+    // The evidence itself is untouched: it still matches its hash and its own rules.
+    expect(checks.find((c) => c.name === 'evidence-hash')?.status).toBe('pass')
+    expect(checks.find((c) => c.name === 'evidence-rules')?.status).toBe('pass')
+    const outcome = checks.find((c) => c.name === 'outcome-from-score')
+    expect(outcome?.status).toBe('fail')
+    expect(outcome?.values).toMatchObject({ implied: 'no', onChain: 'yes', inEvidence: 'no' })
+    expect(checks.find((c) => c.name === 'pm-amm-resolution')?.status).toBe('fail')
   })
 
   it('fails a tampered evidence body', async () => {
@@ -218,7 +391,7 @@ describe('verify_resolution', () => {
     expect(r.json.verdict).toBe('failed')
   })
 
-  it('fails when the score implies the other side', async () => {
+  it('fails evidence whose outcome does not follow from its own score', async () => {
     const f = tamper(loadFixture('verify'), (b) => b.replace('"outcome":"no"', '"outcome":"yes"'))
     const { deps } = replayDeps(f)
     const r = await call(await connect(deps), 'verify_resolution', { gameId: ORL_WAS })

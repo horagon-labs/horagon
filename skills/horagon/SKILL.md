@@ -29,16 +29,27 @@ where it came from. Warm only at the buzzer.
 
 ## How to verify a result
 
-Run `verify_resolution` and report each check by name with pass or fail. A result is verified only
-when no check fails. Say what was checked, plainly:
+Run `verify_resolution` and report each check by name with pass or fail. Read its `verdict`
+first and say it in these words:
+
+- `verified`: no check failed and the result is final on chain (finalized or recycled).
+- `verified-not-final`: no check failed so far, but the result is only proposed or challenged on
+  chain. Say "verified so far, not final" and give the on-chain status; while it is proposed,
+  give `challengeEndsAt` (a guardian can still challenge it until then). Never call it final.
+- `not-resolved`: no result is written on chain yet (the market is open or halted). Say there is
+  nothing to verify yet. This is not a failure; never call it one.
+- `failed`: at least one check failed. Name it and show both values.
+
+Say what was checked, plainly:
 
 - the GameMarket account was read on chain (owner, PDA, game, teams, market);
 - the evidence was downloaded from the URI written on chain and its SHA-256 equals the hash on
   chain (quote the first and last 4 hex characters, e.g. `e49abe9c...44cc`);
 - the final score in the evidence implies the outcome on chain (YES = home team wins, overtime
   included), and the pm-AMM market resolved on the same side;
-- the propose and finalize transactions are on chain (give the signatures and the explorer links
-  the tool returns).
+- the propose and finalize transactions are on chain, each holding the Horagon instruction it is
+  named for (propose_result, finalize) on this GameMarket (give the signatures and the explorer
+  links the tool returns).
 
 If a check fails, say which one and show both values. Never round a failed check into a pass.
 

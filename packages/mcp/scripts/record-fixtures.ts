@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { REFERENCE_AGENT_WALLET } from '@horagon/sdk'
+import { decodeConfig, deriveConfig, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { loadConfig } from '../src/config'
 import { createDeps } from '../src/deps'
 import { getMarket } from '../src/tools/get-market'
@@ -110,3 +110,16 @@ if (open && want('prepare-open'))
   await record('prepare-open', (d) =>
     prepareCall(d, { gameId: open, side: 'home', amountUsdc: '5', wallet: REFERENCE_AGENT_WALLET }),
   )
+// A market with no result on chain yet (halted or open): verify_resolution must say so, not fail.
+const pending = process.env.RECORD_PENDING_GAME
+if (pending && want('verify-pending'))
+  await record('verify-pending', (d) => verifyResolution(d, { gameId: pending }))
+// The Config account alone: its dispute window gives a proposed result's challenge end.
+if (want('config'))
+  await record('config', async (d) => {
+    const info = await d.rpc.getAccountInfo(deriveConfig(), 'confirmed')
+    const window = info ? decodeConfig(info).disputeWindowSecs : null
+    return {
+      content: [{ text: `Config ${deriveConfig().toBase58()}: dispute window ${window} s` }],
+    }
+  })

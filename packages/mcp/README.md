@@ -86,10 +86,15 @@ every one of them on chain:
 4. The outcome: worked out again from the score (YES when the home team wins, overtime
    included) and compared with the outcome on chain.
 5. The pm-AMM market: resolved on the same side.
-6. The propose and finalize transactions: found on chain, successful, calling the Horagon program
-   on this GameMarket.
+6. The propose and finalize transactions: found on chain, successful, and each holding the
+   Horagon instruction it is named for (`propose_result`, `finalize`, decoded by its
+   discriminator) on this GameMarket, so two swapped signatures fail.
 
-Change one byte of the evidence and step 2 fails.
+Change one byte of the evidence and step 2 fails. The verdict is `verified` when no check fails
+and the result is final on chain, `verified-not-final` while it is only proposed or challenged
+(with the challenge window's end, from the Config account on chain), `not-resolved` while the
+market is open or halted with no result on chain (nothing failed, there is nothing to check yet),
+and `failed` when any check fails.
 
 ## Who moves the price
 

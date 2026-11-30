@@ -4,10 +4,14 @@
 // to find the game's accounts and signatures, and every one of those is checked on chain too.
 import {
   canonicalize,
+  decodeConfig,
   decodeGameMarket,
   decodeMarketAccount,
+  deriveConfig,
   deriveGameMarket,
   HORAGON_PROGRAM_ID,
+  type HoragonInstructionName,
+  horagonInstructionName,
   outcomeFor,
   parseResolutionEvidence,
 } from '@horagon/sdk'
@@ -17,7 +21,7 @@ import { PLAY_MONEY, utc } from '../format'
 import { matchup, toolResult, winnerMarket } from './common'
 
 export const VERIFY_DESCRIPTION =
-  'Independently verify how a Horagon market resolved (play money on Solana devnet). Reads the GameMarket and pm-AMM market accounts on chain through the RPC and decodes them itself, downloads the evidence body from the URI written on chain, computes its SHA-256, compares it with the evidence hash stored on chain, checks that the final score in the evidence implies the outcome on chain, and checks the propose and finalize transactions on chain. Reports each check as pass or fail with the values. Read-only.'
+  'Independently verify how a Horagon market resolved (play money on Solana devnet). Reads the GameMarket and pm-AMM market accounts on chain through the RPC and decodes them itself, downloads the evidence body from the URI written on chain, computes its SHA-256, compares it with the evidence hash stored on chain, checks that the final score in the evidence implies the outcome on chain, and checks that the propose and finalize transactions on chain hold those exact instructions. Reports each check as pass or fail with the values, and a verdict: verified (final on chain), verified-not-final (proposed or challenged), not-resolved (no result on chain yet; not a failure) or failed. Read-only.'
 
 export type CheckStatus = 'pass' | 'fail' | 'skip'
 export interface Check {
@@ -33,6 +37,20 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 const OUTCOME_SIDE = { 1: 'yes', 2: 'no' } as const
+
+/** A result is written on chain from `proposed` on; it is final from `finalized` on. */
+const HAS_RESULT = ['proposed', 'challenged', 'finalized', 'recycled']
+const NOT_FINAL = ['proposed', 'challenged']
+
+/** The evidence download waits no longer than the API reads do. */
+const EVIDENCE_TIMEOUT_MS = 20_000
+
+/** "e49abe9c...44cc": the form the skill quotes. */
+export function shortHash(hex: string | null | undefined): string {
+  return hex ? `${hex.slice(0, 8)}...${hex.slice(-4)}` : 'none'
+}
+
+export type Verdict = 'verified' | 'verified-not-final' | 'failed' | 'not-resolved'
 
 export async function verifyResolution(deps: Deps, input: { gameId: string }) {
   const checks: Check[] = []
@@ -90,12 +108,37 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
       scheduledTipoff: utc(gm.scheduledTipoff),
     },
   })
-  const settled = ['proposed', 'challenged', 'finalized', 'recycled'].includes(gm.status)
+  // No result on chain yet (open, halted): nothing to verify, and nothing failed. The chain
+  // decides this, not the API.
+  if (!HAS_RESULT.includes(gm.status) || gm.proposedOutcome === null) {
+    const failed = checks.some((c) => c.status === 'fail')
+    const head = failed
+      ? `${game.id} ${matchup(game)}, market ${m.pubkey}: FAILED, and no result on chain yet (on chain: ${gm.status}).`
+      : `${game.id} ${matchup(game)}, market ${m.pubkey}: no result on chain yet (on chain: ${gm.status}). Nothing to verify until a result is proposed.`
+    return toolResult(
+      [
+        head,
+        ...checks.map((c) => `- ${c.status.toUpperCase()} ${c.name}: ${c.detail}`),
+        PLAY_MONEY,
+      ].join('\n'),
+      {
+        gameId: game.id,
+        market: m.pubkey,
+        verdict: (failed ? 'failed' : 'not-resolved') satisfies Verdict,
+        final: false,
+        outcome: null,
+        onChainStatus: gm.status,
+        apiStatus: res.status,
+        checks,
+        notice: PLAY_MONEY,
+      },
+    )
+  }
   const onChainHash = Buffer.from(gm.evidenceHash).toString('hex')
   add({
     name: 'result-on-chain',
-    status: settled && gm.proposedOutcome !== null ? 'pass' : 'fail',
-    detail: 'a result is written on chain',
+    status: 'pass',
+    detail: `a result is written on chain (on chain: ${gm.status}, outcome ${gm.proposedOutcome.toUpperCase()})`,
     values: {
       status: gm.status,
       proposedOutcome: gm.proposedOutcome,
@@ -111,7 +154,10 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
   // 2. The evidence body, from the URI on chain, hashed here.
   let body: Uint8Array | null = null
   try {
-    const r = await deps.fetch(gm.evidenceUri, { headers: { accept: 'application/json' } })
+    const r = await deps.fetch(gm.evidenceUri, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(EVIDENCE_TIMEOUT_MS),
+    })
     if (!r.ok) throw new Error(`HTTP ${r.status}`)
     body = new Uint8Array(await r.arrayBuffer())
   } catch (err) {
@@ -127,7 +173,7 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
     add({
       name: 'evidence-hash',
       status: bodyHash === onChainHash ? 'pass' : 'fail',
-      detail: 'SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain',
+      detail: `SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain (computed ${shortHash(bodyHash)}, on chain ${shortHash(onChainHash)})`,
       values: { computed: bodyHash, onChain: onChainHash, bytes: body.length, uri: gm.evidenceUri },
     })
     let parsed: unknown = null
@@ -152,7 +198,7 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
         add({
           name: 'evidence-canonical',
           status: jcsHash === onChainHash ? 'pass' : 'fail',
-          detail: 'SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain',
+          detail: `SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain (computed ${shortHash(jcsHash)})`,
           values: { computed: jcsHash, onChain: onChainHash },
         })
       }
@@ -239,13 +285,22 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
     })
   }
 
-  // 5. The propose and finalize transactions, on chain.
-  for (const [name, sig] of [
-    ['propose-transaction', res.proposeSig],
-    ['finalize-transaction', res.finalizeSig],
-  ] as const) {
+  // 5. The propose and finalize transactions, on chain: each must hold that exact Horagon
+  // instruction (decoded by its discriminator) on this GameMarket.
+  const txChecks: ReadonlyArray<readonly [string, string | null, HoragonInstructionName]> = [
+    ['propose-transaction', res.proposeSig, 'proposeResult'],
+    ['finalize-transaction', res.finalizeSig, 'finalize'],
+  ]
+  for (const [name, sig, want] of txChecks) {
     if (!sig) {
-      add({ name, status: 'skip', detail: 'no signature yet' })
+      add({
+        name,
+        status: 'skip',
+        detail:
+          want === 'finalize' && NOT_FINAL.includes(gm.status)
+            ? `not finalized yet (on chain: ${gm.status})`
+            : 'the API lists no signature for it yet',
+      })
       continue
     }
     const tx = await deps.rpc.getTransaction(sig, {
@@ -264,20 +319,28 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
     const keys = tx.transaction.message.getAccountKeys(
       tx.meta?.loadedAddresses ? { accountKeysFromLookups: tx.meta.loadedAddresses } : undefined,
     )
-    const touches = keys.staticAccountKeys.some((k) => k.equals(gmKey))
-    const callsHoragon = tx.transaction.message.compiledInstructions.some((ix) =>
-      keys.get(ix.programIdIndex)?.equals(HORAGON_PROGRAM_ID),
-    )
+    const horagonIxs = tx.transaction.message.compiledInstructions
+      .filter((ix) => keys.get(ix.programIdIndex)?.equals(HORAGON_PROGRAM_ID))
+      .map((ix) => ({
+        name: horagonInstructionName(ix.data) ?? null,
+        onThisMarket: ix.accountKeyIndexes.some((i) => keys.get(i)?.equals(gmKey) === true),
+      }))
+    const found = horagonIxs.map((ix) => ix.name ?? 'unknown').join(', ')
     add({
       name,
-      status: tx.meta?.err === null && touches && callsHoragon ? 'pass' : 'fail',
-      detail: 'succeeded on chain, called the Horagon program and wrote this GameMarket',
+      status:
+        tx.meta?.err === null && horagonIxs.some((ix) => ix.name === want && ix.onThisMarket)
+          ? 'pass'
+          : 'fail',
+      detail: `succeeded on chain and holds the Horagon ${want} instruction on this GameMarket (found: ${found || 'no Horagon instruction'})`,
       values: {
         signature: sig,
         slot: tx.slot,
         blockTime: utc(tx.blockTime ?? null),
         signer: keys.staticAccountKeys[0]?.toBase58(),
         error: tx.meta?.err ?? null,
+        expected: want,
+        horagonInstructions: horagonIxs,
       },
     })
   }
@@ -290,7 +353,18 @@ export async function verifyResolution(deps: Deps, input: { gameId: string }) {
     detail: 'the API serves the same evidence hash and outcome as the chain',
     values: { apiHash: res.evidenceHash, apiOutcome: res.outcome, apiStatus: res.status },
   })
-  return finish(game, m.pubkey, checks, gm, res)
+  const challengeEndsAt = gm.status === 'proposed' ? await challengeEnd(deps, gm.proposedAt) : null
+  return finish(game, m.pubkey, checks, gm, res, challengeEndsAt)
+}
+
+/** proposedAt + the dispute window, read from the Config account on chain (null if unread). */
+async function challengeEnd(deps: Deps, proposedAt: number): Promise<number | null> {
+  try {
+    const info = await deps.rpc.getAccountInfo(deriveConfig(), 'confirmed')
+    return info ? proposedAt + decodeConfig(info).disputeWindowSecs : null
+  } catch {
+    return null
+  }
 }
 
 function finish(
@@ -299,11 +373,26 @@ function finish(
   checks: Check[],
   gm: ReturnType<typeof decodeGameMarket> | null,
   res: { proposeSig: string | null; finalizeSig: string | null; recycleSig: string | null },
+  challengeEndsAt: number | null = null,
 ) {
   const failed = checks.filter((c) => c.status === 'fail')
-  const verdict = failed.length === 0 ? 'verified' : 'failed'
+  const notFinal = gm !== null && NOT_FINAL.includes(gm.status)
+  const verdict: Verdict =
+    failed.length > 0 ? 'failed' : notFinal ? 'verified-not-final' : 'verified'
+  const pending =
+    gm?.status === 'challenged'
+      ? 'a guardian challenged it, and it is not final until it is finalized'
+      : challengeEndsAt !== null
+        ? `a guardian can still challenge it until ${utc(challengeEndsAt)}`
+        : 'a guardian can still challenge it until the window ends'
+  const headline =
+    verdict === 'failed'
+      ? 'FAILED'
+      : verdict === 'verified-not-final'
+        ? `VERIFIED so far, not final (on chain: ${gm?.status}; ${pending})`
+        : 'VERIFIED'
   const lines = [
-    `${game.id} ${matchup(game)}, market ${market}: ${verdict === 'verified' ? 'VERIFIED' : 'FAILED'} (${checks.filter((c) => c.status === 'pass').length} pass, ${failed.length} fail, ${checks.filter((c) => c.status === 'skip').length} skip).`,
+    `${game.id} ${matchup(game)}, market ${market}: ${headline} (${checks.filter((c) => c.status === 'pass').length} pass, ${failed.length} fail, ${checks.filter((c) => c.status === 'skip').length} skip).`,
     ...checks.map((c) => `- ${c.status.toUpperCase()} ${c.name}: ${c.detail}`),
     `Signatures: propose ${res.proposeSig ?? 'none'}; finalize ${res.finalizeSig ?? 'none'}${res.recycleSig ? `; recycle ${res.recycleSig}` : ''}.`,
     PLAY_MONEY,
@@ -312,8 +401,10 @@ function finish(
     gameId: game.id,
     market,
     verdict,
+    final: verdict === 'verified',
     outcome: gm?.proposedOutcome ?? null,
     onChainStatus: gm?.status ?? null,
+    challengeEndsAt: utc(challengeEndsAt),
     checks,
     signatures: {
       propose: res.proposeSig,
