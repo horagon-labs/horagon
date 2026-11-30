@@ -107,7 +107,7 @@ export function CrownPanel(p: CrownPanelProps) {
   const chip = `min-h-11 flex-1 rounded-card border border-line font-mono text-13 ${SELECTED} disabled:opacity-40`
   const quoted = q && t.check.quote ? q : null
   return (
-    <div className="space-y-3" data-crown-panel>
+    <div className="space-y-2.5" data-crown-panel>
       <Reconnecting stale={p.staleLine ?? false} />
       <fieldset className="flex gap-2" data-crown-part="chips">
         <legend className="sr-only">Back or sell</legend>

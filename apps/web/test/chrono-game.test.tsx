@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { beatArmed, isBeat, runKeyOf } from '../components/chrono/dial-look'
 import { Gallery } from '../components/chrono/gallery'
 import { GameLoading, GameScreen, NoGame } from '../components/chrono/game-screen'
-import { MarketBlock } from '../components/chrono/market-block'
+import { MarketBlock, MarketPart } from '../components/chrono/market-block'
 import { WalletProvider } from '../components/wallet'
 import { activity, detail, game, history, market, NOW } from '../lib/chrono/fixtures'
 import { canTrade, gameDial } from '../lib/chrono/game'
@@ -275,12 +275,8 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
           stale={false}
           onMarketStale={() => {}}
         >
-          {(parts) => (
-            <>
-              {parts.crown}
-              {parts.positionCard}
-            </>
-          )}
+          <MarketPart part="crown" />
+          <MarketPart part="positionCard" />
         </MarketBlock>
       </WalletProvider>,
     )

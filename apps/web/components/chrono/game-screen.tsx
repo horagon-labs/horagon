@@ -59,15 +59,21 @@ export interface GameScreenProps {
    * only when the agent trades it: beside "No one else trades this replay" it would mislead.
    */
   counterparty?: PracticeResponse['counterparty'] | null
+  /** The page title ("MEM @ CLE"), at the head of the left column. */
+  heading?: ReactNode
+  /** Beside the title on the right: the share button, or the Practice plate. */
+  aside?: ReactNode
+  /** Under the title: the Practice note. */
+  note?: ReactNode
 }
 
 /** The big dial: 18rem (288 px) below 640 px, so the Pusher fits the phone's first viewport. */
 export const GAME_DIAL = 'mx-auto max-w-72 sm:max-w-md'
 
 /** The failing-poll line (spec 4.4), on the screen, the loading face and the crown. */
-export function Reconnecting({ stale }: { stale: boolean }) {
+export function Reconnecting({ stale, className }: { stale: boolean; className?: string }) {
   return stale ? (
-    <p role="status" className="text-center font-mono text-12 text-red-400">
+    <p role="status" className={`font-mono text-12 text-red-400 ${className ?? 'text-center'}`}>
       Reconnecting…
     </p>
   ) : null
@@ -128,9 +134,19 @@ export function GameScreen(p: GameScreenProps) {
       data-hour={clutch ? 'clutch' : 'day'}
       data-motion={reduced ? 'reduced' : 'full'}
     >
-      <Reconnecting stale={p.stale} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
-        <div className="space-y-4 lg:col-start-1 lg:row-start-1" data-column="left">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4">
+        <div className="space-y-3 lg:col-start-1 lg:row-start-1" data-column="left">
+          <div className="space-y-3" data-game-head>
+            {/* The failing poll says so in the title row: it costs the first viewport nothing. */}
+            <div className="flex items-start gap-3">
+              {p.heading}
+              <div className="ml-auto flex items-start gap-3">
+                <Reconnecting stale={p.stale} className="pt-3" />
+                {p.aside}
+              </div>
+            </div>
+            {p.note}
+          </div>
           <Scorebug game={game} run={run} />
           <div>
             <Dial

@@ -12,7 +12,7 @@ const BOX = 'h-11 flex-1 rounded-card border border-rule-faint'
 
 export function CrownSkeleton() {
   return (
-    <div className="space-y-3" aria-hidden="true" data-crown-skeleton>
+    <div className="space-y-2.5" aria-hidden="true" data-crown-skeleton>
       <div className="flex gap-2">
         <div className={BOX} />
         <div className={BOX} />

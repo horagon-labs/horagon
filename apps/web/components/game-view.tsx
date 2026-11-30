@@ -19,7 +19,7 @@ import { fullTitle, gameMeta } from '../lib/meta'
 import type { InitialGame } from '../lib/server/initial'
 import { usePoll } from '../lib/use-poll'
 import { GameLoading, GameScreen, NoGame } from './chrono/game-screen'
-import { GamePositions, MarketBlock } from './chrono/market-block'
+import { GamePositions, MarketBlock, MarketPart } from './chrono/market-block'
 import { PracticeNote, PracticePlate } from './chrono/practice-plate'
 import { ErrorText } from './error-text'
 import { ShareButton } from './share-button'
@@ -86,23 +86,25 @@ export function GameView({
       stale={health.stale}
       positions={portfolio?.wallet === address ? portfolio?.positions : undefined}
       counterparty={counterparty}
+      heading={
+        <h1 className="pt-3 text-13 font-medium uppercase tracking-[0.2em] text-brass-500">
+          {game.away} @ {game.home}
+        </h1>
+      }
+      aside={
+        practice ? (
+          <PracticePlate />
+        ) : (
+          <ShareButton title={fullTitle(meta.title)} text={meta.title} />
+        )
+      }
+      note={practice ? <PracticeNote game={game} counterparty={counterparty} /> : null}
       crown={crown}
       positionCard={positionCard}
     />
   )
   return (
     <div className="space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="pt-3 text-13 font-medium uppercase tracking-[0.2em] text-brass-500">
-          {game.away} @ {game.home}
-        </h1>
-        {practice ? (
-          <PracticePlate />
-        ) : (
-          <ShareButton title={fullTitle(meta.title)} text={meta.title} />
-        )}
-      </div>
-      {practice && <PracticeNote game={game} counterparty={counterparty} />}
       {winner ? (
         <MarketBlock
           key={winner.pubkey}
@@ -114,7 +116,7 @@ export function GameView({
           onMarketStale={detail.refresh}
           botTrades={!practice || counterparty === 'agent'}
         >
-          {(parts) => screen(parts.crown, parts.positionCard)}
+          {screen(<MarketPart part="crown" />, <MarketPart part="positionCard" />)}
         </MarketBlock>
       ) : (
         screen(null, <GamePositions game={game} canSell={false} onSell={() => {}} />)

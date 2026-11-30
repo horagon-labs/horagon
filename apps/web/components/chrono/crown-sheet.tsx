@@ -77,7 +77,7 @@ export function CrownSheet(p: {
       className="mx-auto mt-auto mb-0 h-[92dvh] max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-face border border-b-0 border-ash-400 bg-enamel-900 p-0 text-ivory-100 backdrop:bg-ivory-100/30"
     >
       <div className="flex h-full flex-col">
-        <div ref={body} className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
           <div className="sticky top-0 z-10 flex items-center justify-between bg-enamel-900 px-4 pt-2 pb-1">
             <h2 className="text-15 font-semibold">{p.title}</h2>
             <button

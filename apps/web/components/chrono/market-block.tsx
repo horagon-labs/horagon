@@ -1,15 +1,24 @@
 'use client'
 // The trade half of the game screen (spec 3.2, 3.7, 4.2). The Pusher, the crown and the
-// PositionCard share one useTrade, so Sell on the card turns that same crown to selling; the
-// game screen places the crown part right after who moved the price and the card after the Tape.
-// Below 1024 px a Pusher button opens the crown as a sheet; from 1024 px the crown sits under the
+// PositionCard share one useTrade, so Sell on the card turns that same crown to selling. The
+// game screen places MarketCrown right after who moved the price and MarketPositionCard after
+// the Tape; MarketBlock holds the trade and hands it to both through a context, so a quote or a
+// send re-renders those two, never the dial and the tape between them. Below 1024 px a Pusher button opens the crown as a sheet; from 1024 px the crown sits under the
 // Pusher, whose two buttons pick its side. Both places are in the HTML and CSS shows one, so the
 // first paint is the final layout (spec 3.7, R23): the inline slot has a fixed height from
 // 1024 px. The panel's code is not part of the first load (spec 11.3): the Pusher's intent
 // (pointerdown, focus or a key) loads it below 1024 px, and an idle callback from 1024 px. The
 // sheet opens at once on the skeleton.
 import type { GameDetail, MarketSummary, Side } from '@horagon/sdk'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { started } from '../../lib/chrono/copy'
 import { errorEffect } from '../../lib/chrono/errors'
 import { useMedia, WIDE } from '../../lib/chrono/feel'
@@ -117,6 +126,13 @@ export interface MarketParts {
   positionCard: ReactNode
 }
 
+const Parts = createContext<MarketParts | null>(null)
+
+/** One of MarketBlock's parts, where the game screen places it; nothing outside a MarketBlock. */
+export function MarketPart({ part }: { part: keyof MarketParts }) {
+  return useContext(Parts)?.[part] ?? null
+}
+
 export function MarketBlock(p: {
   game: GameDetail
   market: MarketSummary
@@ -129,8 +145,8 @@ export function MarketBlock(p: {
   onMarketStale: () => void
   /** The disclosed bot trades this market (every NBA game; a Practice replay it trades, R8). */
   botTrades?: boolean
-  /** Lays out the two parts: the game screen puts each in its own place. */
-  children: (parts: MarketParts) => ReactNode
+  /** The game screen, with a MarketPart for the crown and one for the PositionCard. */
+  children: ReactNode
 }) {
   const t = useTrade(p.game, p.market, { onMarketStale: p.onMarketStale })
   const { requestFaucet, funding, fundNote, preparing, prepare } = useWallet()
@@ -186,7 +202,7 @@ export function MarketBlock(p: {
     ) : (
       <CrownSkeleton />
     )
-  return p.children({
+  const parts: MarketParts = {
     crown: (
       <section aria-label="Trade" className="space-y-4" data-block="crown">
         {/* It only listens for intent: the buttons inside are the controls. */}
@@ -226,5 +242,6 @@ export function MarketBlock(p: {
         hornPrice={horn(p.dial.state, p.market.price)}
       />
     ),
-  })
+  }
+  return <Parts.Provider value={parts}>{p.children}</Parts.Provider>
 }
