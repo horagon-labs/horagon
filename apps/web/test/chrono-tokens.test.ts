@@ -139,7 +139,7 @@ const OLD_COLORS_KEY = new RegExp(`COLORS(?:\\['(?:${OLD_NAMES})'\\]|\\.line\\b)
  * branding review's Phase 1 asks for by its old name, and say so in the commit.
  */
 const OLD_UTILITY_CEILING = 217
-const OLD_COLORS_KEY_CEILING = 28
+const OLD_COLORS_KEY_CEILING = 25
 
 describe('Chronometer tokens (spec 2.1, light branding review §3)', () => {
   it('computes WCAG luminance and contrast', () => {

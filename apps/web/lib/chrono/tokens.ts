@@ -20,6 +20,24 @@ export const COLORS = {
 
 export type ColorToken = keyof typeof COLORS
 
+/**
+ * The roles by their own names (first-screen v2 §8.1), for what is drawn outside the CSS, where
+ * no utility class reaches: the share images (components/og). The values are COLORS', so the
+ * two cannot drift; new code names a role here rather than an old name.
+ */
+export const ROLES = {
+  surface: COLORS['enamel-950'],
+  'surface-raised': COLORS['enamel-900'],
+  'surface-sunk': COLORS['enamel-800'],
+  ink: COLORS['ivory-100'],
+  'ink-muted': COLORS['ash-400'],
+  live: COLORS.live,
+  error: COLORS['red-400'],
+  rule: COLORS.line,
+  'rule-faint': COLORS['rule-faint'],
+  brass: COLORS['brass-700'],
+} as const
+
 /** WCAG 2.x relative luminance of a `#rrggbb` color. */
 export function luminance(hex: string): number {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)

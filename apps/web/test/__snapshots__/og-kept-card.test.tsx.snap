@@ -1,0 +1,118 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a capped night (ET 11-27): its story game at the Final frame > tells the hero game, ATL @ BOS, with the result, the stood-still marks and the low 1`] = `
+{
+  "caption": "ATL at the close",
+  "eyebrow": "Night of Fri, Nov 27 · 11 games",
+  "face": {
+    "closeIndex": 52.6,
+    "engraving": null,
+    "model": 135,
+    "needles": [
+      "needle muted 52.6",
+    ],
+    "number": "69",
+    "ring": null,
+    "stopPin": true,
+    "wedge": true,
+  },
+  "lines": [
+    "Result final on chain · ATL won 87–86 · house seed returned",
+    "Price stood still from Q4 2:37 · our bot had used its budget for this game",
+    "ATL's low: 6% at Q3 6:07, down 53–65",
+    "No fan traded here: our disclosed bot set this price from our win model.",
+  ],
+  "night": [
+    "11 of 11 results final on chain",
+    "Our bot reached its per-game cap in 7 of 11",
+  ],
+  "row": "final",
+  "settled": true,
+  "tally": "No fan trades · our bot 29 · fans 0",
+  "title": "ATL @ BOS",
+}
+`;
+
+exports[`an uncapped final game (MIL @ DET, ET 11-27) > draws the Final frame from its night: no stop-pin, no wedge, no stood-still words 1`] = `
+{
+  "caption": "DET at the close",
+  "eyebrow": "Final · Fri, Nov 27",
+  "face": {
+    "closeIndex": 126,
+    "engraving": null,
+    "model": 135,
+    "needles": [
+      "needle muted 126",
+    ],
+    "number": "97",
+    "ring": null,
+    "stopPin": false,
+    "wedge": false,
+  },
+  "lines": [
+    "Result final on chain · DET won 113–98 · house seed returned",
+    "DET's low: 62% at Q1 5:44, down 3–19",
+    "No fan traded here: our disclosed bot set this price from our win model.",
+  ],
+  "night": [],
+  "row": "final",
+  "settled": true,
+  "tally": "No fan trades · our bot 30 · fans 0",
+  "title": "MIL @ DET",
+}
+`;
+
+exports[`games that are not final: never a result > ATL @ BOS before tip-off (the pre-tip capture): the scheduled face and clock times 1`] = `
+{
+  "caption": null,
+  "eyebrow": "Tip-off Fri, Nov 27 · 8:00 PM ET",
+  "face": {
+    "closeIndex": null,
+    "engraving": null,
+    "model": 63.7,
+    "needles": [],
+    "number": null,
+    "ring": null,
+    "stopPin": false,
+    "wedge": false,
+  },
+  "lines": [
+    "Trading opens 7:00 PM ET",
+    "Our model: BOS 74% to win",
+    "Until fans trade, our disclosed bot sets the price from this model.",
+  ],
+  "night": [],
+  "row": "scheduled",
+  "settled": false,
+  "tally": null,
+  "title": "ATL @ BOS",
+}
+`;
+
+exports[`games that are not final: never a result > a live game: the live face, its price, then who moves it, and no countdown 1`] = `
+{
+  "caption": "CLE's chance",
+  "eyebrow": "MEM 78–84 CLE · Q3 4:12",
+  "face": {
+    "closeIndex": null,
+    "engraving": null,
+    "model": 64.8,
+    "needles": [
+      "needle live 72.9",
+    ],
+    "number": "77",
+    "ring": "ring-live",
+    "stopPin": false,
+    "wedge": false,
+  },
+  "lines": [
+    "CLE's chance to win 77% · our model 74% · open until our first read of the final",
+    "Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.",
+  ],
+  "night": [],
+  "row": "live",
+  "settled": false,
+  "tally": "No fan trades yet: be the first to move it · our bot 0 · fans 0",
+  "title": "MEM @ CLE",
+}
+`;

@@ -4,7 +4,7 @@
 // one child is a flex box.
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { arcPath, MAX_ANGLE, MIN_ANGLE, polar, priceToAngle } from '../lib/chrono/geometry'
-import { COLORS } from '../lib/chrono/tokens'
+import { COLORS, ROLES } from '../lib/chrono/tokens'
 import { MARK_COLORS } from '../lib/icons'
 import { DialMark } from './chrono/dial-mark'
 
@@ -90,6 +90,19 @@ export function ShareGauge(p: { price: number | null; size: number; live?: boole
   )
 }
 
+/**
+ * The play-money line on every share image, in the one look it has everywhere (light branding
+ * review §4.1): ink 24/600 on a white strip under a 2 px brass hairline.
+ */
+export const CARD_NOTICE_STYLE = {
+  fontSize: 24,
+  fontWeight: 600,
+  color: ROLES.ink,
+  background: ROLES['surface-raised'],
+  borderTop: `2px solid ${ROLES.brass}`,
+  padding: '10px 16px',
+} as const
+
 export interface ShareCardProps {
   /** "LAC @ MEM", or the site's name on the home card. */
   title: string
@@ -150,19 +163,7 @@ export function ShareCard(p: ShareCardProps) {
             </div>
           )}
           {/* The play-money line in the one look it has everywhere (light branding review §4.1). */}
-          <div
-            style={{
-              fontSize: 24,
-              fontWeight: 600,
-              color: COLORS['ivory-100'],
-              background: COLORS['enamel-900'],
-              borderTop: `2px solid ${COLORS['brass-700']}`,
-              padding: '10px 16px',
-              marginTop: 16,
-            }}
-          >
-            {PLAY_MONEY_NOTICE}
-          </div>
+          <div style={{ ...CARD_NOTICE_STYLE, marginTop: 16 }}>{PLAY_MONEY_NOTICE}</div>
         </div>
       </div>
     </div>

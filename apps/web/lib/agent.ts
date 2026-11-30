@@ -79,10 +79,21 @@ export const AGENT_DISCLOSURE =
   'A disclosed Horagon agent trades toward the model, within per-game caps, so the price can stand still. It never counts as a fan.'
 
 /**
+ * Swaps by who made them, and the moves when the API lists them: a game's `activity`, or a
+ * night game's `calls` (the share image of a final game).
+ */
+export interface MoveCounts {
+  agent: { swaps: number }
+  fans: { swaps: number }
+  others: { swaps: number }
+  moves?: GameActivity['moves']
+}
+
+/**
  * The game page's tally once a fan has traded (spec 5.3): swap counts by who made them, from the
  * game's `activity`. "Moves: our bot 40 · fans 1 · others 0".
  */
-export function activityLine(a: GameActivity): string {
+export function activityLine(a: MoveCounts): string {
   return `Moves: our bot ${a.agent.swaps} · fans ${a.fans.swaps} · others ${a.others.swaps}`
 }
 
@@ -120,7 +131,7 @@ export interface WhoMoved {
  * the market trades (`trading`, canTrade of the dial); a final, halted or resolved game reads
  * closed everywhere, so it invites no one.
  */
-export function whoMoved(a: GameActivity, trading: boolean): WhoMoved {
+export function whoMoved(a: MoveCounts, trading: boolean): WhoMoved {
   if (a.fans.swaps > 0) {
     return { lead: lastMoveLead(lastMover(a.moves), trading), tally: activityLine(a) }
   }
