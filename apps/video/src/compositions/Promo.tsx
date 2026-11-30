@@ -148,7 +148,7 @@ export function Promo(p: PromoProps) {
             s={shape === 'tall' ? 1.15 * s : shape === 'square' ? 0.86 * s : s}
             perRow={8}
             stacked={shape === 'tall'}
-            width={(shape === 'wide' ? 960 : 936) * s}
+            width={(shape === 'wide' ? 1040 : 936) * s}
           />
         </div>
       </Scene>

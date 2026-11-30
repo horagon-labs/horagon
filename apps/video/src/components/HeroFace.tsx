@@ -59,7 +59,7 @@ function Legend(p: { s: number; open: string; model: boolean }) {
 
 export function lowIndex(path: readonly PathPoint[], g: StoryGame): number {
   const k = path.findIndex((p) => p.ts === g.low?.ts)
-  return k < 0 ? 0 : k
+  return Math.max(0, k)
 }
 
 export function HeroFace(p: {

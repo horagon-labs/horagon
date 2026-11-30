@@ -40,7 +40,7 @@ export function CheckPanel(p: {
   const s = p.s
   const sec = (x: number) => p.at + Math.round(x * fps)
   const fs = 30 * s
-  const labelWidth = 250 * s
+  const labelWidth = (p.stacked ? 0 : p.width > 1000 ? 300 : 250) * s
   const row = (label: string, value: string, from: number) => (
     <div style={{ opacity: enter(frame, sec(from), fps, 240) }}>
       {p.stacked ? (
