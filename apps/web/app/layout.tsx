@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 import { ChronoMotion } from '../components/chrono/motion'
@@ -7,6 +8,7 @@ import { HomeMark } from '../components/chrono/wordmark'
 import { PlayMoneyBanner } from '../components/play-money-banner'
 import { WalletProvider } from '../components/wallet'
 import { WalletButton } from '../components/wallet-button'
+import { DIAL_FLIGHT_SCRIPT, nonceOf } from '../lib/chrono/dial-flight'
 import { COLORS } from '../lib/chrono/tokens'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from '../lib/meta'
 import './globals.css'
@@ -44,8 +46,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // page prerendered at build time would hold scripts without one, and the browser would refuse
   // them.
   await connection()
+  const nonce = nonceOf((await headers()).get('content-security-policy'))
   return (
     <html lang="en" className={`${grotesk.variable} ${mono.variable}`}>
+      <head>
+        {/* The dial flight by transform alone (M3, lib/chrono/dial-flight.ts). It must listen
+            before the first frame (`pagereveal`), so it is inline in the head, with the nonce. */}
+        {nonce ? (
+          <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DIAL_FLIGHT_SCRIPT }} />
+        ) : null}
+      </head>
       <body className="min-h-dvh pb-14">
         <ChronoMotion>
           <WalletProvider>

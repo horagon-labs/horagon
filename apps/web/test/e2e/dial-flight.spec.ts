@@ -19,10 +19,16 @@ const SHOTS = process.env.DIAL_FLIGHT_SHOTS
 
 interface Recorded {
   /** Animations the transition started, read once it is ready. */
-  anims: Array<{ pseudo: string | null; duration: number; props: string[] }>
+  anims: Array<{ pseudo: string | null; duration: number; props: string[]; from: string }>
 }
 interface Reveal {
   transition: boolean
+  /** Whether the page being left offered a transition on `pageswap` (sessionStorage). */
+  swap?: string | null
+  /** The browser's own start keyframe of our group, before the dial-flight script rewrote it. */
+  browser?: { transform: string; width: string; props: string[] }
+  /** The group's own end width (no width animates once the script ran), in px. */
+  endWidth?: number
   anims?: Recorded['anims']
   error?: string
   finished?: boolean
@@ -53,8 +59,17 @@ test.beforeAll(async () => {
 
 test.afterAll(() => stop())
 
+/** Console errors and page errors per page (`wire`), for the inline script's check. */
+const errorsOf = new WeakMap<Page, string[]>()
+
 /** The browser's clock at the upstream's, its API reads to the upstream, and the reveal recorder. */
 async function wire(page: Page) {
+  const errors: string[] = []
+  errorsOf.set(page, errors)
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  page.on('pageerror', (e) => errors.push(String(e)))
   const upstream = `http://127.0.0.1:${PORT + 90}`
   const now = (await (await page.request.get(`${upstream}/__now`)).json()) as { now: number }
   await page.clock.setFixedTime(new Date(now.now * 1000))
@@ -66,15 +81,41 @@ async function wire(page: Page) {
       await route.fulfill({ response })
     } catch {}
   })
-  await page.addInitScript(() => {
+  await page.addInitScript((name) => {
+    window.addEventListener('pageswap', (e) => {
+      const vt = (e as Event & { viewTransition: ViewTransition | null }).viewTransition
+      sessionStorage.setItem('swap', vt ? 'transition' : 'none')
+    })
     window.addEventListener('pagereveal', (e) => {
       const vt = (e as Event & { viewTransition: ViewTransition | null }).viewTransition
-      const reveal: Reveal = { transition: vt !== null }
+      const reveal: Reveal = { transition: vt !== null, swap: sessionStorage.getItem('swap') }
+      sessionStorage.removeItem('swap')
       window.__reveal = reveal
       if (!vt) return
       const meta = new Set(['offset', 'computedOffset', 'easing', 'composite'])
+      const group = `::view-transition-group(${name})`
+      // This listener was added before the page's own head script (an init script runs first),
+      // so its `ready` reaction runs first too: it reads the browser's keyframes, then a
+      // microtask later, after the dial-flight script, what actually runs.
       vt.ready
         .then(() => {
+          const ua = document
+            .getAnimations()
+            .find((a) => (a.effect as KeyframeEffect).pseudoElement === group)
+          const k = (ua?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]
+          if (k)
+            reveal.browser = {
+              transform: String(k.transform),
+              width: String(k.width),
+              props: Object.keys(k).filter((p) => !meta.has(p)),
+            }
+          return new Promise<void>((resolve) => queueMicrotask(resolve))
+        })
+        .then(() => {
+          if (reveal.browser)
+            reveal.endWidth = Number.parseFloat(
+              getComputedStyle(document.documentElement, group).width,
+            )
           const anims = document.getAnimations()
           reveal.anims = anims.map((a) => {
             const effect = a.effect as KeyframeEffect
@@ -84,6 +125,7 @@ async function wire(page: Page) {
               props: [...new Set(effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter(
                 (k) => !meta.has(k),
               ),
+              from: String(effect.getKeyframes()[0]?.transform ?? ''),
             }
           })
           // The shots hold the flight at a set ms (sessionStorage, set on the page being left).
@@ -106,7 +148,7 @@ async function wire(page: Page) {
         },
       )
     })
-  })
+  }, NAME)
 }
 
 /** Every view-transition name in the document, in DOM order. */
@@ -143,6 +185,9 @@ async function board(page: Page) {
  * cross-document transition when the old page's snapshot is late, so a skip is tried again from
  * the board, and a transition that never runs still fails the test.
  */
+/** Every click of the suite and whether its transition ran, for the skip rate (last test). */
+const flights: Array<{ test: string; attempt: number; ran: boolean; swap: string | null }> = []
+
 async function fly(page: Page, attempts = 3): Promise<Reveal> {
   for (let i = 1; ; i++) {
     await page.locator(`a[href="/game/${GAME}"]`).click()
@@ -157,8 +202,13 @@ async function fly(page: Page, attempts = 3): Promise<Reveal> {
     )
     const r = await page.evaluate(() => window.__reveal as Reveal)
     await expect(page.getByRole('heading', { level: 1, name: 'PHI @ IND' })).toBeVisible()
+    // A test that expects no transition clicks once (attempts 1) and is not counted.
+    if (attempts > 1)
+      flights.push({ test: test.info().title, attempt: i, ran: r.transition, swap: r.swap ?? null })
     if (r.transition || i >= attempts) return r
-    console.log(`attempt ${i}: the browser skipped the transition and simply navigated; again`)
+    console.log(
+      `attempt ${i}: no transition (pageswap: ${r.swap ?? 'not recorded'}); the browser simply navigated; again`,
+    )
     await board(page)
   }
 }
@@ -212,7 +262,17 @@ for (const size of [
     expect(anims.every((a) => a.pseudo?.includes(`(${NAME})`))).toBe(true)
     const group = ours(r).find((a) => a.pseudo === `::view-transition-group(${NAME})`)
     expect(group?.duration).toBe(240)
-    expect(group?.props).toContain('transform')
+    // By transform alone (spec §9): the browser's own keyframes also size the box (width,
+    // height, backdrop-filter); the dial-flight script leaves only the transform, its start
+    // scaled so the snapshot starts as wide as the row's dial was.
+    expect(r.browser?.props.sort()).toEqual(['backdropFilter', 'height', 'transform', 'width'])
+    expect(group?.props).toEqual(['transform'])
+    const scale = /scale\(([\d.e-]+)\)$/.exec(group?.from ?? '')
+    expect(group?.from.startsWith(`${r.browser?.transform} scale(`)).toBe(true)
+    expect(Number(scale?.[1]) * (r.endWidth ?? 0)).toBeCloseTo(
+      Number.parseFloat(r.browser?.width ?? ''),
+      1,
+    )
     const old = ours(r).filter((a) => a.pseudo === `::view-transition-old(${NAME})`)
     const now = ours(r).filter((a) => a.pseudo === `::view-transition-new(${NAME})`)
     expect(old.some((a) => a.props.includes('opacity'))).toBe(true)
@@ -224,8 +284,17 @@ for (const size of [
     expect(await names(page)).toEqual([NAME])
     const { cls, shifts } = await layoutShifts(page)
     expect(cls, JSON.stringify(shifts, null, 1)).toBe(0)
+    // The inline head script runs under the CSP nonce and hydrates without a mismatch.
+    const errors = errorsOf.get(page) ?? []
+    // (React's production hydration errors are #418 to #425.)
+    const bad = /hydrat|react\.dev\/errors\/4(1[89]|2[0-5])|Content Security Policy|nonce/i
+    expect(
+      errors.filter((e) => bad.test(e)),
+      errors.join(' | '),
+    ).toEqual([])
+    console.log(`console errors: ${errors.length ? errors.join(' | ') : 'none'}`)
     console.log(
-      `${size.width}×${size.height}: ${anims.length} animations, group ${group?.duration} ms (${group?.props.join(', ')}), CLS ${cls}`,
+      `${size.width}×${size.height}: ${anims.length} animations, group ${group?.duration} ms (${group?.props.join(', ')}; the browser's: ${r.browser?.props.join(', ')}), start ${r.browser?.width} → end ${r.endWidth}px, CLS ${cls}`,
     )
   })
 }
@@ -345,4 +414,16 @@ test('the shots: the flight held halfway, for the human look', async ({ page }) 
     await page.waitForFunction(() => window.__reveal?.finished === true)
     await page.screenshot({ path: `${SHOTS}/${size.width}x${size.height}-game.png` })
   }
+})
+
+test('the skip rate: every click counted, at most one flight needed a second click', () => {
+  // Chromium may skip a cross-document transition and simply navigate; `fly` then clicks again.
+  // The rate is reported, not hidden: no transition on more than one of the suite's flights fails.
+  const skipped = flights.filter((f) => !f.ran)
+  const retried = new Set(skipped.map((f) => f.test))
+  console.log(
+    `skip rate: ${skipped.length} of ${flights.length} clicks had no transition (${retried.size} flights retried): ${JSON.stringify(skipped)}`,
+  )
+  expect(flights.length).toBeGreaterThan(0)
+  expect(retried.size).toBeLessThanOrEqual(1)
 })
