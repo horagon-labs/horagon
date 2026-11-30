@@ -145,14 +145,17 @@ account on chain, signed by your key alone and paid by it, sent to your RPC and 
 each send, a line goes into `~/.horagon-agent/my-agent.ledger.jsonl`. Every 10 minutes the run
 also asks the API for your claims on resolved markets (`sponsored: false`), checks that your key
 is their only signer and fee payer and that they hold nothing but token-account creates and
-pm-AMM `claim_winnings` (never a swap, so a claim can never spend past the caps), signs and sends
-them. `claim --name my-agent --live` does the same by hand, and `status --name my-agent` shows the
+pm-AMM `claim_winnings` (never a swap, so a claim can never spend past the caps). Each claim must
+pay into your own YES, NO and mUSDC accounts for that market, whose collateral mint the run reads
+on chain, and each token-account create must be yours, for one of those mints. Then it signs and
+sends them. `claim --name my-agent --live` does the same by hand, and `status --name my-agent` shows the
 wallet, SOL, mUSDC, positions and the ledger's totals per game.
 
 Run one live process per name. A live run (and `claim --live`) holds
 `~/.horagon-agent/my-agent.lock` while it works and refuses to start when another live process
 holds it, because each run counts the caps from the ledger it read at start. A lock left behind by
-a process that is gone is taken over.
+a process that is gone is taken over, and when two processes try that at once, one wins and the
+other refuses.
 
 Options: `--name`, `--max-per-swap`, `--max-per-game`, `--max-swaps`, `--slippage-bps`,
 `--interval`, `--rpc` (default `https://api.devnet.solana.com`, or `HORAGON_RPC_URL`), `--api`
