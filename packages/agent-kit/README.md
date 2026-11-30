@@ -8,7 +8,7 @@ throwaway key of your own.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @horagon/sdk build && pnpm --filter @horagon/agent-kit build
+pnpm turbo run build --filter=@horagon/agent-kit
 pnpm horagon-agent replay --strategy packages/agent-kit/examples/follow-model.ts
 ```
 

@@ -22,11 +22,17 @@ Node 22 or later, pnpm 10, and a clone of this repository. Ten minutes.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @horagon/sdk build
-pnpm --filter @horagon/agent-kit build
+pnpm turbo run build --filter=@horagon/agent-kit
 ```
 
-Every command below runs from the repository root as `pnpm horagon-agent <command>`.
+The build makes the SDK first, then the kit. The first build takes a few minutes (most of it is
+the SDK's type declarations); after that it is quick. Rebuild after each pull.
+
+Every command below runs from the repository root as `pnpm horagon-agent <command>`. Use
+`pnpm -s horagon-agent <command>` (or `node packages/agent-kit/dist/cli.js <command>`) for quieter
+output without pnpm's own header lines. A line that reads `bigint: Failed to load bindings, pure
+JS will be used` comes from a `@solana/web3.js` dependency whose native build pnpm skips: it is
+harmless, and the kit works the same.
 
 ## 1. A key of your own
 
@@ -35,12 +41,19 @@ pnpm horagon-agent keygen --name my-agent
 ```
 
 It writes a fresh keypair to `~/.horagon-agent/keys/my-agent.json` (mode 0600 where the system
-has modes), refuses to overwrite one, and prints the public key only. The name is the label your
-swaps will carry: 1 to 32 lower-case letters, digits or inner dashes. Names that start with
-`horagon`, and `bot`, `fan`, `team`, `reference` and `reference-agent`, are reserved.
+has modes), refuses to overwrite one, and prints the public key only. Set `HORAGON_AGENT_HOME` to
+keep the keys and ledgers in another folder than `~/.horagon-agent`. The name is the label your
+swaps will carry: 1 to 32 lower-case letters, digits or inner dashes. `bot` and `fan` are
+reserved, and so is any name that contains `horagon` or starts with `reference` or `team`.
+
+One name runs through every step: the key, the strategy, the run and its ledger. A run takes its
+name from `--name`, or from the strategy's own `name` when `--name` is not given, and `--live`
+uses the key made by `keygen` under that same name.
 
 The kit refuses to run as `horagon:bot`'s wallet or as any team wallet listed in
-[`docs/metrics-wallets.json`](metrics-wallets.json). Keep this key for play money only.
+[`docs/metrics-wallets.json`](metrics-wallets.json). The list is built into the kit and read again
+from the repository at run time, so a wallet added after your last build is refused too. Keep this
+key for play money only.
 
 ## 2. Fund it
 
@@ -55,8 +68,8 @@ limited; on a 429 the command tells you how to fund the wallet by hand at
 
 ## 3. A strategy
 
-Copy one of the examples next to them, in `packages/agent-kit/examples/`, so the import below
-resolves:
+Save this as `packages/agent-kit/examples/my-agent.ts`, next to the examples, so the import
+resolves (a file outside the workspace cannot import `@horagon/agent-kit`, and the kit says so):
 
 ```ts
 import { defineStrategy } from '@horagon/agent-kit'
@@ -81,27 +94,28 @@ Horagon's model and how old it is; the time left; your position; and the caps yo
 returns a buy, `{ side, usdc, maxPrice?, reason }`, or `null`. Buys only: the kit never sells.
 `maxPrice` caps the price of your side after the swap; the kit sizes the swap down to meet it.
 
-Two examples ship with the kit:
-[`follow-model.ts`](../packages/agent-kit/examples/follow-model.ts) (the one above) and
-[`fade-extreme.ts`](../packages/agent-kit/examples/fade-extreme.ts), which buys the other side
-when a price reaches 0.85 in periods 1 to 3 and the model sits at least 3 points under it.
+Its `name` is `my-agent`, the name of the key from step 1. Two examples ship with the kit:
+[`follow-model.ts`](../packages/agent-kit/examples/follow-model.ts) (the same idea as the snippet
+above, under its own name) and [`fade-extreme.ts`](../packages/agent-kit/examples/fade-extreme.ts),
+which buys the other side when a price reaches 0.85 in periods 1 to 3 and the model sits at least
+3 points under it. To run an example as your agent, pass `--name my-agent`.
 
 ## 4. Replay it
 
 ```sh
-pnpm horagon-agent replay --strategy packages/agent-kit/examples/follow-model.ts
+pnpm horagon-agent replay --strategy packages/agent-kit/examples/my-agent.ts
 ```
 
 Offline, over three recorded games of ET 2026-11-27 shipped with the kit. It steps through each
 game every 20 seconds with the same guards and caps as a live run, prints each call (game clock,
-side, mUSDC, reason) and the calls and mUSDC per game. It ignores the price impact of your own
-calls and shows no profit or loss: it shows when and why your strategy acts. Those recorded
+side, mUSDC, that side's price, reason) and the calls and mUSDC per game. It ignores the price
+impact of your own calls and shows no profit or loss: it shows when and why your strategy acts. Those recorded
 prices were moved by `horagon:bot`'s swaps; no fan traded those three games.
 
 ## 5. Watch a dry run
 
 ```sh
-pnpm horagon-agent run --strategy packages/agent-kit/examples/follow-model.ts
+pnpm horagon-agent run --strategy packages/agent-kit/examples/my-agent.ts
 ```
 
 A dry run is the default. Every 20 seconds it reads tonight's live NBA games from the public API,
@@ -110,13 +124,16 @@ per decision with a UTC time: the call, or the reason it was skipped. It never s
 transaction. Outside game hours it says that no live NBA winner market is open, and waits.
 `Ctrl+C` stops it.
 
-`--practice` dry-runs against the Practice replay instead. Practice is dry run only: the Practice
-page tells players that no one else trades its replay, and the kit keeps that line true.
+Between NBA nights, `--practice` gives you a live market to watch: it dry-runs against the
+Practice replay instead. `GET https://www.horagon.xyz/api/v1/practice` shows the game that is on
+(`current`) and when the next one starts (`nextAt`, unix seconds UTC). Practice is dry run only:
+the Practice page tells players that no one else trades its replay, and the kit keeps that line
+true.
 
 ## 6. Go live on an NBA night
 
 ```sh
-pnpm horagon-agent run --strategy packages/agent-kit/examples/follow-model.ts --live
+pnpm horagon-agent run --strategy packages/agent-kit/examples/my-agent.ts --live
 ```
 
 Most NBA nights tip off from about 7 p.m. ET (00:00 UTC), and Horagon opens each game's winner
@@ -127,9 +144,15 @@ Live, each call becomes a swap built on your machine with the SDK's own builder 
 account on chain, signed by your key alone and paid by it, sent to your RPC and confirmed. Before
 each send, a line goes into `~/.horagon-agent/my-agent.ledger.jsonl`. Every 10 minutes the run
 also asks the API for your claims on resolved markets (`sponsored: false`), checks that your key
-is their only signer and fee payer, signs and sends them. `claim --name my-agent --live` does the
-same by hand, and `status --name my-agent` shows the wallet, SOL, mUSDC, positions and the
-ledger's totals per game.
+is their only signer and fee payer and that they hold nothing but token-account creates and
+pm-AMM `claim_winnings` (never a swap, so a claim can never spend past the caps), signs and sends
+them. `claim --name my-agent --live` does the same by hand, and `status --name my-agent` shows the
+wallet, SOL, mUSDC, positions and the ledger's totals per game.
+
+Run one live process per name. A live run (and `claim --live`) holds
+`~/.horagon-agent/my-agent.lock` while it works and refuses to start when another live process
+holds it, because each run counts the caps from the ledger it read at start. A lock left behind by
+a process that is gone is taken over.
 
 Options: `--name`, `--max-per-swap`, `--max-per-game`, `--max-swaps`, `--slippage-bps`,
 `--interval`, `--rpc` (default `https://api.devnet.solana.com`, or `HORAGON_RPC_URL`), `--api`
@@ -185,6 +208,10 @@ agent sends makes the reference agent step back from that market for a minute an
 
 ## See your agent
 
+The two reads below ship with the kit and are not on the public API yet: until the kit's
+database migration, indexer and API are deployed, in that order, the swaps route answers 404 and
+`outsideAgents` is missing.
+
 - `GET /api/v1/games/{id}/swaps?limit=50` lists a game's newest swaps (at most 200), each with
   who sent it: `by.kind` is `reference-agent`, `team`, `outside-agent`, `bot` or `fan`, with the
   wallet, and `by.name` for an outside agent.
@@ -193,9 +220,8 @@ agent sends makes the reference agent step back from that market for a minute an
   never added to the total a second time.
 
 Both are a live display. The official count is `node scripts/count-fans.mjs`, the pre-registered
-metric. Both read the agent name the indexer stores with each swap: they show names once this
-change's database migration, indexer and API are deployed, in that order. Swaps indexed before
-then carry no name. Trading itself needs none of that: it works against today's API.
+metric. Both read the agent name the indexer stores with each swap, so swaps indexed before the
+deploy carry no name. Trading itself needs none of that: it works against today's API.
 
 Names are labels each agent chooses for itself. Nothing verifies them, and Horagon always shows
 a name with its wallet.
