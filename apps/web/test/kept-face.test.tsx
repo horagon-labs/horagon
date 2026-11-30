@@ -18,9 +18,11 @@ import {
   type FaceSurface,
   faceModel,
   faceShapes,
+  MIN_DASH_PX,
   MIN_MARK_PX,
   MIN_STROKE_PX,
   PRACTICE_FACE_LINE,
+  RING_BAND_OUTER,
   rotateAt,
   STALE_LINE,
   WEDGE_MIN_GAP,
@@ -216,8 +218,9 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
   it('10 receipt: the band clears, ◆ lands, ticks before (hollow) and after (filled)', () => {
     const { html, m, lines } = row('receipt', 'sheet')
     expect(m).not.toContain('pending')
-    expect(sigOf(html, 'tick-before')).toBe('inner|bar|hollow')
-    expect(sigOf(html, 'tick-after')).toBe('inner|bar|filled')
+    // Marks (§2.2), radial 6 units, in the room the pending band cleared.
+    expect(sigOf(html, 'tick-before')).toBe('marks|bar|hollow')
+    expect(sigOf(html, 'tick-after')).toBe('marks|bar|filled')
     expect(sigOf(html, 'entry')).toBe('marks|path|diamond')
     expect(lines[0]).toBe('Call recorded')
   })
@@ -385,6 +388,55 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
       expect(inside, String(size)).toBe(size >= 224)
     }
   })
+
+  it('says the big number to assistive tech on every face that draws one', () => {
+    // The number and its caption are aria-hidden: the words (or, without them, the label) must
+    // carry the price. What a screen reader can reach: the text outside aria-hidden, and labels.
+    const heard = (html: string) => {
+      const box = html.indexOf('<div aria-hidden="true"')
+      const end = html.search(/<figcaption|<\/figure>/)
+      const open = box < 0 ? html : html.slice(0, box) + html.slice(end)
+      const below = open.replace(/<div aria-hidden="true"[^>]*data-caption[^>]*>[^<]*<\/div>/, '')
+      return (
+        below.replace(/<[^>]*>/g, ' ') +
+        [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).join(' ')
+      ).replaceAll('&#x27;', "'")
+    }
+    let spoken = 0
+    for (const key of Object.keys(S) as SampleKey[]) {
+      for (const surface of Object.keys(FACE_SIZES) as FaceSurface[]) {
+        for (const size of FACE_SIZES[surface]) {
+          const f = faceModel(S[key], { surface, size })
+          if (!f.number?.percent) continue
+          const said = `${f.number.text}%`
+          const at = `${key} ${surface} ${size}`
+          for (const words of [true, false]) {
+            const html = renderToStaticMarkup(
+              <KeptFace input={S[key]} surface={surface} size={size} words={words} />,
+            )
+            expect(heard(html), `${at} words=${words}`).toContain(said)
+          }
+          expect(f.label, at).toContain(said)
+          if (f.spoken) spoken++
+        }
+      }
+    }
+    expect(spoken).toBeGreaterThan(0)
+    // Last night's hero: the winner's low, said in the caption's words when one is given.
+    const hero = renderToStaticMarkup(
+      <KeptFace input={S['last-night']} surface="hero" size={200} caption="ATL's chance" />,
+    )
+    expect(hero).toMatch(/<p class="sr-only" data-spoken="true">ATL&#x27;s chance 6%<\/p>/)
+    const bare = renderToStaticMarkup(
+      <KeptFace input={S['last-night']} surface="hero" size={200} words={false} />,
+    )
+    expect(bare).toContain(
+      'aria-label="Result final on chain · ATL won 87–86 · house seed returned. ATL&#x27;s chance 6%"',
+    )
+    // A live face already says its price in its state line: it is not said twice.
+    expect(faceModel(S.live, { surface: 'game' }).spoken).toBeNull()
+    expect(render(S.live)).not.toContain('data-spoken')
+  })
 })
 
 describe('the shape grammar (§2.2): one geometry per meaning', () => {
@@ -528,6 +580,59 @@ describe('the shape grammar (§2.2): one geometry per meaning', () => {
     expect([...surfacesOf('wind')]).toEqual(['button'])
     for (const m of timeRings) expect(surfacesOf(m).has('button'), m).toBe(false)
   })
+
+  it('keeps every dash and gap at MIN_DASH_PX rendered, so halted and challenge differ in px', () => {
+    // Measured as drawn: each segment in rendered px, not in widths (which hide the scale).
+    const pxOf = (f: FaceModel, dash: string | undefined) =>
+      dash ? dash.split(' ').map((d) => Number(d) * f.px) : null
+    for (const f of all) {
+      const at = `${f.row} ${f.surface} ${f.size}`
+      const dashes = [
+        f.ring?.dash,
+        f.track?.dash,
+        ...f.needles.map((n) => n.dash),
+        f.ghost?.dash,
+        f.modelArc?.dash,
+        f.pending?.dash,
+      ]
+      for (const d of dashes) {
+        for (const seg of pxOf(f, d) ?? []) {
+          expect(seg, at).toBeGreaterThanOrEqual(MIN_DASH_PX - 1e-9)
+        }
+      }
+    }
+    // Wherever both are drawn, halted and challenge differ by at least 1 px in a segment, and
+    // each is broken (its gaps at MIN_DASH_PX), so neither reads as the solid live ring.
+    let sizes = 0
+    for (const surface of Object.keys(FACE_SIZES) as FaceSurface[]) {
+      for (const size of FACE_SIZES[surface]) {
+        const ring = (m: string) =>
+          all.find((f) => f.surface === surface && f.size === size && f.ring?.meaning === m)
+        const h = ring('ring-halted')
+        const c = ring('ring-challenge')
+        if (!h || !c) continue
+        const [hd = 0, hg = 0] = pxOf(h, h.ring?.dash) ?? []
+        const [cd = 0, cg = 0] = pxOf(c, c.ring?.dash) ?? []
+        const apart = Math.max(Math.abs(hd - cd), Math.abs(hg - cg))
+        expect(apart, `${surface} ${size}`).toBeGreaterThanOrEqual(MIN_STROKE_PX)
+        sizes++
+      }
+    }
+    // Every size with a time ring: the hero's three, game, sheet, inline, story and row.
+    expect(sizes).toBe(8)
+    const rendered = (input: FaceInput, surface: FaceSurface, size: number) => {
+      const f = faceModel(input, { surface, size })
+      return pxOf(f, f.ring?.dash)?.map((n) => Math.round(n * 100) / 100)
+    }
+    // The two small faces the 1 px floor reaches: dashes 2 px on, 2 px off against dots 2 on,
+    // 4 off; at the game dial the Dial's own `3 3` and `1.5 3` (parity).
+    expect(rendered(S.halted, 'story', 96)).toEqual([2, 2])
+    expect(rendered(S.proposed, 'story', 96)).toEqual([2, 4])
+    expect(rendered(S.halted, 'row', 48)).toEqual([2, 2])
+    expect(rendered(S.proposed, 'row', 48)).toEqual([2, 4])
+    expect(faceModel(S.halted, { surface: 'game', size: 288 }).ring?.dash).toBe('3 3')
+    expect(faceModel(S.proposed, { surface: 'game', size: 288 }).ring?.dash).toBe('1.5 3')
+  })
 })
 
 /** The marks a face drew, as the density table names them. */
@@ -565,8 +670,32 @@ describe('the density budget (§2.4), at every size', () => {
     FACE_SIZES[surface].map((size) => [surface, size] as const),
   )
 
+  /** The marks a state can carry at all, whatever the surface. */
+  const CAN: Record<'trading' | 'stopped', readonly FaceMark[]> = {
+    trading: ['case', 'ring', 'ticks', 'needle', 'model', 'stopPin', 'wedge', 'ghost', 'pending'],
+    // A stopped face after the cap (the hero's) still marks where the price stood still.
+    stopped: ['case', 'ring', 'ticks', 'needle', 'model', 'closeIndex', 'stopPin', 'wedge'],
+  }
+  /** The marks a face of that state draws where the table allows them, each face by itself. */
+  const expected = (kind: 'trading' | 'stopped', surface: FaceSurface): FaceMark[] => {
+    const d = FACE_DENSITY[surface]
+    const can = new Set<FaceMark>([...CAN[kind], 'entry', 'engraving', 'number'])
+    // The button's wind is the call's, and the receipt draws a call's before and after: a
+    // stopped market has no call.
+    if (kind === 'stopped' && d.ring === 'wind') can.delete('ring')
+    if (kind === 'stopped' && d.needle === 'before-after') can.delete('needle')
+    // The 48 px row: no 1 px form reads as frozen without colour, so a closed row draws no ring
+    // (ruling in face.ts; its words stay).
+    if (kind === 'stopped' && surface === 'row') can.delete('ring')
+    return (Object.keys(d) as FaceMark[]).filter((m) => d[m] !== 'no' && can.has(m))
+  }
+
   it.each(cases)('%s at %i px draws exactly its marks', (surface, size) => {
     const faces = [trading, stopped].map((i) => faceModel(i, { surface, size }))
+    for (const [k, kind] of (['trading', 'stopped'] as const).entries()) {
+      const f = faces[k] as FaceModel
+      expect([...marksOf(f)].sort(), kind).toEqual(expected(kind, surface).sort())
+    }
     const drawn = new Set(faces.flatMap((f) => [...marksOf(f)]))
     const want = (Object.keys(FACE_DENSITY[surface]) as FaceMark[]).filter(
       (m) => FACE_DENSITY[surface][m] !== 'no',
@@ -601,7 +730,7 @@ describe('the density budget (§2.4), at every size', () => {
           f.wedge?.width,
           f.ghost?.width,
           f.pending?.width,
-          ...f.receiptTicks.map((t) => t.width),
+          ...f.receiptTicks.flatMap((t) => [t.width, t.across]),
         ].filter((w): w is number => w !== undefined)
         for (const w of strokes) expect(px(w)).toBeGreaterThanOrEqual(MIN_STROKE_PX - 1e-9)
         const marks = [
@@ -612,11 +741,42 @@ describe('the density budget (§2.4), at every size', () => {
           f.needles.length ? f.hub.r * 2 : undefined,
           f.engraving?.size,
           ...f.needles.map((n) => n.length),
+          ...f.receiptTicks.map((t) => t.extent),
         ].filter((e): e is number => typeof e === 'number')
         for (const e of marks) expect(px(e)).toBeGreaterThanOrEqual(MIN_MARK_PX - 1e-9)
       }
     },
   )
+
+  it('keeps the case clear of the ring band, and the Practice rims a pixel apart', () => {
+    const span = (r: number, w: number) => [r - w / 2, r + w / 2] as const
+    let doubles = 0
+    for (const [surface, size] of cases) {
+      for (const input of [S.practice, S.live, S.closing, S.challenged, trading]) {
+        const f = faceModel(input, { surface, size })
+        if (!f.case) continue
+        const at = `${f.row} ${surface} ${size}`
+        const rims = f.case.radii.map((r) => span(r, f.case?.width ?? 0))
+        // The ring band ends at r92, and the ring as drawn inside it: no rim meets either.
+        for (const [lo] of rims) expect(lo, at).toBeGreaterThanOrEqual(RING_BAND_OUTER - 1e-9)
+        if (f.ring) {
+          const [, ringHi] = span(89, f.ring.width)
+          for (const [lo] of rims) expect(lo, at).toBeGreaterThan(ringHi)
+        }
+        if (rims.length === 2) {
+          const [outer, inner] = rims as [readonly [number, number], readonly [number, number]]
+          expect((outer[0] - inner[1]) * f.px, at).toBeGreaterThanOrEqual(MIN_STROKE_PX - 1e-9)
+          doubles++
+        }
+      }
+    }
+    expect(doubles).toBeGreaterThan(0)
+    // The story readout cannot keep both: a single rim, the Practice words kept.
+    const story = faceModel(S.practice, { surface: 'story', size: 96 })
+    expect(story.case?.form).toBe('single')
+    expect(story.lines).toContain(PRACTICE_FACE_LINE)
+    expect(faceModel(S.practice, { surface: 'hero', size: 200 }).case?.form).toBe('double')
+  })
 
   it('renders each size from the hero to the button with its marks in the markup', () => {
     const html = render(trading, 'row', 48, false)

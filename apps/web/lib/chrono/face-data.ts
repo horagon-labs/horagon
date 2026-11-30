@@ -73,8 +73,10 @@ export function faceFromNight(g: NightGame, frame: NightFrame, now: number): Fac
     model: frame === 'open' ? g.openedBps / 10_000 : nightModelAt(g, m.ts),
     // The ring frozen where trading stopped (§2.3 row 12): the share of [open, end_ts] left at
     // `closedAt` (the halt's block time, else the first Final read). The night has no start_ts,
-    // so tip-off − 60 min stands in for the open, as on the board. No close read: no share.
-    // A final face draws no ring whatever the share (row 15).
+    // so tip-off − 60 min stands in for the open, as on the board: the share is APPROXIMATE,
+    // off by however far the market's real start_ts sits from that stand-in (accepted by the
+    // controller, S7 round 2; pass the real start_ts once the API serves it). No close read: no
+    // share. A final face draws no ring whatever the share (row 15).
     timeLeft: g.closedAt ? frozenShare(tip - PRE_OPEN_SECS, g.endTs, g.closedAt.ts) : 0,
     challengeLeft:
       state === 'proposed'
@@ -200,7 +202,8 @@ export function faceFromGame(s: GameFaceSource): FaceInput {
   const homeWon = market?.outcome ? market.outcome === 'yes' : game.homeScore > game.awayScore
   const closedAt = s.closedAt ?? null
   // gameDial leaves no time once trading stopped (R5c); a closed face with a known close time
-  // freezes its ring, a hairline in ink-muted, at the share of [open, end_ts] left then.
+  // freezes its ring, a hairline in ink-muted, at the share of [open, end_ts] left then. Without
+  // `startTs` the open is tip-off − 60 min, so the share is approximate (as faceFromNight's).
   const timeLeft =
     dial.state === 'closed' && market && closedAt
       ? frozenShare(opensAt, market.endTs, closedAt.ts)

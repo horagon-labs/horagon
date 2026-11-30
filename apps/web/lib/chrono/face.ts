@@ -202,6 +202,14 @@ export const FACE_DENSITY: Readonly<Record<FaceSurface, Readonly<Record<FaceMark
 /** The smallest mark a face draws, and its thinnest stroke, in rendered px (§2.4). */
 export const MIN_MARK_PX = 4
 export const MIN_STROKE_PX = 1
+/**
+ * The shortest dash or gap a face draws, in rendered px. Below it a dash pattern reads as a solid
+ * line, and the halted ring (`3 3`) and the challenge ring (`1.5 3`) would be told apart by tone
+ * alone (§2.2). A pattern is scaled up, its ratio kept, until its shortest segment reaches it.
+ */
+export const MIN_DASH_PX = 2
+/** The ring band's outer edge (§2.2, r86-r92): the case keeps clear of it. */
+export const RING_BAND_OUTER = 92
 
 /**
  * The least ratio of two rendered ring widths that reads as two weights: below it the heavier
@@ -385,20 +393,26 @@ export interface FaceModel {
   numerals: { at: Point; text: string; size: number }[]
   needles: FaceNeedle[]
   model: (Shape & { d: string; angle: number; extent: number }) | null
-  modelArc: (Shape & { d: string; width: number }) | null
+  modelArc: (Shape & { d: string; width: number; dash: string }) | null
   closeIndex: (Shape & { angle: number; from: number; to: number; width: number }) | null
   stopPin: (Shape & { at: Point; r: number; width: number }) | null
   wedge: (Shape & { d: string; width: number }) | null
   ghost: (FaceNeedle & { pending: boolean; shake: boolean }) | null
-  pending: (Shape & { d: string; width: number }) | null
-  receiptTicks: (Shape & { d: string; width: number })[]
+  pending: (Shape & { d: string; width: number; dash: string | undefined }) | null
+  /** Each tick a radial bar `extent` units long and `across` units wide. */
+  receiptTicks: (Shape & { d: string; width: number; extent: number; across: number })[]
   entry: (Shape & { d: string; angle: number; extent: number; tone: 'live' | 'ink' }) | null
   engraving: (Shape & { text: string; at: Point; size: number }) | null
   hub: { r: number; pin: number }
   number: { text: string; percent: boolean; tone: 'ink' | 'muted' } | null
   /** The face's words, the state line first (stateLine v2, §2.3). */
   lines: string[]
-  /** What a screen reader hears. */
+  /**
+   * The big number in words ("ATL's chance 6%") when no line already states the price: the
+   * number itself is drawn `aria-hidden`, so this is how it reaches assistive tech.
+   */
+  spoken: string | null
+  /** What a screen reader hears: the lines, then the spoken number. */
   label: string
 }
 
@@ -509,6 +523,7 @@ function stateWords(row: FaceRow, i: FaceInput): string | null {
     case 'proposed': {
       // "a guardian", not the map's "anyone": the program's `challenge` takes a guardian's
       // signature only (programs/horagon `is_guardian`), as copy.ts already says.
+      // Ruling (controller, S7 round 2): this wording is accepted as is; never "anyone".
       if (!finite(w.challengeEndsAt)) return 'Result proposed · the challenge window is open'
       if (w.challengeEndsAt <= w.now) return 'Challenge window closed · finalizing'
       return `Result proposed · a guardian can challenge for ${countdown(w.challengeEndsAt, w.now)} more`
@@ -595,12 +610,16 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
   const stroke = (w: number) => up3(Math.max(w, MIN_STROKE_PX / px))
   /** How much a mark of `extent` units grows to stay MIN_MARK_PX rendered. */
   const grow = (extent: number) => Math.max(1, MIN_MARK_PX / (extent * px))
-  /** A dash pattern scaled with the stroke it dashes. */
-  const dashOf = (dash: string | undefined, base: number, w: number) =>
-    dash
-      ?.split(' ')
-      .map((d) => round3((Number(d) * w) / base))
-      .join(' ')
+  /**
+   * A dash pattern scaled with the stroke it dashes, then, where its shortest segment would
+   * render under MIN_DASH_PX, scaled up as a whole (its ratio kept) until it reaches it.
+   */
+  const dashOf = (dash: string | undefined, base: number, w: number) => {
+    if (!dash) return undefined
+    const segs = dash.split(' ').map((d) => (Number(d) * w) / base)
+    const k = Math.max(1, MIN_DASH_PX / px / Math.min(...segs))
+    return segs.map((s) => up3(s * k)).join(' ')
+  }
 
   const row = faceRow(input)
   const state = input.state
@@ -613,17 +632,24 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
   const liveTone = (): 'live' | 'ink' => (quiet ? 'ink' : 'live')
 
   // Case (rim): NBA single, Practice double hairline, a result under review a 2 px error rim.
+  // The Practice rim's inner hairline sits 3 px in, kept clear of the ring band (r92 and out)
+  // and MIN_STROKE_PX clear of the outer rim. Where both cannot hold (the 96 px story readout:
+  // 0.9 px between the rims) the case falls back to the single rim, as on the row, and the
+  // Practice words stay. Ruling to log in §17.
   let face: FaceModel['case'] = null
   if (has('case')) {
-    const practice = input.practice === true && density.case !== 'single'
     const challenged = state === 'challenged'
-    const width = stroke(challenged ? 2 : practice ? 0.75 : 1.5)
+    const hair = stroke(0.75)
+    const innerRim = up3(Math.max(97 - Math.max(2.5, 3 / px), RING_BAND_OUTER + hair / 2))
+    const fits = (97 - hair / 2 - (innerRim + hair / 2)) * px >= MIN_STROKE_PX - 1e-9
+    const practice = input.practice === true && density.case !== 'single' && fits
+    const width = challenged ? stroke(2) : practice ? hair : stroke(1.5)
     face = {
       meaning: challenged ? 'case-challenged' : practice ? 'case-practice' : 'case-nba',
       band: 'case',
       primitive: 'rim',
       form: challenged ? 'heavy' : practice ? 'double' : 'single',
-      radii: practice && !challenged ? [97, round3(97 - Math.max(2.5, 3 / px))] : [97],
+      radii: practice && !challenged ? [97, innerRim] : [97],
       width,
       tone: challenged ? 'error' : 'ink',
       cut: input.stale && !challenged ? arcPath(C, C, 97, ...STALE_CASE) : null,
@@ -691,6 +717,9 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
     // The closing and frozen rings differ from the live one by weight alone. Where the 1 px floor
     // leaves less than WEIGHT_STEP between them (the 48 px row), the weight cannot be read: the
     // closing ring is drawn as the live one and the frozen ring is dropped; their words stay.
+    // §2.4 gives the row a ring with its state's dash: a closed row is the one face that draws
+    // none, since no 1 px form reads as frozen without colour. Ruling to log in §17.
+    // Halted and challenge differ by dash, which MIN_DASH_PX keeps readable at every size.
     const weighs = (heavy: number, light: number) => ringW(heavy) / ringW(light) >= WEIGHT_STEP
     const kind =
       state === 'halted'
@@ -835,6 +864,7 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
           form: 'dash-7-4',
           d: arcPath(C, C, 65, MIN_ANGLE, priceToAngle(model)),
           width: stroke(2),
+          dash: dashOf('7 4', 2, stroke(2)) as string,
         }
       : null
 
@@ -916,6 +946,7 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
         form: call.kind === 'asked' ? 'fill-25' : 'dot-outline',
         d: sectorPath(60, 70, a, a === b ? b + 0.5 : b),
         width: stroke(1),
+        dash: call.kind === 'unsure' ? dashOf('1 2', 1, stroke(1)) : undefined,
       }
     } else {
       for (const [kind, angle] of [
@@ -924,13 +955,16 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
       ] as const) {
         const half = Math.max(1.2, MIN_MARK_PX / px / 4)
         const p = (r: number, d: number) => polar(C, C, r, angle + (d / r) * (180 / Math.PI))
+        // Marks (§2.2): radial bars 6 units long, where the pending band cleared.
         receiptTicks.push({
           meaning: `tick-${kind}`,
-          band: 'inner',
+          band: 'marks',
           primitive: 'bar',
           form: kind === 'before' ? 'hollow' : 'filled',
           d: pathOf(p(70, -half), p(70, half), p(64, half), p(64, -half)),
           width: stroke(0.75),
+          extent: 6,
+          across: half * 2,
         })
       }
     }
@@ -1001,6 +1035,12 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
   if (input.practice) lines.push(PRACTICE_FACE_LINE)
   const moved = trading && !noMarket ? movedWords(input.words.moved) : null
   if (moved) lines.push(moved)
+  // The big number is drawn aria-hidden: say it unless the state line already does (row 4).
+  const said = number?.percent && price !== null ? percent(price) : null
+  const spoken =
+    said && !lines.some((l) => l.startsWith(`${input.words.side}'s chance to win ${said}`))
+      ? `${input.words.side}'s chance ${said}`
+      : null
 
   return {
     row,
@@ -1030,7 +1070,8 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
     },
     number,
     lines,
-    label: loading ? 'Loading' : lines.join('. '),
+    spoken,
+    label: loading ? 'Loading' : [...lines, ...(spoken ? [spoken] : [])].join('. '),
   }
 }
 

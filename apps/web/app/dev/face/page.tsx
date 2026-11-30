@@ -1,5 +1,6 @@
 // Dev-only gallery of the kept face (first-screen v2 §2): every row of §2.3 at the game dial's
-// 288 px, last night's frames at the hero's three sizes, and one face at every size of §2.4,
+// 288 px, last night's frames at the hero's three sizes, the time rings and the case at every
+// size that draws a ring, and one face at every size of §2.4,
 // drawn by the server KeptFace from the fixtures and the served ET 11-27 night. A production
 // build answers 404 here.
 import { readFileSync } from 'node:fs'
@@ -12,6 +13,16 @@ import { faceFromNight, nightFrames } from '../../../lib/chrono/face-data'
 import { faceSamples } from '../../../lib/chrono/face-samples'
 
 const ATL_BOS = 'nba-401909330'
+/** The rows whose ring or case changes form with the size (§2.4). */
+const RING_ROWS = [
+  'live',
+  'closing',
+  'halted',
+  'proposed',
+  'closed',
+  'challenged',
+  'practice',
+] as const
 
 function night(): NightGame {
   const file = join(
@@ -75,6 +86,27 @@ export default function FaceGalleryPage() {
                 </div>
               ) : null
             })}
+          </div>
+        ))}
+      </section>
+      <section className="space-y-4" data-face-section="rings">
+        <h2 className="text-12 uppercase tracking-[0.2em] text-ink-muted">
+          Time rings and the case at every size with a ring
+        </h2>
+        {RING_ROWS.map((key) => (
+          <div key={key} className="flex flex-wrap items-end gap-6" data-face-ring={key}>
+            {(Object.entries(FACE_SIZES) as [FaceSurface, readonly number[]][])
+              .filter(([surface]) => surface !== 'button' && surface !== 'receipt')
+              .flatMap(([surface, sizes]) =>
+                sizes.map((size) => (
+                  <div key={`${surface}-${size}`} style={{ width: size }}>
+                    <KeptFace input={samples[key]} surface={surface} size={size} words={false} />
+                    <p className="mt-1 font-mono text-12 text-ink-muted">
+                      {key} {surface} {size}
+                    </p>
+                  </div>
+                )),
+              )}
           </div>
         ))}
       </section>

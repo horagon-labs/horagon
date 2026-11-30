@@ -186,7 +186,7 @@ function FaceSvg({ f }: { f: FaceModel }) {
           d={f.modelArc.d}
           fill="none"
           strokeWidth={f.modelArc.width}
-          strokeDasharray={`${7 * (f.modelArc.width / 2)} ${4 * (f.modelArc.width / 2)}`}
+          strokeDasharray={f.modelArc.dash}
           className="stroke-ink"
           data-model-arc
           {...sig(f.modelArc)}
@@ -196,11 +196,7 @@ function FaceSvg({ f }: { f: FaceModel }) {
         <path
           d={f.pending.d}
           strokeWidth={f.pending.width}
-          strokeDasharray={
-            f.pending.form === 'dot-outline'
-              ? `${f.pending.width} ${f.pending.width * 2}`
-              : undefined
-          }
+          strokeDasharray={f.pending.dash}
           className={f.pending.form === 'fill-25' ? 'fill-ink/25' : 'fill-none stroke-ink'}
           {...sig(f.pending)}
         />
@@ -316,6 +312,10 @@ export function KeptFace(p: KeptFaceProps) {
   // that it goes under the face, so the side is still named beside the percent.
   const big = f.size >= 224
   const below = !big && Boolean(p.caption) && f.number !== null
+  // The number and its caption are drawn aria-hidden; this says them, in the caption's words
+  // when there is one ("ATL's chance 6%").
+  const spoken = f.spoken && p.caption && f.number ? `${p.caption} ${f.number.text}%` : f.spoken
+  const label = f.row === 'loading' ? f.label : [...f.lines, spoken].filter(Boolean).join('. ')
   return (
     <figure
       data-kept-face
@@ -326,7 +326,7 @@ export function KeptFace(p: KeptFaceProps) {
       className={cls('m-0', p.className)}
     >
       <div
-        {...(words ? { 'aria-hidden': true } : { role: 'img', 'aria-label': f.label })}
+        {...(words ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
         className="@container relative aspect-square w-full"
       >
         <FaceSvg f={f} />
@@ -373,6 +373,11 @@ export function KeptFace(p: KeptFaceProps) {
               {line}
             </p>
           ))}
+          {spoken && (
+            <p className="sr-only" data-spoken>
+              {spoken}
+            </p>
+          )}
         </figcaption>
       )}
     </figure>
