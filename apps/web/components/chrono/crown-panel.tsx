@@ -1,7 +1,11 @@
 'use client'
-// The crown's content (spec 3.2, 5.5): the bezel around a dial whose ghost needle follows the
-// newest quote, the numbers, presets and the amount field, and the HoldButton. It only draws a
-// Trade from useTrade; the same panel is the mobile sheet and the desktop right column.
+// The crown's content (spec 3.2, 3.7, 5.5): the bezel around a dial whose ghost needle follows
+// the newest quote, then, in this order (the DOM order is the visual order, WCAG 2.4.3): the
+// ledger line, the presets, the two commit lines (spec 5.4), the 18+ box, the HoldButton, its
+// hint, the cost line with the quote list inside "Details", and the amount field. It only draws a
+// Trade from useTrade; the same panel is the mobile sheet and the desktop right column. It is not
+// part of the game page's first load (spec 11.3): market-block.tsx loads it on the Pusher's
+// intent below 1024 px and on idle from 1024 px.
 // A device that never ticked the 18+ box is asked here, inline above the send button (R5): the
 // button stays off until the box is ticked, and nothing is created or sent before that. Until the
 // wallet's storage has opened (the server render, the first browser render) the wallet part is a
@@ -10,6 +14,7 @@
 // and a press on Back or a tick of the box starts that load early (R5c refix).
 import type { GameDetail, MarketSummary } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
+import { SWAP_FEE_BPS } from '@horagon/sdk/math'
 import { useState } from 'react'
 import { buySteps, percentOf, sellSteps, stepIndex } from '../../lib/chrono/bezel'
 import { DISABLED, SELECTED } from '../../lib/chrono/controls'
@@ -24,12 +29,28 @@ import { FAUCET_BUTTON, WALLET_LOADING, WALLET_PREPARING } from '../../lib/walle
 import { AgeCheckbox } from '../age-dialog'
 import { ErrorText } from '../error-text'
 import { Bezel } from './bezel'
+import { CROWN_DIAL } from './crown-skeleton'
 import { Dial } from './dial'
 import { Reconnecting } from './game-screen'
 import { HoldButton } from './hold-button'
 
 const BUY_PRESETS = ['10', '25', '50', '100'] as const
 const SELL_PRESETS = [25, 50, 100] as const
+
+/** The cost line, its fee from the program's swap fee on the mUSDC leg. */
+export const FEE_LINE = `Fee ${Number(SWAP_FEE_BPS) / 100}% · Details`
+
+/** The ledger line under the dial: what the quote on screen pays, or what one share pays. */
+export function ledgerLine(action: 'buy' | 'sell', team: string, amountOut: string | null): string {
+  if (amountOut === null) return `Each share pays 1 play mUSDC if ${team} wins.`
+  return action === 'buy'
+    ? `Pays ${amountOut} play mUSDC if ${team} wins.`
+    : `Returns ${amountOut} play mUSDC.`
+}
+
+/** Risk at the point of commitment (spec 5.4): two muted lines right above the HoldButton. */
+export const COMMIT_BOT = 'Our disclosed bot also trades this market.'
+export const COMMIT_LIMITS = 'Unaudited · devnet · play money · limits'
 
 export interface CrownPanelProps {
   trade: Trade
@@ -57,6 +78,13 @@ export interface CrownPanelProps {
    * line. Inline on desktop that line is on screen, and one status region says it once (N5).
    */
   staleLine?: boolean
+  /**
+   * The disclosed bot trades this market: every NBA game, and a Practice replay it trades (R8).
+   * Beside "No one else trades this replay" the commit line would mislead, so it is left out.
+   */
+  botTrades?: boolean
+  /** In the sheet: the bezel slider takes the focus, so arrow keys set the amount at once. */
+  autoFocus?: boolean
 }
 
 export function CrownPanel(p: CrownPanelProps) {
@@ -77,10 +105,11 @@ export function CrownPanel(p: CrownPanelProps) {
   const spendable = t.balance ? parseAmount(t.balance) > 0n : false
   const tone = t.side === 'home' ? 'lume' : 'brass'
   const chip = `min-h-11 flex-1 rounded-card border border-line font-mono text-13 ${SELECTED} disabled:opacity-40`
+  const quoted = q && t.check.quote ? q : null
   return (
-    <div className="space-y-4">
+    <div className="space-y-3" data-crown-panel>
       <Reconnecting stale={p.staleLine ?? false} />
-      <fieldset className="flex gap-2">
+      <fieldset className="flex gap-2" data-crown-part="chips">
         <legend className="sr-only">Back or sell</legend>
         <button
           type="button"
@@ -109,7 +138,8 @@ export function CrownPanel(p: CrownPanelProps) {
           if (s) t.setAmount(s.amount)
         }}
         label={buying ? 'mUSDC to spend' : 'Shares to sell'}
-        className="mx-auto max-w-80"
+        autoFocus={p.autoFocus}
+        className={CROWN_DIAL}
       >
         <Dial
           price={p.market.price}
@@ -131,31 +161,13 @@ export function CrownPanel(p: CrownPanelProps) {
           })}
         />
       </Bezel>
-      {q && t.check.quote && (
-        <dl className="grid grid-cols-2 gap-y-1 font-mono text-13 tabular-nums">
-          <dt className="font-sans text-ash-400">
-            {buying ? 'Shares received' : 'mUSDC received'}
-          </dt>
-          <dd className="text-right">{usdc(q.amountOut)}</dd>
-          <dt className="font-sans text-ash-400">Average price</dt>
-          <dd className="text-right">{percent(q.avgPrice)}</dd>
-          {buying && (
-            <>
-              <dt className="font-sans text-ash-400">If {t.team} wins</dt>
-              <dd className="text-right">{usdc(q.amountOut)} mUSDC</dd>
-            </>
-          )}
-          <dt className="font-sans text-ash-400">Price impact</dt>
-          <dd className="text-right text-amber-400">{(q.priceImpactBps / 100).toFixed(2)}%</dd>
-          <dt className="font-sans text-ash-400">Fee (2%)</dt>
-          <dd className="text-right">{usdc(q.feeUsdc)} mUSDC</dd>
-          <dt className="font-sans text-ash-400">
-            Worst case (price moves {DEFAULT_SLIPPAGE_BPS / 100}%)
-          </dt>
-          <dd className="text-right">at least {usdc(q.minOut)}</dd>
-        </dl>
-      )}
-      <div className="flex gap-2">
+      <p
+        className="min-h-5 text-center font-mono text-13 tabular-nums text-ink"
+        data-crown-part="ledger"
+      >
+        {ledgerLine(t.action, t.team, quoted ? usdc(quoted.amountOut) : null)}
+      </p>
+      <div className="flex gap-2" data-crown-part="presets">
         {buying ? (
           <>
             {BUY_PRESETS.map((a) => (
@@ -196,7 +208,145 @@ export function CrownPanel(p: CrownPanelProps) {
           })
         )}
       </div>
-      <label className="flex min-h-11 items-center gap-2 rounded-card border border-line px-3 focus-within:border-ivory-100">
+      <div className="space-y-0.5 text-center text-ink-muted" data-crown-part="commit">
+        {(p.botTrades ?? true) && <p className="text-13">{COMMIT_BOT}</p>}
+        <p className="font-mono text-12">{COMMIT_LIMITS}</p>
+      </div>
+      {t.loaded && t.ageNeeded && (
+        <div data-crown-part="age">
+          <AgeCheckbox
+            checked={ticked}
+            onChange={(on) => {
+              setTicked(on)
+              if (on) p.onIntent?.()
+            }}
+          />
+        </div>
+      )}
+      {!t.loaded ? (
+        <p
+          className="flex min-h-14 items-center justify-center text-13 text-ash-400"
+          data-wallet-wait
+          data-crown-part="send"
+        >
+          {WALLET_LOADING}
+        </p>
+      ) : t.ready === 'no-wallet' ? (
+        // Setting up a wallet trades nothing, so it takes one tap, not a hold.
+        <button
+          type="button"
+          disabled={blocked || p.funding || preparing}
+          onClick={() => t.send(ticked)}
+          data-crown-part="send"
+          className={`min-h-14 w-full rounded-card px-4 text-15 font-semibold text-enamel-950 ${DISABLED} ${
+            tone === 'brass' ? 'bg-brass-500' : 'bg-lume-300'
+          }`}
+        >
+          {p.funding ? 'Getting play mUSDC…' : preparing ? WALLET_PREPARING : label}
+        </button>
+      ) : (
+        <div data-crown-part="send">
+          <HoldButton
+            label={label}
+            tone={tone}
+            disabled={blocked || wait > 0 || sendDisabled(t.ready, t.check.ok, t.stage)}
+            pending={t.stage !== null}
+            onPressStart={p.onIntent}
+            onConfirm={() => t.send(ticked)}
+          />
+        </div>
+      )}
+      <div className="space-y-2 empty:hidden" data-crown-part="hint">
+        {t.loaded && t.ready === 'no-wallet' && (
+          <p className="text-12 text-ash-400">
+            Sets up a play wallet in this browser, then you hold to call.
+          </p>
+        )}
+        {!t.check.ok && t.check.reason && (
+          <p className="text-13 text-amber-400">
+            {t.check.reason}
+            {t.check.fund && t.ready === 'ready' && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  disabled={p.funding || preparing || blocked}
+                  onClick={() => p.onFaucet(ticked)}
+                  className="min-h-11 font-semibold underline disabled:opacity-50"
+                >
+                  {p.funding ? 'Requesting…' : preparing ? WALLET_PREPARING : FAUCET_BUTTON}
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        {p.fundNote && !t.fundNoteHidden && <p className="text-13 text-lume-300">{p.fundNote}</p>}
+        {requote && (
+          <button
+            type="button"
+            onClick={t.quote.refresh}
+            className="min-h-11 w-full rounded-card border border-amber-400/50 text-13 text-amber-400"
+          >
+            Get a new quote
+          </button>
+        )}
+        {t.done && (
+          <p className="text-13 text-lume-300">
+            {t.done.text}{' '}
+            <a
+              href={explorerTx(t.done.signature)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center underline"
+            >
+              View transaction
+            </a>
+          </p>
+        )}
+        {/* A RATE_LIMITED wait counts down on the HoldButton: the line leaves the seconds to it. */}
+        <ErrorText
+          error={t.shownError}
+          countdown={effect === 'countdown'}
+          gameFinal={p.game.status === 'final'}
+        />
+      </div>
+      <details className="text-13" data-crown-part="cost">
+        <summary className="min-h-11 cursor-pointer content-center text-center text-ash-400">
+          {FEE_LINE}
+        </summary>
+        {quoted ? (
+          <dl className="grid grid-cols-2 gap-y-1 font-mono text-13 tabular-nums">
+            <dt className="font-sans text-ash-400">
+              {buying ? 'Shares received' : 'mUSDC received'}
+            </dt>
+            <dd className="text-right">{usdc(quoted.amountOut)}</dd>
+            <dt className="font-sans text-ash-400">Average price</dt>
+            <dd className="text-right">{percent(quoted.avgPrice)}</dd>
+            {buying && (
+              <>
+                <dt className="font-sans text-ash-400">If {t.team} wins</dt>
+                <dd className="text-right">{usdc(quoted.amountOut)} mUSDC</dd>
+              </>
+            )}
+            <dt className="font-sans text-ash-400">Price impact</dt>
+            <dd className="text-right text-amber-400">
+              {(quoted.priceImpactBps / 100).toFixed(2)}%
+            </dd>
+            <dt className="font-sans text-ash-400">Fee</dt>
+            <dd className="text-right">{usdc(quoted.feeUsdc)} mUSDC</dd>
+            <dt className="font-sans text-ash-400">
+              Worst case (price moves {DEFAULT_SLIPPAGE_BPS / 100}%)
+            </dt>
+            <dd className="text-right">at least {usdc(quoted.minOut)}</dd>
+          </dl>
+        ) : (
+          <p className="text-ash-400">The numbers show once the amount has a quote.</p>
+        )}
+      </details>
+      <label
+        className="flex min-h-11 items-center gap-2 rounded-card border border-line px-3 focus-within:border-ivory-100"
+        data-crown-part="amount"
+      >
         <input
           inputMode="decimal"
           value={t.amount}
@@ -206,97 +356,6 @@ export function CrownPanel(p: CrownPanelProps) {
         />
         <span className="text-13 text-ash-400">{buying ? 'mUSDC' : 'shares'}</span>
       </label>
-      {buying && <p className="text-12 text-ash-400">Each share pays 1 mUSDC if {t.team} wins.</p>}
-      {!t.check.ok && t.check.reason && (
-        <p className="text-13 text-amber-400">
-          {t.check.reason}
-          {t.check.fund && t.ready === 'ready' && (
-            <>
-              {' '}
-              <button
-                type="button"
-                disabled={p.funding || preparing || blocked}
-                onClick={() => p.onFaucet(ticked)}
-                className="min-h-11 font-semibold underline disabled:opacity-50"
-              >
-                {p.funding ? 'Requesting…' : preparing ? WALLET_PREPARING : FAUCET_BUTTON}
-              </button>
-            </>
-          )}
-        </p>
-      )}
-      {p.fundNote && !t.fundNoteHidden && <p className="text-13 text-lume-300">{p.fundNote}</p>}
-      {t.loaded && t.ageNeeded && (
-        <AgeCheckbox
-          checked={ticked}
-          onChange={(on) => {
-            setTicked(on)
-            if (on) p.onIntent?.()
-          }}
-        />
-      )}
-      {!t.loaded ? (
-        <p
-          className="flex min-h-11 items-center justify-center text-13 text-ash-400"
-          data-wallet-wait
-        >
-          {WALLET_LOADING}
-        </p>
-      ) : t.ready === 'no-wallet' ? (
-        // Setting up a wallet trades nothing, so it takes one tap, not a hold.
-        <>
-          <button
-            type="button"
-            disabled={blocked || p.funding || preparing}
-            onClick={() => t.send(ticked)}
-            className={`min-h-11 w-full rounded-card px-4 text-15 font-semibold text-enamel-950 ${DISABLED} ${
-              tone === 'brass' ? 'bg-brass-500' : 'bg-lume-300'
-            }`}
-          >
-            {p.funding ? 'Getting play mUSDC…' : preparing ? WALLET_PREPARING : label}
-          </button>
-          <p className="text-12 text-ash-400">
-            Sets up a play wallet in this browser, then you hold to call.
-          </p>
-        </>
-      ) : (
-        <HoldButton
-          label={label}
-          tone={tone}
-          disabled={blocked || wait > 0 || sendDisabled(t.ready, t.check.ok, t.stage)}
-          pending={t.stage !== null}
-          onPressStart={p.onIntent}
-          onConfirm={() => t.send(ticked)}
-        />
-      )}
-      {requote && (
-        <button
-          type="button"
-          onClick={t.quote.refresh}
-          className="min-h-11 w-full rounded-card border border-amber-400/50 text-13 text-amber-400"
-        >
-          Get a new quote
-        </button>
-      )}
-      {t.done && (
-        <p className="text-13 text-lume-300">
-          {t.done.text}{' '}
-          <a
-            href={explorerTx(t.done.signature)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center underline"
-          >
-            View transaction
-          </a>
-        </p>
-      )}
-      {/* A RATE_LIMITED wait counts down on the HoldButton: the line leaves the seconds to it. */}
-      <ErrorText
-        error={t.shownError}
-        countdown={effect === 'countdown'}
-        gameFinal={p.game.status === 'final'}
-      />
     </div>
   )
 }

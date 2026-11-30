@@ -120,7 +120,8 @@ describe('a Practice game on the game screen', () => {
           dial={gameDial(g, g.markets[0], null, null, NOW)}
           now={NOW}
           stale={false}
-          right={null}
+          crown={null}
+          positionCard={null}
           counterparty={counterparty}
         />,
       )

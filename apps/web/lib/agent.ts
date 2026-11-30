@@ -2,7 +2,6 @@
 // the game page's line of who traded. GameScreen is client code, so this file value-imports
 // nothing from @horagon/sdk: the counts and the agent's wallet come in the game's `activity`.
 import type { GameActivity, Health } from '@horagon/sdk'
-import { usdc } from './format'
 
 /**
  * The agent's rules in display units. Each is the default in apps/keeper/src/agent/config.ts
@@ -78,23 +77,45 @@ export const BOT_RATE = { swaps: 20, seconds: 300 } as const
 export const AGENT_DISCLOSURE =
   'A disclosed Horagon agent trades toward the model, within per-game caps, so the price can stand still. It never counts as a fan.'
 
-const swaps = (n: number) => `${n} ${n === 1 ? 'swap' : 'swaps'}`
+/**
+ * The game page's tally once a fan has traded (spec 5.3): swap counts by who made them, from the
+ * game's `activity`. "Moves: our bot 40 · fans 1 · others 0".
+ */
+export function activityLine(a: GameActivity): string {
+  return `Moves: our bot ${a.agent.swaps} · fans ${a.fans.swaps} · others ${a.others.swaps}`
+}
+
+/** The two lines right after the game page's price (spec 5.3): who sets it, then the tally. */
+export interface WhoMoved {
+  /** Sans 13: who moves the price, and what a call does to it. */
+  lead: string
+  /** Mono 12: the counts; with no fan trade, the invitation comes first, never the zero. */
+  tally: string
+}
 
 /**
- * "Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC", then the other team
- * or bot wallets when they traded; "No swaps yet" before any swap. With agent swaps and no fan
- * swap, the line invites a fan only while the market trades (`trading`, canTrade of the dial):
- * a final, halted or resolved game reads closed everywhere, so it says "No fan trades".
+ * Who moved the price under the dial (spec 5.3). With no fan trade the line invites one while
+ * the market trades (`trading`, canTrade of the dial); a final, halted or resolved game reads
+ * closed everywhere, so it invites no one.
  */
-export function activityLine(a: GameActivity, trading: boolean): string {
-  if (a.agent.swaps + a.fans.swaps + a.others.swaps === 0) return 'No swaps yet'
-  const parts = [`Reference agent: ${swaps(a.agent.swaps)}, ${usdc(a.agent.volumeUsdc)} mUSDC`]
-  const noFan = trading ? 'No fan trades yet: be the first to move it' : 'No fan trades'
-  parts.push(
-    a.fans.swaps === 0 && a.agent.swaps > 0
-      ? noFan
-      : `Fans: ${swaps(a.fans.swaps)}, ${usdc(a.fans.volumeUsdc)} mUSDC`,
-  )
-  if (a.others.swaps > 0) parts.push(`Other team or bot wallets: ${swaps(a.others.swaps)}`)
-  return parts.join(' · ')
+export function whoMoved(a: GameActivity, trading: boolean): WhoMoved {
+  if (a.fans.swaps > 0) {
+    return {
+      lead: trading
+        ? 'Fans and our disclosed bot move this price. Your call moves it too.'
+        : 'Fans and our disclosed bot moved this price.',
+      tally: activityLine(a),
+    }
+  }
+  const others = a.others.swaps > 0 ? ` · others ${a.others.swaps}` : ''
+  const counts = `our bot ${a.agent.swaps} · fans 0${others}`
+  return trading
+    ? {
+        lead: 'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.',
+        tally: `No fan trades yet: be the first to move it · ${counts}`,
+      }
+    : {
+        lead: 'No fan traded here: our disclosed bot set this price from our win model.',
+        tally: `No fan trades · ${counts}`,
+      }
 }

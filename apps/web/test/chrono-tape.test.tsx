@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Scorebug } from '../components/chrono/scorebug'
-import { Tape } from '../components/chrono/tape'
+import { scrollKey, stillPoints, Tape } from '../components/chrono/tape'
 import { game, history, market, NOW } from '../lib/chrono/fixtures'
 import { findRuns } from '../lib/chrono/runs'
 import { periodLabel, periodStarts, runMarkers, tapePercent, tapeTime } from '../lib/chrono/tape'
@@ -55,6 +55,44 @@ describe('tape (spec 3.2)', () => {
     expect(html).not.toContain('wins')
     expect(html).toContain('┅ Model')
     expect(html).toContain('Times in ET')
+  })
+})
+
+describe('the Tape on intent (first-screen v2 S4, spec 11.3)', () => {
+  const html = () =>
+    renderToStaticMarkup(<Tape history={history()} market={MKT} home="CLE" away="MEM" />)
+
+  it('first draws the same two lines still, from the same history, in the chart’s fixed box', () => {
+    const h = html()
+    expect(h).toContain('data-tape="still"')
+    expect(h).toContain('<div class="relative h-56 w-full">')
+    expect(h).toContain('data-tape-still')
+    expect(h).not.toContain('data-tape-chart')
+    // Two lines: the market (live) and the model (ink, dashed), from chartSeries.
+    expect(h).toMatch(/<polyline points="[^"]+"[^>]*class="stroke-ink"/)
+    expect(h).toMatch(/<polyline points="[^"]+"[^>]*class="stroke-live"/)
+  })
+
+  it('places each point on the full 0-100% range with the chart’s margins', () => {
+    const pts = [
+      { time: 100, value: 1 },
+      { time: 150, value: 0.5 },
+      { time: 200, value: 0 },
+    ]
+    expect(stillPoints(pts, 100, 200)).toBe('0.0,5.00 500.0,50.00 1000.0,95.00')
+  })
+
+  it('draws no line, and no NaN, before the history loads', () => {
+    const h = renderToStaticMarkup(<Tape history={undefined} market={MKT} home="CLE" away="MEM" />)
+    expect(h).not.toContain('<polyline')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('counts a scroll key on the page as a real scroll, never one inside a control', () => {
+    expect(scrollKey('PageDown', null)).toBe(true)
+    expect(scrollKey(' ', null)).toBe(true)
+    expect(scrollKey('Enter', null)).toBe(false)
+    expect(scrollKey('a', null)).toBe(false)
   })
 })
 

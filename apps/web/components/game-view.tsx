@@ -7,6 +7,7 @@
 // poll answers; without it the page opens on a dial with no needle.
 import type { PracticeResponse } from '@horagon/sdk'
 import { isHoragonError } from '@horagon/sdk/errors'
+import type { ReactNode } from 'react'
 import { api } from '../lib/api'
 import { winnerOf } from '../lib/chrono/board'
 import { proposedOutcome } from '../lib/chrono/evidence'
@@ -76,6 +77,19 @@ export function GameView({
   const meta = gameMeta(game, now)
   // A Practice replay (R8) wears its plate where the share button sits: it is never shared.
   const practice = isPractice(game)
+  const screen = (crown: ReactNode, positionCard: ReactNode) => (
+    <GameScreen
+      game={game}
+      history={history.data}
+      dial={dial}
+      now={now}
+      stale={health.stale}
+      positions={portfolio?.wallet === address ? portfolio?.positions : undefined}
+      counterparty={counterparty}
+      crown={crown}
+      positionCard={positionCard}
+    />
+  )
   return (
     <div className="space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -89,30 +103,22 @@ export function GameView({
         )}
       </div>
       {practice && <PracticeNote game={game} counterparty={counterparty} />}
-      <GameScreen
-        game={game}
-        history={history.data}
-        dial={dial}
-        now={now}
-        stale={health.stale}
-        positions={portfolio?.wallet === address ? portfolio?.positions : undefined}
-        counterparty={counterparty}
-        right={
-          winner ? (
-            <MarketBlock
-              key={winner.pubkey}
-              game={game}
-              market={winner}
-              dial={dial}
-              now={now}
-              stale={health.stale}
-              onMarketStale={detail.refresh}
-            />
-          ) : (
-            <GamePositions game={game} canSell={false} onSell={() => {}} />
-          )
-        }
-      />
+      {winner ? (
+        <MarketBlock
+          key={winner.pubkey}
+          game={game}
+          market={winner}
+          dial={dial}
+          now={now}
+          stale={health.stale}
+          onMarketStale={detail.refresh}
+          botTrades={!practice || counterparty === 'agent'}
+        >
+          {(parts) => screen(parts.crown, parts.positionCard)}
+        </MarketBlock>
+      ) : (
+        screen(null, <GamePositions game={game} canSell={false} onSell={() => {}} />)
+      )}
       <ErrorText error={health.error} />
     </div>
   )

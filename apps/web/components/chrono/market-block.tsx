@@ -1,10 +1,15 @@
 'use client'
-// The right half of the game screen (spec 3.2, 4.2). The Pusher, the crown and the PositionCard
-// share one useTrade, so Sell on the card turns that same crown to selling. On mobile a Pusher
-// button opens the crown as a sheet; from 1024 px the crown sits under the Pusher, whose two
-// buttons pick its side.
+// The trade half of the game screen (spec 3.2, 3.7, 4.2). The Pusher, the crown and the
+// PositionCard share one useTrade, so Sell on the card turns that same crown to selling; the
+// game screen places the crown part right after who moved the price and the card after the Tape.
+// Below 1024 px a Pusher button opens the crown as a sheet; from 1024 px the crown sits under the
+// Pusher, whose two buttons pick its side. Both places are in the HTML and CSS shows one, so the
+// first paint is the final layout (spec 3.7, R23): the inline slot has a fixed height from
+// 1024 px. The panel's code is not part of the first load (spec 11.3): the Pusher's intent
+// (pointerdown, focus or a key) loads it below 1024 px, and an idle callback from 1024 px. The
+// sheet opens at once on the skeleton.
 import type { GameDetail, MarketSummary, Side } from '@horagon/sdk'
-import { useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { started } from '../../lib/chrono/copy'
 import { errorEffect } from '../../lib/chrono/errors'
 import { useMedia, WIDE } from '../../lib/chrono/feel'
@@ -12,8 +17,9 @@ import { canTrade, crownShown, type GameDial } from '../../lib/chrono/game'
 import { pusherMode } from '../../lib/chrono/pusher'
 import { useTrade } from '../../lib/use-trade'
 import { useWallet } from '../wallet'
-import { CrownPanel } from './crown-panel'
+import type { CrownPanel } from './crown-panel'
 import { CrownSheet } from './crown-sheet'
+import { CrownSkeleton } from './crown-skeleton'
 import { PositionCard } from './position-card'
 import { Pusher } from './pusher'
 
@@ -48,6 +54,69 @@ export function GamePositions(p: {
   )
 }
 
+/** The layout is wide now: the inline crown, not the sheet. Read at the event, never rendered. */
+const wideNow = (): boolean =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(WIDE).matches
+    : false
+
+type Panel = typeof CrownPanel
+
+/** The crown panel's code, loaded once on the first call of `load` (spec 11.3). */
+export function useCrownPanel(): [Panel | null, () => void] {
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const started = useRef(false)
+  const load = useCallback(() => {
+    if (started.current) return
+    started.current = true
+    void import('./crown-panel').then(
+      (m) => setPanel(() => m.CrownPanel),
+      // A failed chunk (offline, a stale deploy): the next intent tries again.
+      () => {
+        started.current = false
+      },
+    )
+  }, [])
+  return [panel, load]
+}
+
+/** From 1024 px the inline crown loads when the page is idle (R23), and when it becomes wide. */
+function useIdleLoad(load: () => void) {
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia(WIDE)
+    let handle: number | undefined
+    const schedule = () => {
+      if (!query.matches || handle !== undefined) return
+      handle =
+        typeof window.requestIdleCallback === 'function'
+          ? window.requestIdleCallback(load, { timeout: 2_000 })
+          : window.setTimeout(load, 200)
+    }
+    schedule()
+    query.addEventListener('change', schedule)
+    return () => {
+      query.removeEventListener('change', schedule)
+      if (handle === undefined) return
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(handle)
+      else window.clearTimeout(handle)
+    }
+  }, [load])
+}
+
+/**
+ * The inline crown's slot from 1024 px: a fixed height, the panel's own with the 18+ box and a
+ * hint line, so the panel landing on idle moves nothing below it (CLS 0, spec 11.5).
+ */
+export const INLINE_SLOT = 'hidden lg:block lg:min-h-[47rem]'
+
+export interface MarketParts {
+  /** The Pusher, the inline crown slot and the sheet: right after who moved the price. */
+  crown: ReactNode
+  /** The PositionCard: after the Tape. */
+  positionCard: ReactNode
+}
+
 export function MarketBlock(p: {
   game: GameDetail
   market: MarketSummary
@@ -58,11 +127,18 @@ export function MarketBlock(p: {
   stale: boolean
   /** MARKET_CLOSED or MARKET_HALTED: reload the game (spec 6.1). */
   onMarketStale: () => void
+  /** The disclosed bot trades this market (every NBA game; a Practice replay it trades, R8). */
+  botTrades?: boolean
+  /** Lays out the two parts: the game screen puts each in its own place. */
+  children: (parts: MarketParts) => ReactNode
 }) {
   const t = useTrade(p.game, p.market, { onMarketStale: p.onMarketStale })
   const { requestFaucet, funding, fundNote, preparing, prepare } = useWallet()
+  // Only the Pusher's pressed state reads the width; the layout itself is CSS (spec 3.7).
   const wide = useMedia(WIDE)
   const [open, setOpen] = useState(false)
+  const [Panel, load] = useCrownPanel()
+  useIdleLoad(load)
   const trading = canTrade(p.dial.state)
   // A send in flight, or its result, keeps the crown when the market closes or halts under it.
   const shown = crownShown(p.dial.state, t)
@@ -79,60 +155,76 @@ export function MarketBlock(p: {
   // setDirection sets the amount too: a sell's share count never becomes a buy amount in mUSDC.
   const pick = (side: Side) => {
     t.setDirection('buy', side)
-    if (!wide) setOpen(true)
+    load()
+    if (!wideNow()) setOpen(true)
   }
   const sell = (side: Side) => {
     t.setDirection('sell', side)
-    if (!wide) setOpen(true)
+    load()
+    if (!wideNow()) setOpen(true)
   }
-  const crown = (
-    <CrownPanel
-      trade={t}
-      game={p.game}
-      market={p.market}
-      state={p.dial.state}
-      timeLeft={p.dial.timeLeft}
-      now={p.now}
-      funding={funding}
-      preparing={preparing}
-      onIntent={prepare}
-      fundNote={fundNote}
-      onFaucet={requestFaucet}
-      stale={p.stale}
-      staleLine={p.stale && !wide}
-    />
-  )
-  return (
-    <>
+  const sheetOpen = open && shown
+  const crown = (where: 'sheet' | 'inline') =>
+    Panel ? (
+      <Panel
+        trade={t}
+        game={p.game}
+        market={p.market}
+        state={p.dial.state}
+        timeLeft={p.dial.timeLeft}
+        now={p.now}
+        funding={funding}
+        preparing={preparing}
+        onIntent={prepare}
+        fundNote={fundNote}
+        onFaucet={requestFaucet}
+        stale={p.stale}
+        staleLine={p.stale && where === 'sheet'}
+        botTrades={p.botTrades ?? true}
+        autoFocus={where === 'sheet'}
+      />
+    ) : (
+      <CrownSkeleton />
+    )
+  return p.children({
+    crown: (
       <section aria-label="Trade" className="space-y-4" data-block="crown">
-        <Pusher
-          mode={mode}
-          home={p.game.home}
-          away={p.game.away}
-          price={p.market.price}
-          onPick={pick}
-          selected={wide ? (t.action === 'buy' ? t.side : null) : undefined}
-          funding={funding}
-          preparing={preparing}
-          onFaucet={requestFaucet}
-        />
-        {wide && shown && crown}
-      </section>
-      {!wide && (
+        {/* It only listens for intent: the buttons inside are the controls. */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: intent listener, not a control */}
+        <div onPointerDown={load} onFocus={load} onKeyDown={load} data-pusher>
+          <Pusher
+            mode={mode}
+            home={p.game.home}
+            away={p.game.away}
+            price={p.market.price}
+            onPick={pick}
+            selected={wide ? (t.action === 'buy' ? t.side : null) : undefined}
+            funding={funding}
+            preparing={preparing}
+            onFaucet={requestFaucet}
+          />
+        </div>
+        {shown && (
+          <div className={INLINE_SLOT} data-crown-slot="inline">
+            {sheetOpen ? <CrownSkeleton /> : crown('inline')}
+          </div>
+        )}
         <CrownSheet
-          open={open && shown}
+          open={sheetOpen}
           onClose={() => setOpen(false)}
           title={`${t.action === 'buy' ? 'Back' : 'Sell'} ${t.team}`}
         >
-          {crown}
+          {sheetOpen ? crown('sheet') : null}
         </CrownSheet>
-      )}
+      </section>
+    ),
+    positionCard: (
       <GamePositions
         game={p.game}
         canSell={trading}
         onSell={sell}
         hornPrice={horn(p.dial.state, p.market.price)}
       />
-    </>
-  )
+    ),
+  })
 }

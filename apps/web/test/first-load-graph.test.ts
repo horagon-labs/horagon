@@ -256,3 +256,31 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     }
   })
 })
+
+describe('the game page loads the tape and the crown on intent (first-screen v2 S4, spec 11.3)', () => {
+  const files = () => [...graph.keys()].map(name)
+  const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
+
+  it('no client module imports lightweight-charts by value: only the tape chart, lazily', () => {
+    expect(importers('lightweight-charts')).toEqual([])
+    expect(files()).not.toContain('apps/web/components/chrono/tape-chart.tsx')
+    expect(read('components/chrono/tape-chart.tsx')).toMatch(/from 'lightweight-charts'/)
+    expect(read('components/chrono/tape.tsx')).toContain("import('./tape-chart')")
+  })
+
+  it('the crown panel is reached only by a dynamic import(), and its skeleton is eager', () => {
+    expect(files()).not.toContain('apps/web/components/chrono/crown-panel.tsx')
+    expect(files()).toContain('apps/web/components/chrono/crown-skeleton.tsx')
+    expect(files()).toContain('apps/web/components/chrono/crown-sheet.tsx')
+    expect(read('components/chrono/market-block.tsx')).toContain("import('./crown-panel')")
+  })
+
+  it('the inline or sheet choice is CSS: the layout reads no media query', () => {
+    const block = read('components/chrono/market-block.tsx')
+    const code = block.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    // useMedia is read for the Pusher's pressed state only, never to pick what renders.
+    expect(code.match(/\bwide\b/g)).toHaveLength(2)
+    expect(code).toContain('selected={wide ?')
+    expect(block).toContain("const INLINE_SLOT = 'hidden lg:block")
+  })
+})

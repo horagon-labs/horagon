@@ -1,10 +1,11 @@
-// Who moves the price (R2b). AgentLine sits under the game page's dial: the reference agent's
-// swaps and volume apart from the fans', from the game's `activity`, which also names the
-// wallet. AgentNote is the one line under the board on /. No hooks, and not a client module of
-// its own: on / the server renders it, so it ships no script.
+// Who moves the price (R2b, spec 5.3). WhoMoved is the two lines in the sentence right after the
+// game page's price, before the Pusher: who sets the price, then the swap counts from the game's
+// `activity`. AgentLine is the rest, after the Pusher: the dial's legend, the disclosure, the
+// /agent link and the agent's wallet. AgentNote is the one line under the board on /. No hooks,
+// and not a client module of its own: on / the server renders it, so it ships no script.
 import type { GameActivity } from '@horagon/sdk'
 import Link from 'next/link'
-import { AGENT_DISCLOSURE, activityLine } from '../../lib/agent'
+import { AGENT_DISCLOSURE, whoMoved } from '../../lib/agent'
 import { DIAL_LEGEND } from '../../lib/chrono/copy'
 import { explorerAddress, shortKey } from '../../lib/format'
 
@@ -20,10 +21,24 @@ function HowLink() {
 }
 
 /**
- * `trading`: the market still trades (canTrade of the dial), so the line may invite a fan. The
- * dial's legend leads it (culture review string 23): the needle and the model it explains.
+ * `trading`: the market still trades (canTrade of the dial), so the tally may invite a fan. The
+ * invitation comes first and the zero is never the headline (spec 5.3).
  */
-export function AgentLine({ activity, trading }: { activity: GameActivity; trading: boolean }) {
+export function WhoMoved({ activity, trading }: { activity: GameActivity; trading: boolean }) {
+  const line = whoMoved(activity, trading)
+  return (
+    <div className="mx-auto max-w-md space-y-0.5 text-center text-ink-muted" data-who-moved>
+      <p className="text-13 text-pretty">{line.lead}</p>
+      <p className="font-mono text-12 tabular-nums">{line.tally}</p>
+    </div>
+  )
+}
+
+/**
+ * The rest of who trades, after the Pusher (spec 3.7 step 6). The dial's legend leads it
+ * (culture review string 23): the needle and the model it explains.
+ */
+export function AgentLine({ activity }: { activity: GameActivity }) {
   const wallet = activity.agent.wallet
   return (
     <div
@@ -33,7 +48,6 @@ export function AgentLine({ activity, trading }: { activity: GameActivity; tradi
       <p className="font-sans" data-dial-legend>
         {DIAL_LEGEND}
       </p>
-      <p>{activityLine(activity, trading)}</p>
       <p>
         {AGENT_DISCLOSURE} <HowLink /> ·{' '}
         <a href={explorerAddress(wallet)} target="_blank" rel="noreferrer" className={LINK}>

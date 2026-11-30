@@ -84,7 +84,8 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
         now={NOW}
         stale={stale}
-        right={<p data-slot="right">crown</p>}
+        crown={<p data-slot="crown">crown</p>}
+        positionCard={<p data-slot="card">card</p>}
       />,
     )
 
@@ -97,21 +98,27 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(game({ status: 'final' }), market({ status: 'proposed' }), null, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     expect(html).toContain('final in 12:34 unless a guardian challenges')
   })
 
-  it('stacks Scorebug, Dial, Tape, the crown block and the ResolutionCard in that order', () => {
+  it('stacks Scorebug, Dial, state line, who moved, the crown, Tape, card and result (spec 3.7)', () => {
     const html = screen()
     const order = [
       'data-column="left"',
       'CLE on an 8–0 run',
       'role="img"',
-      'Times in ET',
+      'data-state-line',
+      'data-who-moved',
       'data-column="right"',
-      'data-slot="right"',
+      'data-slot="crown"',
+      'data-agent-line',
+      'Times in ET',
+      'data-column="cards"',
+      'data-slot="card"',
       'Challenge window',
       'Market rules',
     ].map((s) => html.indexOf(s))
@@ -129,7 +136,7 @@ describe('GameScreen (spec 4.2)', () => {
     expect(html).not.toContain('data-model-hint')
   })
 
-  it('says who traded right under the dial, before the Tape, and links /agent (R2b)', () => {
+  it('says who moved the price right under the dial, before the crown and the Tape (spec 5.3)', () => {
     const traded = activity({
       agent: { swaps: 12, wallets: 1, volumeUsdc: '840', wallet: activity().agent.wallet },
       fans: { swaps: 3, wallets: 2, volumeUsdc: '45' },
@@ -141,13 +148,16 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     const order = [
       'role="img"',
+      'data-who-moved',
+      'Fans and our disclosed bot move this price. Your call moves it too.',
+      'Moves: our bot 12 · fans 3 · others 0',
       'data-agent-line',
-      'Reference agent: 12 swaps, 840.00 mUSDC · Fans: 3 swaps, 45.00 mUSDC',
       'href="/agent"',
       'Times in ET',
     ].map((s) => html.indexOf(s))
@@ -167,11 +177,13 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(final, market(), NOW - 3_730, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
-    expect(html).toContain('Reference agent: 6 swaps, 600.00 mUSDC · No fan trades')
+    expect(html).toContain('No fan trades · our bot 6 · fans 0')
     expect(html).not.toContain('be the first')
+    expect(html).not.toContain('Your call moves it')
   })
 
   it('invites a fan while the market trades and no fan has traded (R2b)', () => {
@@ -185,10 +197,16 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
-    expect(html).toContain('No fan trades yet: be the first to move it')
+    expect(html).toContain('No fan trades yet: be the first to move it · our bot 6 · fans 0')
+    // The invitation comes first: the zero is never the headline (spec 5.3).
+    expect(html.indexOf('be the first')).toBeLessThan(html.indexOf('fans 0'))
+    expect(html).toContain(
+      'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.',
+    )
   })
 
   it('has no agent line without a winner market', () => {
@@ -199,15 +217,24 @@ describe('GameScreen (spec 4.2)', () => {
         dial={gameDial(game(), undefined, null, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     expect(html).not.toContain('data-agent-line')
-    expect(html).not.toContain('Reference agent')
+    expect(html).not.toContain('data-who-moved')
   })
 
-  it('puts the two halves side by side from 1024 px', () => {
-    expect(screen()).toContain('lg:grid-cols-[minmax(0,1fr)_24rem]')
+  it('puts the two halves side by side from 1024 px, in CSS only (spec 3.7)', () => {
+    const html = screen()
+    expect(html).toContain('lg:grid-cols-[minmax(0,1fr)_24rem]')
+    // The crown's column starts at the top of the grid, beside the dial, with no CSS order.
+    expect(html).toMatch(/class="lg:col-start-2 lg:row-span-2 lg:row-start-1" data-column="right"/)
+    expect(html).not.toMatch(/\border-\d|\blg:order-/)
+  })
+
+  it('clamps the dial to 18rem below 640 px, so the Pusher fits the phone fold (spec 3.7)', () => {
+    expect(screen()).toContain('mx-auto max-w-72 sm:max-w-md')
   })
 
   it('marks a failing poll on the dial and says it is reconnecting', () => {
@@ -247,7 +274,14 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
           now={NOW}
           stale={false}
           onMarketStale={() => {}}
-        />
+        >
+          {(parts) => (
+            <>
+              {parts.crown}
+              {parts.positionCard}
+            </>
+          )}
+        </MarketBlock>
       </WalletProvider>,
     )
     const buy = html.indexOf('>Back CLE · 77%</button>')
@@ -259,9 +293,14 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
     expect(card).toBeGreaterThan(sheet)
     expect(html).toContain('aria-label="Back CLE"')
     expect(html).toContain('No positions yet.')
+    // Both places are in the HTML and CSS shows one (spec 3.7): the inline slot from 1024 px,
+    // with its fixed height, and the sheet. The panel itself loads on intent or idle, so the
+    // first frame holds its skeleton and none of its words.
+    expect(html).toContain('class="hidden lg:block lg:min-h-[47rem]" data-crown-slot="inline"')
+    expect(html).toContain('data-crown-skeleton')
+    expect(html).not.toContain('Worst case')
     // The server render knows nothing of the wallet yet: no 18+ box and no set-up call to action
     // that a returning visitor would see flash (R5 review finding 1).
-    expect(html).toContain('Loading your balance…')
     expect(html).not.toContain('I am 18 or older')
     expect(html).not.toContain('Get 1,000 play mUSDC to start')
   })
@@ -345,7 +384,8 @@ describe('the Scorebug run line (spec 3.2)', () => {
         dial={gameDial(g, m, NOW - 3_730, ended, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
   }

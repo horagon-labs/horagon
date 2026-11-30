@@ -107,7 +107,8 @@ export function A2Gallery() {
           dial={gameDial(clutch, market(), NOW - 3_730, null, NOW)}
           now={NOW}
           stale={false}
-          right={null}
+          crown={null}
+          positionCard={null}
           positions={[position({ costUsdc: '5.36' })]}
         />
       </div>

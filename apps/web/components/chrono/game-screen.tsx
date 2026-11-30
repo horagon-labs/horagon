@@ -1,8 +1,12 @@
 'use client'
-// The game screen (spec 4.2). One column on mobile: Scorebug, the big Dial, who traded (R2b),
-// Tape, then the Pusher, PositionCard and ResolutionCard. From 1024 px the same two halves sit
-// side by side: Scorebug, Dial, who traded and Tape on the left, the crown, PositionCard and
-// ResolutionCard on the right. Culture A2 (R8): the buzzer index on a stopped face, the Buzzer
+// The game screen (spec 4.2, 3.7). One column below 1024 px, in this DOM order: Scorebug, the
+// big Dial (18rem below 640 px), its state line, who moved the price (2 lines, spec 5.3), the
+// Pusher, then the rest of who trades, the Tape, PositionCard, ResolutionCard and the rules, so
+// the Pusher sits in the first phone viewport. From 1024 px a CSS grid places the same blocks in
+// two columns, with no change of DOM order: Scorebug, Dial and who moved, then who trades and
+// the Tape, on the left; the Pusher with the inline crown, then PositionCard and ResolutionCard,
+// on the right. The layout is CSS only, so the first paint is the final layout at every width.
+// Culture A2 (R8): the buzzer index on a stopped face, the Buzzer
 // stop (never on load), the ◆ at the average entry, the move chip, the story plate and clutch
 // dim (`data-hour`), each with its reduced-motion twin.
 import type { GameDetail, GameHistory, Position, PracticeResponse } from '@horagon/sdk'
@@ -27,7 +31,7 @@ import {
   stopPrice,
 } from '../../lib/chrono/stop'
 import { storyOf } from '../../lib/chrono/story'
-import { AgentLine } from './agent-line'
+import { AgentLine, WhoMoved } from './agent-line'
 import { useBuzzerStop, useMoveChip } from './buzzer-index'
 import { Dial } from './dial'
 import { runKeyOf, stateLine } from './dial-look'
@@ -44,8 +48,10 @@ export interface GameScreenProps {
   now: number
   /** The game poll is failing: the thin red line and "Reconnecting…" (spec 4.4). */
   stale: boolean
-  /** The Pusher, the crown and the PositionCard (MarketBlock), or the positions alone. */
-  right: ReactNode
+  /** The Pusher and the crown (MarketBlock's crown part), right after who moved the price. */
+  crown: ReactNode
+  /** The PositionCard (MarketBlock's or GamePositions), after the Tape. */
+  positionCard: ReactNode
   /** The wallet's positions, for the ◆, string 15 and the holder's buzz (A2). */
   positions?: readonly Position[]
   /**
@@ -54,6 +60,9 @@ export interface GameScreenProps {
    */
   counterparty?: PracticeResponse['counterparty'] | null
 }
+
+/** The big dial: 18rem (288 px) below 640 px, so the Pusher fits the phone's first viewport. */
+export const GAME_DIAL = 'mx-auto max-w-72 sm:max-w-md'
 
 /** The failing-poll line (spec 4.4), on the screen, the loading face and the crown. */
 export function Reconnecting({ stale }: { stale: boolean }) {
@@ -110,6 +119,9 @@ export function GameScreen(p: GameScreenProps) {
       ? clutchLine(game)
       : stateLine(dial.state, game, dial.secsLeft, p.now)
   const mine = justStopped ? holderLine(game, p.positions, atStop) : null
+  // Who trades a Practice replay is known from its counterparty (R8): the disclosure shows on a
+  // replay only when the agent trades it, never beside "No one else trades this replay".
+  const disclosed = winner && (!isPractice(game) || p.counterparty === 'agent')
   return (
     <div
       className="space-y-6"
@@ -117,8 +129,8 @@ export function GameScreen(p: GameScreenProps) {
       data-motion={reduced ? 'reduced' : 'full'}
     >
       <Reconnecting stale={p.stale} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-        <div className="space-y-6" data-column="left">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1" data-column="left">
           <Scorebug game={game} run={run} />
           <div>
             <Dial
@@ -135,7 +147,7 @@ export function GameScreen(p: GameScreenProps) {
               stop={stop}
               entry={entry}
               chip={chip}
-              className="mx-auto max-w-md"
+              className={GAME_DIAL}
             />
             {story && (
               <div className="mt-2 flex justify-center">
@@ -148,15 +160,19 @@ export function GameScreen(p: GameScreenProps) {
               {stop > 0 ? STOP_SPOKEN : ''}
             </p>
           </div>
-          {winner && (!isPractice(game) || p.counterparty === 'agent') && (
-            <AgentLine activity={game.activity} trading={canTrade(dial.state)} />
-          )}
+          {disclosed && <WhoMoved activity={game.activity} trading={trading} />}
+        </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1" data-column="right">
+          {p.crown}
+        </div>
+        <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:pt-2">
+          {disclosed && <AgentLine activity={game.activity} />}
           {winner && (
             <Tape history={p.history} market={winner.pubkey} home={game.home} away={game.away} />
           )}
         </div>
-        <div className="space-y-6" data-column="right">
-          {p.right}
+        <div className="space-y-6 lg:col-start-2 lg:row-start-3 lg:pt-2" data-column="cards">
+          {p.positionCard}
           <ResolutionCard game={game} state={dial.state} now={p.now} />
         </div>
       </div>
@@ -187,7 +203,7 @@ export function GameLoading({ stale }: { stale: boolean }) {
         timeLeft={1}
         state="pre"
         label="Setting the dial…"
-        className="mx-auto max-w-md"
+        className={GAME_DIAL}
       />
     </div>
   )
@@ -204,7 +220,7 @@ export function NoGame() {
           timeLeft={0}
           state="void"
           label="No game here"
-          className="mx-auto max-w-md"
+          className={GAME_DIAL}
         />
         <StateLine>No game here</StateLine>
       </div>

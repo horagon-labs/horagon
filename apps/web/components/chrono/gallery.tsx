@@ -102,7 +102,8 @@ function GameSample({ stale }: { stale: boolean }) {
       dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
       now={NOW}
       stale={stale}
-      right={
+      crown={null}
+      positionCard={
         <PositionCard
           gameId={game().id}
           teams={{ home: 'CLE', away: 'MEM' }}

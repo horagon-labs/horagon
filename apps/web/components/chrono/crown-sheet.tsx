@@ -4,8 +4,12 @@
 // The sheet sits in the top layer over the play-money banner, so it carries the same line in a
 // footer that stays put while its content scrolls (spec 2.7). Its title and Close stay at the
 // top of the scrolling area, each open starts at the top, and a tap on the backdrop closes it.
+// It opens in the same frame as the press (a layout effect), at its full height, so the panel
+// landing in it later moves nothing (spec 3.7, 11.5). The first focus goes to the element marked
+// `data-autofocus` (the crown's bezel slider), so arrow keys set the amount and a stray Enter
+// does nothing; Escape closes it, and a send in flight goes on (it lives in useTrade).
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
-import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
+import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
 
 interface Box {
   left: number
@@ -46,12 +50,13 @@ export function CrownSheet(p: {
   const body = useRef<HTMLDivElement>(null)
   // Only a press that also started on the backdrop closes: a bezel drag let go outside does not.
   const pressedBackdrop = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = dialog.current
     if (!d) return
     if (p.open && !d.open) {
       d.showModal()
       if (body.current) body.current.scrollTop = 0
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true })
     } else if (!p.open && d.open) d.close()
   }, [p.open])
 
@@ -69,11 +74,11 @@ export function CrownSheet(p: {
         if (pressedBackdrop.current && onBackdrop(e)) e.currentTarget.close()
         pressedBackdrop.current = false
       }}
-      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-face border border-b-0 border-ash-400 bg-enamel-900 p-0 text-ivory-100 backdrop:bg-ivory-100/30"
+      className="mx-auto mt-auto mb-0 h-[92dvh] max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-face border border-b-0 border-ash-400 bg-enamel-900 p-0 text-ivory-100 backdrop:bg-ivory-100/30"
     >
-      <div className="flex max-h-[92dvh] flex-col">
-        <div ref={body} className="overflow-y-auto">
-          <div className="sticky top-0 z-10 flex items-center justify-between bg-enamel-900 px-4 pt-4 pb-2">
+      <div className="flex h-full flex-col">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto">
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-enamel-900 px-4 pt-2 pb-1">
             <h2 className="text-15 font-semibold">{p.title}</h2>
             <button
               type="button"
@@ -84,10 +89,13 @@ export function CrownSheet(p: {
               ✕
             </button>
           </div>
-          <div className="px-4 pb-4">{p.children}</div>
+          <div className="px-4 pb-4" data-sheet-body>
+            {p.children}
+          </div>
         </div>
         <p
           role="note"
+          data-sheet-footer
           className="shrink-0 border-t border-brass-700 bg-enamel-900 px-4 py-2 text-center text-13 font-semibold text-ivory-100"
         >
           {PLAY_MONEY_NOTICE}

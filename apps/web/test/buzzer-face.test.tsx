@@ -84,7 +84,8 @@ describe('the Buzzer stop on the face (b)', () => {
         dial={gameDial(final, final.markets[0], null, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     expect(html).not.toContain('data-beat="stop"')
@@ -146,7 +147,8 @@ describe('the story plate (f)', () => {
         dial={gameDial(final, final.markets[0], null, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
       />,
     )
     expect(html).toContain('data-story="Upset"')
@@ -163,7 +165,8 @@ describe('clutch dim (c)', () => {
         dial={gameDial(g, g.markets[0], NOW - 3_730, null, NOW)}
         now={NOW}
         stale={false}
-        right={null}
+        crown={null}
+        positionCard={null}
         positions={[position({ gameId: g.id })]}
       />,
     )
