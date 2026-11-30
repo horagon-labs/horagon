@@ -1,6 +1,6 @@
 'use client'
 import { parseAmount } from '@horagon/sdk/amount'
-// What came of a call (first screen v2 §3.5, §10.1), in the crown under its HoldButton:
+// What came of a call (first screen v2 §3.5, §10.1), at the end of the crown, under its HoldButton:
 // - the receipt card, only for a confirmed or finalized GET /tx/{signature}: its heading takes the
 //   focus once (tabIndex -1), with the 64 px face, the summary, the ledger line, the chain's time,
 //   the explorer link, the next step and the Raw record (the signature in full, its slot, status);
@@ -148,15 +148,22 @@ export function ReceiptCard({
         <summary className="min-h-11 cursor-pointer content-center text-ink-muted">
           Raw record
         </summary>
-        <div className="space-y-2 pt-1 font-mono tabular-nums">
-          <LongId value={r.signature} label="Signature" />
-          <dl className="grid grid-cols-[minmax(0,auto)_1fr] gap-x-4 gap-y-1 text-13 sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <dt className="font-sans text-ink-muted">Slot</dt>
-            <dd className="text-ink">{r.slot === null ? 'not given' : r.slot}</dd>
-            <dt className="font-sans text-ink-muted">Status</dt>
-            <dd className="text-ink">{r.status}</dd>
-          </dl>
-        </div>
+        {/*
+          One list, so each value is tied to its name. The list gives the signature its name, so
+          the LongId takes no label of its own and its groups fill the value's column.
+        */}
+        <dl className="grid grid-cols-[minmax(0,auto)_1fr] gap-x-4 gap-y-1 pt-1 text-13 tabular-nums sm:grid-cols-[9rem_minmax(0,1fr)]">
+          <dt className="col-span-2 text-ink-muted sm:col-span-1">Signature</dt>
+          <dd className="col-span-2 min-w-0 sm:col-span-1 [&>[data-long-id]]:grid-cols-[minmax(0,1fr)]">
+            <LongId value={r.signature} />
+          </dd>
+          <dt className="text-ink-muted">Slot</dt>
+          <dd className="font-mono text-ink">
+            {r.slot === null ? 'not given' : r.slot.toLocaleString('en-US')}
+          </dd>
+          <dt className="text-ink-muted">Status</dt>
+          <dd className="font-mono text-ink">{r.status}</dd>
+        </dl>
       </details>
     </section>
   )
@@ -182,20 +189,25 @@ export function UnsureCard({ signature, action }: { signature: string; action: '
 }
 
 /**
- * The chain answered: the call landed and failed (§10.1). Title, hint, the code, the reason in
- * the machine voice apart from it, and "Nothing left your wallet" only when the sponsor, not the
- * play wallet, paid the fee (lib/trade.ts reads the built transaction's fee payer).
+ * The chain answered: the call landed and failed (§10.1). The title; what happened ("Nothing left
+ * your wallet" only when the sponsor, not the play wallet, paid the fee: lib/trade.ts reads the
+ * built transaction's fee payer); the API's hint, what to do now; then the code and the reason in
+ * the machine voice, apart from the words. The docs link by code waits on /limits listing the send
+ * codes.
  */
 export function LandedFailedBox({
   landed,
   action,
   code,
   reason,
+  hint,
 }: {
   landed: Landed
   action: 'buy' | 'sell'
   code: string
   reason: string
+  /** The API's "what to do now" (HoragonError.hint); none when it sent none. */
+  hint?: string | undefined
 }) {
   const noun = nounOf(action)
   const slippage = code === 'SLIPPAGE_EXCEEDED'
@@ -212,6 +224,11 @@ export function LandedFailedBox({
           : `It reached Solana ${CLUSTER} and failed there.`}
         {landed.walletPaidFee ? '' : ' Nothing left your wallet.'}
       </p>
+      {hint && (
+        <p className="text-pretty text-ink" data-landed-hint>
+          {hint}
+        </p>
+      )}
       <p className="font-mono text-12 text-ink-muted [overflow-wrap:anywhere]">
         {code} · {reason}
       </p>

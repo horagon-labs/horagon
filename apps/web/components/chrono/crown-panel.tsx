@@ -2,10 +2,13 @@
 // The crown's content (spec 3.2, 3.7, 5.5): the bezel around a dial whose ghost needle follows
 // the newest quote, then, in this order (the DOM order is the visual order, WCAG 2.4.3): the
 // ledger line, the presets, the two commit lines (spec 5.4), the 18+ box, the HoldButton, its
-// hint, the cost line with the quote list inside "Details", and the amount field. It only draws a
-// Trade from useTrade; the same panel is the mobile sheet and the desktop right column. It is not
-// part of the game page's first load (spec 11.3): market-block.tsx loads it on the Pusher's
-// intent below 1024 px and on idle from 1024 px.
+// hint, the cost line with the quote list inside "Details", the amount field, and last what came
+// of a send (the recording link, the receipt, unsure, landed and failed). Ruling: the outcome sits
+// at the end — why: nothing below it moves when it arrives after the release (CLS 0, §11.5) — cost
+// if wrong: the receipt is about two rows further from the button; its heading takes the focus
+// and scrolls into view either way. It only draws a Trade from useTrade; the same panel is the
+// mobile sheet and the desktop right column. It is not part of the game page's first load (spec
+// 11.3): market-block.tsx loads it on the Pusher's intent below 1024 px and on idle from 1024 px.
 // A device that never ticked the 18+ box is asked here, inline above the send button (R5): the
 // button stays off until the box is ticked, and nothing is created or sent before that. Until the
 // wallet's storage has opened (the server render, the first browser render) the wallet part is a
@@ -144,6 +147,9 @@ export function CrownPanel(p: CrownPanelProps) {
   const resting = useRest(t.done?.at) && t.stage === null
   const unsure = unsureSignature(t.error)
   const landed = landedOf(t.error)
+  const landedFailure = landed && isHoragonError(t.error) ? { landed, error: t.error } : null
+  const recording = t.stage === 'confirming' ? t.sentSignature : null
+  const outcome = Boolean(recording || t.done || unsure || landedFailure)
   const label =
     wait > 0
       ? `Try again in ${wait} s`
@@ -376,23 +382,7 @@ export function CrownPanel(p: CrownPanelProps) {
             Get a new quote
           </button>
         )}
-        {/* Recording: the signature exists, so the explorer can show it while the chain decides. */}
-        {t.stage === 'confirming' && t.sentSignature && (
-          <p className="text-center" data-recording-link>
-            <ExplorerLink signature={t.sentSignature} />
-          </p>
-        )}
-        {t.done && <ReceiptCard receipt={t.done} takeFocus={t.takeReceiptFocus} />}
-        {unsure ? (
-          <UnsureCard signature={unsure} action={t.failedAction} />
-        ) : landed && isHoragonError(t.error) ? (
-          <LandedFailedBox
-            landed={landed}
-            action={t.failedAction}
-            code={t.error.code}
-            reason={t.error.message}
-          />
-        ) : (
+        {!unsure && !landedFailure && (
           // A RATE_LIMITED wait counts down on the HoldButton: the line leaves the seconds to it.
           <ErrorText
             error={t.shownError}
@@ -447,6 +437,30 @@ export function CrownPanel(p: CrownPanelProps) {
         />
         <span className="text-13 text-ash-400">{buying ? 'mUSDC' : 'shares'}</span>
       </label>
+      {outcome && (
+        <div className="space-y-2" data-crown-part="outcome">
+          {/* Recording: the signature exists, so the explorer can show it while the chain decides. */}
+          {recording && (
+            <p className="text-center" data-recording-link>
+              <ExplorerLink signature={recording} />
+            </p>
+          )}
+          {t.done && <ReceiptCard receipt={t.done} takeFocus={t.takeReceiptFocus} />}
+          {unsure ? (
+            <UnsureCard signature={unsure} action={t.failedAction} />
+          ) : (
+            landedFailure && (
+              <LandedFailedBox
+                landed={landedFailure.landed}
+                action={t.failedAction}
+                code={landedFailure.error.code}
+                reason={landedFailure.error.message}
+                hint={landedFailure.error.hint}
+              />
+            )
+          )}
+        </div>
+      )}
     </div>
   )
 }

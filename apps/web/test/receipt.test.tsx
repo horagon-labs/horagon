@@ -164,8 +164,10 @@ describe('the receipt card (§3.5)', () => {
     expect(html).toMatch(/<summary[^>]*>Raw record<\/summary>/)
     expect(html).not.toContain('Technical details')
     expect(html).toContain(`<p class="sr-only">${SIG}</p>`)
-    expect(html).toContain('>412345678<')
-    expect(html).toContain('>confirmed<')
+    // The Raw record is one list: each value under its name, the slot grouped as the time line.
+    expect(html).toMatch(/<dt[^>]*>Signature<\/dt><dd[^>]*><div[^>]*data-long-id="[^"]+"/)
+    expect(html).toMatch(/<dt[^>]*>Slot<\/dt><dd[^>]*>412,345,678<\/dd>/)
+    expect(html).toMatch(/<dt[^>]*>Status<\/dt><dd[^>]*>confirmed<\/dd>/)
     // The face: the price before hollow, after solid, the ◆ at the fill.
     expect(html).toContain('data-meaning="receipt-before"')
     expect(html).toContain('data-meaning="receipt-after"')
@@ -188,13 +190,14 @@ describe('the receipt card (§3.5)', () => {
 })
 
 describe('landed and failed (§10.1)', () => {
-  const box = (walletPaidFee: boolean) =>
+  const box = (walletPaidFee: boolean, hint?: string, code = 'PROGRAM_ERROR') =>
     renderToStaticMarkup(
       <LandedFailedBox
         landed={{ signature: SIG, walletPaidFee }}
         action="buy"
-        code="PROGRAM_ERROR"
+        code={code}
         reason="The program refused the swap"
+        hint={hint}
       />,
     )
 
@@ -209,6 +212,26 @@ describe('landed and failed (§10.1)', () => {
     expect(html).toContain('PROGRAM_ERROR · The program refused the swap')
     expect(html).toContain(`href="https://explorer.solana.com/tx/${SIG}?cluster=devnet"`)
     expect(html).not.toMatch(/recorded|on chain|You called/i)
+  })
+
+  it("says what to do with the API's hint, apart from the code and the reason", () => {
+    const html = box(true, 'Get a new quote and call again.')
+    expect(html).toMatch(/<p[^>]*data-landed-hint[^>]*>Get a new quote and call again\.<\/p>/)
+    // Title, what happened, what to do, then the machine's words.
+    const order = [
+      'Your call did not go through',
+      'It reached Solana devnet and failed there.',
+      'Get a new quote and call again.',
+      'PROGRAM_ERROR · The program refused the swap',
+    ].map((t) => html.indexOf(t))
+    expect(order.every((i) => i >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    // Slippage says what happened in the spec's words, and the hint still says what to do.
+    const slip = box(true, 'Get a new quote and call again.', 'SLIPPAGE_EXCEEDED')
+    expect(slip).toContain('The price moved more than 2% before it landed.')
+    expect(slip).toContain('Get a new quote and call again.')
+    // No hint from the API: no empty line.
+    expect(box(true)).not.toContain('data-landed-hint')
   })
 })
 

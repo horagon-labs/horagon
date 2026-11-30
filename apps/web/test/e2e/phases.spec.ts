@@ -15,6 +15,7 @@ import { PublicKey, TransactionMessage, VersionedTransaction } from '@solana/web
 import bs58 from 'bs58'
 import { Buffer } from 'buffer'
 import { runAxe } from './axe'
+import { layoutShifts, observeLayoutShifts } from './layout-shift'
 import { seedApi, seedGame, seedQuote, seedWallet } from './seed'
 
 const nowSecs = () => Math.floor(Date.now() / 1000)
@@ -272,9 +273,12 @@ for (const vp of [
     page,
   }) => {
     await page.setViewportSize(vp)
+    await observeLayoutShifts(page)
     // build 300 ms, submit 400 ms, pending ×3, then confirmed (S6 accept).
     const { send } = await openGame(page, { buildMs: 300, submitMs: 400, pending: 3 })
     const hold = await readyCrown(page)
+    // Shifts from the page's own load are the load's gates (helpers.spec); these are the send's.
+    const released = await page.evaluate(() => performance.now())
     await holdAndRelease(page)
 
     // The recording phase names the signature: its explorer link shows before the receipt.
@@ -303,7 +307,7 @@ for (const vp of [
     // The Raw record: the signature in full, its slot and status.
     await receipt.locator('summary', { hasText: 'Raw record' }).click()
     await expect(receipt.locator('[data-raw-record] .sr-only')).toHaveText(send.submitted[0] ?? '')
-    await expect(receipt.locator('[data-raw-record]')).toContainText('412345678')
+    await expect(receipt.locator('[data-raw-record]')).toContainText('412,345,678')
     // The dial keeps the call's receipt ticks.
     await expect(page.locator('[data-call="recorded"] [data-meaning="tick-after"]')).toHaveCount(1)
     // The button rests on the receipt, then reads its words again.
@@ -341,6 +345,11 @@ for (const vp of [
     // "Call recorded" on the button only once the chain had answered confirmed.
     expect(w.labels.filter((l) => /recorded/i.test(l.text)).every((l) => l.confirmed)).toBe(true)
     expect(send.polls).toBe(4)
+    // CLS 0 over the send (§11.5): the recording link and the receipt come in at the crown's
+    // end, so nothing on the page moves when they arrive, seconds after the release.
+    const ls = await layoutShifts(page)
+    const late = ls.shifts.filter((x) => x.startTime > released)
+    expect(late, JSON.stringify(late)).toEqual([])
   })
 }
 
@@ -401,6 +410,8 @@ test('landed and failed: an alert, the play wallet paid the fee, no receipt word
   await expect(box).toHaveAttribute('role', 'alert')
   await expect(box).toContainText('Your call did not go through')
   await expect(box).toContainText('PROGRAM_ERROR · The program refused the swap')
+  // What to do now: the API's hint, on its own line.
+  await expect(box.locator('[data-landed-hint]')).toHaveText('Get a new quote and call again.')
   // These mocks build with the play wallet as fee payer: the claim is never made then.
   await expect(box).not.toContainText('Nothing left your wallet')
   await expect(hold).toContainText('Hold to call BOS')
