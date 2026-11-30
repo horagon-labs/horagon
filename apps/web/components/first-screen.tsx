@@ -410,7 +410,9 @@ export function FirstScreenFrame({
     >
       <div className="min-w-0 sm:max-w-[60ch] lg:pt-2">
         <HeroHead state={state} />
-        <div className="mt-5 flex flex-col sm:flex-row sm:items-start sm:gap-6 lg:mt-7">
+        {/* 12 px below sm, not 20: with the proof line's 24 px over the header (S10), the
+            disclosure still ends above a two-line legal banner at 375×812 (y 755). */}
+        <div className="mt-3 flex flex-col sm:mt-5 sm:flex-row sm:items-start sm:gap-6 lg:mt-7">
           {cta}
           {!open && check}
         </div>

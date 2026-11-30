@@ -88,7 +88,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <WalletButton entry={entryMark()} />
             </header>
             <main className="mx-auto max-w-6xl px-4 py-4 print:max-w-none print:p-0">
-              {children}
+              {/* A screen tall at least: the footer starts below the first view, so a page that
+                  streams in under it (the first screen's slots) never moves it in view (CLS 0). */}
+              <div className="min-h-dvh print:min-h-0">{children}</div>
               <SiteFooter />
             </main>
             <PlayMoneyBanner />

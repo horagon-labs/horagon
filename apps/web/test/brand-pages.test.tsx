@@ -129,7 +129,7 @@ describe('404 and error pages, light only (review §4.12)', () => {
   it('keeps the banner on both: the root layout draws it outside the error boundary', () => {
     // v2 §5.6: the privacy facts end <main>; the banner still sits after it, outside the boundary.
     expect(read('app', 'layout.tsx')).toMatch(
-      /\{children\}\s*<SiteFooter \/>\s*<\/main>\s*<PlayMoneyBanner \/>/,
+      /\{children\}<\/div>\s*<SiteFooter \/>\s*<\/main>\s*<PlayMoneyBanner \/>/,
     )
   })
 
