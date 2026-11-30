@@ -8,6 +8,47 @@ export type TradeStage = 'building' | 'signing' | 'submitting' | 'confirming' | 
 
 export const DEFAULT_SLIPPAGE_BPS = 200
 
+/** How long a send waits for the chain's answer, and how often it asks (GET /tx/{signature}). */
+export const CALL_WAIT_MS = 60_000
+export const CALL_POLL_MS = 1_000
+/**
+ * About how long a built transaction can still land: its blockhash's life on Solana (150 blocks
+ * at about 400 ms each, plus the time the API's blockhash was already old). After it, an unknown
+ * signature can no longer land.
+ */
+export const BLOCKHASH_LAND_SECS = 90
+
+/**
+ * The chain gave no final answer for this signature in time (or still says pending): the send may
+ * still land. Set by lib/trade.ts on the error it throws; read here, without web3.js.
+ */
+export const UNSURE = Symbol.for('horagon.call.unsure')
+/** The send landed and failed: its signature, and whether the play wallet paid the fee. */
+export const LANDED = Symbol.for('horagon.call.landed')
+
+export interface Landed {
+  signature: string
+  /**
+   * The built transaction's fee payer was the play wallet itself. When it was the sponsor, a
+   * failed transaction took nothing from the wallet: every instruction reverted, and only the
+   * fee payer pays the fee.
+   */
+  walletPaidFee: boolean
+}
+
+/** The signature of a send the chain has not answered yet (it may still land), or null. */
+export function unsureSignature(err: unknown): string | null {
+  if (!isHoragonError(err) || (err as { [UNSURE]?: unknown })[UNSURE] !== true) return null
+  return failedSignature(err)
+}
+
+/** The landed-and-failed facts of a send's error, or null for any other error. */
+export function landedOf(err: unknown): Landed | null {
+  if (!isHoragonError(err)) return null
+  const l = (err as { [LANDED]?: Landed })[LANDED]
+  return l && typeof l.signature === 'string' ? l : null
+}
+
 /**
  * The transaction an error names (it may still land), or null: the SDK's `errorSignature` rule, a
  * string `signature` on a HoragonError (test/trade.test.ts holds the two to the same answers).

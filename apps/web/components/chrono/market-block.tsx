@@ -24,6 +24,7 @@ import { errorEffect } from '../../lib/chrono/errors'
 import { useMedia, WIDE } from '../../lib/chrono/feel'
 import { canTrade, crownShown, type GameDial } from '../../lib/chrono/game'
 import { pusherMode } from '../../lib/chrono/pusher'
+import { recordedLine } from '../../lib/receipt'
 import { useTrade } from '../../lib/use-trade'
 import { useWallet } from '../wallet'
 import type { CrownPanel } from './crown-panel'
@@ -184,6 +185,21 @@ export function MarketBlock(p: {
     if (!wideNow()) setOpen(true)
   }
   const sheetOpen = open && shown
+  // A receipt that came while the sheet was closed (§3.5): one line under the Pusher, said by the
+  // page's polite region; the focus stays where the reader is. "View receipt" opens the sheet on
+  // it, and its heading takes the focus then.
+  const [missed, setMissed] = useState<string | null>(null)
+  const sheetNow = useRef(sheetOpen)
+  sheetNow.current = sheetOpen
+  const takeFocus = useRef(t.takeReceiptFocus)
+  takeFocus.current = t.takeReceiptFocus
+  const doneSig = t.done?.signature
+  useEffect(() => {
+    if (!doneSig || sheetNow.current || wideNow()) return
+    takeFocus.current(doneSig)
+    setMissed(doneSig)
+  }, [doneSig])
+  const missedReceipt = t.done && missed === t.done.signature && !sheetOpen ? t.done : null
   const crown = (where: 'sheet' | 'inline') =>
     Panel ? (
       <Panel
@@ -224,6 +240,26 @@ export function MarketBlock(p: {
             onFaucet={requestFaucet}
           />
         </div>
+        <p aria-live="polite" className="sr-only">
+          {missedReceipt ? recordedLine(missedReceipt) : ''}
+        </p>
+        {missedReceipt && (
+          <p className="text-13 text-ink lg:hidden" data-receipt-line>
+            {recordedLine(missedReceipt)} ·{' '}
+            <button
+              type="button"
+              onClick={() => {
+                t.rearmReceiptFocus()
+                setMissed(null)
+                load()
+                setOpen(true)
+              }}
+              className="min-h-11 font-medium underline underline-offset-4"
+            >
+              View receipt
+            </button>
+          </p>
+        )}
         {shown && (
           <div className={INLINE_SLOT} data-crown-slot="inline">
             {sheetOpen ? <CrownSkeleton /> : crown('inline')}

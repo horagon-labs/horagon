@@ -293,6 +293,85 @@ html[data-motion="full"] .hold-bezel[data-pulse] {
   }
 }
 
+/* A call in flight and its receipt (first screen v2 §9 "Recording", "Receipt"). Under
+   no-preference (or the app's "full" switch): the seconds tick steps once a second beside the
+   count, `steps(1)`, while the chain decides; the pending band fades in over 160 ms out-expo; the
+   receipt's ◆ scales 0 to 1 on the needle's spring (sampled: bounce 0.15, 420 ms). Reduced: the
+   tick stands still (the count still updates), the band keeps its 120 ms crossfade (.xfade) and
+   the ◆ only fades in, 120 ms. Transform and opacity only; nothing loops but the tick, which
+   stops with the recording. */
+:root {
+  /* The needle's spring (bounce 0.15) sampled over 420 ms, for CSS (§9 "Receipt"). */
+  --ease-spring: linear(
+    0,
+    0.033,
+    0.114,
+    0.219,
+    0.333,
+    0.445,
+    0.549,
+    0.641,
+    0.721,
+    0.788,
+    0.842,
+    0.886,
+    0.92,
+    0.947,
+    0.966,
+    0.98,
+    0.991,
+    0.997,
+    1.002,
+    1.004,
+    1.006,
+    1
+  );
+}
+@keyframes sec-tick {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes entry-in {
+  from {
+    transform: scale(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .sec-tick {
+    animation: sec-tick 1s steps(1) infinite;
+  }
+  html:not([data-motion="reduced"]) .call-band.xfade {
+    animation-duration: 160ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:not([data-motion="reduced"]) .receipt-face [data-entry] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: entry-in 420ms var(--ease-spring) both;
+  }
+}
+html[data-motion="full"] .sec-tick {
+  animation: sec-tick 1s steps(1) infinite;
+}
+html[data-motion="full"] .call-band.xfade {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-motion="full"] .receipt-face [data-entry] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: entry-in 420ms var(--ease-spring) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .receipt-face [data-entry] {
+    animation: xfade-in 120ms ease-out both;
+  }
+}
+html[data-motion="reduced"] .receipt-face [data-entry] {
+  animation: xfade-in 120ms ease-out both;
+}
+
 /* Clutch time (culture A2, R8): with the game close at the end and the price in doubt, the
    dial's ticks and the screen's rules recede to rule-faint, 1.2 s in and 0.6 s out. The face
    stays white; the numbers, the needle, the ◆, the buttons, the crown sheet and the banner are

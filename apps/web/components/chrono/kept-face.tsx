@@ -55,7 +55,7 @@ export interface KeptFaceProps {
 }
 
 /** The face itself: the SVG and the number, `aria-hidden` (the words or the label speak). */
-function FaceSvg({ f }: { f: FaceModel }) {
+export function FaceSvg({ f }: { f: FaceModel }) {
   const rim = f.case
   const needleLine = (n: FaceModel['needles'][number], key: string) =>
     n.d ? (

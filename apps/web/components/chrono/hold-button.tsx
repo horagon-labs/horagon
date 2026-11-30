@@ -56,6 +56,18 @@ export function HoldButton(p: {
   disabled?: boolean
   /** A send is in flight: the button keeps the focus and takes no press (§3.2). */
   pending?: boolean
+  /**
+   * The crown's own words for its one polite region (§3.3): the phase of a send in flight, or
+   * what came of it. The button's hold words take the region while a hold speaks.
+   */
+  status?: string
+  /**
+   * What the label crossfades on, when not the label itself: "Recording your call · 3 s" changes
+   * every second, and only a new phase crossfades (§9 "Phase label").
+   */
+  labelKey?: string
+  /** The recording phase: a 6 px seconds tick beside the count (§9 "Recording"). */
+  tick?: boolean
   /** A hold or a first press began: the caller may start loading what the send needs. */
   onPressStart?: () => void
   /** The face inside the bezel; none draws the ring alone. */
@@ -290,8 +302,18 @@ export function HoldButton(p: {
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col justify-center">
-          <span key={label} className="xfade hold-label text-19">
+          <span
+            key={said || !off ? label : (p.labelKey ?? label)}
+            className="xfade hold-label text-19"
+          >
             {label}
+            {p.tick && pending && (
+              <span
+                aria-hidden="true"
+                className="sec-tick ml-2 inline-block size-1.5 rounded-full bg-current align-middle"
+                data-sec-tick
+              />
+            )}
           </span>
           {line && (
             <span key={line} className="xfade hold-label text-12 font-medium">
@@ -301,7 +323,7 @@ export function HoldButton(p: {
         </span>
       </button>
       <span aria-live="polite" className="sr-only">
-        {off ? '' : spoken}
+        {spoken && !off ? spoken : (p.status ?? '')}
       </span>
     </div>
   )

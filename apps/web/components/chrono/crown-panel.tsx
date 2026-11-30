@@ -14,26 +14,57 @@
 // and a press on Back or a tick of the box starts that load early (R5c refix).
 import type { GameDetail, MarketSummary } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
+import { isHoragonError } from '@horagon/sdk/errors'
 import { SWAP_FEE_BPS } from '@horagon/sdk/math'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { buySteps, percentOf, sellSteps, stepIndex } from '../../lib/chrono/bezel'
+import { nounOf, phaseSpoken, recordedHeading, unsureTitle } from '../../lib/chrono/call-words'
 import { DISABLED, SELECTED } from '../../lib/chrono/controls'
 import { dialCaption } from '../../lib/chrono/copy'
 import { errorEffect, requoteShown, retryLeft } from '../../lib/chrono/errors'
 import { crownLabel, type DialState } from '../../lib/chrono/state'
-import { explorerTx, percent, usdc } from '../../lib/format'
-import { DEFAULT_SLIPPAGE_BPS } from '../../lib/trade-shared'
+import { percent, usdc } from '../../lib/format'
+import { DEFAULT_SLIPPAGE_BPS, landedOf, unsureSignature } from '../../lib/trade-shared'
 import { sendDisabled, sendText } from '../../lib/trade-view'
 import type { Trade } from '../../lib/use-trade'
 import { FAUCET_BUTTON, WALLET_LOADING, WALLET_PREPARING } from '../../lib/wallet-copy'
 import { AgeCheckbox } from '../age-dialog'
 import { ErrorText } from '../error-text'
 import { Bezel } from './bezel'
+import { type CallMark, CallMarks } from './call-marks'
+import { ExplorerLink, LandedFailedBox, ReceiptCard, UnsureCard } from './call-result'
 import { CROWN_DIAL } from './crown-skeleton'
 import { Dial } from './dial'
 import { Reconnecting } from './game-screen'
 import { HoldButton } from './hold-button'
 import { HoldFace } from './hold-face'
+
+/** After a receipt the button rests this long, then reads "Hold to call ATL" again (§3.3). */
+export const REST_MS = 900
+
+/** Whole seconds since `since` (performance.now()), ticking once a second while `on`. */
+function useSecondsSince(since: number | null, on: boolean): number {
+  const [now, setNow] = useState(0)
+  useEffect(() => {
+    if (!on || since === null) return
+    setNow(performance.now())
+    const id = setInterval(() => setNow(performance.now()), 1_000)
+    return () => clearInterval(id)
+  }, [on, since])
+  return on && since !== null ? Math.max(0, (now - since) / 1000) : 0
+}
+
+/** True for REST_MS after a new receipt `signature` shows. */
+function useRest(signature: string | undefined): boolean {
+  const [resting, setResting] = useState<string | null>(null)
+  useEffect(() => {
+    if (!signature) return
+    setResting(signature)
+    const id = setTimeout(() => setResting(null), REST_MS)
+    return () => clearTimeout(id)
+  }, [signature])
+  return resting !== null && resting === signature
+}
 
 const BUY_PRESETS = ['10', '25', '50', '100'] as const
 const SELL_PRESETS = [25, 50, 100] as const
@@ -103,8 +134,30 @@ export function CrownPanel(p: CrownPanelProps) {
   // SLIPPAGE_EXCEEDED: until a quote newer than the error's has come, while quotes can load.
   const requote = requoteShown(effect, t.check.quote, q, t.errorQuoteNow)
   const wait = effect === 'countdown' ? retryLeft(t.error, t.errorAt, p.now) : 0
-  const label = wait > 0 ? `Try again in ${wait} s` : sendText(t.ready, t.stage, t.action, t.team)
+  const noun = nounOf(t.action)
+  const secs = useSecondsSince(t.releasedAt, t.stage === 'confirming')
+  const resting = useRest(t.done?.signature) && t.stage === null
+  const unsure = unsureSignature(t.error)
+  const landed = landedOf(t.error)
+  const label =
+    wait > 0
+      ? `Try again in ${wait} s`
+      : resting && t.done
+        ? recordedHeading(nounOf(t.done.action))
+        : sendText(t.ready, t.stage, t.action, t.team, secs)
+  // The crown's one polite region (§3.3): the phase, or that the call may still land.
+  const status = t.stage ? phaseSpoken(t.stage, noun) : unsure ? unsureTitle(noun) : ''
   const ghost = q && t.check.quote ? q.priceAfter : null
+  // The call on the dial (§2.3 rows 8-10): asked from the needle to the ghost while the send is
+  // out, a dotted outline while it may still land, the receipt's ticks once it is recorded.
+  const call: { kind: CallMark; before: number; after: number } | null =
+    t.stage !== null && t.stage !== 'requoting' && p.market.price !== null && ghost !== null
+      ? { kind: 'asked', before: p.market.price, after: ghost }
+      : unsure && p.market.price !== null && (ghost ?? q?.priceAfter) != null
+        ? { kind: 'unsure', before: p.market.price, after: (ghost ?? q?.priceAfter) as number }
+        : t.done?.quote
+          ? { kind: 'recorded', before: t.done.quote.priceBefore, after: t.done.quote.priceAfter }
+          : null
   const spendable = t.balance ? parseAmount(t.balance) > 0n : false
   const tone = t.side === 'home' ? 'lume' : 'brass'
   const chip = `min-h-11 flex-1 rounded-card border border-line font-mono text-13 ${SELECTED} disabled:opacity-40`
@@ -155,6 +208,17 @@ export function CrownPanel(p: CrownPanelProps) {
           ghostShake={requote}
           stale={p.stale}
           detail={buying ? `${t.amount} mUSDC` : `${t.amount} shares`}
+          marks={
+            call && (
+              <CallMarks
+                state={p.state}
+                kind={call.kind}
+                before={call.before}
+                after={call.after}
+                surface={p.autoFocus ? 'sheet' : 'inline'}
+              />
+            )
+          }
           label={crownLabel({
             state: p.state,
             game: p.game,
@@ -256,7 +320,10 @@ export function CrownPanel(p: CrownPanelProps) {
             act={`${buying ? 'call' : 'sell'} ${t.team}`}
             tone={tone}
             disabled={blocked || wait > 0 || sendDisabled(t.ready, t.check.ok, t.stage)}
-            pending={t.stage !== null}
+            pending={t.stage !== null || resting}
+            status={status}
+            labelKey={t.stage ?? (resting ? 'rest' : undefined)}
+            tick={t.stage === 'confirming'}
             onPressStart={p.onIntent}
             onConfirm={() => t.send(ticked)}
             face={
@@ -304,25 +371,30 @@ export function CrownPanel(p: CrownPanelProps) {
             Get a new quote
           </button>
         )}
-        {t.done && (
-          <p className="text-13 text-lume-300">
-            {t.done.text}{' '}
-            <a
-              href={explorerTx(t.done.signature)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center underline"
-            >
-              View transaction
-            </a>
+        {/* Recording: the signature exists, so the explorer can show it while the chain decides. */}
+        {t.stage === 'confirming' && t.sentSignature && (
+          <p className="text-center" data-recording-link>
+            <ExplorerLink signature={t.sentSignature} />
           </p>
         )}
-        {/* A RATE_LIMITED wait counts down on the HoldButton: the line leaves the seconds to it. */}
-        <ErrorText
-          error={t.shownError}
-          countdown={effect === 'countdown'}
-          gameFinal={p.game.status === 'final'}
-        />
+        {t.done && <ReceiptCard receipt={t.done} takeFocus={t.takeReceiptFocus} />}
+        {unsure ? (
+          <UnsureCard signature={unsure} action={t.failedAction} />
+        ) : landed && isHoragonError(t.error) ? (
+          <LandedFailedBox
+            landed={landed}
+            action={t.failedAction}
+            code={t.error.code}
+            reason={t.error.message}
+          />
+        ) : (
+          // A RATE_LIMITED wait counts down on the HoldButton: the line leaves the seconds to it.
+          <ErrorText
+            error={t.shownError}
+            countdown={effect === 'countdown'}
+            gameFinal={p.game.status === 'final'}
+          />
+        )}
       </div>
       <details className="text-13" data-crown-part="cost">
         <summary className="min-h-11 cursor-pointer content-center text-center text-ash-400">

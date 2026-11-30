@@ -72,7 +72,11 @@ function crown(
     lastQuote: undefined,
     quotePending: false,
     stage: null,
+    sentSignature: null,
+    releasedAt: null,
     done: null,
+    takeReceiptFocus: () => false,
+    rearmReceiptFocus: noop,
     error: undefined,
     errorAt: NOW,
     errorQuoteNow: NOW,
@@ -322,7 +326,7 @@ describe('the first wallet action waits for its code, and checks again before it
 
   it('shows the crown pending while the key code loads, and its buttons waiting', () => {
     const pending = crown({ stage: 'building', check: { ok: true, quote: true } }, 'live', detail())
-    expect(pending).toContain('Preparing…')
+    expect(pending).toContain('Preparing your call…')
     // A send in flight keeps the focus on the hold: aria-disabled, never disabled (§3.2).
     expect(pending).toMatch(/<button type="button" aria-disabled="true"[^>]*class="hold-safe/)
     // No wallet yet: the set-up button says it is preparing, and waits.

@@ -2,6 +2,7 @@
 // trade-panel.tsx: the send button, the quote's key, and which amount a direction starts from.
 import type { Position, Quote, Side, TradeAction } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
+import { nounOf, phaseLine, recordingLine } from './chrono/call-words'
 import type { TradeStage } from './trade-shared'
 import { SET_UP_BUTTON } from './wallet-copy'
 
@@ -37,14 +38,6 @@ export function startAmount(
 
 export type Ready = 'no-wallet' | 'loading' | 'ready'
 
-export const STAGE_TEXT: Record<TradeStage, string> = {
-  building: 'Preparing…',
-  signing: 'Signing…',
-  submitting: 'Sending…',
-  confirming: 'Confirming…',
-  requoting: 'Price moved, re-quoting…',
-}
-
 /** The YES price for home, the NO price for away; null without a price. */
 export const sidePrice = (price: number | null, side: Side): number | null =>
   price === null ? null : side === 'home' ? price : 1 - price
@@ -57,16 +50,24 @@ export const quoteKey = (
   amount: string | null,
 ): string | null => (amount === null ? null : `quote:${market}:${side}:${action}:${amount}`)
 
-/** The send button's words: "Hold to call CLE" (culture review string 7), "Hold to sell MEM". */
+/**
+ * The send button's words: "Hold to call CLE" (culture review string 7), "Hold to sell MEM", and
+ * while a send is out its phase (first screen v2 §3.3, lib/chrono/call-words.ts): "Preparing your
+ * call…", "Signing with your play wallet…", "Sending your call…", "Recording your call · 3 s"
+ * (`secs` since the release), "The price moved · getting a new quote…". Never "sent" or
+ * "confirmed": the receipt alone says recorded.
+ */
 export function sendText(
   ready: Ready,
   stage: TradeStage | null,
   action: TradeAction,
   team: string,
+  secs = 0,
 ): string {
   if (ready === 'no-wallet') return SET_UP_BUTTON
   if (ready === 'loading') return 'Loading your balance…'
-  if (stage) return STAGE_TEXT[stage]
+  if (stage === 'confirming') return recordingLine(nounOf(action), secs)
+  if (stage) return phaseLine(stage, nounOf(action))
   return `Hold to ${action === 'buy' ? 'call' : 'sell'} ${team}`
 }
 

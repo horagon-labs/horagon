@@ -20,7 +20,8 @@ import { leanApi } from './api-lean'
 import { leanGameApi } from './api-lean-game'
 import { clearedByFaucet, errorEffect, quoteError } from './chrono/errors'
 import { isHornFrame } from './chrono/stop'
-import { awaitFill, createFillTracker, fillLine, holding } from './fill'
+import { awaitFill, createFillTracker, holding } from './fill'
+import type { Receipt } from './receipt'
 import { checkTrade, type TradeCheck, tradeReady } from './trade-form'
 import { DEFAULT_SLIPPAGE_BPS, type TradeStage, whenStillOk } from './trade-shared'
 import {
@@ -80,7 +81,22 @@ export interface Trade {
    */
   quotePending: boolean
   stage: TradeStage | null
-  done: { signature: string; text: string } | null
+  /**
+   * The send's signature once POST /tx/submit named it (the recording phase, §3.3), so the
+   * explorer can show it while the chain decides; null before, and once the send is over.
+   */
+  sentSignature: string | null
+  /** performance.now() at the release that called; null before the first send of the page. */
+  releasedAt: number | null
+  /** The receipt: only a confirmed or finalized GET /tx/{signature} sets it (§3.5). */
+  done: Receipt | null
+  /**
+   * True once per receipt, the first time it is asked: the receipt's heading takes the focus
+   * then, and never again (a sheet opened later starts at its bezel, §3.7).
+   */
+  takeReceiptFocus: (signature: string) => boolean
+  /** "View receipt": the receipt's heading takes the focus when it shows next. */
+  rearmReceiptFocus: () => void
   /** The send's own error. */
   error: unknown
   /** Unix seconds when `error` was set, for the RATE_LIMITED countdown (spec 6.1). */
@@ -136,7 +152,12 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
       if (clearedByFaucet(errorNow.current)) setError(undefined)
     }
   }, [funding])
-  const [done, setDone] = useState<{ signature: string; text: string } | null>(null)
+  const [done, setDone] = useState<Receipt | null>(null)
+  const [sentSignature, setSent] = useState<string | null>(null)
+  const [releasedAt, setReleasedAt] = useState<number | null>(null)
+  const released = useRef<number | null>(null)
+  // The receipt whose heading has not taken the focus yet.
+  const focusFor = useRef<string | null>(null)
   const busy = useRef(false)
   // The signature whose success line is on screen: a newer trade or a left page ends the wait.
   const shown = useRef<string | null>(null)
@@ -207,6 +228,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
     setStage('building')
     setError(undefined)
     setDone(null)
+    setSent(null)
     shown.current = null
     setFundNoteHidden(true)
     const before = holding(portfolio, keypair.publicKey.toBase58(), market.pubkey, side)
@@ -235,27 +257,31 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
               wallet: keypair.publicKey.toBase58(),
             },
             setStage,
+            (signature) => {
+              if (alive.current) setSent(signature)
+            },
           ),
       )
       // Nothing was built: the crown's check line says why (the final, a halt).
       if (r === null) return
-      const quotedOut = r.quote?.amountOut
-      // A buy names the side's price before and after it (the quote's YES prices, flipped for away).
-      const q = r.quote
-      const onSide = (p: number) => (side === 'home' ? p : 1 - p)
-      const call =
-        action === 'buy' && q
-          ? {
-              spent: parseAmount(amount.trim()),
-              avgPrice: q.avgPrice,
-              from: onSide(q.priceBefore),
-              to: onSide(q.priceAfter),
-            }
-          : undefined
-      const line = (exact: bigint | null) =>
-        fillLine(action, team, { quoted: quotedOut, exact }, call)
+      // executeTrade returns only a confirmed or finalized status: anything else threw.
+      const status = r.status.status === 'finalized' ? 'finalized' : 'confirmed'
+      const receipt: Receipt = {
+        signature: r.signature,
+        status,
+        slot: r.status.slot,
+        blockTime: r.status.blockTime ?? null,
+        action,
+        side,
+        team,
+        amount: amount.trim(),
+        quote: r.quote,
+        exact: null,
+        afterMs: released.current === null ? 0 : performance.now() - released.current,
+      }
       shown.current = r.signature
-      setDone({ signature: r.signature, text: line(null) })
+      focusFor.current = r.signature
+      setDone(receipt)
       // The line says "about" until the portfolio shows what the fill really was.
       if (r.quote) {
         const wallet = keypair.publicKey.toBase58()
@@ -275,7 +301,9 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
         })
           .then((exact) => {
             if (!refuse && exact !== null && shown.current === r.signature) {
-              setDone({ signature: r.signature, text: line(exact) })
+              setDone((d) => (d?.signature === r.signature ? { ...d, exact } : d))
+              // The fill is indexed: the portfolio now carries it, and the dial its ◆.
+              refreshPortfolio()
             }
           })
           .finally(end)
@@ -290,6 +318,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
     } finally {
       busy.current = false
       setStage(null)
+      setSent(null)
       refreshPortfolio()
     }
   }
@@ -314,7 +343,17 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
     lastQuote,
     quotePending: check.quote && (fresh === undefined || quoted !== amount.trim()),
     stage,
+    sentSignature,
+    releasedAt,
     done,
+    takeReceiptFocus: (signature) => {
+      if (focusFor.current !== signature) return false
+      focusFor.current = null
+      return true
+    },
+    rearmReceiptFocus: () => {
+      focusFor.current = shown.current
+    },
     error,
     errorAt,
     errorQuoteNow,
@@ -334,6 +373,8 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
       // The wallet's key code loads with the first send (R5c): the crown is pending from the hold
       // (R5c refix) until the send has started, or the 18+ dialog asks instead. A load that fails
       // shows here, and nothing was signed or sent.
+      released.current = performance.now()
+      setReleasedAt(released.current)
       setStage('building')
       withAge((kp) => void submit(kp), 'trade', ticked).then(
         () => {

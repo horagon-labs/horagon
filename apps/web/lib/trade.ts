@@ -21,7 +21,15 @@ import {
 } from '@horagon/sdk'
 import { type Keypair, VersionedTransaction } from '@solana/web3.js'
 import { Buffer } from 'buffer'
-import { DEFAULT_SLIPPAGE_BPS, type TradeStage } from './trade-shared'
+import {
+  CALL_POLL_MS,
+  CALL_WAIT_MS,
+  DEFAULT_SLIPPAGE_BPS,
+  LANDED,
+  type Landed,
+  type TradeStage,
+  UNSURE,
+} from './trade-shared'
 
 export { DEFAULT_SLIPPAGE_BPS, failedSignature, type TradeStage } from './trade-shared'
 export type TradeClient = Pick<HoragonClient, 'trade' | 'claims'>
@@ -54,6 +62,12 @@ function namingSignature(err: HoragonError, signature: string): HoragonError {
   return named
 }
 
+/** Marks an error as a send the chain has not answered: it may still land (trade-shared.ts). */
+function unsure(err: HoragonError): HoragonError {
+  Object.defineProperty(err, UNSURE, { value: true })
+  return err
+}
+
 const unsureHint = (signature: string) =>
   `The transaction may still land. Check trade.status('${signature}'). Do not rebuild while it can land: build a new trade only if that signature is still unknown once its blockhash has expired (about 90 seconds).`
 
@@ -71,24 +85,32 @@ async function submitAndWait(
   client: TradeClient,
   signed: string,
   onStage: (s: TradeStage) => void = () => {},
+  onSent: (signature: string) => void = () => {},
 ): Promise<Sent> {
   onStage('submitting')
   const signature = await client.trade.submit(signed)
+  // The signature exists now: the explorer can show it while the chain decides (§3.3).
+  onSent(signature)
   onStage('confirming')
   let status: TxStatus
   try {
-    status = await client.trade.waitFor(signature, { timeoutMs: 60_000, pollMs: 1_000 })
+    status = await client.trade.waitFor(signature, {
+      timeoutMs: CALL_WAIT_MS,
+      pollMs: CALL_POLL_MS,
+    })
   } catch (err) {
     if (isHoragonError(err)) {
-      throw errorSignature(err) === undefined ? namingSignature(err, signature) : err
+      throw unsure(errorSignature(err) === undefined ? namingSignature(err, signature) : err)
     }
     // Not an SDK error (a bug, an abort): still name the transaction, which may yet land.
-    throw namingSignature(
-      new HoragonError('NETWORK', err instanceof Error ? err.message : String(err), {
-        cause: err,
-        hint: unsureHint(signature),
-      }),
-      signature,
+    throw unsure(
+      namingSignature(
+        new HoragonError('NETWORK', err instanceof Error ? err.message : String(err), {
+          cause: err,
+          hint: unsureHint(signature),
+        }),
+        signature,
+      ),
     )
   }
   if (
@@ -96,23 +118,40 @@ async function submitAndWait(
     status.status !== 'finalized' &&
     status.status !== 'failed'
   ) {
-    throw namingSignature(
-      new HoragonError('NETWORK', `${signature} is still ${status.status}`, {
-        hint: unsureHint(signature),
-      }),
-      signature,
+    throw unsure(
+      namingSignature(
+        new HoragonError('NETWORK', `${signature} is still ${status.status}`, {
+          hint: unsureHint(signature),
+        }),
+        signature,
+      ),
     )
   }
   return { signature, status }
 }
 
-/** The error for a transaction that landed and failed. */
-function landedFailure({ signature, status }: Sent): HoragonError {
+/**
+ * The error for a transaction that landed and failed. It does not name the signature the SDK's
+ * way (a named signature reads as "may still land"); it carries it as LANDED facts instead, with
+ * whether the play wallet was the fee payer (`feePayer` of the built transaction).
+ */
+function landedFailure(
+  { signature, status }: Sent,
+  feePayer?: string,
+  wallet?: string,
+): HoragonError {
   const e = status.error
-  return new HoragonError(e?.code ?? 'PROGRAM_ERROR', e?.message ?? `${signature} failed`, {
+  const err = new HoragonError(e?.code ?? 'PROGRAM_ERROR', e?.message ?? `${signature} failed`, {
     ...(e?.programCode === undefined ? {} : { programCode: e.programCode }),
     ...(e?.hint === undefined ? {} : { hint: e.hint }),
   })
+  const landed: Landed = {
+    signature,
+    // Unknown payer: say the wallet may have paid, never that nothing left it.
+    walletPaidFee: feePayer === undefined || wallet === undefined || feePayer === wallet,
+  }
+  Object.defineProperty(err, LANDED, { value: landed })
+  return err
 }
 
 export async function executeTrade(
@@ -120,6 +159,7 @@ export async function executeTrade(
   signer: Keypair,
   req: TradeBuildRequest,
   onStage: (s: TradeStage) => void = () => {},
+  onSent: (signature: string) => void = () => {},
 ): Promise<TradeResult> {
   const request = { slippageBps: DEFAULT_SLIPPAGE_BPS, ...req }
   for (let attempt = 0; ; attempt++) {
@@ -138,7 +178,7 @@ export async function executeTrade(
     onStage('signing')
     let sent: Sent
     try {
-      sent = await submitAndWait(client, signBuilt(built.tx, signer), onStage)
+      sent = await submitAndWait(client, signBuilt(built.tx, signer), onStage, onSent)
     } catch (err) {
       // The API simulates before it sends. A slippage refusal with no signature means nothing
       // was broadcast, so a new quote cannot double up. Any other error is thrown as it is:
@@ -152,7 +192,7 @@ export async function executeTrade(
     if (sent.status.status !== 'failed') {
       return { ...sent, quote: built.quote, requoted: attempt > 0 }
     }
-    const failure = landedFailure(sent)
+    const failure = landedFailure(sent, built.feePayer, signer.publicKey.toBase58())
     // It landed and failed, so it cannot land again: one new quote is safe.
     if (attempt === 0 && isSlippage(failure)) {
       onStage('requoting')
@@ -177,7 +217,9 @@ export async function claimAll(
   const signatures: string[] = []
   for (const built of txs) {
     const sent = await submitAndWait(client, signBuilt(built.tx, signer))
-    if (sent.status.status === 'failed') throw landedFailure(sent)
+    if (sent.status.status === 'failed') {
+      throw landedFailure(sent, built.feePayer, signer.publicKey.toBase58())
+    }
     signatures.push(sent.signature)
     onClaimed(sent.signature)
   }
