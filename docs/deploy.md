@@ -190,6 +190,14 @@ After a deploy whose keeper adds the `trades.bot_memo` column (migrate first:
 left, so trades indexed before the column existed get their memo flag (`docs/runbook.md`, "Before
 you start"). A deploy never restarts the agent.
 
+The release with the open agent kit (`packages/agent-kit`, `docs/agents.md`) adds the
+`trades.agent_name` column (migration 0005), and ships in this order. First the migration,
+`pnpm --filter @horagon/db db:migrate`: the keeper's indexer and the API both name the column, so
+neither may run against a database without it. Then the keeper (`ops/deploy-keeper.sh`), whose
+indexer stores the `agent:<name>` memo of each swap. Then the web, whose API serves
+`GET /api/v1/games/{id}/swaps` and `activity.outsideAgents`. No backfill: swaps indexed before the
+keeper deploy carry no name.
+
 ## Practice (once, then every deploy)
 
 The Practice process (R8, `horagon-practice`) runs beside the keeper on the VPS with the same
