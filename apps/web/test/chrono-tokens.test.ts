@@ -202,6 +202,24 @@ describe('Chronometer tokens (spec 2.1, light branding review §3)', () => {
     expect(contrast(COLORS['ivory-100'], banner)).toBeCloseTo(9.05, 2)
   })
 
+  it('holds brass at 3:1 on every surface, where it carries meaning on a kept face (v2 §8.1)', () => {
+    // The CloseIndex and the stop-pin are the face's only brass (first-screen v2 R36), and a face
+    // sits on any of the three surfaces: on the page, on a sheet, in a slot.
+    const on = (bg: ColorToken) => contrast(COLORS['brass-700'], COLORS[bg])
+    expect(on('enamel-950')).toBeCloseTo(4.03, 2)
+    expect(on('enamel-900')).toBeCloseTo(4.35, 2)
+    expect(on('enamel-800')).toBeCloseTo(3.69, 2)
+    for (const bg of ['enamel-950', 'enamel-900', 'enamel-800'] as const) {
+      expect(on(bg), bg).toBeGreaterThanOrEqual(3)
+    }
+    // The kept face draws them with the role name, and nothing else of it in brass.
+    const face = read('components', 'chrono', 'kept-face.tsx')
+    expect(face.match(/\b(?:stroke|fill|text)-brass[\w-]*/g)).toEqual([
+      'stroke-brass',
+      'stroke-brass',
+    ])
+  })
+
   it('pins the thin pairs so a token change cannot slip under them (§8 risk 6)', () => {
     expect(contrast(COLORS['brass-700'], COLORS['rule-faint'])).toBeCloseTo(3.03, 2)
     expect(contrast(COLORS.line, COLORS['enamel-800'])).toBeCloseTo(3.29, 2)

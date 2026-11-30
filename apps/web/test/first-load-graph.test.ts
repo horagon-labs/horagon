@@ -233,6 +233,36 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     }
   })
 
+  it('the server KeptFace ships no client chunk: nothing it reaches is a client module (v2 S7)', () => {
+    const root = join(WEB, 'components', 'chrono', 'kept-face.tsx')
+    const reached = new Set<string>()
+    const walk = (file: string) => {
+      if (reached.has(file)) return
+      reached.add(file)
+      for (const spec of parse(file).values) {
+        const next = resolveLocal(file, spec)
+        if (next) walk(next)
+      }
+    }
+    walk(root)
+    const names = [...reached].map(name)
+    // The engine itself is reached, and every file on the way is a server module.
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'apps/web/components/chrono/kept-face.tsx',
+        'apps/web/lib/chrono/face.ts',
+        'apps/web/components/chrono/dial-look.ts',
+      ]),
+    )
+    expect([...reached].filter((f) => parse(f).useClient).map(name)).toEqual([])
+    // Its bare imports are React's JSX runtime at most: no motion, no hooks package.
+    const bare = [...reached].flatMap((f) => parse(f).values.filter((s) => !resolveLocal(f, s)))
+    expect(bare.filter((s) => !s.startsWith('.') && !s.startsWith('@horagon/'))).toEqual([])
+    // And no client module of the first load imports it (it renders on the server only).
+    expect([...graph.keys()].map(name)).not.toContain('apps/web/components/chrono/kept-face.tsx')
+    expect([...graph.keys()].map(name)).not.toContain('apps/web/lib/chrono/face.ts')
+  })
+
   it('the built workspace entries the pages use load no web3.js, chunks included', () => {
     const used = new Set([...graph.values()].flat().filter((s) => s.startsWith('@horagon/')))
     expect(used.size).toBeGreaterThan(0)
