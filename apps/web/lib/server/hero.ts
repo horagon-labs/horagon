@@ -1,0 +1,318 @@
+// The first screen's words and picks (first-screen v2 §7, S9): the H1 by tense, the lead, the
+// CTA block by state, the cost line, and the hero face's frames, chips, readout and disclosure.
+// Pure, from the API's own shapes: every number on the hero comes from GET /nights `moments`,
+// GET /games or GET /practice, never typed by hand. Server only: `/` renders the whole first
+// screen on the server (0 client JS, R18, R30, R31).
+import 'server-only'
+import type { Game, NightGame, PracticeResponse } from '@horagon/sdk'
+import { boardModel, type Upcoming } from '../chrono/board'
+import type { FaceInput } from '../chrono/face'
+import { faceFromNight, NIGHT_FRAMES, type NightFrame } from '../chrono/face-data'
+import { PRACTICE_MINUTES, PRACTICE_RECORDINGS, PRACTICE_SPEED } from '../chrono/practice'
+import { etClock, etDayLabel, etWeekday, inMinutes } from '../chrono/time'
+import { PRE_OPEN_SECS } from '../chrono/tracks'
+import { gameClock, isTonight, percent } from '../format'
+import type { ScreenState } from './first-screen'
+
+const NB = ' '
+
+/** The H1 by tense (§7.1, R29): nothing open (S1, S2, S5), then markets open (S3, S4). */
+export const H1_IDLE = "What is your team's chance to win?"
+export const H1_OPEN = "What is your team's chance right now?"
+/** The fresh-eyes candidate the human 10 s test weighs against H1_IDLE (§7.1). Not rendered. */
+export const H1_ALTERNATE = "What did last night's score mean?"
+
+/** The lead (§7.2): what, why trust, how; then the one-sentence lead of S3/S4 (R26). */
+export const LEAD_IDLE = [
+  "One market per NBA game: its price is the home team's chance to win, beside the score.",
+  'Each result goes on chain with its evidence hash, for your own browser to check.',
+  'Get free play money, then hold to call.',
+] as const
+export const LEAD_OPEN = `Get free play money on Solana${NB}devnet, then hold to call your team.`
+
+/** The cost line under the CTAs (§7.2). */
+export const COST_LINE = `Free play money on Solana${NB}devnet · no sign-up · 18+`
+
+/** A market is open (S3, S4): the open tense, the open lead, no hero face (§7.7). */
+export const isOpenState = (s: ScreenState): boolean => s === 'preopen' || s === 'live'
+
+export const heroTitle = (s: ScreenState): string => (isOpenState(s) ? H1_OPEN : H1_IDLE)
+
+/** The CTA's data waits at most this long; then its same-size fallback stays (§7.3, §11.5). */
+export const CTA_CAP_MS = 400
+
+/** A Practice run counts as on for "Play along now" from this long before its tip-off (§7.3). */
+export const PLAY_ALONG_LEAD_SECS = 600
+
+/** The CTA block (§7.3): one primary link and its subline, server-chosen. */
+export interface Cta {
+  kind: 'open' | 'practice-now' | 'practice-next' | 'tonight' | 'rest'
+  label: string
+  href: string
+  /** Up to two lines under the button; null in S3/S4. */
+  sub: string | null
+}
+
+/** The fallback while the CTA's data is out (§10): never more lines than any data line. */
+export const CTA_FALLBACK = { label: 'Play along', sub: 'Checking the next practice time' }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "Nov 18": the ET night a Practice recording was made, from its id; null when unknown. */
+export function recordedOn(g: Pick<Game, 'id'>): string | null {
+  const espn = /^practice-(\d+)p[0-9a-z]+$/.exec(g.id)?.[1]
+  const date = espn ? PRACTICE_RECORDINGS[espn] : undefined
+  if (!date) return null
+  const [, month, day] = date.split('-').map(Number)
+  return `${MONTHS[(month ?? 1) - 1]} ${day}`
+}
+
+const tipOf = (g: Pick<Game, 'scheduledTipoff'>): number =>
+  Math.floor(Date.parse(g.scheduledTipoff) / 1000)
+
+const REPLAYED = `a real NBA game from earlier this season, replayed ${PRACTICE_SPEED}×${NB}faster`
+
+/** The run that "Play along now" leads to: live, or tipping off within PLAY_ALONG_LEAD_SECS. */
+export function practiceNow(p: PracticeResponse | null, now: number): Game | null {
+  const c = p?.current
+  if (!c) return null
+  if (c.status === 'live') return c
+  return c.status === 'scheduled' && tipOf(c) - now <= PLAY_ALONG_LEAD_SECS ? c : null
+}
+
+/** The next Practice tip-off still ahead: the run not yet on, else the process's next slot. */
+function practiceNext(p: PracticeResponse | null, now: number): number | null {
+  const c = p?.current
+  if (c?.status === 'scheduled' && tipOf(c) > now) return tipOf(c)
+  return p?.nextAt != null && p.nextAt > now ? p.nextAt : null
+}
+
+/** The first market of tonight still to open (tip-off − 60 min), or null. */
+function firstOpening(games: readonly Game[], now: number): number | null {
+  const opens = games
+    .filter((g) => g.status === 'scheduled' && isTonight(g, now * 1000))
+    .filter((g) => !g.markets.some((m) => m.kind === 'winner'))
+    .map((g) => tipOf(g) - PRE_OPEN_SECS)
+    .filter((t) => t > now)
+    .sort((a, b) => a - b)
+  return opens[0] ?? null
+}
+
+export interface CtaData {
+  state: ScreenState
+  games: readonly Game[] | undefined
+  upcoming: Upcoming | null
+  practice: PracticeResponse | null
+  now: number
+}
+
+/** The CTA block by state (§7.3, R30), first match wins. */
+export function ctaOf(d: CtaData): Cta {
+  const games = d.games ?? []
+  const model = boardModel(d.games ? [...d.games] : undefined, undefined, d.now, [], d.upcoming)
+  if (isOpenState(d.state) && model.openNow > 0) {
+    const n = model.openNow
+    return {
+      kind: 'open',
+      label: `${n} ${n === 1 ? 'market' : 'markets'} open now · Pick a game`,
+      href: '#first-open',
+      sub: null,
+    }
+  }
+  const run = practiceNow(d.practice, d.now)
+  if (run) {
+    const on = d.now >= tipOf(run) || run.status === 'live'
+    const when = on ? 'on the court now' : `tip-off ${inMinutes(tipOf(run) - d.now)}`
+    const day = recordedOn(run)
+    const what = `${run.away}${NB}@${NB}${run.home}${day ? `, recorded ${day}` : ''}`
+    return {
+      kind: 'practice-now',
+      label: 'Play along now',
+      href: `/game/${run.id}`,
+      sub: `${what} · a real NBA game at ${PRACTICE_SPEED}× · ${when}`,
+    }
+  }
+  const next = practiceNext(d.practice, d.now)
+  if (next !== null) {
+    return {
+      kind: 'practice-next',
+      label: `Play along at ${etClock(next).replace(' ET', `${NB}ET`)}`,
+      href: '/practice',
+      sub: `${inMinutes(next - d.now)} · ${REPLAYED} · about ${PRACTICE_MINUTES}${NB}min of play`,
+    }
+  }
+  const tonight = games.filter((g) => isTonight(g, d.now * 1000) && g.league !== 'PRACTICE')
+  const opens = firstOpening(games, d.now)
+  if (tonight.length > 0 && d.state === 'later' && opens !== null) {
+    const n = tonight.length
+    return {
+      kind: 'tonight',
+      label: `See tonight's ${n} ${n === 1 ? 'game' : 'games'}`,
+      href: '#tonight',
+      sub: `First market opens ${etClock(opens)} · ${inMinutes(opens - d.now)}`,
+    }
+  }
+  const ahead = d.upcoming ?? null
+  return {
+    kind: 'rest',
+    label: 'See the next game night',
+    href: '#tonight',
+    sub: ahead
+      ? `Next chance to call: ${etDayLabel(ahead.tip)}, first market opens ${etClock(ahead.tip - PRE_OPEN_SECS)}`
+      : 'No game night is on the schedule yet.',
+  }
+}
+
+// --- The hero face (§7.2, R25, R31) ---
+
+/** The chips' words, in NIGHT_FRAMES order. "Stood still" only when capped. */
+export const MOMENT_LABEL: Readonly<Record<NightFrame, string>> = {
+  open: 'Open',
+  low: 'Low',
+  firstLead: 'First lead',
+  cap: 'Stood still',
+  final: 'Final',
+}
+
+/** The frames a night game has, in chip order: only those with a moment (never a picked one). */
+export const heroFrames = (g: Pick<NightGame, 'moments'>): NightFrame[] =>
+  NIGHT_FRAMES.filter((k) => g.moments[k] !== null)
+
+/**
+ * The rest frame (R25): the Low, the hook, before the cap. A game with no low (the winner never
+ * fell half a point under its open) rests on its cap, then its final, then its open.
+ */
+export function restFrame(g: Pick<NightGame, 'moments'>): NightFrame | null {
+  const order: NightFrame[] = ['low', 'cap', 'final', 'open']
+  return order.find((k) => g.moments[k] !== null) ?? null
+}
+
+const clockOf = (period: number, clockSecs: number | null) =>
+  gameClock({ status: 'live', period, clockSecs, scheduledTipoff: '' })
+
+/** "down 53–65", "up 70–69", "level 68–68": the winner's score first. */
+function scoreWords(winnerScore: number, loserScore: number, dash = '–'): string {
+  const how = winnerScore > loserScore ? 'up' : winnerScore < loserScore ? 'down' : 'level'
+  return `${how} ${winnerScore}${dash}${loserScore}`
+}
+
+const capWhat = (g: Pick<NightGame, 'agent'>) => (g.agent.capKind === 'swaps' ? 'trades' : 'budget')
+
+const finalScore = (g: Pick<NightGame, 'homeScore' | 'awayScore'>) =>
+  [Math.max(g.homeScore, g.awayScore), Math.min(g.homeScore, g.awayScore)] as const
+
+/** Readout line 2, by moment (§7.2): every value from `moments`. */
+export function momentLine(g: NightGame, frame: NightFrame): string {
+  const m = g.moments[frame]
+  if (!m) return ''
+  const p = percent(m.prob)
+  switch (frame) {
+    case 'open':
+      return `Open · ${etClock(m.ts)} · ${p} before tip-off`
+    case 'low':
+    case 'firstLead': {
+      const head = `${MOMENT_LABEL[frame]} · ${clockOf(m.period, m.clockSecs)} · ${g.winner} ${scoreWords(m.winnerScore, m.loserScore)} · ${p}`
+      return m.stoodStill ? `${head} · price stood still` : head
+    }
+    case 'cap':
+      return `Stood still · ${clockOf(m.period, m.clockSecs)} · ${p} · our bot had used its ${capWhat(g)} for this game`
+    case 'final': {
+      const [w, l] = finalScore(g)
+      return `Final · ${g.winner} won ${w}–${l} · closed at ${percent(g.closed ?? m.prob)}`
+    }
+  }
+}
+
+/** Readout line 3, by moment: the result, except where line 2 already says it or wraps into it. */
+export function momentNote(g: NightGame, frame: NightFrame): string | null {
+  if (frame === 'cap' || frame === 'final') return null
+  const [w, l] = finalScore(g)
+  return `${g.winner} won ${w}–${l}`
+}
+
+/** What a screen reader hears for one moment: the radio's description, and the face's label. */
+export function momentSpoken(g: NightGame, frame: NightFrame): string {
+  const m = g.moments[frame]
+  if (!m) return ''
+  const chance = `${g.winner}'s chance to win ${percent(m.prob)}`
+  switch (frame) {
+    case 'open':
+      return `Open: ${etClock(m.ts)}, before tip-off, ${chance}`
+    case 'low':
+    case 'firstLead':
+      return `${MOMENT_LABEL[frame]}: ${clockOf(m.period, m.clockSecs)}, ${g.winner} ${scoreWords(m.winnerScore, m.loserScore, ' to ')}, ${chance}${m.stoodStill ? ', the price stood still' : ''}`
+    case 'cap':
+      return `Stood still: ${clockOf(m.period, m.clockSecs)}, ${chance}, our bot had used its ${capWhat(g)} for this game`
+    case 'final': {
+      const [w, l] = finalScore(g)
+      return `Final: ${g.winner} won ${w} to ${l}, the price closed at ${percent(g.closed ?? m.prob)}`
+    }
+  }
+}
+
+/** Readout line 1, before the ▲ mark: "ATL @ BOS · ATL's chance to win". */
+export const readoutHead = (g: Pick<NightGame, 'away' | 'home' | 'winner'>): string =>
+  `${g.away}${NB}@${NB}${g.home} · ${g.winner}'s chance to win`
+
+/** The face's aria-label, from the same `moments` as the chips and the readout (one source). */
+export function faceLabel(g: NightGame, when: string): string {
+  const frames = heroFrames(g).map((f) => momentSpoken(g, f))
+  return `${g.away} at ${g.home}, ${when}. ${frames.join('. ')}.`
+}
+
+/**
+ * The disclosure (§5.3, §7.2): who moved the price, in the sentence right after it, from the
+ * night's own call counts (`calls`), never a fixed claim.
+ */
+export function disclosure(g: Pick<NightGame, 'calls'>, short = false): string {
+  const { agent, fans, others } = g.calls
+  const until = short ? '' : ' until fans arrive'
+  if (agent + fans + others === 0) {
+    return `No call moved this market, so its price stayed at our win model's opening chance. Our disclosed bot (horagon:bot) trades toward that model${until}.`
+  }
+  if (fans === 0 && others === 0) {
+    return `Every move on this dial was our disclosed bot's (horagon:bot), trading toward our win model${until}. It never counts as a fan.`
+  }
+  const rest = others > 0 ? `, other bots ${others}` : ''
+  return `Our disclosed bot (horagon:bot) made ${agent} of the ${agent + fans + others} calls on this dial, trading toward our win model; fans made ${fans}${rest}. It never counts as a fan.`
+}
+
+/**
+ * The face of one frame (§7.2): S7's `faceFromNight`, with the final frame's needle pinned at
+ * the winner's 100 once the result is final on chain (the CloseIndex keeps where it closed), and
+ * "Last night" engraved only when the night is last night.
+ */
+export function heroFace(
+  g: NightGame,
+  frame: NightFrame,
+  now: number,
+  lastNight: boolean,
+): FaceInput | null {
+  const input = faceFromNight(g, frame, now)
+  if (!input) return null
+  const pinned = frame === 'final' && input.state === 'resolved'
+  return {
+    ...input,
+    price: pinned ? 1 : input.price,
+    engraving: lastNight ? 'last-night' : null,
+  }
+}
+
+/** "last night's", "tonight's", "Wednesday's": whose result the secondary link checks. */
+export function nightWhose(head: string, date: string): string {
+  if (head.startsWith('Last night')) return "last night's"
+  if (head.startsWith('Tonight')) return "tonight's"
+  return `${etWeekday(Date.parse(`${date}T17:00:00Z`) / 1000, 'long')}'s`
+}
+
+/** The secondary link (§7.2): to the story's own /verify. */
+export const checkLine = (whose: string): string => `Check ${whose} result yourself`
+
+/** The empty hero (§10): no final night in the last six days. */
+export const HERO_EMPTY_TITLE = 'No games are final yet this week'
+
+export function heroEmptyLine(upcoming: Upcoming | null, now: number): string {
+  if (!upcoming || upcoming.tip <= now) return 'The next game night is not on the schedule yet.'
+  const opens = upcoming.tip - PRE_OPEN_SECS
+  return `The first market of ${etDayLabel(upcoming.tip)} opens ${etClock(opens)}, ${inMinutes(Math.max(60, opens - now))}.`
+}

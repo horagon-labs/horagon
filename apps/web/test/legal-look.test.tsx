@@ -4,7 +4,7 @@ import { PLAY_MONEY_NOTICE } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CrownSheet } from '../components/chrono/crown-sheet'
-import { HERO_SUB, Hero } from '../components/chrono/hero'
+import { CostLine, HeroHead } from '../components/first-screen'
 import { PlayMoneyBanner } from '../components/play-money-banner'
 import { ShareCard } from '../components/share-card'
 import { COLORS, contrast } from '../lib/chrono/tokens'
@@ -80,18 +80,15 @@ describe('the play-money line (light branding review §4.1)', () => {
     expect(tag).not.toContain(COLORS.live)
   })
 
-  it('leads the hero sub with a 14 px brass hairline, in ink 14/500', () => {
-    const html = renderToStaticMarkup(<Hero />)
-    const cls = classOf(html, HERO_SUB, 'p ')
-    for (const c of ['text-14', 'font-medium', 'text-ivory-100']) {
-      expect(cls).toContain(c)
-    }
-    expect(html).toMatch(
-      new RegExp(
-        `<span aria-hidden="true" class="[^"]*w-3\\.5[^"]*bg-brass-700[^"]*"></span>${HERO_SUB}</p>`,
-      ),
+  it('keeps brass off the first screen: the old hero sub hairline is gone (v2 §8.1, R36)', () => {
+    const html = renderToStaticMarkup(
+      <>
+        <HeroHead state="later" />
+        <CostLine />
+      </>,
     )
-    expectCalm(cls)
+    expect(html).not.toContain('brass')
+    expectCalm(classOf(html, 'Free play money', 'p '))
   })
 
   it('reads at 17.6:1, and its hairline holds 3:1 against the page above it', () => {

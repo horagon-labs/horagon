@@ -14,7 +14,7 @@ import {
   NightSchema,
   type PracticeResponse,
 } from '@horagon/sdk'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TonightPage from '../app/page'
 import { WalletProvider } from '../components/wallet'
@@ -315,7 +315,8 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
     vi.mocked(initialPractice).mockResolvedValue(p.practice ?? null)
     vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockResolvedValue(p.story === undefined ? STORY : p.story)
-    return renderToStaticMarkup(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    return await new Response(prelude).text()
   }
   const count = (html: string, s: string) => html.split(s).length - 1
 

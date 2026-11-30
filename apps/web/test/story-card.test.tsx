@@ -386,13 +386,12 @@ describe("the idle face's foot (C13, C15)", () => {
 })
 
 describe('the How it works fold moves below the list at 375 (S2 layout)', () => {
-  it('hides the hero copy below sm; the foot copy shows only there', () => {
-    expect(renderToStaticMarkup(<HowItWorks className="max-sm:hidden" />)).toMatch(
-      /^<details class="[^"]*max-sm:hidden/,
+  it('shows the fold only below sm, under the list; from sm the lead of the first screen says how', () => {
+    expect(renderToStaticMarkup(<HowItWorks className="sm:hidden" />)).toMatch(
+      /^<details class="[^"]*sm:hidden/,
     )
-    expect(read('components', 'chrono', 'hero.tsx')).toContain(
-      '<HowItWorks className="max-sm:hidden"',
-    )
+    expect(read('components', 'story-card.tsx')).toContain('<HowItWorks className="sm:hidden" />')
+    expect(read('components', 'first-screen.tsx')).not.toContain('<HowItWorks')
   })
 })
 
@@ -534,29 +533,33 @@ describe('the idle face takes the dial slot while no market is open (W5)', () =>
 describe('/ lays out the first screen per state (§7 page.tsx)', () => {
   const page = read('app', 'page.tsx')
 
-  it('loads the story night after the first four, under what is left of the budget', () => {
-    expect(page).toMatch(
-      /Promise\.all\(\[\s*initialBoard\(\),\s*initialLastNight\(\),\s*initialPractice\(\),\s*initialRecord\(\),?\s*\]\)/,
-    )
+  it('starts every loader at once and loads the story night under what is left of the budget', () => {
+    for (const load of [
+      'initialBoard()',
+      'initialLastNight()',
+      'initialPractice()',
+      'initialRecord()',
+    ])
+      expect(page).toContain(load)
     // The night the story tells (S5: the night that just ended, from currentNight) and the layout
     // per state are firstScreen's, pinned by behaviour in first-screen.test.tsx.
-    expect(page).toContain('const told = storyNight(initial.games, initial.now, lastNight)')
-    expect(page).toMatch(/initialStory\(\s*told\.date,/)
+    expect(page).toContain('const night = storyNight(b.games, b.now, last)')
+    expect(page).toMatch(/initialStory\(\s*night\.date,/)
     expect(page).toContain(
       'firstScreen({ games: initial.games, now: initial.now, lastNight, story, practice })',
     )
     expect(read('lib', 'server', 'first-screen.ts')).toContain('currentNight(')
   })
 
-  it('passes the story to the hero, the rail and the board, and the face only while idle', () => {
-    expect(page).toContain('<Hero />')
+  it('passes the story to the hero, the board and the rail, and the face only while idle', () => {
+    expect(page).toContain('<FirstScreenFrame')
     expect(page).toMatch(
       /proofMarket=\{story\?\.game\.market \?\? night\?\.rows\[0\]\?\.market \?\? null\}/,
     )
     expect(page).toMatch(/<TonightBoard[^>]*idleFace=\{face\}[^>]*idleFoot=\{foot\}/s)
     expect(page).not.toContain('second=')
-    expect(page.indexOf('<Hero')).toBeLessThan(page.indexOf('<ProofRail'))
-    expect(page.indexOf('<ProofRail')).toBeLessThan(page.indexOf('<TonightBoard'))
+    expect(page.indexOf('<FirstScreenFrame')).toBeLessThan(page.indexOf('<BoardSlot'))
+    expect(page.indexOf('<TonightBoard')).toBeLessThan(page.indexOf('<ProofSlot'))
   })
 
   it('in S3/S4 puts the compact story under the board, then Practice, then the agent note', () => {

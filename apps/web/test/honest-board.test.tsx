@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
-import { HERO_LINE, HERO_STEPS, HERO_SUB, Hero } from '../components/chrono/hero'
+import { HERO_LINE, HERO_STEPS, HowItWorks } from '../components/chrono/hero'
 import { MiniDial } from '../components/chrono/mini-dial'
 import { YourHour } from '../components/chrono/your-hour'
 import { LastNightStrip } from '../components/last-night'
@@ -459,7 +459,6 @@ describe('the hero claims no price move (C1, C3, C4)', () => {
     expect(HERO_LINE).toBe(
       'Call the winner while the NBA game is on. Open until our first read of the final.',
     )
-    expect(HERO_SUB).toBe('Play money on Solana devnet. Free, no sign-up.')
     expect(HERO_STEPS).toEqual([
       'Pick a game.',
       'Back a team: each share pays 1 mUSDC if it wins.',
@@ -468,7 +467,7 @@ describe('the hero claims no price move (C1, C3, C4)', () => {
   })
 
   it('folds the three steps under "How it works"', () => {
-    const html = renderToStaticMarkup(<Hero />)
+    const html = renderToStaticMarkup(<HowItWorks />)
     expect(html).not.toContain('Prices move')
     expect(html).toMatch(/<details[^>]*data-how[^>]*><summary[^>]*>.*?How it works<\/summary>/)
     expect(html.match(/<li /g)).toHaveLength(3)

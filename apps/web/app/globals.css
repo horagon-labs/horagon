@@ -33,6 +33,13 @@
   --text-24--line-height: 2rem;
   --text-40: 2.5rem;
   --text-40--line-height: 1;
+  /* The fluid steps (first-screen v2 §8.2): the product's display voice, 30 → 48 px, and the
+     lead, 15 → 19 px. */
+  --text-display: clamp(1.875rem, 1.3rem + 2.4vw, 3rem);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.015em;
+  --text-lead: clamp(0.9375rem, 0.875rem + 0.3vw, 1.1875rem);
+  --text-lead--line-height: 1.5;
 
   --radius-card: 14px;
   --radius-face: 28px;
@@ -104,16 +111,64 @@ body {
 
 /* Reduced motion (spec 2.4): the system setting, unless the app's own switch says otherwise
    (html data-motion, set by components/chrono/motion.tsx). `keep-motion` marks progress that
-   carries meaning (the hold ring), not decoration. Unlayered, so these beat every utility. */
+   carries meaning (the hold ring), not decoration. `xfade` marks a crossfade that stays, at
+   120 ms of opacity only, because it is how reduced motion shows a change (§9): nothing moves.
+   Unlayered, so these beat every utility. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) *:not(.keep-motion) {
+  html:not([data-motion="full"]) *:not(.keep-motion, .xfade) {
     animation: none;
     transition: none;
   }
 }
-html[data-motion="reduced"] *:not(.keep-motion) {
+html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
   animation: none;
   transition: none;
+}
+
+/* The moment chips (first-screen v2 §7.2, R31): the hero face holds one frame per moment of last
+   night's game, and the checked radio shows its frame and its readout line. The needle jumps and
+   never travels: a 120 ms crossfade of opacity, in every motion setting. With no `:has()` the
+   chips are hidden, so nothing pretends to work, and the rest frame (the Low) stays. */
+[data-moment-frame],
+[data-moment-line] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms linear,
+    visibility 0s linear 120ms;
+}
+[data-moment-frame][data-rest],
+[data-moment-line][data-rest] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@supports selector(:has(*)) {
+  [data-moments]:has(input:checked) [data-moment-frame],
+  [data-moments]:has(input:checked) [data-moment-line] {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 120ms;
+  }
+  [data-moments]:has(input[value="open"]:checked)
+    :is([data-moment-frame="open"], [data-moment-line="open"]),
+  [data-moments]:has(input[value="low"]:checked)
+    :is([data-moment-frame="low"], [data-moment-line="low"]),
+  [data-moments]:has(input[value="firstLead"]:checked)
+    :is([data-moment-frame="firstLead"], [data-moment-line="firstLead"]),
+  [data-moments]:has(input[value="cap"]:checked)
+    :is([data-moment-frame="cap"], [data-moment-line="cap"]),
+  [data-moments]:has(input[value="final"]:checked)
+    :is([data-moment-frame="final"], [data-moment-line="final"]) {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+@supports not selector(:has(*)) {
+  [data-moment-chips] {
+    display: none;
+  }
 }
 
 /* The story's tape (first-screen spec §4, G1): the timekeeper writes the record once, then stops.
