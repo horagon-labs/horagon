@@ -1,0 +1,157 @@
+// The lean reads of the game screen (first screen v2 S5, §11.2): GET /games/{id} and its
+// history, GET /markets/{pubkey}, GET /quote and the published evidence JSON, over the lean
+// client's fetch and typed guards (lib/api-lean.ts), so zod is not part of `/game`'s first load
+// (239,693 B before, measured with scripts/size.mjs). A module of its own, so `/`, which loads
+// lib/api-lean.ts with the header's wallet, does not carry these guards. The SDK's zod schemas
+// stay the contract: test/api-lean.test.ts holds each guard to zod's verdict and value on saved
+// captures and on every one-field break of them.
+import type { GameDetail, GameHistory, MarketState, Quote, QuoteRequest } from '@horagon/sdk'
+import { SWAP_DIRECTIONS } from '@horagon/sdk/math'
+import {
+  amount,
+  array,
+  bool,
+  gameId,
+  gameShape,
+  getBody,
+  int,
+  marketKind,
+  marketStatus,
+  nullable,
+  num,
+  object,
+  oneOf,
+  outcome,
+  pattern,
+  probability,
+  pubkey,
+  read,
+  signature,
+  str,
+  unixSeconds,
+} from './api-lean'
+
+const nullableSig = nullable(signature)
+const resolution = object<GameDetail['resolutions'][number]>({
+  market: pubkey,
+  kind: marketKind,
+  status: marketStatus,
+  outcome: nullable(outcome),
+  evidenceHash: nullable(pattern(/^[0-9a-f]{64}$/, 'a sha256 in hex')),
+  evidenceUrl: nullable(str),
+  createSig: nullableSig,
+  haltSig: nullableSig,
+  proposeSig: nullableSig,
+  finalizeSig: nullableSig,
+  recycleSig: nullableSig,
+  externalLp: bool,
+  gameMarket: pubkey,
+  proposedAt: nullable(unixSeconds),
+  challengeEndsAt: nullable(unixSeconds),
+})
+
+type Activity = GameDetail['activity']
+const count = num(0, Infinity, true)
+const tally = { swaps: count, wallets: count, volumeUsdc: amount }
+const activity = object<Activity>({
+  agent: object<Activity['agent']>({
+    ...tally,
+    wallet: pubkey,
+    cappedAt: nullable(unixSeconds),
+    capKind: nullable(oneOf(['swaps', 'budget'])),
+  }),
+  fans: object<Activity['fans']>(tally),
+  others: object<Activity['others']>(tally),
+  lastFanTradeTs: nullable(unixSeconds),
+  lastAgentTradeTs: nullable(unixSeconds),
+})
+
+/** GET /games/{id} (GameDetailSchema). */
+export const parseGameDetail = object<GameDetail>({
+  ...gameShape,
+  rules: array(str),
+  resolutions: array(resolution),
+  activity,
+})
+
+/** GET /games/{id}/history (HistorySchema). */
+export const parseHistory = object<GameHistory>({
+  gameId,
+  snapshots: array(
+    object<GameHistory['snapshots'][number]>({
+      ts: unixSeconds,
+      homeScore: int,
+      awayScore: int,
+      period: int,
+      clockSecs: nullable(int),
+      modelProb: nullable(probability),
+    }),
+  ),
+  prices: array(
+    object<GameHistory['prices'][number]>({ market: pubkey, ts: unixSeconds, price: probability }),
+  ),
+})
+
+/** GET /markets/{pubkey} (MarketStateSchema). */
+export const parseMarketState = object<MarketState>({
+  pubkey,
+  gameId,
+  kind: marketKind,
+  status: marketStatus,
+  authority: pubkey,
+  collateralMint: pubkey,
+  yesMint: pubkey,
+  noMint: pubkey,
+  startTs: unixSeconds,
+  endTs: unixSeconds,
+  now: unixSeconds,
+  price: probability,
+  liquidityUsdc: amount,
+  resolved: bool,
+  winningSide: nullable(outcome),
+  externalLp: bool,
+})
+
+/** GET /quote (QuoteSchema). The directions are the SDK's own list (`@horagon/sdk/math`). */
+export const parseQuote = object<Quote>({
+  direction: oneOf(SWAP_DIRECTIONS),
+  amountIn: amount,
+  amountOut: amount,
+  minOut: amount,
+  feeUsdc: amount,
+  avgPrice: num(),
+  priceBefore: probability,
+  priceAfter: probability,
+  priceImpactBps: int,
+  now: unixSeconds,
+})
+
+/** HoragonClient's query string: undefined values left out, the keys in the order given. */
+function query(q: Record<string, string | number | boolean | undefined>): string {
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(q)) if (v !== undefined) qs.set(k, String(v))
+  const s = qs.toString()
+  return s === '' ? '' : `?${s}`
+}
+
+const seg = encodeURIComponent
+
+export const leanGameApi = {
+  /** One game with its rules, results and who traded it (the game screen's 3 s poll). */
+  game: (id: string): Promise<GameDetail> => read(`/games/${seg(id)}`, parseGameDetail),
+  /** A game's score and price history (the tape, every 15 s). */
+  history: (id: string): Promise<GameHistory> => read(`/games/${seg(id)}/history`, parseHistory),
+  /** A market's state on chain, for its real start_ts (every 60 s). */
+  market: (pubkey: string): Promise<MarketState> =>
+    read(`/markets/${seg(pubkey)}`, parseMarketState),
+  /** What a trade would fill at now (the crown's quote). */
+  quote: (req: QuoteRequest): Promise<Quote> => read(`/quote${query({ ...req })}`, parseQuote),
+  /** The evidence JSON exactly as published (the hashed bytes) and its sha256 header. */
+  evidence: async (
+    gameId: string,
+    kind: 'winner' | 'second-half' = 'winner',
+  ): Promise<{ json: string; sha256: string | null }> => {
+    const { res, data } = await getBody(`/evidence/${seg(gameId)}/${seg(kind)}`, undefined, 'text')
+    return { json: String(data), sha256: res.headers.get('x-evidence-sha256') }
+  },
+}

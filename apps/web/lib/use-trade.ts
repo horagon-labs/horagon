@@ -16,7 +16,8 @@ import { effectiveTime } from '@horagon/sdk/math'
 import type { Keypair } from '@solana/web3.js'
 import { useEffect, useRef, useState } from 'react'
 import { useWallet } from '../components/wallet'
-import { api } from './api'
+import { leanApi } from './api-lean'
+import { leanGameApi } from './api-lean-game'
 import { clearedByFaucet, errorEffect, quoteError } from './chrono/errors'
 import { isHornFrame } from './chrono/stop'
 import { awaitFill, createFillTracker, fillLine, holding } from './fill'
@@ -177,7 +178,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
     key,
     async () => ({
       key: key ?? '',
-      quote: await api.quote({
+      quote: await leanGameApi.quote({
         market: market.pubkey,
         side,
         action,
@@ -213,9 +214,16 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
       // The signer loads with the first send (R5c): web3.js is not part of any page's first load.
       // Checked again once it has loaded: the poll may have closed trading meanwhile (R5c refix).
       const r = await whenStillOk(
-        () => import('./trade'),
+        // The full client (zod) comes with the signer: a send builds and submits through it.
+        async () => {
+          const [{ executeTrade }, { api }] = await Promise.all([
+            import('./trade'),
+            import('./api'),
+          ])
+          return { executeTrade, api }
+        },
         stillOk,
-        ({ executeTrade }) =>
+        ({ executeTrade, api }) =>
           executeTrade(
             api,
             keypair,
@@ -262,7 +270,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
           spent: action === 'buy' ? parseAmount(amount.trim()) : 0n,
           quotedOut: parseAmount(r.quote.amountOut),
           minOut: parseAmount(r.quote.minOut),
-          load: async () => holding(await api.portfolio(wallet), wallet, market.pubkey, side),
+          load: async () => holding(await leanApi.portfolio(wallet), wallet, market.pubkey, side),
           cancelled: () => !alive.current,
         })
           .then((exact) => {

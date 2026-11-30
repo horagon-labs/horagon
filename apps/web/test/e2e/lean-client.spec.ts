@@ -1,8 +1,9 @@
-// The lean browser client of `/` in the real browser (first screen v2 S3): `/` loads no zod and
+// The lean browser client in the real browser (first screen v2 S3, S5): `/` loads no zod and
 // still reads its board and its wallet through lib/api-lean.ts (Practice needs the server's first
-// read, so test/api-lean.test.ts covers it); a route
-// that does parse with zod (/game) logs no CSP violation, so `jitless` was set before its first
-// parse (instrumentation-client.ts). Seeded API answers only (test/e2e/seed.ts).
+// read, so test/api-lean.test.ts covers it); `/game` loads no zod either and reads its game, its
+// history, its market and its quote through lib/api-lean-game.ts. Where zod does load (a send on
+// /game, test/e2e/hold.spec.ts), it logs no CSP violation, because `jitless` was set before its
+// first parse (instrumentation-client.ts). Seeded API answers only (test/e2e/seed.ts).
 import { expect, type Page, test } from '@playwright/test'
 import { seedApi, seedGame, seedWallet } from './seed'
 
@@ -62,28 +63,29 @@ test('/ loads no zod, and its board and wallet read through the lean client', as
   expect(w.csp).toEqual([])
 })
 
-test('/game parses with zod and logs no CSP violation: jitless came first', async ({ page }) => {
+test('/game loads no zod, and reads its game, history and market through the lean client', async ({
+  page,
+}) => {
   const now = nowSecs()
   const game = seedGame('live', now)
-  await seedApi(page, [game], now)
+  const api = await seedApi(page, [game], now)
+  const seen: string[] = []
+  page.on('request', (req) => {
+    const path = new URL(req.url()).pathname
+    if (path.startsWith('/api/v1/')) seen.push(path)
+  })
   const w = watch(page)
   await page.goto(`/game/${game.id}`)
   await expect(page.locator('[data-block="crown"]')).toBeAttached()
+  // The seeded poll answered: the Pusher names the seeded price.
+  await expect(page.getByRole('button', { name: /^Back BOS · 62%$/ })).toBeVisible()
   await page.waitForLoadState('networkidle')
-  // zod is on this page and ran: the SDK client checked the seeded game with it.
+  expect(seen).toContain(`/api/v1/games/${game.id}`)
+  expect(seen).toContain(`/api/v1/games/${game.id}/history`)
+  expect(seen).toContain(`/api/v1/markets/${game.markets[0]?.pubkey}`)
+  expect(api.unanswered).toEqual([])
   const zod = await w.withMarker('ZodError')
-  expect(zod.out.length, 'scripts with zod on /game').toBeGreaterThan(0)
-  // zod took the config object instrumentation-client.ts set, and added its own keys to it.
-  const config = await page.evaluate(
-    () => (globalThis as { __zod_globalConfig?: Record<string, unknown> }).__zod_globalConfig,
-  )
-  expect(config).toMatchObject({ jitless: true })
-  expect(Object.keys(config ?? {}).length).toBeGreaterThan(1)
+  expect(zod.count).toBeGreaterThan(5)
+  expect(zod.out, 'scripts with zod on /game').toEqual([])
   expect(w.csp).toEqual([])
-  // The control: an eval the page itself runs (a timer given a string; code run through the
-  // devtools protocol is exempt from the policy) is refused and seen by this watch.
-  await page.evaluate(() => {
-    ;(setTimeout as (code: string, ms: number) => number)('void 0', 0)
-  })
-  await expect.poll(() => w.csp.join(' | ')).toMatch(/unsafe-eval/)
 })

@@ -31,13 +31,14 @@ export const MARKERS = [
 /**
  * First-load bans that hold today: a hit fails the gate. web3.js loads with the first wallet
  * action on every route (R5c, test/first-load-graph.test.ts). zod leaves `/` with the lean client
- * (S3, lib/api-lean.ts): the other routes still parse with it. The tape (lightweight-charts) and
- * the crown (CrownPanel) leave `/game/[id]`'s first load with S4 (§11.3, §11.5): the tape loads
- * on intent, the crown on Pusher intent or on idle.
+ * (S3, lib/api-lean.ts) and `/game/[id]` with its lean reads (S5, lib/api-lean-game.ts): there
+ * it loads with the signer, and /me and /verify still parse with it. The tape
+ * (lightweight-charts) and the crown (CrownPanel) leave `/game/[id]`'s first load with S4 (§11.3,
+ * §11.5): the tape loads on intent, the crown on Pusher intent or on idle.
  */
 export const FORBIDDEN = [
   { marker: 'web3.js', routes: '*' },
-  { marker: 'zod', routes: ['/'] },
+  { marker: 'zod', routes: ['/', '/game/[id]'] },
   { marker: 'lightweight-charts', routes: ['/game/[id]'] },
   { marker: 'CrownPanel', routes: ['/game/[id]'] },
 ]

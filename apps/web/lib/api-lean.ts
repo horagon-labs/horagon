@@ -1,15 +1,16 @@
-// The lean browser client of `/` (first screen v2 §11.2, S3): the three calls the first screen
-// makes in the browser, GET /games (the board's poll), GET /positions/{wallet} (the header's
-// wallet) and GET /practice (the Practice card's score), over fetch with typed guards instead of
-// zod. `HoragonClient` (lib/api.ts) validates with the SDK's zod schemas, which put zod and the
-// schemas on the first load of `/` (221,231 B before S3, 185,650 B after, this module about
-// 2.5 kB of it, measured with scripts/size.mjs). The SDK schemas stay the
-// contract: test/api-lean.test.ts runs both over the saved API captures and a set of broken
-// bodies and asserts the same verdict and the same value. The request and error rules are
-// HoragonClient's: one retry for a network failure or a 5xx, 10 s per request, problem+json to a
-// HoragonError with the API's code, hint and Retry-After, and a body of the wrong shape to a
-// NETWORK error that is not retried. Every other call (a trade, a claim, the faucet, /game, /me,
-// /verify) still goes through lib/api.ts.
+// The lean browser client (first screen v2 §11.2, S3, S5): reads over fetch with typed guards
+// instead of zod. Here, the three of `/`: GET /games (the board's poll), GET /positions/{wallet}
+// (the header's wallet) and GET /practice (the Practice card's score). The game screen's reads
+// sit in lib/api-lean-game.ts on the same guards (S5). `HoragonClient` (lib/api.ts) validates with
+// the SDK's zod schemas, which put zod and the schemas on a route's first load (`/`: 221,231 B
+// before S3, 185,650 B after; `/game/[id]`: 239,693 B before S5; measured with
+// scripts/size.mjs). The SDK schemas stay the contract: test/api-lean.test.ts runs both over the
+// saved API captures and a set of broken bodies and asserts the same verdict and the same value.
+// The request and error rules are HoragonClient's: one retry for a network failure or a 5xx, 10 s
+// per request, problem+json to a HoragonError with the API's code, hint and Retry-After, and a
+// body of the wrong shape to a NETWORK error that is not retried. Every write (a trade's build
+// and submit, a claim, the faucet) and the reads of /me and /verify still go through lib/api.ts,
+// loaded with the signer or by their route.
 import type { Game, PositionsResponse, PracticeResponse } from '@horagon/sdk'
 import {
   HORAGON_ERROR_CODES,
@@ -31,10 +32,12 @@ const fail = (path: string, why: string): never => {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const str: Guard<string> = (v, p) => (typeof v === 'string' ? v : fail(p, 'expected a string'))
-const bool: Guard<boolean> = (v, p) => (typeof v === 'boolean' ? v : fail(p, 'expected a boolean'))
+export const str: Guard<string> = (v, p) =>
+  typeof v === 'string' ? v : fail(p, 'expected a string')
+export const bool: Guard<boolean> = (v, p) =>
+  typeof v === 'boolean' ? v : fail(p, 'expected a boolean')
 
-const num =
+export const num =
   (min = -Infinity, max = Infinity, int = false): Guard<number> =>
   (v, p) =>
     typeof v === 'number' &&
@@ -48,26 +51,26 @@ const num =
           `expected ${int ? 'an integer' : 'a number'}${min > -Infinity ? ` >= ${min}` : ''}${max < Infinity ? ` <= ${max}` : ''}`,
         )
 
-const pattern =
+export const pattern =
   (re: RegExp, what: string, extra?: (s: string) => boolean): Guard<string> =>
   (v, p) =>
     typeof v === 'string' && re.test(v) && (extra === undefined || extra(v))
       ? v
       : fail(p, `expected ${what}`)
 
-const oneOf =
+export const oneOf =
   <const T extends string>(values: readonly T[]): Guard<T> =>
   (v, p) =>
     typeof v === 'string' && (values as readonly string[]).includes(v)
       ? (v as T)
       : fail(p, `expected one of ${values.join(', ')}`)
 
-const nullable =
+export const nullable =
   <T>(g: Guard<T>): Guard<T | null> =>
   (v, p) =>
     v === null ? null : g(v, p)
 
-const array =
+export const array =
   <T>(g: Guard<T>): Guard<T[]> =>
   (v, p) =>
     Array.isArray(v) ? v.map((item, i) => g(item, `${p}[${i}]`)) : fail(p, 'expected an array')
@@ -78,12 +81,15 @@ interface Optional<T> {
 }
 const optional = <T>(g: Guard<T>): Optional<T> => ({ optional: g })
 
+/** A guard for each key of `T`, every key named: an optional key takes `optional(…)`. */
+export type Shape<T> = { [K in keyof T]-?: Guard<T[K]> | Optional<NonNullable<T[K]>> }
+
 /**
  * An object with exactly the keys of `T`: the type makes the shape name every key, so a field the
  * SDK adds to Game or Position fails the typecheck here until the guard checks it too.
  */
-const object =
-  <T extends object>(shape: { [K in keyof T]-?: Guard<T[K]> | Optional<NonNullable<T[K]>> }) =>
+export const object =
+  <T extends object>(shape: Shape<T>) =>
   (v: unknown, p: string): T => {
     if (!isRecord(v)) return fail(p, 'expected an object')
     const out: Record<string, unknown> = {}
@@ -113,27 +119,34 @@ function base58Bytes(value: string): number | null {
   return zeros + bytes
 }
 
-const pubkey = pattern(
+export const pubkey = pattern(
   /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
   'a base58 public key',
   (s) => s.length <= 44 && base58Bytes(s) === 32,
 )
-const amount = pattern(/^(0|[1-9]\d{0,11})(\.\d{1,6})?$/, 'a decimal amount')
+export const amount = pattern(/^(0|[1-9]\d{0,11})(\.\d{1,6})?$/, 'a decimal amount')
 const signedAmount = pattern(/^-?(0|[1-9]\d*)(\.\d{1,6})?$/, 'a signed decimal amount')
-const gameId = pattern(/^[a-z]{2,8}-[A-Za-z0-9]{1,16}$/, 'a game id')
-const signature = pattern(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/, 'a signature')
+export const gameId = pattern(/^[a-z]{2,8}-[A-Za-z0-9]{1,16}$/, 'a game id')
+export const signature = pattern(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/, 'a signature')
 /** zod's `z.iso.datetime()`: a real calendar date, seconds required, UTC `Z` only. */
 const isoDatetime = pattern(
   /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/,
   'an ISO date-time in UTC',
 )
-const unixSeconds = num(0, Infinity, true)
-const probability = num(0, 1)
-const int = num(-Infinity, Infinity, true)
+export const unixSeconds = num(0, Infinity, true)
+export const probability = num(0, 1)
+export const int = num(-Infinity, Infinity, true)
 
-const marketKind = oneOf(['winner', 'second-half'])
-const marketStatus = oneOf(['open', 'halted', 'proposed', 'challenged', 'finalized', 'recycled'])
-const outcome = oneOf(['yes', 'no'])
+export const marketKind = oneOf(['winner', 'second-half'])
+export const marketStatus = oneOf([
+  'open',
+  'halted',
+  'proposed',
+  'challenged',
+  'finalized',
+  'recycled',
+])
+export const outcome = oneOf(['yes', 'no'])
 
 const marketSummary = object<Game['markets'][number]>({
   pubkey,
@@ -147,7 +160,7 @@ const marketSummary = object<Game['markets'][number]>({
   outcome: nullable(outcome),
 })
 
-const game = object<Game>({
+export const gameShape: Shape<Game> = {
   id: gameId,
   league: str,
   home: str,
@@ -162,7 +175,8 @@ const game = object<Game>({
   modelProb: nullable(probability),
   markets: array(marketSummary),
   updatedAt: isoDatetime,
-})
+}
+const game = object<Game>(gameShape)
 
 const position = object<PositionsResponse['positions'][number]>({
   market: pubkey,
@@ -289,7 +303,11 @@ const RETRY_DELAY_MS = 300
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** One GET: send, read the whole body, retry a network failure or a 5xx once. */
-async function getJson(path: string, cache: RequestInit['cache'] | undefined): Promise<unknown> {
+export async function getBody(
+  path: string,
+  cache: RequestInit['cache'] | undefined,
+  as: 'json' | 'text' = 'json',
+): Promise<{ res: Response; data: unknown }> {
   const what = `GET ${path}`
   let last: unknown
   for (let i = 0; i <= RETRIES; i++) {
@@ -308,7 +326,7 @@ async function getJson(path: string, cache: RequestInit['cache'] | undefined): P
       }
       if (!res.ok) throw await problemError(res, what)
       try {
-        return await res.json()
+        return { res, data: as === 'text' ? await res.text() : await res.json() }
       } catch (cause) {
         throw new HoragonError('NETWORK', `${what}: unreadable response (${res.status})`, {
           cause,
@@ -323,13 +341,13 @@ async function getJson(path: string, cache: RequestInit['cache'] | undefined): P
 }
 
 /** Reads `path` and checks it with `guard`; `key` picks one member of the body first. */
-async function read<T>(
+export async function read<T>(
   path: string,
   guard: Guard<T>,
   key?: string,
   cache?: RequestInit['cache'],
 ): Promise<T> {
-  const body = await getJson(path, cache)
+  const { data: body } = await getBody(path, cache)
   if (key !== undefined && !isRecord(body)) throw shapeError(path, 'not an object')
   try {
     return guard(key === undefined ? body : (body as Record<string, unknown>)[key], key ?? '')

@@ -352,7 +352,7 @@ describe('the first load of / reaches no zod (S3)', () => {
   })
 
   it('the full client still loads where zod parses, and on / only with a claim or the faucet', () => {
-    // /game, /me and /verify keep HoragonClient (lib/api.ts) and its zod checks.
+    // /me and /verify keep HoragonClient (lib/api.ts) and its zod checks; /game loads it with a send.
     expect([...graph.keys()].map(name)).toContain('apps/web/lib/api.ts')
     const wallet = readFileSync(join(WEB, 'components/wallet.tsx'), 'utf8')
     expect(wallet).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
@@ -361,6 +361,67 @@ describe('the first load of / reaches no zod (S3)', () => {
 
   it('instrumentation-client.ts, the first script of every route, imports nothing', () => {
     expect(parse(join(WEB, 'instrumentation-client.ts')).values).toEqual([])
+  })
+})
+
+// S5: `/game/[id]` reads through lib/api-lean-game.ts, so zod (31,367 B of its first load before
+// S5) loads only with the signer (a send builds and submits through lib/api.ts) or with a proposed
+// result's evidence (its validator parses with zod). The size script bans the ZodError marker on
+// `/game/[id]` in the build; this walk names the import that would bring it back.
+describe('the first load of /game/[id] reaches no zod (S5)', () => {
+  const GAME = [
+    'app/layout.tsx',
+    'app/game/[id]/page.tsx',
+    'app/error.tsx',
+    'app/not-found.tsx',
+    'app/global-error.tsx',
+  ].map((f) => join(WEB, f))
+  const { client: game, unresolved: missed } = clientGraph(GAME)
+  const files = [...game.keys()].map(name)
+  const isZod = (spec: string) => spec === 'zod' || spec.startsWith('zod/')
+  const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
+
+  it('walks the client modules of /game, the lean reads and the trade hook among them', () => {
+    expect(missed).toEqual([])
+    for (const f of [
+      'apps/web/components/game-view.tsx',
+      'apps/web/lib/use-trade.ts',
+      'apps/web/lib/api-lean.ts',
+      'apps/web/lib/api-lean-game.ts',
+    ]) {
+      expect(files, f).toContain(f)
+    }
+  })
+
+  it('no client module of /game imports zod, the full client, the SDK client or the evidence check', () => {
+    expect([...game].filter(([, v]) => v.some(isZod)).map(([f]) => name(f))).toEqual([])
+    expect(files).not.toContain('apps/web/lib/api.ts')
+    expect(files).not.toContain('apps/web/lib/chrono/evidence.ts')
+    expect(files).not.toContain('packages/sdk/src/schemas.ts')
+    expect(files.filter((f) => f.startsWith('packages/sdk/src/client/'))).toEqual([])
+    expect(files.filter((f) => f.startsWith('packages/sdk/src/evidence/'))).toEqual([])
+  })
+
+  it('the built SDK entries /game uses import no zod, chunks included', () => {
+    const used = new Set([...game.values()].flat().filter((s) => s.startsWith('@horagon/sdk')))
+    expect(used.size).toBeGreaterThan(0)
+    for (const spec of used) {
+      for (const file of builtFiles(spec)) {
+        expect(readFileSync(file, 'utf8'), `${spec}: ${name(file)}`).not.toMatch(
+          /(?:from|import)\s*["']zod(?:\/[^"']*)?["']/,
+        )
+      }
+    }
+  })
+
+  it('the full client comes with the signer, and the evidence check with a proposal', () => {
+    const trade = read('lib/use-trade.ts')
+    expect(trade).not.toMatch(/^import [^\n]*'\.\/api'/m)
+    expect(trade).toMatch(/Promise\.all\(\[import\('\.\/trade'\), import\('\.\/api'\)\]\)/)
+    const view = read('components/game-view.tsx')
+    expect(view).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
+    expect(view).not.toMatch(/^import [^\n]*chrono\/evidence'/m)
+    expect(view).toContain("import('../lib/chrono/evidence')")
   })
 })
 

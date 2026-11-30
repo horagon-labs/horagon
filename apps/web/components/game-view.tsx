@@ -7,12 +7,15 @@
 // poll answers; without it the page opens on a dial with no needle. A Practice replay's other
 // trader comes from the server's GET /practice; when that read missed (slow or failed), the
 // browser reads it once a minute, so the disclosure is never dropped for the whole visit.
+// Every read goes through the lean client (lib/api-lean-game.ts, S5), so zod is not part of this
+// page's first load; the evidence validator, which parses with zod, loads only with a proposed
+// result's evidence.
 import type { PracticeResponse } from '@horagon/sdk'
 import { isHoragonError } from '@horagon/sdk/errors'
 import type { ReactNode } from 'react'
-import { api } from '../lib/api'
+import { leanApi } from '../lib/api-lean'
+import { leanGameApi } from '../lib/api-lean-game'
 import { winnerOf } from '../lib/chrono/board'
-import { proposedOutcome } from '../lib/chrono/evidence'
 import { gameDial } from '../lib/chrono/game'
 import { pollHealth } from '../lib/chrono/health'
 import { useNow } from '../lib/chrono/now'
@@ -39,20 +42,27 @@ export function GameView({
   /** A Practice game's other trader, from GET /practice on the server; null when not known. */
   counterparty?: PracticeResponse['counterparty'] | null
 }) {
-  const detail = usePoll(`game:${id}`, () => api.games.get(id))
+  const detail = usePoll(`game:${id}`, () => leanGameApi.game(id))
   const { address, portfolio } = useWallet()
-  const history = usePoll(`history:${id}`, () => api.games.history(id), 15_000)
+  const history = usePoll(`history:${id}`, () => leanGameApi.history(id), 15_000)
   const game = detail.data ?? initial?.game
   const winner = game ? winnerOf(game) : undefined
   const pubkey = winner?.pubkey ?? ''
   const marketState = usePoll(
     pubkey ? `market:${pubkey}` : null,
-    () => api.markets.get(pubkey),
+    () => leanGameApi.market(pubkey),
     SLOW_POLL_MS,
   )
+  // The side the published evidence names: its validator (zod) loads with the first proposal.
   const evidence = usePoll(
     winner?.status === 'proposed' ? `evidence:${id}` : null,
-    () => api.evidence(id, 'winner'),
+    async () => {
+      const [{ json }, { proposedOutcome }] = await Promise.all([
+        leanGameApi.evidence(id, 'winner'),
+        import('../lib/chrono/evidence'),
+      ])
+      return proposedOutcome(json)
+    },
     SLOW_POLL_MS,
   )
   // 0 while hydrating (lib/chrono/now.ts): the server's clock, so both renders match.
@@ -61,7 +71,7 @@ export function GameView({
   const practice = game ? isPractice(game) : false
   const practiceRead = usePoll(
     practice && fromServer === null ? 'practice' : null,
-    () => api.practice(),
+    () => leanApi.practice(),
     SLOW_POLL_MS,
   )
   const counterparty = fromServer ?? practiceRead.data?.counterparty ?? null
@@ -83,7 +93,7 @@ export function GameView({
     )
   }
 
-  const proposed = evidence.data ? proposedOutcome(evidence.data.json) : null
+  const proposed = evidence.data ?? null
   const dial = gameDial(game, winner, marketState.data?.startTs ?? null, proposed, now)
   const meta = gameMeta(game, now)
   // A Practice replay (R8) wears its plate where the share button sits: it is never shared.
