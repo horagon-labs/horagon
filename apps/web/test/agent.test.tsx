@@ -298,7 +298,7 @@ describe("/agent: the agent's mode, from its heartbeat only", () => {
     // A live run sends the swaps it decides, and it may decide none: on 2026-11-27 its wallet,
     // which /agent links on the explorer, held no swap, so the README names the mode only.
     const readme = read(WEB, '..', '..', 'README.md')
-    expect(readme).toContain('has run live (not a dry run) since 2026-11-27')
+    expect(readme).toContain('After a dry run it has run live since 2026-11-27')
     expect(readme).not.toMatch(/traded live/)
   })
 })
