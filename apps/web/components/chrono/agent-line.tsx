@@ -5,9 +5,11 @@
 // and not a client module of its own: on / the server renders it, so it ships no script.
 import type { GameActivity } from '@horagon/sdk'
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { AGENT_DISCLOSURE, whoMoved } from '../../lib/agent'
 import { DIAL_LEGEND } from '../../lib/chrono/copy'
 import { explorerAddress, shortKey } from '../../lib/format'
+import { MoveGlyph } from './move-glyph'
 
 // Ink in muted words is under 3:1 against them, so the link is underlined too (review §3.3).
 const LINK = 'text-ink underline underline-offset-4'
@@ -20,16 +22,45 @@ function HowLink() {
   )
 }
 
+const GLYPH_OF = { 'our bot': 'agent', fans: 'fan', others: 'other' } as const
+
+/** The tally with each count's tick drawn before it (M4): the dial's legend, in the words. */
+function Tally({ text, marks }: { text: string; marks: boolean }) {
+  if (!marks) return text
+  return text.split(/(our bot|fans|others)(?= \d)/).map((part, i) => {
+    const by = GLYPH_OF[part as keyof typeof GLYPH_OF]
+    return (
+      // The split of one fixed string: the parts never reorder.
+      // biome-ignore lint/suspicious/noArrayIndexKey: see above
+      <Fragment key={i}>
+        {by && <MoveGlyph by={by} />}
+        {part}
+      </Fragment>
+    )
+  })
+}
+
 /**
  * `trading`: the market still trades (canTrade of the dial), so the tally may invite a fan. The
- * invitation comes first and the zero is never the headline (spec 5.3).
+ * invitation comes first and the zero is never the headline (spec 5.3). `marks`: the dial draws
+ * the move ticks, so the tally names their shapes.
  */
-export function WhoMoved({ activity, trading }: { activity: GameActivity; trading: boolean }) {
+export function WhoMoved({
+  activity,
+  trading,
+  marks = false,
+}: {
+  activity: GameActivity
+  trading: boolean
+  marks?: boolean
+}) {
   const line = whoMoved(activity, trading)
   return (
     <div className="mx-auto max-w-md space-y-0.5 text-center text-ink-muted" data-who-moved>
-      <p className="text-13 text-pretty">{line.lead}</p>
-      <p className="font-mono text-12 tabular-nums">{line.tally}</p>
+      <p className="text-13 text-balance">{line.lead}</p>
+      <p className="font-mono text-12 tabular-nums">
+        <Tally text={line.tally} marks={marks} />
+      </p>
     </div>
   )
 }

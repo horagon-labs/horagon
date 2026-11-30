@@ -2,6 +2,7 @@
 // the game page's line of who traded. GameScreen is client code, so this file value-imports
 // nothing from @horagon/sdk: the counts and the agent's wallet come in the game's `activity`.
 import type { GameActivity, Health } from '@horagon/sdk'
+import { lastMover, type MoveBy } from './chrono/moves'
 
 /**
  * The agent's rules in display units. Each is the default in apps/keeper/src/agent/config.ts
@@ -85,6 +86,27 @@ export function activityLine(a: GameActivity): string {
   return `Moves: our bot ${a.agent.swaps} · fans ${a.fans.swaps} · others ${a.others.swaps}`
 }
 
+/**
+ * Once fans trade, the lead names who moved the price last (M4), from the newest of the game's
+ * listed moves: the same record the dial's ticks draw. Another team or bot wallet, or no list,
+ * keeps the plain line. Never longer than that line, so a new mover moves nothing under it.
+ */
+export function lastMoveLead(last: MoveBy | null, trading: boolean): string {
+  if (last === 'fan') {
+    return trading
+      ? 'A fan moved this price last. Our disclosed bot trades it too.'
+      : 'A fan made the last move here. Our disclosed bot traded too.'
+  }
+  if (last === 'agent') {
+    return trading
+      ? 'Our disclosed bot moved this price last. Fans trade it too.'
+      : 'Our disclosed bot made the last move here. Fans traded too.'
+  }
+  return trading
+    ? 'Fans and our disclosed bot move this price. Your call moves it too.'
+    : 'Fans and our disclosed bot moved this price.'
+}
+
 /** The two lines right after the game page's price (spec 5.3): who sets it, then the tally. */
 export interface WhoMoved {
   /** Sans 13: who moves the price, and what a call does to it. */
@@ -100,12 +122,7 @@ export interface WhoMoved {
  */
 export function whoMoved(a: GameActivity, trading: boolean): WhoMoved {
   if (a.fans.swaps > 0) {
-    return {
-      lead: trading
-        ? 'Fans and our disclosed bot move this price. Your call moves it too.'
-        : 'Fans and our disclosed bot moved this price.',
-      tally: activityLine(a),
-    }
+    return { lead: lastMoveLead(lastMover(a.moves), trading), tally: activityLine(a) }
   }
   const others = a.others.swaps > 0 ? ` · others ${a.others.swaps}` : ''
   const counts = `our bot ${a.agent.swaps} · fans 0${others}`

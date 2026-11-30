@@ -1,7 +1,7 @@
 // Clutch time and the needle's moves (culture A2, R8). Pure. Clutch dims the face's ticks and
-// rules while the game is close at the end and the price is still in doubt (string 12); the
-// spring bounces with the size of the move, a chip prints a move of 3 points or more, and a run
-// flashes the ring only when it moved the price by 2 points or more.
+// rules while the game is close at the end and the price is still in doubt (string 12); a chip
+// prints a move of 3 points or more, and a run flashes the ring only when it moved the price by 2
+// points or more. The needle swings on one CSS spring for every move (M4, needle.tsx).
 import type { Game } from '@horagon/sdk'
 import { gameClock } from '../format'
 import { OPEN_UNTIL_FINAL } from './copy'
@@ -43,10 +43,6 @@ export function isClutch(i: ClutchInput): boolean {
 /** String 12: "Clutch · Q4 1:48 · open until our first read of the final". */
 export const clutchLine = (g: Parameters<typeof gameClock>[0]): string =>
   `Clutch · ${gameClock(g)} · ${OPEN_UNTIL_FINAL}`
-
-/** The needle spring's bounce for a move of `dp` (0..1): bigger moves swing further. */
-export const springBounce = (dp: number): number =>
-  Math.min(0.3, 0.15 + 1.5 * Math.abs(Number.isFinite(dp) ? dp : 0))
 
 /** How long the move chip stays. */
 export const CHIP_MS = 3_000

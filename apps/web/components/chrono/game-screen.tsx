@@ -18,6 +18,7 @@ import { faceCaption, liveNumber } from '../../lib/chrono/copy'
 import { useFeel, useMotionReduced } from '../../lib/chrono/feel'
 import { canTrade, type GameDial } from '../../lib/chrono/game'
 import { buzz } from '../../lib/chrono/haptics'
+import type { MoveTick } from '../../lib/chrono/moves'
 import { isPractice } from '../../lib/chrono/practice'
 import { findRuns, freshRun, latestRun } from '../../lib/chrono/runs'
 import {
@@ -61,6 +62,11 @@ export interface GameScreenProps {
   counterparty?: PracticeResponse['counterparty'] | null
   /** The browser's read of the counterparty failed too: stop holding the agent's place. */
   counterpartyMissed?: boolean
+  /**
+   * Who moved the price (M4): the winner market's moves on the dial's time ring (dialTicks). Drawn
+   * only where the words under the dial say who moved it, which name each tick's shape.
+   */
+  moves?: readonly MoveTick[]
   /** The page title ("MEM @ CLE"), at the head of the left column. */
   heading?: ReactNode
   /** Beside the title on the right: the share button, or the Practice plate. */
@@ -137,6 +143,7 @@ export function GameScreen(p: GameScreenProps) {
   const held = winner && isPractice(game) && p.counterparty == null && !p.counterpartyMissed
   const who = (part: ReactNode) =>
     disclosed ? part : held ? <div className="invisible">{part}</div> : null
+  const moves = disclosed && p.moves && p.moves.length > 0 ? p.moves : undefined
   return (
     <div
       className="space-y-6"
@@ -181,6 +188,8 @@ export function GameScreen(p: GameScreenProps) {
               stop={stop}
               entry={entry}
               chip={chip}
+              moves={moves}
+              secsLeft={dial.secsLeft}
               className={GAME_DIAL}
             />
             {story && (
@@ -194,7 +203,7 @@ export function GameScreen(p: GameScreenProps) {
               {stop > 0 ? STOP_SPOKEN : ''}
             </p>
           </div>
-          {who(<WhoMoved activity={game.activity} trading={trading} />)}
+          {who(<WhoMoved activity={game.activity} trading={trading} marks={moves !== undefined} />)}
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1" data-column="right">
           {p.crown}

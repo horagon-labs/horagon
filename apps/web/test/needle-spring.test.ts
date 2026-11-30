@@ -1,0 +1,142 @@
+// The needle's one CSS spring (M4, v2 §9): the `linear()` in app/globals.css is sampled from the
+// motion spring of NEEDLE_SPRING, settles within 650 ms, and overshoots within ±0.02 of the JS
+// spring itself. Only transform animates; reduced motion keeps its 120 ms crossfade by opacity;
+// the closing pulse runs only with no reduced-motion wish. The CSS is read as written.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { spring } from 'motion'
+import { describe, expect, it } from 'vitest'
+import {
+  NEEDLE_MS,
+  NEEDLE_SPRING,
+  NEEDLE_STOPS,
+  PULSE_LAST_SECS,
+  PULSE_MS,
+  sampledEase,
+  XFADE_MS,
+} from '../lib/chrono/motion-tokens'
+
+const css = readFileSync(join(import.meta.dirname, '..', 'app', 'globals.css'), 'utf8')
+const flat = css.replace(/\s+/g, ' ')
+
+/** The body of the first rule whose selector is exactly `selector`. */
+function rule(selector: string): string {
+  const i = flat.indexOf(`${selector} {`)
+  if (i < 0) throw new Error(`no rule ${selector}`)
+  const open = flat.indexOf('{', i)
+  return flat.slice(open + 1, flat.indexOf('}', open))
+}
+
+/** The body of `@keyframes name`. */
+function keyframes(name: string): string {
+  const m = new RegExp(`@keyframes ${name} \\{((?:[^{}]*\\{[^{}]*\\})*)[^{}]*\\}`).exec(flat)
+  if (!m?.[1]) throw new Error(`no keyframes ${name}`)
+  return m[1]
+}
+
+/** The JS spring, 0 → 1, as motion runs it. */
+const js = () => {
+  const g = spring({ keyframes: [0, 1], ...NEEDLE_SPRING })
+  return (ms: number) => g.next(ms).value
+}
+
+const swing = rule('.needle-swing')
+const stops = (/linear\(([^)]*)\)/.exec(swing)?.[1] ?? '').split(',').map((v) => Number(v.trim()))
+
+/** The CSS curve at `ms`: evenly spaced stops, joined by straight lines (CSS `linear()`). */
+function cssAt(ms: number): number {
+  const x = (Math.min(Math.max(ms, 0), NEEDLE_MS) / NEEDLE_MS) * (stops.length - 1)
+  const i = Math.min(Math.floor(x), stops.length - 2)
+  const a = stops[i] as number
+  const b = stops[i + 1] as number
+  return a + (b - a) * (x - i)
+}
+
+describe('the needle spring (M4)', () => {
+  it('is the JS spring of NEEDLE_SPRING, sampled into linear() over NEEDLE_MS', () => {
+    expect(swing).toMatch(new RegExp(`^ ?animation: needle-swing ${NEEDLE_MS}ms linear\\(`))
+    expect(stops).toHaveLength(NEEDLE_STOPS)
+    const f = js()
+    expect(`linear(${stops.join(', ')})`).toBe(sampledEase(f))
+  })
+
+  it('settles within 650 ms: within 0.005 of the price from then on, on it at the end', () => {
+    expect(NEEDLE_MS).toBeLessThanOrEqual(650)
+    expect(stops.at(-1)).toBe(1)
+    const f = js()
+    let cssSettled = 0
+    let jsSettled = 0
+    for (let ms = 0; ms <= 2_000; ms++) {
+      if (Math.abs(cssAt(ms) - 1) > 0.005) cssSettled = ms
+      if (Math.abs(f(ms) - 1) > 0.005) jsSettled = ms
+    }
+    expect(cssSettled).toBeLessThan(650)
+    expect(jsSettled).toBeLessThan(650)
+  })
+
+  it('overshoots within ±0.02 of the JS spring, and follows it within 0.02 throughout', () => {
+    const f = js()
+    let cssPeak = 0
+    let jsPeak = 0
+    let worst = 0
+    for (let ms = 0; ms <= 2_000; ms++) {
+      jsPeak = Math.max(jsPeak, f(ms))
+      if (ms <= NEEDLE_MS) {
+        cssPeak = Math.max(cssPeak, cssAt(ms))
+        worst = Math.max(worst, Math.abs(cssAt(ms) - f(ms)))
+      }
+    }
+    // A real overshoot, the spring's own: the needle swings past the price and comes back.
+    expect(jsPeak - 1).toBeGreaterThan(0.01)
+    expect(Math.abs(cssPeak - 1 - (jsPeak - 1))).toBeLessThanOrEqual(0.02)
+    expect(worst).toBeLessThanOrEqual(0.02)
+  })
+
+  it('animates transform only, from the old angle back to the new one', () => {
+    const k = keyframes('needle-swing')
+    expect(k).toMatch(/from \{ transform: rotate\(var\(--needle-from\)\); \}/)
+    expect(k).toMatch(/to \{ transform: rotate\(0deg\); \}/)
+    expect(k.replace(/transform: [^;]+;/g, '')).not.toMatch(/[a-z-]+:/)
+  })
+})
+
+describe('reduced motion (M4, v2 §9): a 120 ms crossfade, nothing moves', () => {
+  it('exempts only the crossfade from both reduced-motion blocks', () => {
+    expect(flat).toContain(
+      '@media (prefers-reduced-motion: reduce) { html:not([data-motion="full"]) *:not(.keep-motion, .xfade) { animation: none; transition: none; } }',
+    )
+    expect(flat).toContain(
+      'html[data-motion="reduced"] *:not(.keep-motion, .xfade) { animation: none; transition: none; }',
+    )
+  })
+
+  it('crossfades by opacity alone in XFADE_MS', () => {
+    expect(rule('.xfade-in')).toContain(`animation: xfade-in ${XFADE_MS}ms linear both;`)
+    expect(rule('.xfade-out')).toContain(`animation: xfade-out ${XFADE_MS}ms linear both;`)
+    expect(keyframes('xfade-in')).toMatch(/^ ?from \{ opacity: 0; \} ?$/)
+    expect(keyframes('xfade-out')).toMatch(/^ ?to \{ opacity: 0; \} ?$/)
+  })
+})
+
+describe('the closing pulse (M4)', () => {
+  it('is still and unseen by default, and runs only with no reduced-motion wish', () => {
+    const base = rule('.deadline-pulse')
+    expect(base).toContain('opacity: 0;')
+    expect(base).not.toContain('animation')
+    const media = /@media \(prefers-reduced-motion: no-preference\) \{(.*?\} ?)\}/.exec(flat)?.[1]
+    expect(media).toContain(
+      `html:not([data-motion="reduced"]) .deadline-pulse { animation: deadline-pulse ${PULSE_MS.near}ms`,
+    )
+    expect(media).toContain(
+      `html:not([data-motion="reduced"]) .deadline-pulse[data-deadline="last"] { animation-duration: ${PULSE_MS.last}ms; }`,
+    )
+    // Nowhere else does the pulse animate.
+    expect(flat.match(/animation: deadline-pulse/g)).toHaveLength(1)
+    expect(PULSE_LAST_SECS).toBe(60)
+  })
+
+  it('animates transform and opacity only', () => {
+    const k = keyframes('deadline-pulse')
+    expect(k.replace(/(transform|opacity): [^;]+;/g, '')).not.toMatch(/[a-z-]+:/)
+  })
+})

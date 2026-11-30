@@ -1,7 +1,8 @@
 // Culture A2 (R8), the pure parts: stop.ts (the buzzer index, when a Buzzer stop plays, strings
-// 14 and 15, the ◆ at the average entry), clutch.ts (each gate edge, string 12, the spring, the
-// chip, the run flash), story.ts (UPSET, COMEBACK, OVERTIME), the horn read as the close at the
-// buzzer (dial state, trade form), the Feel switch and the haptic pattern.
+// 14 and 15, the ◆ at the average entry), clutch.ts (each gate edge, string 12, the chip, the run
+// flash; the needle's one spring is in test/needle-spring.test.ts), story.ts (UPSET, COMEBACK,
+// OVERTIME), the horn read as the close at the buzzer (dial state, trade form), the Feel switch
+// and the haptic pattern.
 import { describe, expect, it } from 'vitest'
 import {
   CLUTCH_SWITCH,
@@ -10,7 +11,6 @@ import {
   moveChip,
   pointsMoved,
   runFlashes,
-  springBounce,
 } from '../lib/chrono/clutch'
 import { DEFAULT_FEEL, loadFeel } from '../lib/chrono/feel'
 import { detail, game, history, market, NOW, position } from '../lib/chrono/fixtures'
@@ -261,14 +261,6 @@ describe('clutch time (clutch.ts)', () => {
 })
 
 describe('the needle moves (clutch.ts)', () => {
-  it('bounces with the move, from 0.15 up to 0.30', () => {
-    expect(springBounce(0)).toBeCloseTo(0.15, 9)
-    expect(springBounce(0.05)).toBeCloseTo(0.225, 9)
-    expect(springBounce(-0.05)).toBeCloseTo(0.225, 9)
-    expect(springBounce(0.5)).toBe(0.3)
-    expect(springBounce(Number.NaN)).toBeCloseTo(0.15, 9)
-  })
-
   it('prints a "+5" or "−5" chip (U+2212) for 3 points or more', () => {
     expect(moveChip(0.62, 0.67)).toBe('+5')
     expect(moveChip(0.67, 0.62)).toBe('−5')

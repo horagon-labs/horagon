@@ -1,20 +1,28 @@
 'use client'
-// A needle that swings on a spring (spec 2.4, 5.3). React writes the first angle; later angles
-// go to the spring, which moves the `transform` attribute itself, so a re-render never snaps it.
-// The overshoot grows with the size of the move (A2, R8: clutch.ts springBounce), and the
-// Buzzer stop cuts the spring (`cut`).
-import { useMotionValueEvent, useSpring } from 'motion/react'
-import { type ReactNode, useEffect, useRef } from 'react'
-import { springBounce } from '../../lib/chrono/clutch'
+// A needle that swings on one CSS spring (spec 2.4, 9; M4). The `transform` attribute always
+// holds the newest angle, so the server's first frame, a re-render and a test all read the true
+// price. A move then plays as `.needle-swing` (app/globals.css): an inner group starts turned back
+// to the old angle and runs to 0 on the `linear()` spring sampled from NEEDLE_SPRING
+// (lib/chrono/motion-tokens.ts). Only `transform` animates, on the compositor, with no script per
+// frame. Reduced motion: the needle jumps, and the old and the new needle crossfade in 120 ms.
+// The Buzzer stop (`cut`) and a return after more than 10 s away jump with no swing.
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useMotionReduced } from '../../lib/chrono/feel'
-import { SWEEP } from '../../lib/chrono/geometry'
 import { justReturned } from '../../lib/chrono/now'
-
-/** Settles in about 600 ms, with an overshoot from 0.15 (a small move) to 0.30 (a big one). */
-const SETTLE_SECS = 0.6
 
 export const rotateAbout = (angle: number, center = 100): string =>
   `rotate(${Math.round(angle * 100) / 100} ${center} ${center})`
+
+interface Move {
+  angle: number
+  /** The angle before the newest move. */
+  from: number
+  /** Moves seen on this page: a key, so each move plays once. */
+  n: number
+  /** Reduced motion at the move: a crossfade; else `swing` decides. */
+  fade: boolean
+  swing: boolean
+}
 
 export function Needle(props: {
   angle: number
@@ -26,36 +34,60 @@ export function Needle(props: {
   children: ReactNode
 }) {
   const { angle, center = 100 } = props
-  const ref = useRef<SVGGElement>(null)
-  const first = useRef(angle)
   const reduced = useMotionReduced()
-  // The overshoot of the latest move, kept until the next one, so a re-render with the same
-  // angle never changes the spring (the sweep is the whole price, 0..1).
-  const move = useRef({ angle, bounce: springBounce(0) })
-  if (angle !== move.current.angle) {
-    move.current = { angle, bounce: springBounce((angle - move.current.angle) / SWEEP) }
-  }
-  const spring = useSpring(angle, {
-    visualDuration: SETTLE_SECS,
-    bounce: Math.round(move.current.bounce * 1000) / 1000,
-  })
-  useMotionValueEvent(spring, 'change', (a) =>
-    ref.current?.setAttribute('transform', rotateAbout(a, center)),
-  )
   const cut = props.cut === true
-  useEffect(() => {
-    // Reduced motion, the Buzzer stop, or back after more than 10 s away: straight there.
-    if (reduced || cut || justReturned()) spring.jump(angle)
-    else spring.set(angle)
-  }, [angle, reduced, spring, cut])
+  const [move, setMove] = useState<Move>({ angle, from: angle, n: 0, fade: false, swing: false })
+  if (move.angle !== angle) {
+    // A new price: decided once, during render, so the move and its frame commit together.
+    const still = cut || justReturned()
+    setMove({
+      angle,
+      from: move.angle,
+      n: move.n + 1,
+      fade: reduced && !still,
+      swing: !reduced && !still,
+    })
+  }
+  const swing = move.swing && !cut
+  const cls = props.className ?? ''
+  const at = rotateAbout(angle, center)
   return (
-    <g
-      ref={ref}
-      transform={rotateAbout(first.current, center)}
-      className={props.className}
-      data-needle={props.kind}
-    >
-      {props.children}
-    </g>
+    <>
+      {move.fade && (
+        // The old needle fades out where it stood while the new one fades in (reduced motion).
+        <g
+          key={`was-${move.n}`}
+          transform={rotateAbout(move.from, center)}
+          className={`${cls} xfade xfade-out`}
+          data-needle-was={props.kind}
+        >
+          {props.children}
+        </g>
+      )}
+      <g
+        key={move.fade ? `now-${move.n}` : 'now'}
+        transform={at}
+        className={move.fade ? `${cls} xfade xfade-in` : cls || undefined}
+        data-needle={props.kind}
+      >
+        {swing ? (
+          <g
+            key={move.n}
+            className="needle-swing"
+            style={
+              {
+                '--needle-from': `${Math.round((move.from - angle) * 100) / 100}deg`,
+                transformOrigin: `${center}px ${center}px`,
+              } as CSSProperties
+            }
+            data-swing
+          >
+            {props.children}
+          </g>
+        ) : (
+          props.children
+        )}
+      </g>
+    </>
   )
 }

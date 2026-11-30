@@ -102,18 +102,109 @@ body {
   touch-action: manipulation;
 }
 
-/* Reduced motion (spec 2.4): the system setting, unless the app's own switch says otherwise
-   (html data-motion, set by components/chrono/motion.tsx). `keep-motion` marks progress that
-   carries meaning (the hold ring), not decoration. Unlayered, so these beat every utility. */
+/* Reduced motion (spec 2.4, v2 §9): the system setting, unless the app's own switch says
+   otherwise (html data-motion, set by components/chrono/motion.tsx). `keep-motion` marks progress
+   that carries meaning (the hold ring), not decoration; `xfade` is reduced motion's own change, a
+   120 ms crossfade by opacity. Unlayered, so these beat every utility. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) *:not(.keep-motion) {
+  html:not([data-motion="full"]) *:not(.keep-motion, .xfade) {
     animation: none;
     transition: none;
   }
 }
-html[data-motion="reduced"] *:not(.keep-motion) {
+html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
   animation: none;
   transition: none;
+}
+
+/* The needle (M4, components/chrono/needle.tsx): one spring, sampled into linear() from
+   NEEDLE_SPRING in lib/chrono/motion-tokens.ts (test/needle-spring.test.ts keeps them equal). The
+   needle's own transform already holds the new price; the inner group starts turned back to the
+   old one and runs to 0, so only transform animates. Reduced motion (the block above) removes the
+   swing, and the component crossfades the old and the new needle instead. */
+.needle-swing {
+  animation: needle-swing 650ms
+    linear(
+      0,
+      0.0393,
+      0.1344,
+      0.258,
+      0.3907,
+      0.5194,
+      0.6363,
+      0.7371,
+      0.8204,
+      0.8863,
+      0.9365,
+      0.9731,
+      0.9982,
+      1.0144,
+      1.0236,
+      1.0277,
+      1.0283,
+      1.0266,
+      1.0236,
+      1.0199,
+      1.0162,
+      1.0126,
+      1.0094,
+      1.0067,
+      1.0045,
+      1
+    )
+    both;
+}
+@keyframes needle-swing {
+  from {
+    transform: rotate(var(--needle-from));
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+.xfade-in {
+  animation: xfade-in 120ms linear both;
+}
+.xfade-out {
+  animation: xfade-out 120ms linear both;
+}
+@keyframes xfade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes xfade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The closing pulse (M4): only in a market's last 5 minutes, only for a viewer who has not asked
+   for less motion (the media query and the app's switch both), so it is never ambient. A ring at
+   the time ring's end grows and fades once a second, twice in the last minute (PULSE_MS). Without
+   it the face loses nothing: the wide ring, the blinking ticks and "closes in" still say it. */
+.deadline-pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .deadline-pulse {
+    animation: deadline-pulse 1000ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  html:not([data-motion="reduced"]) .deadline-pulse[data-deadline="last"] {
+    animation-duration: 500ms;
+  }
+}
+@keyframes deadline-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 
 /* The story's tape (first-screen spec §4, G1): the timekeeper writes the record once, then stops.

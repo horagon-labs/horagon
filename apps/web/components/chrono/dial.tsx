@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { liveNumber } from '../../lib/chrono/copy'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { arcPath, polar, priceToAngle } from '../../lib/chrono/geometry'
+import { PULSE_LAST_SECS } from '../../lib/chrono/motion-tokens'
+import type { MoveTick } from '../../lib/chrono/moves'
 import type { DialState } from '../../lib/chrono/state'
 import {
   isStoppedFace,
@@ -87,6 +89,14 @@ export interface DialProps {
   entry?: number | null
   /** "+5" / "−5" for 3 s after a move of 3 points or more (clutch.ts moveChip). */
   chip?: string | null
+  /**
+   * Who moved the price (M4): one tick per swap on the winner market, on the time ring where its
+   * end stood when the swap landed (lib/chrono/moves.ts). A bar for our bot, a dot for a fan, a
+   * square for another team or bot wallet; the words under the dial carry the same counts.
+   */
+  moves?: readonly MoveTick[]
+  /** Seconds of trading left: the closing pulse doubles its pace in the last minute. */
+  secsLeft?: number | null
   /** Overrides the viewer's reduced-motion setting (the gallery's twins). */
   reduced?: boolean
   className?: string
@@ -106,6 +116,41 @@ function useBeat(key: string | null | undefined, armed: boolean): number {
 
 function pts(...points: { x: number; y: number }[]): string {
   return points.map((p) => `${p.x},${p.y}`).join(' ')
+}
+
+/**
+ * One move on the time ring (M4), coloured and shaped by who sent it: our bot a brass radial bar
+ * across the ring, a fan an ink dot on it, any other team or bot wallet a hollow muted square.
+ */
+function MoveMark({ tick }: { tick: MoveTick }) {
+  const at = polar(C, C, 89, tick.angle)
+  if (tick.by === 'agent') {
+    const [a, b] = [polar(C, C, 92, tick.angle), polar(C, C, 86, tick.angle)]
+    return (
+      <line
+        x1={a.x}
+        y1={a.y}
+        x2={b.x}
+        y2={b.y}
+        strokeWidth={2}
+        className="stroke-brass"
+        data-move="agent"
+      />
+    )
+  }
+  return tick.by === 'fan' ? (
+    <circle cx={at.x} cy={at.y} r={2} className="fill-ink" data-move="fan" />
+  ) : (
+    <rect
+      x={at.x - 1.6}
+      y={at.y - 1.6}
+      width={3.2}
+      height={3.2}
+      strokeWidth={0.9}
+      className="fill-surface-raised stroke-ink-muted"
+      data-move="other"
+    />
+  )
 }
 
 export function Dial(p: DialProps) {
@@ -183,6 +228,30 @@ export function Dial(p: DialProps) {
             strokeDasharray={ringDash(p.state)}
             className={ringClass(p.state, price !== null)}
             data-ring
+          />
+        )}
+        {!p.loading && p.moves && p.moves.length > 0 && (
+          <g data-moves={p.moves.length}>
+            {p.moves.map((m, i) => (
+              // A move's place never changes and the list only grows: the index is its key.
+              // biome-ignore lint/suspicious/noArrayIndexKey: append-only, see above
+              <MoveMark key={i} tick={m} />
+            ))}
+          </g>
+        )}
+        {!p.loading && p.state === 'closing' && (
+          // The closing pulse (M4) at the ring's end, where the time runs out; globals.css runs
+          // it only without a reduced-motion wish, and it is invisible otherwise.
+          <circle
+            cx={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).x}
+            cy={polar(C, C, 89, 360 * ringShare(p.state, p.timeLeft)).y}
+            r={3.5}
+            fill="none"
+            strokeWidth={1.5}
+            className="deadline-pulse stroke-live"
+            data-deadline={
+              (p.secsLeft ?? Number.POSITIVE_INFINITY) <= PULSE_LAST_SECS ? 'last' : 'near'
+            }
           />
         )}
         <g className={`stroke-ash-400 ${blink}`} data-ticks>
