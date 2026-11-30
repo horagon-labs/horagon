@@ -2,9 +2,13 @@
 // feel.ts so the board, which shows the feel switches but never buzzes, does not load them.
 import { canVibrate, type Feel, type Vibrator } from './feel'
 
-/** A bezel step and a confirmed trade (spec 2.5). */
+/**
+ * A bezel step (spec 2.5), and the HoldButton's ring closing (first screen v2 §3.4, R24): the one
+ * buzz of a call comes when it is wound, never at the receipt, because a buzz once the chain
+ * answers would read as its confirmation.
+ */
 export const STEP_BUZZ_MS = 5
-export const CONFIRM_BUZZ_MS = 20
+export const WOUND_BUZZ_MS = 20
 
 /**
  * Vibrates for `ms`, or a pattern (the Buzzer stop's [30, 80, 30]), when the viewer allows it

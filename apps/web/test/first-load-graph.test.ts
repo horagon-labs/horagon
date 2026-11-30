@@ -417,7 +417,9 @@ describe('the first load of /game/[id] reaches no zod (S5)', () => {
   it('the full client comes with the signer, and the evidence check with a proposal', () => {
     const trade = read('lib/use-trade.ts')
     expect(trade).not.toMatch(/^import [^\n]*'\.\/api'/m)
-    expect(trade).toMatch(/Promise\.all\(\[import\('\.\/trade'\), import\('\.\/api'\)\]\)/)
+    expect(trade).toMatch(
+      /Promise\.all\(\[\s*import\('\.\/trade'\),\s*import\('\.\/api'\),?\s*\]\)/,
+    )
     const view = read('components/game-view.tsx')
     expect(view).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
     expect(view).not.toMatch(/^import [^\n]*chrono\/evidence'/m)

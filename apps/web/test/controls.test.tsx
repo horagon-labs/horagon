@@ -104,7 +104,6 @@ describe('header, rows and panels (review §4.8)', () => {
       'border-lume-300/60', // Pusher home edge, A1
       'border-brass-500/60', // Pusher away edge, A1
       'border-amber-400/50', // "Get a new quote"
-      'stroke-enamel-950/25', // HoldButton track on the ink fill
       'stroke-lume-300/70', // bezel progress
       'backdrop:bg-ivory-100/30', // the three scrims
     ]
@@ -152,7 +151,9 @@ describe('the four control states (review §4.5)', () => {
     const age = renderToStaticMarkup(
       <AgeDialog open={false} error={undefined} onConfirm={noop} onCancel={noop} />,
     )
-    const hold = renderToStaticMarkup(<HoldButton label="Buy CLE" onConfirm={noop} disabled />)
+    const hold = renderToStaticMarkup(
+      <HoldButton label="Buy CLE" act="call CLE" onConfirm={noop} disabled />,
+    )
     const faucet = renderToStaticMarkup(
       <Pusher
         mode={{ kind: 'faucet' }}
@@ -212,11 +213,21 @@ describe('the four control states (review §4.5)', () => {
     expect(picked.split(' ').filter((c) => c.startsWith('aria-pressed:'))).toEqual([])
   })
 
-  it('keeps the hold ring readable on a disabled button: rule-faint track, ink-muted progress', () => {
-    const hold = renderToStaticMarkup(<HoldButton label="Buying…" onConfirm={noop} pending />)
-    expect(classAt(hold, 'hold-safe')).toMatch(/(^| )group( |$)/)
-    expect(hold).toContain('stroke-enamel-950/25 group-disabled:stroke-rule-faint')
-    expect(classAt(hold, 'data-progress')).toContain('group-disabled:stroke-ash-400')
+  it('keeps the hold ring readable on a button that cannot act: rule-faint track, ink-muted progress', () => {
+    // Disabled outright, or aria-disabled while a send is in flight (focus stays, first screen
+    // v2 §3.2): the bezel and its wind read the same either way.
+    for (const over of [{ disabled: true }, { pending: true }]) {
+      const hold = renderToStaticMarkup(
+        <HoldButton label="Buying…" act="call CLE" onConfirm={noop} {...over} />,
+      )
+      expect(classAt(hold, 'hold-safe')).toMatch(/(^| )group( |$)/)
+      const bezel = classAt(hold, 'data-hold-bezel')
+      expect(bezel).toContain('bg-surface/25')
+      expect(bezel).toContain('group-disabled:bg-rule-faint group-aria-disabled:bg-rule-faint')
+      expect(classAt(hold, 'data-progress')).toContain(
+        'group-disabled:text-ink-muted group-aria-disabled:text-ink-muted',
+      )
+    }
   })
 
   it('leaves opacity on the six Phase 2 lines only (exempt as inactive, §4.5)', () => {

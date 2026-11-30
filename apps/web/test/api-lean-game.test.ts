@@ -57,7 +57,8 @@ function details(n: RawNight): GameDetail[] {
   return n.games.flatMap((g) => {
     const d = n.details[g.id]
     if (!d?.activity) return []
-    const agent = { cappedAt: null, capKind: null, ...d.activity.agent }
+    const raw = d.activity.agent
+    const agent = { ...raw, cappedAt: raw.cappedAt ?? null, capKind: raw.capKind ?? null }
     return [{ ...g, rules: [], resolutions: d.resolutions, activity: { ...d.activity, agent } }]
   })
 }

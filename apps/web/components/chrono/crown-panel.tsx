@@ -33,6 +33,7 @@ import { CROWN_DIAL } from './crown-skeleton'
 import { Dial } from './dial'
 import { Reconnecting } from './game-screen'
 import { HoldButton } from './hold-button'
+import { HoldFace } from './hold-face'
 
 const BUY_PRESETS = ['10', '25', '50', '100'] as const
 const SELL_PRESETS = [25, 50, 100] as const
@@ -252,11 +253,20 @@ export function CrownPanel(p: CrownPanelProps) {
         <div data-crown-part="send">
           <HoldButton
             label={label}
+            act={`${buying ? 'call' : 'sell'} ${t.team}`}
             tone={tone}
             disabled={blocked || wait > 0 || sendDisabled(t.ready, t.check.ok, t.stage)}
             pending={t.stage !== null}
             onPressStart={p.onIntent}
             onConfirm={() => t.send(ticked)}
+            face={
+              <HoldFace
+                state={p.state}
+                price={p.market.price}
+                ghost={ghost}
+                ghostPending={t.quotePending}
+              />
+            }
           />
         </div>
       )}

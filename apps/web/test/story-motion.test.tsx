@@ -109,9 +109,10 @@ describe('the story draws once in CSS, the end frame as its base (§4, G1)', () 
 
   it('leaves reduced motion to the one block above: animation none, end frame shown', () => {
     const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1]
-    expect(block).toMatch(/\*:not\(\.keep-motion\)\s*\{\s*animation: none;/)
+    // The one 120 ms label crossfade (.xfade) is the reduced-motion swap itself, so it stays.
+    expect(block).toMatch(/\*:not\(\.keep-motion\):not\(\.xfade\)\s*\{\s*animation: none;/)
     expect(css).toMatch(
-      /html\[data-motion="reduced"\] \*:not\(\.keep-motion\)\s*\{\s*animation: none;/,
+      /html\[data-motion="reduced"\] \*:not\(\.keep-motion\):not\(\.xfade\)\s*\{\s*animation: none;/,
     )
     // Unlayered and after the theme, so the draw beats no utility and the block beats the draw.
     expect(css.indexOf('.story-draw {')).toBeGreaterThan(
