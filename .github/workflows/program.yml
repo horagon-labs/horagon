@@ -10,6 +10,7 @@ on:
       - programs/**
       - Cargo.toml
       - Cargo.lock
+      - .cargo/**
       - Anchor.toml
       - idls/**
       - packages/sdk/idl/**
@@ -25,6 +26,7 @@ on:
       - programs/**
       - Cargo.toml
       - Cargo.lock
+      - .cargo/**
       - Anchor.toml
       - idls/**
       - packages/sdk/idl/**
