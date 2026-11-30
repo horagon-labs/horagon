@@ -29,8 +29,11 @@ async function wire(page: Page) {
   await page.clock.setFixedTime(new Date(now.now * 1000))
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url())
-    const response = await route.fetch({ url: `${UPSTREAM}${url.pathname}${url.search}` })
-    await route.fulfill({ response })
+    // A poll still in flight when a short test closes its page has no one left to answer.
+    try {
+      const response = await route.fetch({ url: `${UPSTREAM}${url.pathname}${url.search}` })
+      await route.fulfill({ response })
+    } catch {}
   })
 }
 

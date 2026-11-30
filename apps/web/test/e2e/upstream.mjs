@@ -12,11 +12,21 @@
 // - `slow`: `s2` with every read late: the board 500 ms, /practice 900 ms, /nights 600 ms and
 //   /record 800 ms, so the CTA keeps its fallback (past its 400 ms cap) and the hero streams in
 //   after the H1, still inside the first frame's 1,500 ms budget.
+// Each of tonight's games also answers GET /games/{id} (its detail: no trade yet, a resolution
+// per market) and GET /games/{id}/history (empty), so a game page renders its face on the server
+// (the dial flight e2e, test/e2e/dial-flight.spec.ts).
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { GameSchema, NightSchema, PracticeResponseSchema, RecordSchema } from '@horagon/sdk'
+import {
+  GameDetailSchema,
+  GameSchema,
+  HistorySchema,
+  NightSchema,
+  PracticeResponseSchema,
+  RecordSchema,
+} from '@horagon/sdk'
 import bs58 from 'bs58'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
@@ -82,6 +92,39 @@ function tonight(now, open) {
   })
 }
 
+/** A game of tonight's slate as GET /games/{id} answers it: no trade yet, a resolution per market. */
+function detail(game) {
+  const none = { swaps: 0, wallets: 0, volumeUsdc: '0' }
+  return GameDetailSchema.parse({
+    ...game,
+    rules: [],
+    resolutions: game.markets.map((m) => ({
+      market: m.pubkey,
+      kind: m.kind,
+      status: m.status,
+      outcome: null,
+      evidenceHash: null,
+      evidenceUrl: null,
+      createSig: null,
+      haltSig: null,
+      proposeSig: null,
+      finalizeSig: null,
+      recycleSig: null,
+      externalLp: false,
+      gameMarket: key(60),
+      proposedAt: null,
+      challengeEndsAt: null,
+    })),
+    activity: {
+      agent: { ...none, wallet: key(61), cappedAt: null, capKind: null },
+      fans: none,
+      others: none,
+      lastFanTradeTs: null,
+      lastAgentTradeTs: null,
+    },
+  })
+}
+
 const SCENARIOS = {
   s2: { open: false, delay: {} },
   open: { open: true, delay: {} },
@@ -101,6 +144,15 @@ export function answer(path, search, scenario, now) {
     if (date === LAST_NIGHT) return { body: { games: NIGHT_GAMES }, delay: s.delay.games }
     if (date) return { body: { games: [] }, delay: s.delay.games }
     return { body: { games: tonight(now, s.open) }, delay: s.delay.games }
+  }
+  const one = /^\/games\/([^/]+)(\/history)?$/.exec(path)
+  if (one) {
+    const game = tonight(now, s.open).find((g) => g.id === one[1])
+    if (!game) return null
+    const body = one[2]
+      ? HistorySchema.parse({ gameId: game.id, snapshots: [], prices: [] })
+      : detail(game)
+    return { body, delay: s.delay.games }
   }
   if (path === `/nights/${LAST_NIGHT}`) return { body: NIGHT, delay: s.delay.nights }
   if (path === '/practice') {
