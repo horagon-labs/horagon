@@ -303,7 +303,7 @@ html[data-motion="reduced"] .xfade {
     font-size: 12.5pt;
     line-height: 1.3;
   }
-  [data-result-read] [data-result-context],
+  [data-result-read] [data-context-slot],
   [data-result-read] [data-your-call],
   [data-result-read] [data-glossary],
   [data-result-read] [data-actions],
@@ -358,6 +358,8 @@ html[data-motion="reduced"] .xfade {
   [data-result-read] [data-print-market] [data-groups] {
     font-size: 10pt;
     line-height: 1.4;
+    /* 8 groups a row on paper, whatever width the screen's column query saw. */
+    max-width: 36ch;
   }
   /* "What the evidence says": on paper, the score by quarter. */
   [data-result-read] [data-evidence] {

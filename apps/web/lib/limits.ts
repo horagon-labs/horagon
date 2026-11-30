@@ -79,7 +79,7 @@ export const CHECK_ERRORS: readonly CheckError[] = [
   {
     code: 'RPC_UNREACHABLE',
     title: 'The Solana RPC did not answer',
-    hint: 'Paste another devnet RPC endpoint on the check page and check again.',
+    hint: "Paste another Solana devnet RPC endpoint into the check's RPC field, then check again.",
   },
   {
     code: 'EVIDENCE_UNREACHABLE',

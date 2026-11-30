@@ -8,6 +8,7 @@
 import { join } from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 import { runAxe } from './axe'
+import { layoutShifts, observeLayoutShifts } from './layout-shift'
 import { ACCOUNTS, EVIDENCE, GAME, MARKET, ORDER, PATH, type Seed, seed } from './result-seed'
 
 /** The order the check rows arrived in, as each one showed (a MutationObserver from first paint). */
@@ -23,6 +24,19 @@ async function watchRows(page: Page) {
     }).observe(document, { childList: true, subtree: true })
   })
 }
+
+/** Each id's groups per drawn row, read from where each group sits. */
+const groupRows = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((ps) =>
+    ps.map((p) => {
+      const rows = new Map<number, number>()
+      for (const g of p.querySelectorAll('span')) {
+        const y = Math.round(g.getBoundingClientRect().top)
+        rows.set(y, (rows.get(y) ?? 0) + 1)
+      }
+      return [...rows.values()]
+    }),
+  )
 
 const expectAxeClean = async (page: Page, name: string, state: string) => {
   const r = await runAxe(page, `result-read/${name}`, state)
@@ -52,8 +66,12 @@ for (const width of [375, 1280]) {
     await expect(page.locator('[data-result-face]')).toHaveAttribute('data-engraving', 'match')
     await expect(page.locator('[data-layer="ink"]')).toHaveCSS('opacity', '1')
     await expect(page.locator('[data-differs]')).toHaveCount(0)
-    // Both hashes in full groups, row by row.
+    // Both hashes in full groups, row by row: 8 groups a row, so 8 / 8 (§8.4), at 375 too.
     await expect(page.locator('[data-hash-rows] [data-long-id]')).toHaveCount(2)
+    expect(await groupRows(page, '[data-hash-rows] [data-groups]')).toEqual([
+      [8, 8],
+      [8, 8],
+    ])
     // The real reads: the market, the game, the night, both accounts and the evidence.
     expect(asked).toEqual(
       expect.arrayContaining([
@@ -222,7 +240,10 @@ test('a holder: Your call in place of the stranger line, the ◆ on the face, no
   await page.goto(PATH)
   await expect(page.locator('[data-your-call]')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('[data-call-line]').first()).toContainText('You called ATL with 120')
-  await expect(page.locator('[data-result-context]')).toHaveCount(0)
+  // The stranger line gives way to the holder's, in the same slot.
+  await expect(page.locator('[data-context-slot]')).toHaveAttribute('data-context-slot', 'holder')
+  await expect(page.locator('[data-result-context]')).toBeHidden()
+  await expect(page.locator('[data-holder-line]')).toBeVisible()
   await expect(page.locator('[data-entry-marks]')).toBeAttached()
   await expect(page.getByRole('button', { name: /share/i })).toHaveCount(0)
   await expect(page.locator('[data-result-read]')).toHaveAttribute('data-run', 'done', {
@@ -230,6 +251,87 @@ test('a holder: Your call in place of the stranger line, the ◆ on the face, no
   })
   await expectAxeClean(page, 'holder', 'done, match, holder')
 })
+
+for (const holds of [true, false]) {
+  test(`${holds ? 'a holder' : 'a stranger'}: the play wallet landing late moves nothing on screen (CLS 0)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await observeLayoutShifts(page)
+    const { Keypair } = await import('@solana/web3.js')
+    const { BURNER_KEY, exportSecret } = await import('../../lib/key-store')
+    const kp = Keypair.generate()
+    await page.addInitScript(
+      ([k, v]) => {
+        try {
+          localStorage.setItem(k, v)
+        } catch {}
+      },
+      [BURNER_KEY, exportSecret(kp.secretKey)] as const,
+    )
+    let land = () => {}
+    const walletAfter = new Promise<void>((done) => {
+      land = done
+    })
+    await seed(page, {
+      walletAfter,
+      wallet: {
+        address: kp.publicKey.toBase58(),
+        positions: holds
+          ? [
+              {
+                market: MARKET,
+                gameId: GAME.id,
+                kind: 'winner',
+                side: 'away',
+                shares: '120',
+                costUsdc: '60',
+                valueUsdc: '120',
+                pnlUsdc: '60',
+                price: null,
+                marketStatus: 'recycled',
+                outcome: 'no',
+                claimable: true,
+              },
+            ]
+          : [],
+      },
+    })
+    await page.goto(PATH)
+    const read = page.locator('[data-result-read]')
+    await expect(read).toHaveAttribute('data-run', 'done', { timeout: 30_000 })
+    const slot = page.locator('[data-context-slot]')
+    await expect(slot).toHaveAttribute('data-context-slot', 'stranger')
+    const box = async () => {
+      const r = await page.locator('[data-result-face]').boundingBox()
+      const s = await slot.boundingBox()
+      return { face: r?.y, slot: s?.height }
+    }
+    const before = await box()
+    const shiftsBefore = (await layoutShifts(page)).shifts.length
+    // The portfolio answers only now, long after the first paint and the check.
+    land()
+    if (holds) {
+      await expect(page.locator('[data-your-call]')).toBeVisible({ timeout: 30_000 })
+      await expect(slot).toHaveAttribute('data-context-slot', 'holder')
+    } else {
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            performance
+              .getEntriesByType('resource')
+              .some((e) => e.name.includes('/api/v1/positions/')),
+          ),
+        )
+        .toBe(true)
+    }
+    const after = await box()
+    expect(after).toEqual(before)
+    const { shifts } = await layoutShifts(page)
+    const late = shifts.slice(shiftsBefore)
+    expect(late, JSON.stringify(late, null, 2)).toEqual([])
+  })
+}
 
 test('reduced motion: the engraving turns ink by a 120 ms opacity crossfade, nothing moves', async ({
   page,

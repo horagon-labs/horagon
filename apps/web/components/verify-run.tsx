@@ -54,6 +54,12 @@ import { useWallet } from './wallet'
 const LINK = 'text-ink underline underline-offset-4'
 const BUTTON = `inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-rule px-4 text-13 font-medium text-ink ${DISABLED}`
 const HEX64 = /^[0-9a-f]{64}$/
+/** One cell of the context slot's grid: its layers stack, so the slot holds the taller one. */
+const LAYER = 'col-start-1 row-start-1'
+/** In place of the stranger's context line when this browser's play wallet held a call here. */
+export const HOLDER_LINE = glue(
+  "This browser's play wallet held a call on this game, so what it pays is read for you below.",
+)
 
 /** Reads the evidence's bytes for the hash; a non-2xx answer counts as no answer. */
 async function fetchBytes(url: string): Promise<Uint8Array> {
@@ -361,7 +367,28 @@ export function VerifyRun(p: VerifyRunProps) {
         <h1 className="text-title font-medium text-ink" data-opening>
           {sentence(chain, read, seed)}
         </h1>
-        {calls.length === 0 && slots.context}
+        {/* One slot, two layers in the same grid cell: the stranger's context line and the
+            holder's pointer to Your call. The play wallet is read after the first paint, so
+            the slot keeps the taller layer's height for everyone and only the words swap:
+            nothing under the H1 moves when the portfolio lands (CLS 0, §11.5). */}
+        <div className="grid" data-context-slot={calls.length > 0 ? 'holder' : 'stranger'}>
+          <div
+            className={calls.length > 0 ? `${LAYER} invisible` : LAYER}
+            aria-hidden={calls.length > 0 || undefined}
+          >
+            {slots.context}
+          </div>
+          <p
+            className={`${LAYER} text-body text-ink-muted${calls.length > 0 ? '' : ' invisible'}`}
+            aria-hidden={calls.length === 0 || undefined}
+            data-holder-line
+          >
+            {HOLDER_LINE}{' '}
+            <a href="#call-title" className={LINK}>
+              Read Your call
+            </a>
+          </p>
+        </div>
       </header>
 
       <div className="space-y-4" data-print-face>
@@ -466,7 +493,7 @@ export function VerifyRun(p: VerifyRunProps) {
         </ol>
 
         {onChain && (
-          <div className="space-y-3 rounded-card bg-surface p-3" data-hash-rows>
+          <div className="space-y-3 rounded-card bg-surface px-2 py-3 sm:px-3" data-hash-rows>
             <LongId value={onChain} label="Hash on chain" />
             {computed ? (
               <LongId value={computed} label="Hash in your browser" marked={differing} />

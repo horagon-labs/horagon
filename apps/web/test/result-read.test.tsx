@@ -215,6 +215,8 @@ describe("the run's place in the matrix", () => {
     for (const [code, box] of Object.entries(ERROR_BOXES)) {
       const limits = CHECK_ERRORS.find((e) => e.code === code)
       expect(limits?.title, code).toBe(box.title)
+      // One wording on both pages: the hint too, word for word.
+      expect(limits?.hint, code).toBe(box.hint)
     }
   })
 })

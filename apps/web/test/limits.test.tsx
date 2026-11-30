@@ -151,11 +151,13 @@ describe('/limits (§5.2)', () => {
 })
 
 describe('LongId (§8.4)', () => {
-  it('groups by 4, 8 a row from 360 px, aria-hidden, with one full copy for screen readers', () => {
+  it('groups by 4, 8 a row in a 284 px column, aria-hidden, with one full copy for screen readers', () => {
     const id = HORAGON_PROGRAM_ID.toBase58()
     const html = renderToStaticMarkup(<LongId value={id} label="Program" />)
     expect(html).toContain('max-w-[18ch]')
-    expect(html).toContain('min-[360px]:max-w-[36ch]')
+    // A container query on the groups' own column, not the viewport (§8.4 inside a card).
+    expect(html).toContain('@container')
+    expect(html).toContain('@min-[284px]:max-w-[36ch]')
     expect(html).toMatch(/<p aria-hidden="true" class="ledger [^"]*" data-groups="true">/)
     expect(html.match(/<span class="mr-\[0.5ch\] inline-block">/g)).toHaveLength(
       Math.ceil(id.length / 4),

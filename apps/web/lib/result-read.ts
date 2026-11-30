@@ -667,7 +667,7 @@ export interface ErrorBox {
 export const ERROR_BOXES: Readonly<Record<ErrorBox['code'], Omit<ErrorBox, 'code'>>> = {
   RPC_UNREACHABLE: {
     title: 'The Solana RPC did not answer',
-    hint: 'Paste another Solana devnet RPC and check again.',
+    hint: "Paste another Solana devnet RPC endpoint into the check's RPC field, then check again.",
   },
   EVIDENCE_UNREACHABLE: {
     title: 'The evidence did not load',

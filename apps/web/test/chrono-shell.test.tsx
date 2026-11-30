@@ -164,7 +164,10 @@ describe('YourHour (spec 3.2)', () => {
     expect(button).toMatch(
       /<YourHour\s+portfolio=\{own\}\s+onOpen=\{\(\) => open\(true\)\}\s+mark=\{entry\}\s+className="hidden sm:inline-flex"\s*\/>/,
     )
-    expect(button).toMatch(/className="[^"]*shrink-0 whitespace-nowrap[^"]*"\s*>\s*\{balance/)
+    // The balance sits in a 9ch box (CLS 0 when the portfolio lands after the first paint).
+    expect(button).toMatch(
+      /className="[^"]*shrink-0 whitespace-nowrap[^"]*"\s*>[^<]*<span className="inline-block min-w-\[9ch\] text-right">\s*\{balance/,
+    )
     expect(button).toContain('<span className="hidden sm:inline"> · {shortKey(address)}</span>')
   })
 })

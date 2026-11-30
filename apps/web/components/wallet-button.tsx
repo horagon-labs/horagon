@@ -84,7 +84,18 @@ export function WalletButton({ entry }: { entry: ReactNode }) {
         onClick={() => open(false)}
         className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-3 font-mono text-13 text-ivory-100 tabular-nums"
       >
-        {balance === undefined || balance === null ? '–' : usdc(balance)} mUSDC
+        {/* The balance lands after the first paint: its box is held at 9ch (up to 99,999.99),
+            so the chip does not widen and push the header when the portfolio answers, and the
+            number arrives as a new node in place of the dash rather than as the dash's text
+            moving left (CLS 0). */}
+        <span className="inline-block min-w-[9ch] text-right">
+          {balance === undefined || balance === null ? (
+            <span key="none">–</span>
+          ) : (
+            <span key="balance">{usdc(balance)}</span>
+          )}
+        </span>{' '}
+        mUSDC
         <span className="hidden sm:inline"> · {shortKey(address)}</span>
       </button>
       <dialog

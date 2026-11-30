@@ -107,10 +107,42 @@ describe('Your call: a win and a loss read alike', () => {
     expect(holder).toContain('data-entry-marks="1"')
     // 40 for 120 shares of ATL: an average of 1/3 on the ATL face.
     expect(holder).toContain('data-entry="0.333"')
-    expect(holder).not.toContain('data-result-context')
+    expect(holder).toContain('data-context-slot="holder"')
     const stranger = page([])
     expect(stranger).not.toContain('data-your-call')
     expect(stranger).not.toContain('data-entry-marks')
-    expect(stranger).toContain('data-result-context')
+    expect(stranger).toContain('data-context-slot="stranger"')
+  })
+
+  it('swaps the words under the H1 in one fixed slot, never adding or removing a line (CLS 0)', () => {
+    /** The slot's markup with its layers' visibility; same layers in the same cell for both. */
+    const slot = (html: string) => {
+      const at = html.indexOf('data-context-slot')
+      const end = html.indexOf('</header>', at)
+      return html.slice(html.lastIndexOf('<div', at), end)
+    }
+    const layers = (html: string) =>
+      (slot(html).match(/<(div|p) class="col-start-1 row-start-1[^"]*"[^>]*>/g) ?? []).map((t) => ({
+        hidden: / invisible/.test(t) && /aria-hidden="true"/.test(t),
+        holder: t.includes('data-holder-line'),
+      }))
+    const holder = page([held('away', '120', '40', true)])
+    const stranger = page([])
+    // Both pages hold both layers, stacked in one grid cell: the slot's height is the taller
+    // layer's, whoever reads, so the portfolio landing after the first paint moves nothing.
+    expect(layers(stranger)).toEqual([
+      { hidden: false, holder: false },
+      { hidden: true, holder: true },
+    ])
+    expect(layers(holder)).toEqual([
+      { hidden: true, holder: false },
+      { hidden: false, holder: true },
+    ])
+    expect(slot(stranger)).toContain('data-result-context')
+    expect(slot(holder)).toContain('data-result-context')
+    // The words differ; the box does not.
+    expect(
+      slot(holder).replace(/ invisible| ?aria-hidden="true"|"(holder|stranger)"/g, ''),
+    ).toEqual(slot(stranger).replace(/ invisible| ?aria-hidden="true"|"(holder|stranger)"/g, ''))
   })
 })

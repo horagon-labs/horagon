@@ -172,6 +172,17 @@ test('/limits shows both program ids in full, each fact with its source (§5.2)'
     const block = page.locator(`[data-long-id="${id}"]`)
     await expect(block).toBeVisible()
     expect((await block.locator('[data-groups]').innerText()).replace(/\s/g, '')).toBe(id)
+    // 8 groups a row in the column (§8.4): 44 characters are 11 groups, 8 then 3.
+    const rows = await block.locator('[data-groups]').evaluate((p) => {
+      const at = new Map<number, number>()
+      for (const g of p.querySelectorAll('span')) {
+        const y = Math.round(g.getBoundingClientRect().top)
+        at.set(y, (at.get(y) ?? 0) + 1)
+      }
+      return [...at.values()]
+    })
+    expect(rows[0]).toBe(8)
+    expect(rows.reduce((a, b) => a + b, 0)).toBe(Math.ceil(id.length / 4))
   }
   const facts = page.locator('[data-fact]')
   const n = await facts.count()

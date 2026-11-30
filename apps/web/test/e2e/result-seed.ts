@@ -36,6 +36,8 @@ export interface Seed {
   evidence?: string
   /** A play wallet holding this market. */
   wallet?: { address: string; positions: unknown[] }
+  /** Holds the wallet's answer until this settles: the portfolio landing after the first paint. */
+  walletAfter?: Promise<void>
 }
 
 const json = (route: Route, body: unknown, status = 200) =>
@@ -103,6 +105,7 @@ export async function seed(page: Page, s: Seed = {}) {
       if (path === '/nights/2026-11-27')
         return route.fulfill({ contentType: 'application/json', body: NIGHT })
       if (s.wallet && path === `/positions/${s.wallet.address}`) {
+        if (s.walletAfter) await s.walletAfter
         return json(route, {
           wallet: s.wallet.address,
           usdcBalance: '1000',
