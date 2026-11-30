@@ -8,6 +8,7 @@ import {
 } from '@horagon/db'
 import { createTestDb } from '@horagon/db/testing'
 import {
+  agentMemoIx,
   botMemoIx,
   buildSwapIx,
   DEVNET_MUSDC_MINT,
@@ -24,7 +25,13 @@ import {
 } from '@solana/web3.js'
 import type { Logger } from 'pino'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { decodeTransaction, hasBotMemo, type IndexerDeps, indexOnce } from '../src/indexer'
+import {
+  agentMemoName,
+  decodeTransaction,
+  hasBotMemo,
+  type IndexerDeps,
+  indexOnce,
+} from '../src/indexer'
 import { backfillBotMemo } from '../src/ops/backfill-bot-memo'
 
 const program = new HoragonProgram({ collateralMint: DEVNET_MUSDC_MINT })
@@ -102,6 +109,34 @@ describe('hasBotMemo', () => {
   })
 })
 
+describe('agentMemoName', () => {
+  it.each<[string, TransactionInstruction[], string | null]>([
+    ['the bot memo and one agent memo', [botMemoIx(), agentMemoIx('follow-model')], 'follow-model'],
+    ['the agent memo before the bot memo', [agentMemoIx('x1'), botMemoIx()], 'x1'],
+    ['the same agent memo twice', [botMemoIx(), agentMemoIx('x1'), agentMemoIx('x1')], 'x1'],
+    ['an agent memo without the bot memo', [agentMemoIx('follow-model')], null],
+    ['the bot memo alone', [botMemoIx()], null],
+    ['no memo', [], null],
+    ['two different agent memos', [botMemoIx(), agentMemoIx('a1'), agentMemoIx('b2')], null],
+    ['an agent memo with an account', [botMemoIx(), memo('agent:x1', { signer: user })], null],
+    [
+      'a bot memo with an account',
+      [memo('horagon:bot', { signer: user }), agentMemoIx('x1')],
+      null,
+    ],
+    ['the legacy Memo program', [botMemoIx(), memo('agent:x1', { program: LEGACY_MEMO })], null],
+    ['a reserved name', [botMemoIx(), memo('agent:horagon-bot')], null],
+    ['a bad name', [botMemoIx(), memo('agent:Follow')], null],
+    [
+      'a valid name beside an unreadable one',
+      [botMemoIx(), agentMemoIx('x1'), memo('agent:Bad')],
+      'x1',
+    ],
+  ])('%s', (_label, extra, expected) => {
+    expect(agentMemoName(response(swapMessage(extra), 'sigA'))).toBe(expected)
+  })
+})
+
 describe('decodeTransaction', () => {
   const ctx = {
     market: {
@@ -120,6 +155,23 @@ describe('decodeTransaction', () => {
     expect(bot.trades.map((t) => t.botMemo)).toEqual([true])
     const plain = decodeTransaction('sigB', response(swapMessage(), 'sigB'), ctx)
     expect(plain.trades.map((t) => t.botMemo)).toEqual([false])
+  })
+
+  it('writes the agent name on each trade row, null without one', () => {
+    const named = decodeTransaction(
+      'sigA',
+      response(swapMessage([botMemoIx(), agentMemoIx('follow-model')]), 'sigA'),
+      ctx,
+    )
+    expect(named.trades.map((t) => [t.botMemo, t.agentName])).toEqual([[true, 'follow-model']])
+    const bot = decodeTransaction('sigB', response(swapMessage([botMemoIx()]), 'sigB'), ctx)
+    expect(bot.trades.map((t) => t.agentName)).toEqual([null])
+    const lone = decodeTransaction(
+      'sigC',
+      response(swapMessage([agentMemoIx('follow-model')]), 'sigC'),
+      ctx,
+    )
+    expect(lone.trades.map((t) => [t.botMemo, t.agentName])).toEqual([[false, null]])
   })
 })
 
@@ -158,10 +210,14 @@ describe('indexOnce', () => {
     await h.close()
   })
 
-  it('stores bot_memo with each trade it indexes', async () => {
+  it('stores bot_memo and agent_name with each trade it indexes', async () => {
     const chain = new Map([
       ['s1', response(swapMessage(), 's1', 1_795_000_001)],
       ['s2', response(swapMessage([botMemoIx()]), 's2', 1_795_000_002)],
+      [
+        's3',
+        response(swapMessage([botMemoIx(), agentMemoIx('follow-model')]), 's3', 1_795_000_003),
+      ],
     ])
     const deps: IndexerDeps = {
       db: h.db,
@@ -174,16 +230,17 @@ describe('indexOnce', () => {
       connection: {
         // Newest first, like the RPC.
         getSignaturesForAddress: async () =>
-          ['s2', 's1'].map((signature) => ({ signature, err: null })),
+          ['s3', 's2', 's1'].map((signature) => ({ signature, err: null })),
         getTransactions: async (sigs: string[]) => sigs.map((s) => chain.get(s) ?? null),
         getMultipleAccountsInfo: async () => [],
       } as unknown as IndexerDeps['connection'],
     }
-    expect(await indexOnce(deps)).toMatchObject({ trades: 2 })
+    expect(await indexOnce(deps)).toMatchObject({ trades: 3 })
     const rows = await listMarketTrades(h.db, [market.toBase58()])
-    expect(rows.map((t) => [t.sig, t.botMemo])).toEqual([
-      ['s1', false],
-      ['s2', true],
+    expect(rows.map((t) => [t.sig, t.botMemo, t.agentName])).toEqual([
+      ['s1', false, null],
+      ['s2', true, null],
+      ['s3', true, 'follow-model'],
     ])
   })
 })

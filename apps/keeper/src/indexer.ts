@@ -26,6 +26,7 @@ import {
   liveMarket,
   PM_AMM_PROGRAM_ID,
   PROTOCOL_DAO,
+  parseAgentMemo,
   pmAmmInstructionName,
   SWAP_DIRECTIONS,
 } from '@horagon/sdk'
@@ -52,7 +53,10 @@ import {
   NOT_NOW,
 } from './index-reads'
 
-type TradeInsert = Parameters<typeof insertTrades>[1][number] & { botMemo: boolean }
+type TradeInsert = Parameters<typeof insertTrades>[1][number] & {
+  botMemo: boolean
+  agentName: string | null
+}
 type ClaimInsert = Parameters<typeof insertClaims>[1][number]
 
 export interface Decoded {
@@ -245,6 +249,27 @@ export function hasBotMemo(tx: VersionedTransactionResponse): boolean {
   })
 }
 
+/**
+ * The outside agent's name (packages/agent-kit) a transaction declares, or null. Set only when the
+ * transaction also carries the top-level `horagon:bot` memo (an agent is always a bot first) and
+ * exactly one distinct valid `agent:<name>` memo at top level, Memo v2 with no accounts. Two
+ * different names, a name without the bot memo, or a memo with accounts: null. The name is a
+ * self-chosen label, never verified.
+ */
+export function agentMemoName(tx: VersionedTransactionResponse): string | null {
+  if (!hasBotMemo(tx)) return null
+  const msg = tx.transaction.message
+  const keys = msg.staticAccountKeys
+  const names = new Set<string>()
+  for (const ix of msg.compiledInstructions) {
+    const program = keys[ix.programIdIndex]
+    if (program === undefined) continue
+    const name = parseAgentMemo(program, ix.accountKeyIndexes.length, ix.data)
+    if (name !== null) names.add(name)
+  }
+  return names.size === 1 ? ([...names][0] as string) : null
+}
+
 /** Trades and claims of one confirmed transaction that touched `ctx.market`. */
 export function decodeTransaction(
   sig: string,
@@ -263,6 +288,7 @@ export function decodeTransaction(
   const user = signers.length > 1 ? (signers[1] as string) : (signers[0] as string)
   const blockTime = new Date(tx.blockTime * 1000)
   const botMemo = hasBotMemo(tx)
+  const agentName = agentMemoName(tx)
   const slot = BigInt(tx.slot)
   const m = ctx.market
   const pmAmmCalls = msg.compiledInstructions.filter(
@@ -306,6 +332,7 @@ export function decodeTransaction(
         slot,
         blockTime,
         botMemo,
+        agentName,
       })
     } else if (name === 'redeemPair' || name === 'claimWinnings') {
       // A row is never stored from flows that cannot be right (a node that returns token balances
