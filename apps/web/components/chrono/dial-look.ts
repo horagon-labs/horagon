@@ -56,6 +56,15 @@ export const rimClass = (state: DialState): string =>
 /** The case's width: 1.5 for brass, 2 for the error rim that replaces it (review §4.2). */
 export const rimWidth = (state: DialState): number => (state === 'challenged' ? 2 : 1.5)
 
+/**
+ * The view-transition name a game's dial wears in its board row on `/` and as the big face on
+ * `/game` (M3, app/globals.css): the browser's cross-document view transition pairs the two, so
+ * the row's dial flies into the game's dial as one object. One name per game id, so each page has
+ * it once. A game id is already an ident (`GameIdSchema`); any other character becomes `_`, so a
+ * stray one can never leave the property.
+ */
+export const dialName = (id: string): string => `dial-${id.replace(/[^\w-]/g, '_')}`
+
 /** Polls failing (spec 4.4): a 2 px error arc over the top of the case, -40° to 40°. */
 export const STALE_ARC = [-40, 40] as const
 
