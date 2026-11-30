@@ -150,6 +150,15 @@ describe('/limits (§5.2)', () => {
     expect(empty).toContain('data-results-empty')
     expect(empty).toContain('id="check"')
   })
+
+  it('never says there is no result from a read that failed or was late (§10)', async () => {
+    ;(peekRecord as Mock).mockReturnValue(null)
+    ;(latestStory as Mock).mockResolvedValue({ told: null, story: null, unknown: true })
+    const html = renderToStaticMarkup(await LimitsPage())
+    expect(html).toContain('data-results-unknown')
+    expect(html).not.toContain('data-results-empty')
+    expect(text(html)).not.toMatch(/No result to list/)
+  })
 })
 
 describe('LongId (§8.4)', () => {

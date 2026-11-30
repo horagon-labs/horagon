@@ -77,7 +77,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export default async function LimitsPage() {
   await connection()
   const record = peekRecord()
-  const { told, story } = await latestStory()
+  const { told, story, unknown } = await latestStory()
   const bot = story ? botFacts(story.night) : null
   const checks = Object.entries(CHECK_SENTENCES)
   const nightSource = bot ? SOURCES.nights(bot.date) : SOURCES.agent
@@ -265,6 +265,11 @@ export default async function LimitsPage() {
               ))}
             </ul>
           </>
+        ) : unknown ? (
+          // A read that failed or was late is never "none" (first screen §10).
+          <p className="text-body text-ink-muted" data-results-unknown>
+            The results did not load. Reload the page in a moment.
+          </p>
         ) : (
           <p className="text-body text-ink-muted" data-results-empty>
             No result to list right now. The results of the last {LAST_NIGHT_DAYS} days are listed

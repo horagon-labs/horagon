@@ -385,18 +385,22 @@ export async function initialStory(
 /**
  * The night `/` tells and its story (storyNight, then initialStory): for "check one" on the proof
  * line (/verify) and the results to check on /limits, so all three name the same night. Both are
- * null with no final night in the last six days, or when the API failed or was slow. Never throws.
+ * null with no final night in the last six days, or when the API failed or was slow; `unknown`
+ * says which (a read that failed or was late), so no page reads a failed read as "none" (§10).
+ * Never throws.
  */
 export async function latestStory(): Promise<{
   told: LastNight | null
   story: { night: Night; game: NightGame } | null
+  unknown?: boolean
 }> {
   const [initial, lastNight] = await Promise.all([initialBoard(), initialLastNight()])
   const told = storyNight(initial.games, initial.now, lastNight ?? null)
   const story = told
     ? await initialStory(told.date, INITIAL_TIMEOUT_MS, told.settled === true)
     : null
-  return { told, story }
+  const unknown = !told && (lastNight === undefined || initial.games === undefined)
+  return { told, story, ...(unknown ? { unknown } : {}) }
 }
 
 /**

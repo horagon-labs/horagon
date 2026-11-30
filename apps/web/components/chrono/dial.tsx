@@ -422,22 +422,21 @@ export function Dial(p: DialProps) {
       >
         {p.loading ? (
           <span className="block h-10 w-20 rounded-card bg-enamel-800" data-skeleton />
+        ) : // Resolved: the caption says who won; a locked 100 or 0 beside it would read as the
+        // home side's number next to an away win. The number's height stays, so the caption sits
+        // where it always does, clear of the hub.
+        p.state === 'resolved' ? (
+          <span className="block h-12 @max-[21rem]:h-[2.75rem]" data-number-room />
         ) : (
-          // Resolved: the caption says who won; a locked 100 or 0 beside it would read as the
-          // home side's number next to an away win.
-          p.state !== 'resolved' && (
-            // On paper, like the caption: a needle past 83 or under 17 runs below the hub.
-            <span
-              className={`flex items-baseline bg-surface-raised font-mono tabular-nums ${tone}`}
-            >
-              <RollingNumber
-                text={priceDigits(price)}
-                // 36 on a face under 336 px, so the caption below stays above 0 and 100.
-                className="font-mono text-40 tabular-nums @max-[21rem]:text-[2.25rem]"
-              />
-              {shown && <span className="text-19">%</span>}
-            </span>
-          )
+          // On paper, like the caption: a needle past 83 or under 17 runs below the hub.
+          <span className={`flex items-baseline bg-surface-raised font-mono tabular-nums ${tone}`}>
+            <RollingNumber
+              text={priceDigits(price)}
+              // 36 on a face under 336 px, so the caption below stays above 0 and 100.
+              className="font-mono text-40 tabular-nums @max-[21rem]:text-[2.25rem]"
+            />
+            {shown && <span className="text-19">%</span>}
+          </span>
         )}
         {p.caption && (
           // One line, clear of 0 and 100 (review §4.2, §8 risk 3): the longest caption, "Final ·

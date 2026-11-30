@@ -74,6 +74,8 @@ describe('Dial (spec 3.2, 4.3)', () => {
     expect(html).not.toContain('<span class="text-19">%</span>')
     expect(html).toMatch(/data-caption="true">Resolved: MEM won<\/span>/)
     expect(needle(html)).toBe('rotate(-135 100 100)')
+    // The number's room stays, before the caption: the caption sits under the hub, never on it.
+    expect(html).toMatch(/data-number-room="true"><\/span><span[^>]*data-caption/)
   })
 
   it('draws no needle and an em dash for a null price, never NaN (Review Focus 1)', () => {
