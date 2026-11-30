@@ -5,8 +5,8 @@
 // transaction's own signature, and GET /tx/{signature} answers as each test plans.
 //
 // A text watcher, installed before any page script, counts the receipt words ("recorded", "Call
-// recorded", "You called", "on chain") in the whole page's text and aria-labels on every DOM
-// change. The route sets `__confirmed` in the page before it lets the confirmed answer through,
+// recorded", "You called", "on chain", "sent", "confirmed") in the whole page's text and
+// aria-labels on every DOM change. The route sets `__confirmed` in the page before it lets the confirmed answer through,
 // so a count that rises while it is unset is a receipt word shown before the chain said so.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -45,7 +45,15 @@ declare global {
 /** The watcher (see the head of this file), on every document the page loads. */
 async function watchText(page: Page) {
   await page.addInitScript(() => {
-    const WORDS = [/recorded/gi, /Call recorded/g, /You called/g, /on chain/gi]
+    // §3.3: none of these before the chain answered confirmed (the baseline absorbs the page's own).
+    const WORDS = [
+      /recorded/gi,
+      /Call recorded/g,
+      /You called/g,
+      /on chain/gi,
+      /\bsent\b/gi,
+      /\bconfirmed\b/gi,
+    ]
     const w: Watch = { confirmed: false, armed: false, baseline: [], early: [], labels: [] }
     window.__watch = w
     const text = () => {
