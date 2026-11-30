@@ -167,8 +167,12 @@ export async function whyDidPriceMove(
     Math.round(moves.filter((x) => x.by === by).reduce((n, x) => n + x.deltaPts, 0) * 10) / 10
   const lastAgent = chain.swaps.filter((s) => classes.get(s.wallet) === 'agent').at(-1)
   const lastPrice = prices.at(-1)
+  // Only a read that runs to the market's last transaction can say nobody traded since.
   const stoodStill =
-    lastAgent && lastPrice && !chain.swaps.some((s) => s.blockTime > lastAgent.blockTime)
+    toIn === undefined &&
+    lastAgent &&
+    lastPrice &&
+    !chain.swaps.some((s) => s.blockTime > lastAgent.blockTime)
       ? {
           since: utc(lastAgent.blockTime),
           game: stateAt(lastAgent.blockTime),
@@ -207,7 +211,7 @@ export async function whyDidPriceMove(
     )
   }
   lines.push(
-    `API tally for comparison: agent ${api.agent.swaps} swaps, fans ${api.fans.swaps}, others ${api.others.swaps}; read on chain over the whole market: agent ${chain.swaps.filter((s) => classes.get(s.wallet) === 'agent').length}, fans ${chain.swaps.filter((s) => classes.get(s.wallet) === 'fan').length}, others ${chain.swaps.filter((s) => classes.get(s.wallet) === 'other').length}.`,
+    `API tally for comparison: agent ${api.agent.swaps} swaps, fans ${api.fans.swaps}, others ${api.others.swaps}; read on chain (${toIn === undefined && fromIn === undefined ? 'the whole market' : `the ${chain.read} transactions of the window`}): agent ${chain.swaps.filter((s) => classes.get(s.wallet) === 'agent').length}, fans ${chain.swaps.filter((s) => classes.get(s.wallet) === 'fan').length}, others ${chain.swaps.filter((s) => classes.get(s.wallet) === 'other').length}.`,
     AGENT_DISCLOSURE,
     PLAY_MONEY,
   )

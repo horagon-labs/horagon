@@ -135,6 +135,8 @@ describe('why_did_price_move', () => {
     expect(s.moves).toBeGreaterThan(0)
     expect(s.moves).toBe(s.byAgent)
     expect(s.moves).toBeLessThan(33)
+    // A window that ends early cannot say that nobody traded after it.
+    expect(r.json.stoodStill).toBeNull()
     expect(replay.calls.filter((c) => c === 'getTransaction').length).toBeLessThan(39)
   })
 
