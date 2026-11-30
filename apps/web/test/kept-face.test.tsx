@@ -3,7 +3,7 @@
 // shape grammar of §2.2, the density budget of §2.4 at every size, the parity with the client
 // Dial on every DialState, the served ET 11-27 night drawn frame by frame, and the glyphs.
 import { readFileSync } from 'node:fs'
-import { type NightGame, NightSchema } from '@horagon/sdk'
+import { DEFAULT_DISPUTE_WINDOW_SECS, type NightGame, NightSchema } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Dial } from '../components/chrono/dial'
@@ -24,11 +24,21 @@ import {
   rotateAt,
   STALE_LINE,
   WEDGE_MIN_GAP,
+  WEIGHT_STEP,
 } from '../lib/chrono/face'
-import { faceFromNight, frozenShare, nightFrames, nightModelAt } from '../lib/chrono/face-data'
+import {
+  challengeShare,
+  faceFromGame,
+  faceFromNight,
+  frozenShare,
+  nightFrames,
+  nightModelAt,
+} from '../lib/chrono/face-data'
 import { faceSamples, type SampleKey } from '../lib/chrono/face-samples'
+import { game, market, NOW } from '../lib/chrono/fixtures'
 import { priceToAngle } from '../lib/chrono/geometry'
 import { DIAL_STATES, type DialState } from '../lib/chrono/state'
+import { PRE_OPEN_SECS } from '../lib/chrono/tracks'
 
 const NIGHT = NightSchema.parse(
   JSON.parse(
@@ -87,6 +97,20 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     expect(sigOf(html, 'model-arc')).toBe('inner|arc|dash-7-4')
     expect(html).toContain('data-track="track"')
     expect(lines[0]).toBe('Trading opens 12:20 AM ET · in 3 h 12 min')
+    // Past its open and inside the 2 min grace: no countdown clamped to "in 1 min".
+    const due = faceModel(
+      faceFromGame({
+        game: game({
+          status: 'scheduled',
+          scheduledTipoff: new Date((NOW + PRE_OPEN_SECS - 60) * 1000).toISOString(),
+          markets: [],
+        }),
+        now: NOW,
+      }),
+      { surface: 'game' },
+    )
+    expect(due.row).toBe('scheduled')
+    expect(due.lines[0]).toBe('Trading opens 9:07 PM ET · any moment now')
   })
 
   it('2 opening late: a dashed track, ▲, no needle; "No market" once the game started', () => {
@@ -153,6 +177,26 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     expect(meanings(near)).not.toContain('stood-still')
     // No cap, no pin: a flat stretch is never drawn as one.
     expect(meanings(render({ ...S['stood-still'], stoodStill: false }))).not.toContain('stop-pin')
+    // No price time is no evidence that the price stood still.
+    const unknown = faceFromGame({
+      game: game(),
+      market: market({ price: 0.62, priceTs: null }),
+      now: NOW,
+      activity: {
+        agent: {
+          wallet: 'Agent111111111111111111111111111111111111111',
+          swaps: 12,
+          wallets: 1,
+          volumeUsdc: '600',
+          cappedAt: NOW - 60,
+          capKind: 'budget',
+        },
+        fans: { swaps: 0, wallets: 0, volumeUsdc: '0' },
+        others: { swaps: 0, wallets: 0, volumeUsdc: '0' },
+      },
+    })
+    expect(unknown.stoodStill).toBe(false)
+    expect(faceModel(unknown, { surface: 'game' }).row).toBe('live')
   })
 
   it('8 your call asked: the filled pending band from needle to ghost, the phase words', () => {
@@ -185,33 +229,54 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     expect(lines[0]).toBe('Trading halted')
   })
 
-  it('12 closed: muted needle, CloseIndex at the close, the halt 4 s after the first Final read', () => {
+  it('12 closed: muted needle, CloseIndex at the close, the ring frozen at the share left', () => {
     const { html, m, lines } = row('closed')
     expect(m).toContain('close-index')
     expect(html).toMatch(/class="stroke-ink-muted" data-needle="price"/)
-    expect(lines[0]).toBe('Closed on chain 4 s after our first read of the final')
-    // The frozen share: a hairline ring where trading stopped, with its time limit in words.
-    const end = (ATL_BOS.closedAt?.ts ?? 0) + 35 * 60
-    const start = end - 3 * 3_600
-    const frozen = faceModel(
-      {
-        ...S.closed,
-        timeLeft: frozenShare(start, end, ATL_BOS.closedAt?.ts ?? 0),
-        words: { ...S.closed.words, endTs: end },
-      },
-      { surface: 'game' },
-    )
-    expect(frozen.ring).toMatchObject({ meaning: 'ring-frozen', form: 'hairline', tone: 'muted' })
-    expect(frozen.ring?.share).toBeCloseTo(35 / 180, 6)
-    expect(frozen.lines[0]).toBe(
+    // ATL @ BOS as the API served it: halted 4 s after the first Final read, 35 min before its
+    // end_ts. Every figure is the night's own (endTs, closedAt, firstFinalReadTs, tip-off).
+    expect(lines[0]).toBe(
       'Closed on chain 4 s after our first read of the final · 35 min before its time limit',
     )
-    // No halt block time: the close is the first Final read, said as such (S8 degrade).
+    const closedTs = ATL_BOS.closedAt?.ts ?? Number.NaN
+    const open = Date.parse(ATL_BOS.scheduledTipoff) / 1000 - PRE_OPEN_SECS
+    const f = faceModel(S.closed, { surface: 'game' })
+    expect(f.ring).toMatchObject({ meaning: 'ring-frozen', form: 'hairline', tone: 'muted' })
+    expect(f.ring?.share).toBe(frozenShare(open, ATL_BOS.endTs, closedTs))
+    expect(f.ring?.share).toBeCloseTo((ATL_BOS.endTs - closedTs) / (ATL_BOS.endTs - open), 9)
+    expect(html).toContain('data-ring')
+    // No halt block time: the close is the first Final read, said as such, and the ring freezes
+    // there (S8 degrade), as the API answers with haltTs null.
+    const first = ATL_BOS.firstFinalReadTs ?? Number.NaN
+    const halted = { ...ATL_BOS.resolution, status: 'halted' as const }
     const degraded = faceModel(
-      { ...S.closed, words: { ...S.closed.words, closedAt: { ts: 1, from: 'final-read' } } },
+      faceFromNight(
+        {
+          ...ATL_BOS,
+          haltTs: null,
+          closedAt: { ts: first, from: 'final-read' },
+          resolution: halted,
+        },
+        'final',
+        first,
+      ) as FaceInput,
       { surface: 'game' },
     )
-    expect(degraded.lines[0]).toBe('Closed at our first read of the final')
+    expect(degraded.lines[0]).toBe(
+      'Closed at our first read of the final · 35 min before its time limit',
+    )
+    expect(degraded.ring?.share).toBe(frozenShare(open, ATL_BOS.endTs, first))
+    // No close read at all: no frozen share and no time-limit clause, never a guess.
+    const none = faceModel(
+      faceFromNight(
+        { ...ATL_BOS, haltTs: null, closedAt: null, resolution: halted },
+        'final',
+        first,
+      ) as FaceInput,
+      { surface: 'game' },
+    )
+    expect(none.ring).toBeNull()
+    expect(none.lines[0]).toBe('Closed after our first read of the final')
   })
 
   it('13 proposed: the needle dashed 6 4 to the proposed side, the dotted ring counting down', () => {
@@ -223,8 +288,35 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     expect(sigOf(html, 'ring-challenge')).toBe('ring|stroke|dash-1.5-3')
     expect(m).toContain('close-index')
     expect(lines[0]).toBe('Result proposed · a guardian can challenge for 12:41 more')
-    const share = faceModel({ ...S.proposed, challengeLeft: 0.25 }, { surface: 'game' }).ring
-    expect(share?.share).toBe(0.25)
+    // The adapter's own share: 12:41 of the window left (proposedAt to challengeEndsAt).
+    const window = DEFAULT_DISPUTE_WINDOW_SECS
+    expect(S.proposed.challengeLeft).toBeCloseTo(761 / window, 9)
+    expect(faceModel(S.proposed, { surface: 'game' }).ring?.share).toBeCloseTo(761 / window, 9)
+    // It counts down: a minute on, a minute less of the ring; at the window's end, none.
+    const ends = S.proposed.words.challengeEndsAt ?? Number.NaN
+    expect(challengeShare(ends, ends - window, NOW + 60)).toBeCloseTo(701 / window, 9)
+    expect(challengeShare(ends, ends - window, ends)).toBe(0)
+    // No proposal time: no window to take a share of, so none is guessed.
+    expect(challengeShare(ends, null, NOW)).toBeNull()
+    // The night adapter reads the same fields: proposedAt is the API's, the open window is
+    // synthetic (no game on the ET 11-27 night is still proposed).
+    const proposedAt = ATL_BOS.resolution.proposedAt ?? Number.NaN
+    const night = faceFromNight(
+      {
+        ...ATL_BOS,
+        resolution: {
+          ...ATL_BOS.resolution,
+          status: 'proposed',
+          challengeEndsAt: proposedAt + window,
+        },
+      },
+      'final',
+      proposedAt + window - 761,
+    ) as FaceInput
+    expect(night.challengeLeft).toBeCloseTo(761 / window, 9)
+    expect(faceModel(night, { surface: 'hero', size: 200 }).lines[0]).toBe(
+      'Result proposed · a guardian can challenge for 12:41 more',
+    )
   })
 
   it('14 challenged: the 2 px error rim', () => {
@@ -272,12 +364,39 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     expect(last.html).toMatch(/data-engraving[^>]*>Last night<\/text>/)
     expect(last.html).not.toMatch(/\b(stroke|fill|text)-live\b/)
     expect(last.lines[0]).toBe('Result final on chain · ATL won 87–86 · house seed returned')
+    // A holder's ◆ on last night's face is ink: a quiet face carries no Live blue.
+    const held = render({ ...S['last-night'], entry: 0.4 }, 'hero', 200)
+    expect(held).toMatch(/class="fill-ink" data-entry/)
+    expect(held).not.toMatch(/\b(stroke|fill|text)-live\b/)
+    expect(render({ ...S.live, entry: 0.4 })).toMatch(/class="fill-live" data-entry/)
+  })
+
+  it('names the side beside the number at every size: in the face from 224 px, under it below', () => {
+    const at = (size: number) =>
+      renderToStaticMarkup(
+        <KeptFace input={S.live} surface="hero" size={size} caption="CLE's chance" />,
+      )
+    for (const size of [200, 240, 320]) {
+      const html = at(size)
+      expect(html.match(/data-caption/g), String(size)).toHaveLength(1)
+      expect(html).toContain('CLE&#x27;s chance')
+      // Inside the dial's box (closed by the number's and the box's </div>) or after it.
+      const inside = html.indexOf('data-caption') < html.indexOf('</div></div>')
+      expect(inside, String(size)).toBe(size >= 224)
+    }
   })
 })
 
 describe('the shape grammar (§2.2): one geometry per meaning', () => {
+  // Every row, plus the parts no row sample sets: the button's wind, the receipt face's before
+  // and after needles, and a re-quote's plain rule.
+  const extra: FaceInput[] = [
+    { ...S.live, wind: 0.5 },
+    { ...S.receipt, receipt: { before: 0.77, after: 0.79 } },
+    { ...S.asked, quote: { after: 0.79, pending: true } },
+  ]
   const all = (Object.keys(FACE_SIZES) as FaceSurface[]).flatMap((surface) =>
-    Object.values(S).flatMap((input) =>
+    [...Object.values(S), ...extra].flatMap((input) =>
       FACE_SIZES[surface].map((size) => faceModel(input, { surface, size })),
     ),
   )
@@ -301,13 +420,17 @@ describe('the shape grammar (§2.2): one geometry per meaning', () => {
         'engraving',
         'entry',
         'ghost',
+        'ghost-requote',
         'model',
         'model-arc',
         'needle',
         'needle-proposed',
         'pending',
+        'receipt-after',
+        'receipt-before',
         'ring-challenge',
         'ring-closing',
+        'ring-frozen',
         'ring-halted',
         'ring-live',
         'scale',
@@ -316,8 +439,10 @@ describe('the shape grammar (§2.2): one geometry per meaning', () => {
         'stop-pin',
         'tick-after',
         'tick-before',
+        'track',
+        'track-late',
         'unsure',
-        'ring-frozen',
+        'wind',
       ].sort(),
     )
   })
@@ -330,22 +455,78 @@ describe('the shape grammar (§2.2): one geometry per meaning', () => {
     for (const [sig, ms] of bySig) expect([...ms], sig).toHaveLength(1)
   })
 
-  it('keeps the ring forms apart by dash or weight, never by colour alone', () => {
-    const ring = [...bySig].filter(([sig]) => sig.startsWith('ring|')).map(([sig]) => sig)
-    expect(ring.sort()).toEqual(
-      [
-        'ring|stroke|dash-1.5-3',
-        'ring|stroke|dash-3-3',
-        'ring|stroke|heavy',
-        'ring|stroke|solid',
-        'ring|stroke|hairline',
-      ].sort(),
-    )
-    const frozen = faceModel({ ...S.closed, timeLeft: 0.2 }, { surface: 'game' }).ring
-    expect(frozen && `${frozen.band}|${frozen.primitive}|${frozen.form}`).toBe(
-      'ring|stroke|hairline',
-    )
-    expect(frozen?.width).toBe(1.5)
+  it('keeps the time ring forms apart by their drawn dash and width, never by colour alone', () => {
+    // The geometry as drawn, not the label: the dash pattern in widths, and the width in units.
+    const geo = (r: NonNullable<FaceModel['ring']>) => {
+      const dash = r.dash
+        ? r.dash
+            .split(' ')
+            .map((d) => Math.round((Number(d) / r.width) * 100) / 100)
+            .join('-')
+        : 'solid'
+      return `${dash}@${Math.round(r.width * 100) / 100}`
+    }
+    const timeRings = ['ring-live', 'ring-closing', 'ring-halted', 'ring-challenge', 'ring-frozen']
+    const faces = (surface: FaceSurface, size: number) =>
+      all.filter((f) => f.surface === surface && f.size === size && f.ring)
+    for (const surface of Object.keys(FACE_SIZES) as FaceSurface[]) {
+      for (const size of FACE_SIZES[surface]) {
+        const byGeo = new Map<string, Set<string>>()
+        const byRing = new Map<string, Set<string>>()
+        for (const f of faces(surface, size)) {
+          const r = f.ring as NonNullable<FaceModel['ring']>
+          byGeo.set(geo(r), (byGeo.get(geo(r)) ?? new Set()).add(r.meaning))
+          byRing.set(r.meaning, (byRing.get(r.meaning) ?? new Set()).add(geo(r)))
+        }
+        const at = `${surface} ${size}`
+        for (const [g, ms] of byGeo) expect([...ms], `${at}: ${g}`).toHaveLength(1)
+        for (const [m, gs] of byRing) expect([...gs], `${at}: ${m}`).toHaveLength(1)
+        // A weight that reads as one: each heavier time ring at least WEIGHT_STEP over the next.
+        const width = (m: string) => {
+          const g = [...(byRing.get(m) ?? [])][0]
+          return g ? Number(g.split('@')[1]) : null
+        }
+        const [frozen, live, closing] = [
+          width('ring-frozen'),
+          width('ring-live'),
+          width('ring-closing'),
+        ]
+        if (frozen != null && live != null)
+          expect(live / frozen, at).toBeGreaterThanOrEqual(WEIGHT_STEP)
+        if (closing != null && live != null)
+          expect(closing / live, at).toBeGreaterThanOrEqual(WEIGHT_STEP)
+      }
+    }
+    // From the hero to the story every time ring is drawn, each in its own geometry.
+    for (const [surface, size] of [
+      ['game', 288],
+      ['hero', 200],
+      ['story', 96],
+    ] as const) {
+      const drawn = new Set(faces(surface, size).map((f) => f.ring?.meaning))
+      for (const m of timeRings) expect(drawn.has(m), `${m} on ${surface} ${size}`).toBe(true)
+    }
+    const game288 = (m: string) => {
+      const f = faces('game', 288).find((x) => x.ring?.meaning === m)
+      return f?.ring && geo(f.ring)
+    }
+    expect(game288('ring-frozen')).toBe('solid@1.5')
+    expect(game288('ring-live')).toBe('solid@3')
+    expect(game288('ring-closing')).toBe('solid@4.5')
+    expect(game288('ring-halted')).toBe('1-1@3')
+    expect(game288('ring-challenge')).toBe('0.5-1@3')
+    // On the 48 px row the 1 px floor leaves no weight to read: the frozen ring is dropped and
+    // the closing ring is drawn as the live one, their words kept (§2.4).
+    const row = (input: FaceInput) => faceModel(input, { surface: 'row', size: 48 })
+    expect(row(S.closed).ring).toBeNull()
+    expect(row(S.closing).ring?.meaning).toBe('ring-live')
+    expect(row(S.closing).ring?.blink).toBe(false)
+    // The wind is drawn like a live ring, and only on the button, where the density table draws
+    // no time ring (§2.4 "wind only"): the two never share a face.
+    const surfacesOf = (m: string) =>
+      new Set(all.filter((f) => f.ring?.meaning === m).map((f) => f.surface))
+    expect([...surfacesOf('wind')]).toEqual(['button'])
+    for (const m of timeRings) expect(surfacesOf(m).has('button'), m).toBe(false)
   })
 })
 

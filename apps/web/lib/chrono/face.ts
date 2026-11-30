@@ -203,6 +203,12 @@ export const FACE_DENSITY: Readonly<Record<FaceSurface, Readonly<Record<FaceMark
 export const MIN_MARK_PX = 4
 export const MIN_STROKE_PX = 1
 
+/**
+ * The least ratio of two rendered ring widths that reads as two weights: below it the heavier
+ * and the lighter ring would look alike, told apart by colour alone (§2.2).
+ */
+export const WEIGHT_STEP = 1.25
+
 /** The gap between the price and our model past which the stood-still wedge is drawn (§2.1). */
 export const WEDGE_MIN_GAP = 0.04
 
@@ -386,7 +392,7 @@ export interface FaceModel {
   ghost: (FaceNeedle & { pending: boolean; shake: boolean }) | null
   pending: (Shape & { d: string; width: number }) | null
   receiptTicks: (Shape & { d: string; width: number })[]
-  entry: (Shape & { d: string; angle: number; extent: number }) | null
+  entry: (Shape & { d: string; angle: number; extent: number; tone: 'live' | 'ink' }) | null
   engraving: (Shape & { text: string; at: Point; size: number }) | null
   hub: { r: number; pin: number }
   number: { text: string; percent: boolean; tone: 'ink' | 'muted' } | null
@@ -465,6 +471,8 @@ function stateWords(row: FaceRow, i: FaceInput): string | null {
       return w.voidStatus === 'canceled' ? 'Game canceled' : 'Game postponed'
     case 'scheduled': {
       if (!finite(w.opensAt)) return 'Trading opens 60 min before tip-off'
+      // Past its time and inside the OPENING_LATE_SECS grace: no countdown clamped to "in 1 min".
+      if (w.opensAt <= w.now) return `Trading opens ${etClock(w.opensAt)} · any moment now`
       return `Trading opens ${etClock(w.opensAt)} · ${inMinutes(w.opensAt - w.now)}`
     }
     case 'opening-late':
@@ -499,6 +507,8 @@ function stateWords(row: FaceRow, i: FaceInput): string | null {
     case 'closed':
       return closedWords(w)
     case 'proposed': {
+      // "a guardian", not the map's "anyone": the program's `challenge` takes a guardian's
+      // signature only (programs/horagon `is_guardian`), as copy.ts already says.
       if (!finite(w.challengeEndsAt)) return 'Result proposed · the challenge window is open'
       if (w.challengeEndsAt <= w.now) return 'Challenge window closed · finalizing'
       return `Result proposed · a guardian can challenge for ${countdown(w.challengeEndsAt, w.now)} more`
@@ -678,18 +688,22 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
         : ringShare(state, input.timeLeft)
     const dash = ringDash(state)
     const closing = state === 'closing'
+    // The closing and frozen rings differ from the live one by weight alone. Where the 1 px floor
+    // leaves less than WEIGHT_STEP between them (the 48 px row), the weight cannot be read: the
+    // closing ring is drawn as the live one and the frozen ring is dropped; their words stay.
+    const weighs = (heavy: number, light: number) => ringW(heavy) / ringW(light) >= WEIGHT_STEP
     const kind =
       state === 'halted'
         ? 'halted'
         : proposed
           ? 'challenge'
-          : closing
+          : closing && weighs(4.5, 3)
             ? 'closing'
             : trading
               ? 'live'
               : 'frozen'
     const width = ringW(kind === 'closing' ? 4.5 : kind === 'frozen' ? 1.5 : 3)
-    const d = arcPath(C, C, 89, 0, 360 * share)
+    const d = kind === 'frozen' && !weighs(3, 1.5) ? '' : arcPath(C, C, 89, 0, 360 * share)
     if (d) {
       ring = {
         meaning: `ring-${kind}`,
@@ -708,7 +722,7 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
         width,
         tone:
           kind === 'live' || kind === 'closing' ? liveTone() : kind === 'halted' ? 'ink' : 'muted',
-        blink: closing,
+        blink: kind === 'closing',
       }
     }
   }
@@ -922,7 +936,8 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
     }
   }
 
-  // ◆ your entry: a path at r86, live, staying live on a stopped face.
+  // ◆ your entry: a path at r86, live, staying live on a stopped face; ink on a quiet face (last
+  // night's, Practice on `/`), which carries no Live blue.
   let entry: FaceModel['entry'] = null
   if (has('entry') && finite(input.entry) && state !== 'void' && !loading) {
     const a = priceToAngle(input.entry)
@@ -937,6 +952,7 @@ export function faceModel(input: FaceInput, opts: FaceOptions): FaceModel {
       angle: a,
       extent: half * 2,
       d: pathOf(at(86 + half, 0), at(86, 1), at(86 - half, 0), at(86, -1)),
+      tone: liveTone(),
     }
   }
 
@@ -1023,6 +1039,7 @@ export function faceShapes(f: FaceModel): Shape[] {
   const out: (Shape | null)[] = [
     f.case,
     f.stale,
+    f.track,
     f.ring,
     f.ticks,
     ...f.needles,

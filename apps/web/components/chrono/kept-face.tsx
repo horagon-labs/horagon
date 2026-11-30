@@ -44,7 +44,10 @@ export interface KeptFaceProps {
   surface: FaceSurface
   /** The rendered size in px the marks are sized for; the surface's smallest when left out. */
   size?: number
-  /** What the number means, under it: "ATL's chance". Drawn on faces of 224 px and up. */
+  /**
+   * What the number means: "ATL's chance". Inside the face under the number from 224 px up;
+   * below that, under the face, so a bare percent never names no side (§2.1).
+   */
   caption?: string
   /** Show the face's words under it (default true); they are its text alternative then. */
   words?: boolean
@@ -270,7 +273,13 @@ function FaceSvg({ f }: { f: FaceModel }) {
           {n.text}
         </text>
       ))}
-      {f.entry && <path d={f.entry.d} className="fill-live" data-entry {...sig(f.entry)} />}
+      {f.entry &&
+        // ◆ in Live blue, or ink on a quiet face (last night's, Practice on `/`).
+        (f.entry.tone === 'live' ? (
+          <path d={f.entry.d} className="fill-live" data-entry {...sig(f.entry)} />
+        ) : (
+          <path d={f.entry.d} className="fill-ink" data-entry {...sig(f.entry)} />
+        ))}
       {f.needles.length > 0 && (
         <>
           <circle cx={C} cy={C} r={f.hub.r} className="fill-ink" data-hub />
@@ -303,8 +312,10 @@ function FaceSvg({ f }: { f: FaceModel }) {
 export function KeptFace(p: KeptFaceProps) {
   const f = faceModel(p.input, { surface: p.surface, size: p.size })
   const words = p.words !== false && f.lines.length > 0
-  // The caption fits between the number and the 0 / 100 numerals from 224 px up (§2.4).
+  // The caption fits between the number and the 0 / 100 numerals from 224 px up (§2.4); below
+  // that it goes under the face, so the side is still named beside the percent.
   const big = f.size >= 224
+  const below = !big && Boolean(p.caption) && f.number !== null
   return (
     <figure
       data-kept-face
@@ -346,6 +357,15 @@ export function KeptFace(p: KeptFaceProps) {
           </div>
         )}
       </div>
+      {below && (
+        <div
+          aria-hidden="true"
+          className="mt-1 text-center text-12 uppercase tracking-[0.14em] text-ink-muted"
+          data-caption
+        >
+          {p.caption}
+        </div>
+      )}
       {words && (
         <figcaption className="mt-3 space-y-1 text-pretty text-13 text-ink-muted" data-lines>
           {f.lines.map((line, k) => (

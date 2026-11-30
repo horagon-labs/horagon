@@ -13,7 +13,7 @@ import { runFlashes } from './clutch'
 import { started } from './copy'
 import { type FaceInput, OPENING_LATE_SECS } from './face'
 import { gameDial } from './game'
-import { timeLeftFraction } from './geometry'
+import { clamp01, timeLeftFraction } from './geometry'
 import type { Run } from './runs'
 import { type DialState, isTrading } from './state'
 import { isStoppedFace } from './stop'
@@ -65,13 +65,21 @@ export function faceFromNight(g: NightGame, frame: NightFrame, now: number): Fac
   if (!m) return null
   const winnerHome = g.winner === g.home
   const capMoment = g.moments.cap
+  const state = nightState(g)
+  const tip = Math.floor(Date.parse(g.scheduledTipoff) / 1000)
   return {
-    state: nightState(g),
+    state,
     price: m.prob,
     model: frame === 'open' ? g.openedBps / 10_000 : nightModelAt(g, m.ts),
-    // The night carries no end_ts, so no frozen share is drawn: the ring of a closed night face
-    // is its track alone, and a final one has none (§2.3 rows 12, 15).
-    timeLeft: 0,
+    // The ring frozen where trading stopped (§2.3 row 12): the share of [open, end_ts] left at
+    // `closedAt` (the halt's block time, else the first Final read). The night has no start_ts,
+    // so tip-off − 60 min stands in for the open, as on the board. No close read: no share.
+    // A final face draws no ring whatever the share (row 15).
+    timeLeft: g.closedAt ? frozenShare(tip - PRE_OPEN_SECS, g.endTs, g.closedAt.ts) : 0,
+    challengeLeft:
+      state === 'proposed'
+        ? challengeShare(g.resolution.challengeEndsAt, g.resolution.proposedAt, now)
+        : null,
     stopPrice: g.closed,
     stoodStill: m.stoodStill,
     engraving: 'last-night',
@@ -80,6 +88,7 @@ export function faceFromNight(g: NightGame, frame: NightFrame, now: number): Fac
       side: g.winner,
       now,
       gameStatus: 'final',
+      endTs: g.endTs,
       closedAt: g.closedAt,
       firstFinalReadTs: g.firstFinalReadTs,
       challengeEndsAt: g.resolution.challengeEndsAt,
@@ -105,6 +114,20 @@ export const nightFrames = (g: Pick<NightGame, 'moments'>): NightFrame[] =>
 export const frozenShare = (startTs: number, endTs: number, closedTs: number): number =>
   timeLeftFraction(startTs, endTs, closedTs)
 
+/**
+ * The share of a proposed result's challenge window still open at `now` (§2.3 row 13): the
+ * window is [proposedAt, challengeEndsAt], both read from the API (challengeEndsAt is
+ * proposed_at + the on-chain dispute window). Null when either is unknown: no window is guessed.
+ */
+export function challengeShare(
+  challengeEndsAt: number | null | undefined,
+  proposedAt: number | null | undefined,
+  now: number,
+): number | null {
+  if (challengeEndsAt == null || proposedAt == null || challengeEndsAt <= proposedAt) return null
+  return clamp01((challengeEndsAt - now) / (challengeEndsAt - proposedAt))
+}
+
 export interface GameFaceSource {
   game: Game
   /** The winner market, if the game has one. */
@@ -123,6 +146,15 @@ export interface GameFaceSource {
   /** The newest fresh run (runs.ts freshRun). */
   run?: Run | null
   challengeEndsAt?: number | null
+  /** When the result was proposed on chain (`resolution.proposedAt`): the window's start. */
+  proposedAt?: number | null
+  /**
+   * When trading stopped, and from what (as `NightGame.closedAt`): the closed ring freezes at
+   * the share left then. Absent: no close time is known, so no frozen share is drawn.
+   */
+  closedAt?: { ts: number; from: 'halt' | 'final-read' } | null
+  /** The keeper's first Final read (`NightGame.firstFinalReadTs`), for "4 s after". */
+  firstFinalReadTs?: number | null
   recycled?: boolean
   stale?: boolean
   loading?: boolean
@@ -155,12 +187,24 @@ export function faceFromGame(s: GameFaceSource): FaceInput {
   const trading = isTrading(dial.state)
   const cappedAt = s.activity?.agent.cappedAt ?? null
   // The price stood still: the agent used its cap and the price has not changed since.
+  // No price time is no evidence: a null priceTs never draws a stood-still face.
   const stoodStill =
-    trading && market !== undefined && cappedAt !== null && (market.priceTs ?? 0) <= cappedAt
+    trading &&
+    market !== undefined &&
+    cappedAt !== null &&
+    market.priceTs != null &&
+    market.priceTs <= cappedAt
   const capSnap = cappedAt !== null ? snapshotAt(s.history, cappedAt) : undefined
   const kind = s.activity?.agent.capKind ?? null
   const run = s.run && runFlashes(s.run.priceFrom, s.run.priceTo) ? s.run : null
   const homeWon = market?.outcome ? market.outcome === 'yes' : game.homeScore > game.awayScore
+  const closedAt = s.closedAt ?? null
+  // gameDial leaves no time once trading stopped (R5c); a closed face with a known close time
+  // freezes its ring, a hairline in ink-muted, at the share of [open, end_ts] left then.
+  const timeLeft =
+    dial.state === 'closed' && market && closedAt
+      ? frozenShare(opensAt, market.endTs, closedAt.ts)
+      : dial.timeLeft
   return {
     state: dial.state,
     loading: s.loading,
@@ -169,7 +213,9 @@ export function faceFromGame(s: GameFaceSource): FaceInput {
     market: marketKind,
     price: dial.price,
     model: dial.state === 'void' ? null : game.modelProb,
-    timeLeft: dial.timeLeft,
+    timeLeft,
+    challengeLeft:
+      dial.state === 'proposed' ? challengeShare(s.challengeEndsAt, s.proposedAt, now) : null,
     stopPrice: isStoppedFace(dial.state) ? (s.stopPrice ?? null) : null,
     stoodStill,
     entry: s.entry ?? null,
@@ -181,6 +227,8 @@ export function faceFromGame(s: GameFaceSource): FaceInput {
       opensAt,
       endTs: market?.endTs ?? null,
       secsLeft: dial.secsLeft,
+      closedAt,
+      firstFinalReadTs: s.firstFinalReadTs ?? null,
       challengeEndsAt: s.challengeEndsAt ?? null,
       cap: capSnap && kind ? { period: capSnap.period, clockSecs: capSnap.clockSecs, kind } : null,
       result:

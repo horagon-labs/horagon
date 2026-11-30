@@ -9,7 +9,8 @@ export const SWEEP = MAX_ANGLE - MIN_ANGLE
 /** Seconds in the 12 hours of a clock face. */
 export const FACE_SECS = 43_200
 
-const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
+/** `x` kept to [0, 1]; a value that is not finite is 0. */
+export const clamp01 = (x: number): number => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 export function priceToAngle(price: number): number {

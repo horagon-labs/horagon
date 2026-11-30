@@ -2,7 +2,7 @@
 // (app/dev/face). Each is read by `faceFromGame` from the fixtures at 9:08 PM ET, the same API
 // shapes the board and the game page get, or by `faceFromNight` from the served ET 11-27 night;
 // a row the data cannot reach by itself (the call's own phases) adds only the call to a live face.
-import type { NightGame } from '@horagon/sdk'
+import { DEFAULT_DISPUTE_WINDOW_SECS, type NightGame } from '@horagon/sdk'
 import type { FaceInput, FaceRow } from './face'
 import { faceFromGame, faceFromNight } from './face-data'
 import { at, game, history, market, NOW } from './fixtures'
@@ -109,6 +109,8 @@ export function faceSamples(night: NightGame): Record<SampleKey, FaceInput> {
       market: market({ status: 'proposed', price: 0.97 }),
       proposed: 'yes',
       stopPrice: 0.97,
+      // Proposed 2:19 ago under the program's default window: 12:41 of it left.
+      proposedAt: NOW + 12 * 60 + 41 - DEFAULT_DISPUTE_WINDOW_SECS,
       challengeEndsAt: NOW + 12 * 60 + 41,
       now: NOW,
     }),
