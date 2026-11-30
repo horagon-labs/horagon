@@ -6,7 +6,7 @@ import type { MeGame, MeResponse } from '@horagon/sdk'
 import { isHoragonError } from '@horagon/sdk/errors'
 import Link from 'next/link'
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
-import { api } from '../lib/api'
+import { fullApi } from '../lib/api-lazy'
 import { DISABLED } from '../lib/chrono/controls'
 import { MODEL_HINT } from '../lib/chrono/copy'
 import { useNow } from '../lib/chrono/now'
@@ -34,6 +34,7 @@ import { usePoll } from '../lib/use-poll'
 import { SET_UP_WALLET, SOMETHING_WRONG, WALLET_PREPARING } from '../lib/wallet-copy'
 import { NightChip } from './chrono/night-chip'
 import { ErrorText } from './error-text'
+import { FeedText, Matchup, TEAM_MAX } from './feed-text'
 import { KeyBackup } from './key-backup'
 import { useWallet } from './wallet'
 
@@ -82,7 +83,9 @@ function Score(p: { game: MeGame['game'] }) {
   }
   return (
     <p className="font-mono text-13 text-ink tabular-nums">
-      {g.away} {g.awayScore ?? '–'} · {g.home} {g.homeScore ?? '–'} · {gameClock(g)}
+      <FeedText value={g.away} max={TEAM_MAX} /> <FeedText value={g.awayScore ?? '–'} /> ·{' '}
+      <FeedText value={g.home} max={TEAM_MAX} /> <FeedText value={g.homeScore ?? '–'} /> ·{' '}
+      {gameClock(g)}
     </p>
   )
 }
@@ -101,7 +104,7 @@ function GameCard(p: { entry: MeGame; now: number }) {
           href={`/game/${g.id}`}
           className="inline-flex min-h-11 items-center text-15 font-semibold text-ink underline-offset-4 hover:underline"
         >
-          {g.away} @ {g.home}
+          <Matchup away={g.away} home={g.home} />
         </Link>
         <Score game={g} />
       </div>
@@ -109,7 +112,7 @@ function GameCard(p: { entry: MeGame; now: number }) {
       {chance.live && (
         <>
           <p className="text-13 text-ink">
-            Model: {g.home} {percent(g.modelProb)}
+            Model: <FeedText value={g.home} max={TEAM_MAX} /> {percent(g.modelProb)}
           </p>
           <p className="text-12 text-ink-muted">{MODEL_HINT}</p>
         </>
@@ -315,7 +318,11 @@ export function MeView() {
 
   const address = w.address
   const key = address && follows ? `me:${address}:${follows.join(',')}` : null
-  const poll = usePoll(key, () => api.me(address ?? '', follows ?? []), ME_POLL_MS)
+  const poll = usePoll(
+    key,
+    async () => (await fullApi()).me(address ?? '', follows ?? []),
+    ME_POLL_MS,
+  )
 
   // A Claim all run that ended changes the night: read it again at once.
   const claimingBefore = useRef(w.claiming)

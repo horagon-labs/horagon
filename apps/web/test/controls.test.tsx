@@ -7,6 +7,7 @@ import type { Resolution } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { AgeCheckbox, AgeDialog } from '../components/age-dialog'
+import { boardGlyphs, entryMark } from '../components/board-glyphs'
 import { BoardView } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
 import { FeelForm } from '../components/chrono/feel-toggles'
@@ -71,11 +72,15 @@ describe('header, rows and panels (review §4.8)', () => {
 
   it('edges the header chips in rule (3.89 on the white header), words in ink, ◆ in live', () => {
     const chip = classAt(
-      renderToStaticMarkup(<YourHour portfolio={portfolio([position()])} onOpen={noop} />),
+      renderToStaticMarkup(
+        <YourHour mark={entryMark()} portfolio={portfolio([position()])} onOpen={noop} />,
+      ),
       '<button',
     )
     expect(chip).toContain('border-line')
-    expect(chip).toContain('text-ivory-100')
+    // Ink in the machine voice (v2 §4): the figures are ledger, the role name is ink.
+    expect(chip).toContain('text-ink')
+    expect(chip).toContain('ledger')
     expect(chip).not.toMatch(/lume-300|\/40/)
     const wallet = read('components', 'wallet-button.tsx')
     expect(wallet).toMatch(/border border-line px-4 text-13 text-brass-400/)
@@ -271,6 +276,7 @@ describe('the four control states (review §4.5)', () => {
     )
     const board = renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={evening()}
         portfolio={undefined}
         now={NOW}
@@ -285,7 +291,9 @@ describe('the four control states (review §4.5)', () => {
     )
     const chip = classAt(board, 'aria-pressed="true"')
     for (const c of SELECTED.split(' ')) expect(chip, c).toContain(c)
-    expect(board).toContain('>★ CLE</button>')
+    expect(board).toContain(
+      '><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#star"></use></svg> CLE</button>',
+    )
   })
 
   it('shows focus on the crown amount field through its edge (it has no outline of its own)', () => {

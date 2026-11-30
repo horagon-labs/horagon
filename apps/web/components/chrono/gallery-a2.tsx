@@ -82,7 +82,7 @@ export function A2Gallery() {
         />
       </div>
       <Twins
-        title="Live · ◆ at the average entry · move chip"
+        title="Live · your entry at the average price · move chip"
         render={(reduced) => (
           <Dial
             price={0.67}

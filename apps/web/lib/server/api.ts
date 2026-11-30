@@ -19,6 +19,7 @@ import { isHoragonError } from '@horagon/sdk/errors'
 import { unstable_cache } from 'next/cache'
 import type { AgentBeat } from '../agent'
 import { lookupTarget, type VerifyTarget } from '../verify-target'
+import { storyNight } from './first-screen'
 import {
   INITIAL_TIMEOUT_MS,
   INITIAL_TTL_MS,
@@ -30,6 +31,8 @@ import {
   loadPractice,
   loadRecord,
   type PracticeRead,
+  RECORD_FAIL_MS,
+  RECORD_STALE_MS,
   RECORD_TTL_MS,
   STORY_READ_CAP_MS,
   STORY_TTL_MS,
@@ -37,6 +40,7 @@ import {
   within,
 } from './initial'
 import { isLastNight, type LastNight, readLastNight } from './last-night'
+import { type Peek, peekCache } from './peek'
 import { storyOfNight } from './story'
 
 let app: ReturnType<typeof createApp> | undefined
@@ -208,25 +212,36 @@ export function initialAgent(): Promise<AgentBeat | null | undefined> {
   )
 }
 
-const records = ttlCache<RecordResponse | null>(RECORD_TTL_MS)
-
 /**
- * The proof rail's counts on / (first-screen W6): only an answer is kept, for 60 s. Null when the
- * API failed or was slow. Never throws.
+ * GET /record for the proof line (first screen v2 §5.1, R28) and /limits: peeked, never awaited.
+ * A count up to 10 min old is served; past 60 s (the edge's own cache of /record) a background
+ * read starts, under the first frame's cap. A failed or empty read is remembered for 30 s, so a
+ * down /record costs no route its time to first byte. The count only lags, and a lag only
+ * undercounts: finals only grow. Held on globalThis: instrumentation.ts is bundled apart from the
+ * pages, and its warm-up must fill the cache the pages peek.
  */
-export function initialRecord(): Promise<RecordResponse | null> {
-  return records(
-    'record',
-    async () => {
-      try {
-        return await loadRecord(serverClient())
-      } catch {
-        // depsFromEnv throws without its environment (a local build): no counts.
-        return null
-      }
-    },
-    (r) => r !== null,
-  )
+const shared = globalThis as typeof globalThis & { __horagonRecord?: Peek<RecordResponse> }
+shared.__horagonRecord ??= peekCache<RecordResponse>(
+  async () => {
+    try {
+      return await loadRecord(serverClient())
+    } catch {
+      // depsFromEnv throws without its environment (a local build): no counts.
+      return null
+    }
+  },
+  { freshMs: RECORD_TTL_MS, staleMs: RECORD_STALE_MS, failMs: RECORD_FAIL_MS },
+)
+const records = shared.__horagonRecord
+
+/** The record's counts this process holds, or null (cold, or the last read failed). Never waits. */
+export function peekRecord(): RecordResponse | null {
+  return records.peek()
+}
+
+/** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
+export function warmRecord(): Promise<void> {
+  return records.warm()
 }
 
 type Story = { night: Night; game: NightGame } | null
@@ -365,4 +380,21 @@ export async function initialStory(
     (s) => s !== null,
   )
   return (await within(shared, timeoutMs)) ?? null
+}
+
+/**
+ * The night `/` tells and its story (storyNight, then initialStory): for "check one" on the proof
+ * line (/verify) and the results to check on /limits, so all three name the same night. Both are
+ * null with no final night in the last six days, or when the API failed or was slow. Never throws.
+ */
+export async function latestStory(): Promise<{
+  told: LastNight | null
+  story: { night: Night; game: NightGame } | null
+}> {
+  const [initial, lastNight] = await Promise.all([initialBoard(), initialLastNight()])
+  const told = storyNight(initial.games, initial.now, lastNight ?? null)
+  const story = told
+    ? await initialStory(told.date, INITIAL_TIMEOUT_MS, told.settled === true)
+    : null
+  return { told, story }
 }

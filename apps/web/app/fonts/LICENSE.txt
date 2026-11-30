@@ -1,0 +1,13 @@
+Fonts served from this site (first screen v2 S10: self-hosted, no font host at build or at runtime).
+Both files are the latin subsets of the variable fonts, as the build used to fetch them.
+
+space-grotesk-latin.woff2
+  Space Grotesk, Version 2.000, weights 300 to 700.
+  Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+jetbrains-mono-latin.woff2
+  JetBrains Mono, Version 2.211, weights 100 to 800.
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Both are licensed under the SIL Open Font License, Version 1.1 (https://scripts.sil.org/OFL,
+the license URL each file names), and may be used, studied, modified and redistributed under it.

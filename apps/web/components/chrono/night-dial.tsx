@@ -19,6 +19,7 @@ import {
   segmentAngles,
   segments,
 } from '../../lib/chrono/tracks'
+import { feedText, Matchup, TEAM_MAX } from '../feed-text'
 import { hubLine, STALE_ARC, STALE_CASE } from './dial-look'
 
 const C = 100
@@ -269,21 +270,39 @@ export function NightDial(p: {
         */}
         {spots.map((s) => {
           const item = tracks.find((t) => t.item.id === s.id)?.item
+          // Yours: a live ◆ drawn as a path two mono cells (4.8 px at 8 px) before the label, where
+          // the glyph used to sit; ◆ is in no built font (v2 §8.3). The label moves right by them.
+          const cells = item?.held ? 2 : 0
+          // SVG text holds no <bdi>: the code is cleaned and cut as FeedText would, then drawn.
+          const code = item ? feedText(item.game.home, TEAM_MAX) : ''
+          const len = code.length + cells
+          const start =
+            s.anchor === 'start' ? s.x : s.x - (s.anchor === 'middle' ? len * 2.4 : len * 4.8)
           return (
-            <text
-              key={s.id}
-              x={s.x}
-              y={s.y}
-              textAnchor={s.anchor}
-              dominantBaseline="middle"
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              paintOrder="stroke"
-              className="fill-ivory-100 stroke-surface-raised font-mono text-[8px]"
-            >
-              {item?.held && <tspan className="fill-live">◆ </tspan>}
-              {item?.game.home}
-            </text>
+            <g key={s.id}>
+              {cells > 0 && (
+                <path
+                  d="M0-2.5 2.5 0 0 2.5-2.5 0Z"
+                  transform={`translate(${start + 2.4} ${s.y})`}
+                  className="fill-live"
+                  data-held
+                />
+              )}
+              <text
+                x={
+                  s.x + (s.anchor === 'end' ? 0 : s.anchor === 'middle' ? cells * 2.4 : cells * 4.8)
+                }
+                y={s.y}
+                textAnchor={s.anchor}
+                dominantBaseline="middle"
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+                paintOrder="stroke"
+                className="fill-ivory-100 stroke-surface-raised font-mono text-[8px]"
+              >
+                {code}
+              </text>
+            </g>
           )
         })}
         {p.rest && (
@@ -321,7 +340,7 @@ export function NightDial(p: {
           {focus && focusWords ? (
             <>
               <span className="hidden text-12 leading-3.5 uppercase tracking-[0.16em] text-brass-500 @min-[20rem]:block">
-                {focus.game.away} @ {focus.game.home}
+                <Matchup away={focus.game.away} home={focus.game.home} />
               </span>
               {focusWords.value && (
                 <span className="font-mono text-24 leading-7 text-ivory-100 tabular-nums">

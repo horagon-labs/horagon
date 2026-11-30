@@ -100,8 +100,9 @@ describe('the ◆ at the average entry (h) and the move chip (d)', () => {
   it('marks the entry at r86 in the live colour, also on a stopped face', () => {
     for (const state of ['live', 'closed'] as const) {
       const html = dial({ state, entry: 0.38 })
+      // A drawn ◆ (v2 §8.3: the character is in no built font), centred on its point.
       const mark = html.match(
-        /<text x="([^"]+)" y="([^"]+)"[^>]*data-entry="38" class="fill-live[^"]*">◆<\/text>/,
+        /<path transform="translate\(([^ ]+) ([^)]+)\)" d="M0-4 4 0 0 4-4 0Z" data-entry="38" class="fill-live"><\/path>/,
       )
       expect(mark).not.toBeNull()
       const c = polar(100, 100, 86, priceToAngle(0.38))
@@ -175,7 +176,7 @@ describe('clutch dim (c)', () => {
   it('sets data-hour="clutch" and says string 12 in clutch time', () => {
     const html = clutch()
     expect(html).toContain('data-hour="clutch"')
-    expect(html).toContain('Clutch · Q4 1:48 · open until our first read of the final')
+    expect(html).toContain('Clutch · Q4 1:48 · open until our first read of the final')
   })
 
   it('stays day outside the gate', () => {

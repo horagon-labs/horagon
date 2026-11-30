@@ -3,8 +3,8 @@
 import type { Position, Quote, Side, TradeAction } from '@horagon/sdk'
 import { parseAmount } from '@horagon/sdk/amount'
 import { nounOf, phaseLine, recordingLine } from './chrono/call-words'
+import { SET_UP_BUTTON } from './faucet-copy'
 import type { TradeStage } from './trade-shared'
-import { SET_UP_BUTTON } from './wallet-copy'
 
 export const QUOTE_DEBOUNCE_MS = 300
 export const QUOTE_POLL_MS = 5_000
@@ -68,7 +68,8 @@ export function sendText(
   if (ready === 'loading') return 'Loading your balance…'
   if (stage === 'confirming') return recordingLine(nounOf(action), secs)
   if (stage) return phaseLine(stage, nounOf(action))
-  return `Hold to ${action === 'buy' ? 'call' : 'sell'} ${team}`
+  // Glued (lib/glue.ts): the label never leaves the team code alone on a second line.
+  return `Hold\u00a0to\u00a0${action === 'buy' ? 'call' : 'sell'}\u00a0${team}`
 }
 
 /** Off while the balance loads, and for a ready wallet with a bad form or a send in flight. */

@@ -274,3 +274,82 @@ describe('Chronometer tokens (spec 2.1, light branding review §3)', () => {
     expect(keys).toBeLessThanOrEqual(OLD_COLORS_KEY_CEILING)
   })
 })
+
+// First screen v2 §8.1 (S10): replace, do not extend. Tailwind's own palette is gone, so only the
+// tokens above can be written; and brass (R36) lives inside the face SVGs. The allowlist counts the
+// brass class uses left in every other file (most are the ink-valued legacy names brass-500 and
+// brass-400): it may only shrink, and a new file never joins it.
+describe('replace, do not extend; the brass ration (v2 §8.1, R36)', () => {
+  const theme = css.slice(css.indexOf('@theme {'), css.indexOf('\n}', css.indexOf('@theme {')))
+  // The palette (@theme) and the role names (@theme inline, aliases of it).
+  const tokens = new Set([...css.matchAll(/--color-([\w-]+):/g)].map((m) => m[1]))
+
+  it("opens @theme with --color-*: initial, so Tailwind's palette cannot be written", () => {
+    expect(theme.split('\n')[1]?.trim()).toBe('--color-*: initial;')
+    for (const role of ['surface', 'ink', 'ink-muted', 'rule', 'rule-faint', 'brass', 'live']) {
+      expect(tokens.has(role), role).toBe(true)
+    }
+  })
+
+  const sources = ['app', 'components', 'lib'].flatMap((dir) =>
+    readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.tsx?$/.test(f))
+      .map((f) => `${dir}/${f.replaceAll('\\', '/')}`),
+  )
+
+  it('writes no colour class outside the tokens', () => {
+    const PALETTE =
+      /\b(?:text|bg|border(?:-[trblxy])?|fill|stroke|ring|outline|decoration|divide|from|to|via|accent|caret|placeholder)-((?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|black|white)\b/g
+    const off: string[] = []
+    for (const file of sources) {
+      for (const m of read(file).matchAll(PALETTE)) {
+        if (!tokens.has(m[1] as string)) off.push(`${file}: ${m[0]}`)
+      }
+    }
+    expect(off).toEqual([])
+  })
+
+  const FACES = ['dial', 'mini-dial', 'night-dial', 'kept-face', 'bezel', 'wordmark'].map(
+    (f) => `components/chrono/${f}.tsx`,
+  )
+  /** Brass class uses outside the faces at S10. Lower a count when a use goes; never raise one. */
+  const ALLOWED: Record<string, number> = {
+    'app/not-found.tsx': 1,
+    'components/age-dialog.tsx': 1,
+    'components/game-view.tsx': 1,
+    'components/positions.tsx': 1,
+    'components/study-charts.tsx': 1,
+    'components/wallet-button.tsx': 1,
+    'components/chrono/board-view.tsx': 1,
+    'components/chrono/crown-panel.tsx': 1,
+    'components/chrono/dial-look.ts': 1,
+    'components/chrono/dial-row.tsx': 1,
+    'components/chrono/gallery.tsx': 1,
+    'components/chrono/hold-button.tsx': 1,
+    'components/chrono/position-card.tsx': 2,
+    'components/chrono/practice-plate.tsx': 1,
+    'components/chrono/pusher.tsx': 2,
+    'components/chrono/resolution-card.tsx': 1,
+    'components/chrono/scorebug.tsx': 1,
+  }
+
+  it('keeps brass inside the faces: elsewhere only the allowlist, which may only shrink', () => {
+    const BRASS =
+      /(?:text|bg|border(?:-[trblxy])?|fill|stroke|ring|outline|decoration|divide|from|to|via|shadow|accent|caret)-brass(?:-\d{3})?(?![\w-])/g
+    const found: Record<string, number> = {}
+    for (const file of sources) {
+      if (FACES.includes(file)) continue
+      const n = read(file).match(BRASS)?.length ?? 0
+      if (n > 0) found[file] = n
+    }
+    for (const [file, n] of Object.entries(found)) {
+      expect(ALLOWED[file], `${file} is not on the brass allowlist`).toBeDefined()
+      expect(n, file).toBeLessThanOrEqual(ALLOWED[file] as number)
+    }
+    // The S10 moves: the legal banner's hairline and the hero sub's hairline left brass.
+    expect(found['components/play-money-banner.tsx']).toBeUndefined()
+    expect(found['components/chrono/hero.tsx']).toBeUndefined()
+    expect(found['components/proof-line.tsx']).toBeUndefined()
+    expect(found['components/story-card.tsx']).toBeUndefined()
+  })
+})

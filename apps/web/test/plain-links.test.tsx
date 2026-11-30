@@ -4,11 +4,14 @@
 // where the play key lives. A plain <a> loads the next page as a new document, with its own.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Resolution } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HomeMark } from '../components/chrono/wordmark'
-import { VerifyView } from '../components/verify-view'
+import { ResultMissing, resultSlots } from '../components/result-read'
+import { VerifyRun } from '../components/verify-run'
+import { WalletProvider } from '../components/wallet'
+import { seedOf } from '../lib/result-read'
+import { DATA, MARKET as RESULT_MARKET } from './result-fixtures'
 
 const WEB = join(import.meta.dirname, '..')
 const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
@@ -16,7 +19,7 @@ const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
 /** The /verify route and the views it renders; the result read (S11) once it exists. */
 const VERIFY_FILES = [
   'app/verify/[market]/page.tsx',
-  'components/verify-view.tsx',
+  'components/verify-run.tsx',
   ...readdirSync(join(WEB, 'components'), { recursive: true, encoding: 'utf8' })
     .map((f) => `components/${f.replaceAll('\\', '/')}`)
     .filter((f) => /result-read[^/]*\.tsx?$/.test(f)),
@@ -26,25 +29,6 @@ const HEADER_FILES = ['app/layout.tsx', 'components/chrono/wordmark.tsx']
 /** next/link, or the router it navigates with. */
 const ROUTER =
   /from ['"]next\/link['"]|from ['"]next\/navigation['"]|\buseRouter\b|\brouter\.(push|replace|prefetch)\(/
-
-const MARKET = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU'
-const RESOLUTION: Resolution = {
-  market: MARKET,
-  kind: 'winner',
-  status: 'finalized',
-  outcome: 'yes',
-  evidenceHash: null,
-  evidenceUrl: null,
-  createSig: null,
-  haltSig: null,
-  proposeSig: null,
-  finalizeSig: null,
-  recycleSig: null,
-  externalLp: false,
-  gameMarket: 'GameMarket11111111111111111111111111111111',
-  proposedAt: null,
-  challengeEndsAt: null,
-}
 
 /** Every opening <a …> tag, and every element that names an href. */
 const anchors = (html: string) => html.match(/<a\s[^>]*>/g) ?? []
@@ -71,18 +55,33 @@ describe('plain links out of /verify and from the wordmark (R33)', () => {
   })
 
   it('renders the way back from /verify as plain <a> links', () => {
-    const none = renderToStaticMarkup(<VerifyView market={null} initial={null} />)
-    expect(none).toMatch(/<a href="\/" class="[^"]*">Back to tonight&#x27;s games<\/a>/)
+    const none = renderToStaticMarkup(<ResultMissing kind="not-found" />)
+    expect(none).toMatch(/<a href="\/" class="[^"]*">See tonight&#x27;s games<\/a>/)
+    const now = 1_796_035_872
     const view = renderToStaticMarkup(
-      <VerifyView
-        market={MARKET}
-        initial={{ gameId: 'nba-401909330', away: 'ATL', home: 'BOS', resolution: RESOLUTION }}
-      />,
+      <WalletProvider>
+        <VerifyRun
+          market={RESULT_MARKET}
+          seed={seedOf(DATA)}
+          slots={resultSlots(DATA, now)}
+          now={now}
+        />
+      </WalletProvider>,
     )
-    expect(view).toMatch(/<a href="\/game\/nba-401909330" class="[^"]*">Back to the game<\/a>/)
-    // Every element with an href is an <a>: no other element navigates.
+    expect(view).toMatch(/<a href="\/" class="[^"]*">See tonight&#x27;s games<\/a>/)
+    expect(view).toMatch(/<a href="\/limits" class="[^"]*">What we keep/)
+    // The movement's explorer links are plain <a> too, built from signatures.
+    expect(view).toMatch(
+      /<a href="https:\/\/explorer\.solana\.com\/tx\/[1-9A-HJ-NP-Za-km-z]+\?cluster=devnet"/,
+    )
+    // Every element with an href is an <a>: no other element navigates. A glyph's <use> names
+    // its symbol in the same-origin sprite (components/glyph.tsx); it draws, it never navigates.
     for (const html of [none, view]) {
-      expect(hrefs(html).every((t) => t.startsWith('<a '))).toBe(true)
+      const navigating = hrefs(html).filter((t) => !/^<use href="\/glyphs\.svg#[\w-]+"/.test(t))
+      expect(
+        navigating.every((t) => t.startsWith('<a ')),
+        navigating.join(' '),
+      ).toBe(true)
       expect(anchors(html).length).toBeGreaterThan(0)
     }
   })

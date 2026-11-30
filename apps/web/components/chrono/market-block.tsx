@@ -224,7 +224,7 @@ export function MarketBlock(p: {
     )
   const parts: MarketParts = {
     crown: (
-      <section aria-label="Trade" className="space-y-4" data-block="crown">
+      <section aria-label="Trade" className="space-y-4 lg:space-y-2" data-block="crown">
         {/* It only listens for intent: the buttons inside are the controls. */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: intent listener, not a control */}
         <div onPointerDown={load} onFocus={load} onKeyDown={load} data-pusher>

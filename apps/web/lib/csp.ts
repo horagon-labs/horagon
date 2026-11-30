@@ -29,7 +29,7 @@ export function connectSources(apiBase: string): string[] {
 /**
  * /verify/<market>: the page that checks a result without trusting Horagon. It reads the market
  * accounts from a Solana RPC the viewer picks and the evidence from the URI stored on chain, from
- * the browser (components/verify-view.tsx), so its connect-src adds `https:`. One path segment
+ * the browser (components/verify-run.tsx), so its connect-src adds `https:`. One path segment
  * after /verify/, as the route has; /verify itself, /verifyx and deeper paths are not it.
  */
 export function isVerifyPage(pathname: string): boolean {

@@ -250,7 +250,7 @@ describe('clutch time (clutch.ts)', () => {
 
   it('says string 12 and names its switch', () => {
     expect(clutchLine({ ...detail(), ...q4 })).toBe(
-      'Clutch · Q4 1:48 · open until our first read of the final',
+      'Clutch · Q4 1:48 · open until our first read of the final',
     )
     expect(CLUTCH_SWITCH).toBe('Dim the screen in clutch time')
     expect(DEFAULT_FEEL.clutchDim).toBe(true)

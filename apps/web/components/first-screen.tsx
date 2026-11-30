@@ -34,6 +34,7 @@ import {
 } from '../lib/server/hero'
 import { type LastNight, lastNightHeadParts } from '../lib/server/last-night'
 import { KeptFace } from './chrono/kept-face'
+import { feedText, TEAM_MAX } from './feed-text'
 import { LastNightStrip } from './last-night'
 
 const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ')
@@ -279,7 +280,7 @@ export function HeroFace({ g, night, now }: HeroFaceProps) {
       )}
       <div className={READOUT_BOX} data-readout>
         <p className="truncate text-ink">
-          {`${g.away} @ ${g.home} · ${g.winner}'s chance to win · `}
+          {`${feedText(g.away, TEAM_MAX)} @ ${feedText(g.home, TEAM_MAX)} · ${feedText(g.winner, TEAM_MAX)}'s chance to win · `}
           <ModelMark /> our model
         </p>
         <div className="grid h-8 text-ink" aria-hidden="true">

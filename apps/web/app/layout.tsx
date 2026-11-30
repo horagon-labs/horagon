@@ -1,21 +1,41 @@
 import type { Metadata, Viewport } from 'next'
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import localFont from 'next/font/local'
 import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
+import { entryMark } from '../components/board-glyphs'
 import { ChronoMotion } from '../components/chrono/motion'
 import { HomeMark } from '../components/chrono/wordmark'
 import { PlayMoneyBanner } from '../components/play-money-banner'
+import { ProofLine } from '../components/proof-line'
+import { SiteFooter } from '../components/site-footer'
 import { WalletProvider } from '../components/wallet'
 import { WalletButton } from '../components/wallet-button'
 import { DIAL_FLIGHT_SCRIPT, nonceOf } from '../lib/chrono/dial-flight'
 import { COLORS } from '../lib/chrono/tokens'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from '../lib/meta'
+import { peekRecord } from '../lib/server/api'
 import './globals.css'
 
-// Self-hosted at build time, so no layout shift (spec 2.2).
-const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' })
+// Self-hosted (first screen v2 §8.2, S10): the committed OFL latin subsets in app/fonts, served
+// from /_next/static/media, so no font host is reached at build or at runtime. Both are variable
+// fonts: one file per family, preloaded. adjustFontFallback (the default, Arial) computes the
+// metric-adjusted fallback from the files themselves, so the swap moves nothing
+// (test/fonts.test.ts).
+const grotesk = localFont({
+  src: './fonts/space-grotesk-latin.woff2',
+  weight: '300 700',
+  variable: '--font-grotesk',
+  display: 'swap',
+  adjustFontFallback: 'Arial',
+})
+const mono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '100 800',
+  variable: '--font-jetbrains',
+  display: 'swap',
+  adjustFontFallback: 'Arial',
+})
 
 export const metadata: Metadata = {
   // Absolute share links (og:image, og:url) on the public site; localhost in a local build, and
@@ -57,14 +77,20 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DIAL_FLIGHT_SCRIPT }} />
         ) : null}
       </head>
-      <body className="min-h-dvh pb-14">
+      <body className="min-h-dvh pb-14 print:min-h-0 print:pb-0">
         <ChronoMotion>
           <WalletProvider>
-            <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5">
+            {/* Before the sticky header, so it scrolls away (§5.1); peeked, never awaited. */}
+            <ProofLine record={peekRecord()} />
+            <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5 print:hidden">
               <HomeMark />
-              <WalletButton />
+              {/* The chip's ◆ is drawn here, on the server: no glyph code in the layout chunk. */}
+              <WalletButton entry={entryMark()} />
             </header>
-            <main className="mx-auto max-w-6xl px-4 py-4">{children}</main>
+            <main className="mx-auto max-w-6xl px-4 py-4 print:max-w-none print:p-0">
+              {children}
+              <SiteFooter />
+            </main>
             <PlayMoneyBanner />
           </WalletProvider>
         </ChronoMotion>

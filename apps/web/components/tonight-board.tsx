@@ -18,6 +18,7 @@ import type { InitialBoard } from '../lib/server/initial'
 import { useLatch } from '../lib/use-latch'
 import { usePoll } from '../lib/use-poll'
 import { useRefresh } from '../lib/use-refresh'
+import type { BoardGlyphs } from './board-glyphs'
 import { BoardView } from './chrono/board-view'
 import { useWallet } from './wallet'
 
@@ -44,8 +45,11 @@ export function TonightBoard({
   idleFace,
   idleFoot,
   openFoot,
+  glyphs,
 }: {
   initial: InitialBoard
+  /** The board's marks, drawn on the server (components/board-glyphs.tsx). */
+  glyphs: BoardGlyphs
   /** The first-screen state the server picked (lib/server/first-screen.ts) and built the faces for. */
   state?: ScreenState
   idleLead?: ReactNode
@@ -97,6 +101,7 @@ export function TonightBoard({
       idleFace={gone ? undefined : idleFace}
       idleFoot={gone ? undefined : idleFoot}
       openFoot={openFoot}
+      glyphs={glyphs}
     />
   )
 }

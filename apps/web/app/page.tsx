@@ -6,7 +6,8 @@
 // face at the winner's low, with its moment chips, readout and disclosure (§7.2). Once a market
 // is open (S3, S4) the open tense and the count lead, and the board's live faces are the hero
 // (§7.7). Below: the board with the story card as its idle face (its tape, its tally and the
-// night's other games), the proof rail, and the reference agent's note while its claim shows (W9).
+// night's other games), the mechanism rail, and the reference agent's note while its claim shows
+// (W9). The record's count is the proof line's, in the layout (first screen v2 §5.1, S10).
 // Which layout shows is one pure decision, `firstScreen` (lib/server/first-screen.ts); the first
 // screen's words are lib/server/hero.ts. Every loader starts at once, side by side. A slot says
 // "none" only from an answer that said so: a late or failed read keeps its fallback (§10). The
@@ -17,6 +18,7 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
+import { boardGlyphs } from '../components/board-glyphs'
 import { AgentNote } from '../components/chrono/agent-line'
 import { HowItWorks } from '../components/chrono/hero'
 import { PracticeCard } from '../components/chrono/practice-card'
@@ -38,13 +40,7 @@ import { IdleFoot, StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
 import { practiceStrip } from '../lib/chrono/practice'
 import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/meta'
-import {
-  initialBoard,
-  initialLastNight,
-  initialPractice,
-  initialRecord,
-  initialStory,
-} from '../lib/server/api'
+import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
 import {
   agentNoteHolds,
   firstScreen,
@@ -76,7 +72,7 @@ export const metadata: Metadata = {
   twitter: { title: HOME_TITLE, description: SITE_DESCRIPTION, card: 'summary_large_image' },
 }
 
-/** The story's own wait when the first four used the whole first-frame budget. */
+/** The story's own wait when the first three used the whole first-frame budget. */
 const STORY_FLOOR_MS = 200
 
 type Story = Awaited<ReturnType<typeof initialStory>>
@@ -93,12 +89,11 @@ interface Loads {
   /** The same shared read within the first frame's budget: the board's. */
   boardLastNight: Promise<LastNight | null | undefined>
   practice: ReturnType<typeof initialPractice>
-  record: ReturnType<typeof initialRecord>
   /** The night the story tells (`toldNight`): found, seen to be none, or not loaded. */
   told: Promise<ToldNight>
   /**
-   * Its story, within HERO_STORY_MS of the request: the hero, the check link and the proof rail,
-   * which all stream in boxes of their own size, so they can wait for it.
+   * Its story, within HERO_STORY_MS of the request: the hero and the check link, which both stream
+   * in boxes of their own size, so they can wait for it.
    */
   story: Promise<Story>
   /**
@@ -117,7 +112,7 @@ function startLoads(): Loads {
   const lastNight = within(night, left(HERO_STORY_MS))
   const boardLastNight = within(night, left(INITIAL_TIMEOUT_MS))
   const practice = initialPractice()
-  const record = initialRecord()
+  // The record's count is the proof line's (app/layout.tsx), peeked there and never awaited.
   const told = Promise.all([board, lastNight]).then(([b, last]) => toldNight(b.games, b.now, last))
   const story = told.then((t) =>
     t.kind === 'found'
@@ -127,7 +122,7 @@ function startLoads(): Loads {
   const heroStory = Promise.all([board, story]).then(([b, s]) =>
     s && heroDraws(s.game, b.now) ? s : null,
   )
-  return { started, board, lastNight, boardLastNight, practice, record, told, story, heroStory }
+  return { started, board, lastNight, boardLastNight, practice, told, story, heroStory }
 }
 
 /** What is left of the first frame's budget for the board's own waits. */
@@ -176,15 +171,6 @@ async function HeroSlot({ loads }: { loads: Loads }) {
     <HeroFace g={story.game} night={story.night} now={b.now} />
   ) : (
     <HeroStrip night={told.night} now={b.now} />
-  )
-}
-
-/** The proof rail (W6), under the first screen. */
-async function ProofSlot({ loads }: { loads: Loads }) {
-  const [record, told, story] = await Promise.all([loads.record, loads.told, loads.story])
-  const night = told.kind === 'found' ? told.night : null
-  return (
-    <ProofRail record={record} proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null} />
   )
 }
 
@@ -240,6 +226,7 @@ async function BoardSlot({ loads, hero }: { loads: Loads; hero: boolean }) {
       <TonightBoard
         initial={initial}
         state={screen.state}
+        glyphs={boardGlyphs()}
         idleLead={lead}
         idleFace={face}
         idleFoot={foot}
@@ -257,10 +244,9 @@ async function BoardSlot({ loads, hero }: { loads: Loads; hero: boolean }) {
           </>
         }
       />
-      {/* After the board, so its late answer moves nothing above it (CLS 0). */}
-      <Suspense fallback={null}>
-        <ProofSlot loads={loads} />
-      </Suspense>
+      {/* The mechanism rail (C5): static text, so it waits for nothing (the counts are the proof
+          line's, in the layout). */}
+      <ProofRail />
       {agentNote && <AgentNote />}
     </>
   )

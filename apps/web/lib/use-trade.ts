@@ -16,6 +16,7 @@ import { effectiveTime } from '@horagon/sdk/math'
 import type { Keypair } from '@solana/web3.js'
 import { useEffect, useRef, useState } from 'react'
 import { useWallet } from '../components/wallet'
+import { fullApi } from './api-lazy'
 import { leanApi } from './api-lean'
 import { leanGameApi } from './api-lean-game'
 import { clearedByFaucet, errorEffect, quoteError } from './chrono/errors'
@@ -235,17 +236,12 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
     try {
       // The signer loads with the first send (R5c): web3.js is not part of any page's first load.
       // Checked again once it has loaded: the poll may have closed trading meanwhile (R5c refix).
+      // The full client (zod) comes with the signer, on the one shared import (lib/api-lazy.ts):
+      // a send builds and submits through it.
       const r = await whenStillOk(
-        // The full client (zod) comes with the signer: a send builds and submits through it.
-        async () => {
-          const [{ executeTrade }, { api }] = await Promise.all([
-            import('./trade'),
-            import('./api'),
-          ])
-          return { executeTrade, api }
-        },
+        () => Promise.all([import('./trade'), fullApi()]),
         stillOk,
-        ({ executeTrade, api }) =>
+        ([{ executeTrade }, api]) =>
           executeTrade(
             api,
             keypair,

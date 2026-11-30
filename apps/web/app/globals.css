@@ -2,8 +2,10 @@
 
 /* The Chronometer tokens (spec 2.1-2.4), light only (light branding review §3). The old names stay
    and take the value of the role most of their uses play (path A+): five of them are ink.
-   lib/chrono/tokens.ts mirrors the colors. */
+   lib/chrono/tokens.ts mirrors the colors. Replace, do not extend (first screen v2 §8.1): the
+   first line drops Tailwind's own palette, so no colour outside these can be written. */
 @theme {
+  --color-*: initial;
   --color-enamel-950: #f7f6f2;
   --color-enamel-900: #ffffff;
   --color-enamel-800: #eeece6;
@@ -40,6 +42,18 @@
   --text-display--letter-spacing: -0.015em;
   --text-lead: clamp(0.9375rem, 0.875rem + 0.3vw, 1.1875rem);
   --text-lead--line-height: 1.5;
+
+  /* The fluid steps (first screen v2 §8.2), beside the fixed ones: display 30 -> 48 px (the H1,
+     the result's scoreline), title 22 -> 28, lead 15 -> 19, body 15 -> 16. Captions stay 12/13. */
+  --text-display: clamp(1.875rem, 1.3rem + 2.4vw, 3rem);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.015em;
+  --text-title: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-title--line-height: 1.25;
+  --text-lead: clamp(0.9375rem, 0.875rem + 0.3vw, 1.1875rem);
+  --text-lead--line-height: 1.5;
+  --text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --text-body--line-height: 1.5;
 
   --radius-card: 14px;
   --radius-face: 28px;
@@ -90,6 +104,29 @@
   color-scheme: only light;
 }
 
+/* Wrapping (first screen v2 §8.2): headings balance their lines, paragraphs avoid an orphan. The
+   style longhand only, in the base layer: a nowrap utility (the proof line) still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap-style: balance;
+  }
+  p {
+    text-wrap-style: pretty;
+  }
+}
+
+/* The machine voice (§4): the chain, the score feed and the clock. Mono, tabular figures, no
+   ligatures or contextual forms, so ids and numbers read character by character. */
+@utility ledger {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
+}
+
 /* No font smoothing override: grayscale antialiasing thins ink on paper. */
 body {
   background-color: var(--color-surface);
@@ -97,9 +134,10 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Nothing that scrolls into view, by Tab or by script, stops under the sticky header (56 px) or
-   the fixed legal line (37 px): first screen v2 §10 "never hidden", WCAG 2.4.11. The 8 px on each
-   keeps the 2 px focus ring and its 2 px offset clear of both bars. */
+/* Nothing that scrolls into view, by Tab or by script, stops under the sticky header (56 px; the
+   proof line above it scrolls away) or the fixed legal line (37 px): first screen v2 §10 "never
+   hidden", WCAG 2.4.11. The 8 px on each keeps the 2 px focus ring and its 2 px offset clear of
+   both bars. */
 html {
   scroll-padding-top: calc(56px + 8px);
   scroll-padding-bottom: calc(37px + 8px);
@@ -112,6 +150,15 @@ html {
 }
 
 /* A long press must not select text, open the callout menu or zoom on iOS (spec 3.2). */
+/* One glyph of the sprite (components/glyph.tsx): 1em, on the text's baseline, in its colour. */
+@utility glyph {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
 @utility hold-safe {
   user-select: none;
   -webkit-user-select: none;
@@ -134,6 +181,18 @@ html {
 html[data-motion="reduced"] *:not(.keep-motion):not(.xfade) {
   animation: none;
   transition: none;
+}
+/* `xfade` (first screen v2 §9): a change that carries meaning (the result read's engraving
+   turning ink) stays a 120 ms opacity crossfade under reduced motion. Nothing moves, the change
+   still shows, and no information is removed. Same specificity as the blocks above, so it wins by
+   order. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .xfade {
+    transition: opacity 120ms linear;
+  }
+}
+html[data-motion="reduced"] .xfade {
+  transition: opacity 120ms linear;
 }
 
 /* A label that changes crossfades in, in every motion setting (§9 "Phase label", "Wound"). */
@@ -534,5 +593,171 @@ html[data-motion="reduced"] .receipt-face [data-entry] {
   }
   [data-idle-lead]:has([data-practice-over]) ~ [data-idle-foot] {
     grid-row: 2;
+  }
+}
+
+/* The result read on paper (first screen v2 §6 "Print", S11b): one page on A4 and on Letter. The
+   sheet keeps the face, the scoreline and the opening sentence as last computed, the movement,
+   the quarters, the hash and the market in full groups at 10 pt, the stop box in 2 lines, the
+   code to this page with its address, what this browser checked, when it was printed, and the
+   legal line (the layout's banner, set in the flow at the foot). The rest is for the screen: the
+   proof line, the header, the stranger's line, the check rows, the raw record, the glossary, the
+   buttons and the links (paper cannot follow them). The face block's column is sized so the
+   tallest sheet (7 steps, 5 periods) still ends above Letter's 259 mm of print height. */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  html {
+    font-size: 9pt;
+  }
+  body {
+    background-color: var(--color-surface-raised);
+  }
+  [data-result-read] {
+    display: grid;
+    grid-template-columns: 54mm minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "face move"
+      "face hash"
+      "quarters hash"
+      "stop stop"
+      "sheet sheet";
+    grid-template-rows: auto auto 1fr auto auto auto;
+    column-gap: 7mm;
+    row-gap: 3.5mm;
+    max-width: none;
+    padding: 0;
+    outline: none;
+    border-radius: 0;
+  }
+  [data-result-read] > * {
+    margin: 0;
+  }
+  [data-result-read] > header {
+    grid-area: head;
+  }
+  [data-result-read] [data-scoreline] {
+    font-size: 18pt;
+    line-height: 1.15;
+  }
+  [data-result-read] h1[data-opening] {
+    font-size: 12.5pt;
+    line-height: 1.3;
+  }
+  [data-result-read] [data-context-slot],
+  [data-result-read] [data-your-call],
+  [data-result-read] [data-glossary],
+  [data-result-read] [data-actions],
+  [data-result-read] [data-read-foot] {
+    display: none;
+  }
+  [data-print-face] {
+    grid-area: face;
+  }
+  [data-print-face] [data-result-face] {
+    width: 50mm;
+  }
+  [data-print-face] [data-face-words] {
+    font-size: 7.5pt;
+    line-height: 1.35;
+  }
+  [data-result-read] [data-movement] {
+    grid-area: move;
+  }
+  [data-result-read] [data-movement] h2,
+  [data-result-read] [data-evidence] h2,
+  [data-result-read] [data-check-it] h2 {
+    font-size: 10.5pt;
+  }
+  [data-result-read] [data-movement] li {
+    padding-bottom: 1.2mm;
+  }
+  [data-result-read] [data-movement] p {
+    font-size: 8pt;
+    line-height: 1.3;
+  }
+  /* "Check it yourself": on paper, only the hashes and the market, in full groups. */
+  [data-result-read] [data-check-it] {
+    grid-area: hash;
+  }
+  [data-result-read] [data-check-it] {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+  }
+  [data-result-read] [data-check-it] > :not([data-hash-rows], [data-print-market]) {
+    display: none;
+  }
+  [data-result-read] [data-check-it] > * {
+    margin: 0;
+  }
+  [data-result-read] [data-hash-rows] {
+    padding: 0;
+    background: none;
+  }
+  [data-result-read] [data-hash-rows] [data-groups],
+  [data-result-read] [data-print-market] [data-groups] {
+    font-size: 10pt;
+    line-height: 1.4;
+    /* 8 groups a row on paper, whatever width the screen's column query saw. */
+    max-width: 36ch;
+  }
+  /* "What the evidence says": on paper, the score by quarter. */
+  [data-result-read] [data-evidence] {
+    grid-area: quarters;
+  }
+  [data-result-read] [data-evidence] > :not(:has([data-periods])) {
+    display: none;
+  }
+  [data-result-read] [data-periods] {
+    font-size: 8pt;
+  }
+  /* The stop box in 2 lines: its title runs in, the limits link stays on the screen. */
+  [data-result-read] [data-stop] {
+    grid-area: stop;
+    display: block;
+    padding: 1.5mm 3mm;
+    font-size: 7.5pt;
+    line-height: 1.4;
+  }
+  [data-result-read] [data-stop] h2,
+  [data-result-read] [data-stop] > p:first-of-type {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  [data-result-read] [data-stop] h2::after {
+    content: ". ";
+  }
+  [data-print-sheet] {
+    grid-area: sheet;
+    grid-template-columns: 30mm minmax(0, 1fr);
+    column-gap: 7mm;
+    align-items: start;
+    border-top: 1px solid var(--color-rule-faint);
+    padding-top: 3mm;
+  }
+  [data-print-sheet] [data-qr] {
+    display: contents;
+  }
+  [data-print-sheet] [data-qr] svg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-print-sheet] [data-qr] svg {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* The address in full, under the code, on one line of the sheet's width. */
+  [data-print-sheet] [data-qr-url] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 8pt;
+  }
+  [data-print-sheet] [data-print-words] {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

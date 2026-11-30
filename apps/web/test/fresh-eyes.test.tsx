@@ -94,10 +94,10 @@ describe('note 1: the eyebrow counts only the upsets the screen shows with it', 
   it('says where the other upset is on the folded rows: "5 more games … · 1 upset"', () => {
     const rows = rowsOfNight(REAL, MIN_OKC.id)
     const html = renderToStaticMarkup(<IdleFoot rows={rows} date={REAL.date} strip={null} />)
-    expect(html).toMatch(/▸<\/span>5 more games from Wed, Nov 25 · 1 upset<\/summary>/)
+    expect(html).toMatch(/#caret"><\/use><\/svg>5 more games from Wed, Nov 25 · 1 upset<\/summary>/)
     const calm = rows.map((r) => ({ ...r, upset: false }))
     const none = renderToStaticMarkup(<IdleFoot rows={calm} date={REAL.date} strip={null} />)
-    expect(none).toMatch(/▸<\/span>5 more games from Wed, Nov 25<\/summary>/)
+    expect(none).toMatch(/#caret"><\/use><\/svg>5 more games from Wed, Nov 25<\/summary>/)
     const two = rows.map((r, i) => ({ ...r, upset: i < 2 }))
     expect(renderToStaticMarkup(<IdleFoot rows={two} date={REAL.date} strip={null} />)).toMatch(
       /5 more games from Wed, Nov 25 · 2 upsets<\/summary>/,
@@ -107,9 +107,7 @@ describe('note 1: the eyebrow counts only the upsets the screen shows with it', 
 
 describe('note 2: the first "model" a reader meets says it is the Horagon model', () => {
   it('names it in the desktop rail, the first "model" from sm up', () => {
-    const html = renderToStaticMarkup(
-      <ProofRail record={{ markets: 12, final: 12 }} proofMarket={MIN_OKC.market} />,
-    )
+    const html = renderToStaticMarkup(<ProofRail />)
     const rail = text(html)
     expect(rail).toContain('How the Horagon model is checked')
     expect(rail.indexOf('model')).toBe(rail.indexOf('Horagon model') + 'Horagon '.length)
@@ -118,10 +116,11 @@ describe('note 2: the first "model" a reader meets says it is the Horagon model'
   it('names it in the tape legend, the first "model" at 375, with no repeat in the caption', () => {
     const flat = tapeModel(MIN_OKC, { w: 340, h: 96 })
     expect(flat.caption).toBe('MIN @ OKC · MIN to win')
-    expect(flat.legend).toEqual(['▲ Horagon model'])
+    // The ▲ and the line key are drawn beside the words (v2 §8.3).
+    expect(flat.legend).toEqual(['Horagon model'])
     const moved = tapeModel(MOVED, { w: 340, h: 84 })
     expect(moved.caption).toBe('MIA @ NYK · NYK to win')
-    expect(moved.legend).toEqual(['▲ Horagon model', '— Price'])
+    expect(moved.legend).toEqual(['Horagon model', 'Price'])
     const html = renderToStaticMarkup(
       <StoryCard story={{ night: REAL, game: MIN_OKC }} now={S2_NOW} />,
     )
@@ -283,7 +282,7 @@ describe('note 6: a score names the team ahead', () => {
     const html = renderToStaticMarkup(
       <DialRow item={boardItem(live(15, 11), undefined, now)} now={now} />,
     )
-    expect(text(html)).toContain('MIA @ NYKMIA 15–11 · Q1 5:22')
+    expect(text(html)).toContain('MIA\u00a0@\u00a0NYKMIA 15–11 · Q1 5:22')
     expect(html).toMatch(
       /<span class="block font-mono[^"]*"><span class="whitespace-nowrap">MIA 15–11<\/span> · <span class="whitespace-nowrap">Q1 5:22<\/span><\/span>/,
     )
@@ -293,7 +292,7 @@ describe('note 6: a score names the team ahead', () => {
     const html = renderToStaticMarkup(
       <DialRow item={boardItem(nykPreOpen(), undefined, S2_NOW)} now={S2_NOW} />,
     )
-    expect(text(html)).toContain('MIA @ NYK7:00 PM ET')
+    expect(text(html)).toContain('MIA\u00a0@\u00a0NYK7:00 PM ET')
   })
 
   it('puts the final score on a final row, the winner first, not the tip-off', () => {
@@ -311,7 +310,7 @@ describe('note 6: a score names the team ahead', () => {
     const item = boardItem(final, undefined, now)
     expect(item.state).toBe('resolved')
     const t = text(renderToStaticMarkup(<DialRow item={item} now={now} />))
-    expect(t).toContain('MIN @ OKCMIN 113–106 · Final')
+    expect(t).toContain('MIN\u00a0@\u00a0OKCMIN 113–106 · Final')
     expect(t).toContain('MIN won')
     expect(t).not.toContain(' PM ET')
   })

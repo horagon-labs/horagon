@@ -16,6 +16,7 @@ import {
 } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { PracticeCard } from '../components/chrono/practice-card'
 import { PRACTICE_POLL_MS, PracticeLive } from '../components/chrono/practice-live'
@@ -308,6 +309,7 @@ describe('the card gives way once the run is over, with no reload (slice 6 refix
     try {
       return renderToStaticMarkup(
         <BoardView
+          glyphs={boardGlyphs()}
           games={[]}
           portfolio={undefined}
           now={S2_NOW}
@@ -407,7 +409,8 @@ describe('the story card shrinks below lg while Practice leads (S6: variant lg-f
 
   it('shows the tape, the readout and line 2 from lg only, the wide tape alone', () => {
     expect(html).toMatch(/<figure class="hidden[^"]*lg:block[^"]*" data-story-tape/)
-    expect(html.match(/<svg /g)?.filter(Boolean).length).toBe(2) // the tape and the readout dial
+    // The tape and the readout dial; the legend's glyphs (v2 §8.3) are not drawings.
+    expect(html.match(/<svg (?!aria-hidden="true" class="glyph )/g)?.length).toBe(2)
     expect(html).toContain('viewBox="0 0 600 132"')
     expect(html).not.toContain('viewBox="0 0 340 96"')
     expect(html).toMatch(/class="hidden items-center gap-4 pt-1 lg:flex story-at-low" data-readout/)
@@ -459,9 +462,10 @@ describe('the Practice card leads the idle face (S6 placement)', () => {
     scheduled('nba-401909326', 'MIA', 'NYK', '2026-11-28T00:00:00.000Z', 0.788),
     scheduled('nba-401909327', 'MIL', 'DET', '2026-11-28T00:30:00.000Z', 0.917),
   ]
-  const board = (over: Partial<BoardViewProps> = {}) =>
+  const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
     renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={friday()}
         portfolio={undefined}
         now={S2_NOW}
@@ -541,6 +545,7 @@ describe('the Practice card leads the idle face (S6 placement)', () => {
         return renderToStaticMarkup(
           <WalletProvider>
             <TonightBoard
+              glyphs={boardGlyphs()}
               initial={{ games: friday(), upcoming: null, now: S2_NOW }}
               state="later"
               idleLead={<p data-test-lead>LEAD</p>}

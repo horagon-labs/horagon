@@ -128,7 +128,8 @@ describe('GameScreen (spec 4.2)', () => {
 
   it('reads the dial legend once, beside the agent line (culture review string 23)', () => {
     const html = screen()
-    const legend = '● Needle: the market price · ▲ Model: win chance from score and clock'
+    // The ● and ▲ are drawn glyphs (v2 §8.3), so the words are read around them.
+    const legend = `<svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#live"></use></svg> Needle: the market price · <svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#model"></use></svg> Model: win chance from score and clock`
     expect(html.split(legend)).toHaveLength(2)
     const at = html.indexOf(legend)
     expect(at).toBeGreaterThan(html.indexOf('role="img"'))
@@ -296,7 +297,7 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
     const buy = html.indexOf('>Back CLE · 77%</button>')
     const sheet = html.indexOf('<dialog')
     const card = html.indexOf('Your position')
-    expect(html).not.toContain('Get 1,000 play mUSDC</button>')
+    expect(html).not.toContain('Get 1,000 play mUSDC</button>')
     expect(buy).toBeGreaterThanOrEqual(0)
     expect(sheet).toBeGreaterThan(buy)
     expect(card).toBeGreaterThan(sheet)
@@ -311,7 +312,7 @@ describe('MarketBlock (spec 3.2, 4.2)', () => {
     // The server render knows nothing of the wallet yet: no 18+ box and no set-up call to action
     // that a returning visitor would see flash (R5 review finding 1).
     expect(html).not.toContain('I am 18 or older')
-    expect(html).not.toContain('Get 1,000 play mUSDC to start')
+    expect(html).not.toContain('Get 1,000 play mUSDC to start')
   })
 })
 
@@ -332,7 +333,7 @@ describe('dev gallery (spec 6.2)', () => {
     expect(html).toContain('Demo sends: 0')
     expect(html).toContain('>Back CLE · 77%</button>')
     expect(html).toContain('closes in 4:12')
-    expect(html).toContain('Get 1,000 play mUSDC')
+    expect(html).toContain('Get 1,000 play mUSDC')
     expect(html).toContain(
       'Trading closed. The result goes on-chain no earlier than 2 h 10 min after tip-off, then a guardian can challenge it before it is final.',
     )

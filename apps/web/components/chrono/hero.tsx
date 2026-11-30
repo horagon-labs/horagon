@@ -2,6 +2,7 @@
 // board's list below sm and in the story card's foot. HERO_LINE is the share image's line (R4):
 // it makes no claim that the price moves with the play, since our disclosed agent has per-game
 // caps. The first screen itself is components/first-screen.tsx (first-screen v2 §7).
+import { Glyph } from '../glyph'
 import { MECHANISM_LINE } from '../proof-rail'
 
 export const HERO_LINE =
@@ -21,15 +22,13 @@ export function HowItWorks({ className = '' }: { className?: string }) {
   return (
     <details className={`group open:basis-full ${className}`} data-how>
       <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-13 text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="group-open:rotate-90">
-          ▸
-        </span>
+        <Glyph name="caret" className="group-open:rotate-90" />
         How it works
       </summary>
       <ol className="grid gap-1 pb-1 text-13 text-ink-muted sm:grid-cols-3 sm:gap-4">
         {HERO_STEPS.map((step, i) => (
           <li key={step} className="flex gap-2">
-            <span className="font-mono text-brass-500">{i + 1}.</span>
+            <span className="font-mono text-ink">{i + 1}.</span>
             <span>{step}</span>
           </li>
         ))}

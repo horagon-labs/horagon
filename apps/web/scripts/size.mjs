@@ -80,6 +80,18 @@ for (const ban of FORBIDDEN) {
   if (hits.length === 0) out(`  ok   ${ban.marker} is in no first load of ${where}`)
   for (const f of hits) out(`  FAIL ${f.marker} is in the first load of ${f.route}`)
 }
+out()
+out('Server only (in the server output of this build, in no browser chunk)')
+for (const c of report.serverOnly) {
+  const where = c.client.length
+    ? `in ${c.client.join(' ')}`
+    : c.server.length
+      ? `server: ${c.server.join(' ')}`
+      : 'not found in the server output: the check proves nothing'
+  out(
+    `  ${mark(c.ok)} ${pad(c.marker, 19)} ${pad(JSON.stringify(c.string).slice(0, 34), 34)} ${where}`,
+  )
+}
 for (const p of report.pending) {
   out(
     `  ${p.present ? 'pending' : 'ok     '} ${p.marker} ${p.present ? 'is still' : 'is not'} in the first load of ${p.route} (${p.slice} bans it)`,
@@ -159,6 +171,7 @@ const failures = [
   ...(report.tripwire.pass ? [] : ['r7 tripwire']),
   ...(report.site.pass ? [] : ['site']),
   ...report.forbidden.map((f) => `${f.marker} on ${f.route}`),
+  ...report.serverOnly.filter((c) => !c.ok).map((c) => `${c.marker} not server-only`),
   ...unservedServed.map((h) => `${h.path} served`),
 ]
 out()

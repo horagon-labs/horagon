@@ -12,6 +12,7 @@ import { signedUsdc } from '../../lib/chrono/controls'
 import { explorerTx, percent, usdc } from '../../lib/format'
 import { WALLET_PREPARING } from '../../lib/wallet-copy'
 import { ErrorText } from '../error-text'
+import { Glyph } from '../glyph'
 import { HoldButton } from './hold-button'
 
 export interface PositionCardProps {
@@ -87,9 +88,7 @@ export function PositionCard(p: PositionCardProps) {
             return (
               <li key={`${x.market}-${x.side}`} className="flex items-center gap-3 py-2">
                 {/* Yours, one live ◆ for either side: teams have no colour (review §3.2). */}
-                <span aria-hidden="true" className="text-live">
-                  ◆
-                </span>
+                <Glyph name="entry" className="text-live" />
                 <div className="min-w-0 flex-1 font-mono text-13 tabular-nums">
                   <p className="font-sans text-15 text-ivory-100">
                     {team} · {usdc(x.shares)} shares

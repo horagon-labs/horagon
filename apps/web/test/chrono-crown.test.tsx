@@ -229,7 +229,7 @@ describe('CrownPanel (spec 3.2, 5.5)', () => {
   it('sets up a wallet with a plain button, not a hold (M12)', () => {
     const html = panel({ ready: 'no-wallet', balance: undefined })
     expect(html).toMatch(
-      /<button type="button" data-crown-part="send" class="min-h-14[^"]*">Get 1,000 play mUSDC to start<\/button>/,
+      /<button type="button" data-crown-part="send" class="min-h-14[^"]*">Get 1,000 play mUSDC to start<\/button>/,
     )
     expect(html).not.toContain('hold-safe')
   })
@@ -237,11 +237,11 @@ describe('CrownPanel (spec 3.2, 5.5)', () => {
   it('asks 18+ inline above the set-up button, which stays off until the tick (R5)', () => {
     const html = panel({ ready: 'no-wallet', balance: undefined, ageNeeded: true })
     const box = html.indexOf('I am 18 or older')
-    const button = html.indexOf('Get 1,000 play mUSDC to start')
+    const button = html.indexOf('Get 1,000 play mUSDC to start')
     expect(html).toContain('Horagon is play money on Solana devnet. No real value. No prizes.')
     expect(box).toBeGreaterThan(0)
     expect(button).toBeGreaterThan(box)
-    expect(html).toMatch(/<button type="button" disabled=""[^>]*>Get 1,000 play mUSDC to start/)
+    expect(html).toMatch(/<button type="button" disabled=""[^>]*>Get 1,000 play mUSDC to start/)
     expect(html).toMatch(/<input type="checkbox"(?![^>]*checked)[^>]*>/)
   })
 
@@ -261,7 +261,7 @@ describe('CrownPanel (spec 3.2, 5.5)', () => {
     )
     expect(html).not.toContain('I am 18 or older')
     expect(html).not.toContain('type="checkbox"')
-    expect(html).not.toContain('Get 1,000 play mUSDC')
+    expect(html).not.toContain('Get 1,000 play mUSDC')
     expect(html).not.toContain('hold-safe')
     // Once it opened, the same visitor sees the ask, or straight away the Buy.
     expect(panel({ ready: 'no-wallet', balance: undefined, ageNeeded: true })).toContain(
@@ -437,7 +437,9 @@ describe('the crown in reach (first-screen v2 S4, spec 3.7, 5.4)', () => {
 
   it('holds the place with a skeleton that has no needle, no number and no team', () => {
     const html = renderToStaticMarkup(<CrownSkeleton />)
-    expect(html).toMatch(/^<div class="space-y-2.5" aria-hidden="true" data-crown-skeleton/)
+    expect(html).toMatch(
+      /^<div class="space-y-2.5 lg:space-y-2" aria-hidden="true" data-crown-skeleton/,
+    )
     expect(html).not.toContain('data-needle')
     // No words at all: the dial frame's scale numbers (0, 50, 100) are the only text.
     expect(html.replace(/<[^>]*>/g, '')).not.toMatch(/%|CLE|mUSDC|to win/)

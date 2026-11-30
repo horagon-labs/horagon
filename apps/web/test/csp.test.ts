@@ -305,6 +305,7 @@ describe('proxy', () => {
       '/favicon.ico',
       '/icons/icon-192.png',
       '/icon.svg',
+      '/glyphs.svg',
       '/manifest.webmanifest',
     ]) {
       expect(matches(file), file).toBe(false)
@@ -368,7 +369,7 @@ const FETCH = /(?<!typeof\s+)\bfetch\b/g
  */
 const ALLOWED_NETWORK = [
   {
-    file: 'components/verify-view.tsx',
+    file: 'components/verify-run.tsx',
     pattern: FETCH,
     count: 2,
     reason:

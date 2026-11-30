@@ -6,6 +6,8 @@
 // (a wheel, a touch move or a scroll key), or a focus or a press inside it.
 import { useEffect, useRef, useState } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
+import { FeedText, TEAM_MAX } from '../feed-text'
+import { Glyph } from '../glyph'
 import type { TapeChart, TapeProps } from './tape-chart'
 
 /** Keys that scroll the page when nothing else takes them. */
@@ -143,8 +145,12 @@ export function Tape(props: TapeProps) {
         {Chart ? <Chart {...props} /> : <StillTape history={props.history} market={props.market} />}
       </div>
       <figcaption className="mt-1 flex flex-wrap gap-x-4 font-mono text-12 text-ash-400">
-        <span className="text-live">━ Market ({props.home} to win)</span>
-        <span className="text-brass-500">┅ Model</span>
+        <span className="text-live">
+          <Glyph name="line" /> Market (<FeedText value={props.home} max={TEAM_MAX} /> to win)
+        </span>
+        <span className="text-ink">
+          <Glyph name="line-dotted" /> Model
+        </span>
         <span>Times in ET</span>
       </figcaption>
     </figure>

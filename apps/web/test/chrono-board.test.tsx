@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { Gallery } from '../components/chrono/gallery'
 import { boardModel, followChips, followSummary } from '../lib/chrono/board'
@@ -10,9 +11,10 @@ import { DIAL_STATES } from '../lib/chrono/state'
 const noop = () => {}
 const OK = { stale: false, error: undefined }
 
-const board = (over: Partial<BoardViewProps> = {}) =>
+const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
   renderToStaticMarkup(
     <BoardView
+      glyphs={boardGlyphs()}
       games={evening()}
       portfolio={portfolio([position()])}
       now={NOW}
@@ -75,9 +77,10 @@ describe('boardModel (spec 4.1, 4.4)', () => {
   it('keeps a chip for every follow, playing tonight or not, and sums up all of them', () => {
     expect(followChips(['CLE', 'MEM'], ['TOR', 'MEM', 'BKN'])).toEqual(['CLE', 'MEM', 'BKN', 'TOR'])
     expect(followChips([], ['TOR'])).toEqual(['TOR'])
-    expect(followSummary([])).toBe('☆ Follow teams')
-    expect(followSummary(['TOR', 'MEM'])).toBe('★ Following TOR, MEM')
-    expect(followSummary(['TOR'], true)).toBe('★ Following TOR · all games shown')
+    // The star is drawn beside the words (v2 §8.3), never typed into them.
+    expect(followSummary([])).toBe('Follow teams')
+    expect(followSummary(['TOR', 'MEM'])).toBe('Following TOR, MEM')
+    expect(followSummary(['TOR'], true)).toBe('Following TOR · all games shown')
   })
 
   it('moves the Night dial clock up to the newest price time on the board (spec 5.4)', () => {
@@ -125,16 +128,22 @@ describe('BoardView (spec 4.1, 4.4)', () => {
     const html = board({ follows: ['TOR'], onShowAll: () => shown++ })
     expect(html).toContain('No games for the teams you follow in the next 24 hours.')
     expect(html).toContain('data-show-all="true">Show all games</button>')
-    expect(html).toMatch(/<summary[^>]*>★ Following TOR/)
+    expect(html).toContain(
+      `><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#star"></use></svg>Following TOR`,
+    )
     // TOR plays nowhere tonight, yet its chip is there, pressed, so the follow can be cleared.
     expect(html).toContain('aria-pressed="true"')
-    expect(html).toMatch(/aria-pressed="true"[^>]*>★ TOR<\/button>/)
+    expect(html).toMatch(
+      /aria-pressed="true"[^>]*><svg[^>]*><use href="\/glyphs.svg#star"><\/use><\/svg> TOR<\/button>/,
+    )
     expect(shown).toBe(0)
     // Show all games: every row is back, the follows are kept and the summary says so.
     const all = board({ follows: ['TOR'], showAll: true, onShowAll: noop })
     expect(all.match(/href="\/game\//g)).toHaveLength(5)
     expect(all).not.toContain('data-show-all')
-    expect(all).toMatch(/<summary[^>]*>★ Following TOR · all games shown/)
+    expect(all).toContain(
+      `><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#star"></use></svg>Following TOR · all games shown`,
+    )
     // A follow that keeps games on the board needs no such action.
     expect(board({ follows: ['MEM'], onShowAll: noop })).not.toContain('data-show-all')
   })
@@ -142,7 +151,9 @@ describe('BoardView (spec 4.1, 4.4)', () => {
   it('keeps a chip for a follow on a night without any game', () => {
     const html = board({ games: [], follows: ['TOR'], onShowAll: noop })
     expect(html).toContain('data-follow')
-    expect(html).toContain('>★ TOR</button>')
+    expect(html).toContain(
+      `><svg aria-hidden="true" class="glyph "><use href="/glyphs.svg#star"></use></svg> TOR</button>`,
+    )
   })
 
   it('says the loading and empty lines on the dial and to screen readers', () => {

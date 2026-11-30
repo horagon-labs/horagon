@@ -215,8 +215,8 @@ describe('PositionCard (spec 3.2)', () => {
     })
     expect(html).not.toContain('7.00 shares')
     expect(html.match(/<li /g)).toHaveLength(2)
-    expect(html.match(/class="text-live">◆</g)).toHaveLength(2)
-    expect(html).not.toMatch(/(?:lume-300|brass-500)"[^>]*>◆/)
+    expect(html.match(/class="glyph text-live"><use href="\/glyphs.svg#entry">/g)).toHaveLength(2)
+    expect(html).not.toMatch(/(?:lume-300|brass-500)"[^>]*><use href="\/glyphs.svg#entry"/)
   })
 
   it('hides Sell once the market stopped trading, and says when there is nothing', () => {

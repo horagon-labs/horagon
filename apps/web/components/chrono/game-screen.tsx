@@ -143,9 +143,11 @@ export function GameScreen(p: GameScreenProps) {
       data-hour={clutch ? 'clutch' : 'day'}
       data-motion={reduced ? 'reduced' : 'full'}
     >
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4">
-        <div className="space-y-3 lg:col-start-1 lg:row-start-1" data-column="left">
-          <div className="space-y-3" data-game-head>
+      {/* Below 640 px the gaps step down to 8 px: the proof line above the header (first screen
+          v2 §5.1) takes 25 px of the phone's first viewport, and the Pusher stays in it. */}
+      <div className="grid gap-2 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4">
+        <div className="space-y-2 sm:space-y-3 lg:col-start-1 lg:row-start-1" data-column="left">
+          <div className="space-y-2 sm:space-y-3" data-game-head>
             {/* The failing poll says so in the title row, in a place always held for it (13ch, so
                 it grows with the font, and a no-break space keeps its line box while all is well):
                 it moves nothing when it comes (CLS 0). On a narrow screen

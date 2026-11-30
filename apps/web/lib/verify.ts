@@ -55,6 +55,11 @@ export interface VerifyDeps {
   account: (address: string) => Promise<RawAccount | null>
   /** The raw bytes at a URL; throws when it does not answer. */
   fetchBytes: (url: string) => Promise<Uint8Array>
+  /**
+   * Each check as soon as it is decided, in order, with its place (0-based): the result read
+   * (components/verify-run.tsx) shows the rows as they arrive, and its live region counts them.
+   */
+  onStep?: (check: Check, index: number) => void
 }
 
 export interface VerifyInput {
@@ -200,6 +205,12 @@ function result(
 
 /** Every check, in order; a check that cannot run stops the ones that depend on it. */
 export async function verifyMarket(deps: VerifyDeps, input: VerifyInput): Promise<VerifyResult> {
+  let step = 0
+  /** Hands a decided check to `onStep`, in order, and returns it. */
+  const emit = (c: Check): Check => {
+    deps.onStep?.(c, step++)
+    return c
+  }
   const program = HORAGON_PROGRAM_ID.toBase58()
   const raw = await deps.account(input.gameMarket)
   let gm: GameMarketAccount | null = null
@@ -208,24 +219,30 @@ export async function verifyMarket(deps: VerifyDeps, input: VerifyInput): Promis
   } catch {
     gm = null
   }
-  const owner = check('owner', gm !== null, [
-    { name: 'Program', value: program },
-    { name: 'Owner', value: raw ? raw.owner : 'no account at this address' },
-  ])
+  const owner = emit(
+    check('owner', gm !== null, [
+      { name: 'Program', value: program },
+      { name: 'Owner', value: raw ? raw.owner : 'no account at this address' },
+    ]),
+  )
   if (!gm) return result(null, [owner])
 
   const derived = deriveGameMarket(gm.marketId).toBase58()
   const onChainMarket = gm.market.toBase58()
   const checks = [
     owner,
-    check('address', derived === input.gameMarket, [
-      { name: `From market id ${gm.marketId}`, value: derived },
-      { name: 'Read', value: input.gameMarket },
-    ]),
-    check('market', onChainMarket === input.market, [
-      { name: 'This page', value: input.market },
-      { name: 'On chain', value: onChainMarket },
-    ]),
+    emit(
+      check('address', derived === input.gameMarket, [
+        { name: `From market id ${gm.marketId}`, value: derived },
+        { name: 'Read', value: input.gameMarket },
+      ]),
+    ),
+    emit(
+      check('market', onChainMarket === input.market, [
+        { name: 'This page', value: input.market },
+        { name: 'On chain', value: onChainMarket },
+      ]),
+    ),
   ]
   if (gm.status === 'challenged') return result(gm.status, checks, {}, UNDER_REVIEW)
   if (gm.status === 'open' || gm.status === 'halted') {
@@ -253,18 +270,20 @@ export async function verifyMarket(deps: VerifyDeps, input: VerifyInput): Promis
     }
   }
   if (bytes) {
-    checks.push(...(await evidenceChecks(gm, bytes, onChainHash, note)))
+    checks.push(...(await evidenceChecks(gm, bytes, onChainHash, note)).map(emit))
   } else {
     // Nothing was read, so nothing was hashed: the rows that read the evidence cannot run.
     checks.push(
-      check(
-        'hash',
-        'unchecked',
-        [
-          { name: 'On chain', value: onChainHash },
-          { name: 'Computed', value: 'nothing: the evidence did not load' },
-        ],
-        NO_ANSWER_NOTE[tries.length],
+      emit(
+        check(
+          'hash',
+          'unchecked',
+          [
+            { name: 'On chain', value: onChainHash },
+            { name: 'Computed', value: 'nothing: the evidence did not load' },
+          ],
+          NO_ANSWER_NOTE[tries.length],
+        ),
       ),
     )
   }
@@ -288,10 +307,12 @@ export async function verifyMarket(deps: VerifyDeps, input: VerifyInput): Promis
   }
   const known = role === 'automated attestor' || role === 'guardian'
   checks.push(
-    check('proposer', configOk ? known : 'unchecked', [
-      { name: 'Allowed', value: 'the attestor or a guardian, as Config names them' },
-      { name: 'Proposer', value: `${gm.proposer.toBase58()} (${role})` },
-    ]),
+    emit(
+      check('proposer', configOk ? known : 'unchecked', [
+        { name: 'Allowed', value: 'the attestor or a guardian, as Config names them' },
+        { name: 'Proposer', value: `${gm.proposer.toBase58()} (${role})` },
+      ]),
+    ),
   )
   return result(gm.status, checks, { ...extra, windowEndsAt })
 }

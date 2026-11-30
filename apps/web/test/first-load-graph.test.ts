@@ -164,7 +164,7 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     }
   })
 
-  it('walks the real client graph: the wallet provider, its light store and the SDK client', () => {
+  it('walks the real client graph: the wallet provider, its light store and the lazy client', () => {
     const files = [...graph.keys()].map(name)
     for (const f of [
       'apps/web/components/wallet.tsx',
@@ -172,7 +172,7 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
       'apps/web/lib/key-store.ts',
       'apps/web/components/tonight-board.tsx',
       'apps/web/components/game-view.tsx',
-      'packages/sdk/src/client/index.ts',
+      'apps/web/lib/api-lazy.ts',
     ]) {
       expect(files, f).toContain(f)
     }
@@ -200,11 +200,14 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
 
   it('/verify reaches its checks only by a dynamic import(), and / never reaches it (R6 part B)', () => {
     const files = [...graph.keys()].map(name)
-    expect(files).toContain('apps/web/components/verify-view.tsx')
+    expect(files).toContain('apps/web/components/verify-run.tsx')
     expect(files).not.toContain('apps/web/lib/verify.ts')
-    expect(readFileSync(join(WEB, 'components/verify-view.tsx'), 'utf8')).toContain(
-      "import('../lib/verify')",
-    )
+    const island = readFileSync(join(WEB, 'components/verify-run.tsx'), 'utf8')
+    expect(island).toContain("import('../lib/verify')")
+    // The server parts (KeptFace and the face engine) reach the browser only when the server
+    // could not read our record: by a dynamic import(), never on the first load (S11a).
+    expect(files).not.toContain('apps/web/components/result-read.tsx')
+    expect(island).toContain("import('./result-read')")
     const home = new Set<string>()
     const walk = (file: string) => {
       if (home.has(file)) return
@@ -217,8 +220,37 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     walk(join(WEB, 'app/page.tsx'))
     walk(join(WEB, 'app/layout.tsx'))
     const reached = [...home].map(name)
-    expect(reached).not.toContain('apps/web/components/verify-view.tsx')
+    expect(reached).not.toContain('apps/web/components/verify-run.tsx')
     expect(reached).not.toContain('apps/web/lib/verify.ts')
+  })
+
+  it('the printed sheet’s QR encoder stays on the server, even on demand (S11b)', () => {
+    // No client module imports uqr or its one importer, statically.
+    expect(importers('uqr')).toEqual([])
+    const files = [...graph.keys()].map(name)
+    expect(files).not.toContain('apps/web/lib/server/qr.ts')
+    expect(files).not.toContain('apps/web/components/result-qr.tsx')
+    // Nor does any module the island loads on demand: the server parts it may draw itself.
+    const lazy = new Set<string>()
+    const walk = (file: string) => {
+      if (lazy.has(file)) return
+      lazy.add(file)
+      const src = readFileSync(file, 'utf8')
+      const dynamic = [...src.matchAll(/import\(\s*'([^']+)'\s*\)/g)].map((m) => m[1] ?? '')
+      for (const spec of [...parse(file).values, ...dynamic]) {
+        expect(spec, name(file)).not.toBe('uqr')
+        const next = resolveLocal(file, spec)
+        if (next) walk(next)
+      }
+    }
+    walk(join(WEB, 'components/verify-run.tsx'))
+    const reached = [...lazy].map(name)
+    expect(reached).toContain('apps/web/components/result-read.tsx')
+    expect(reached).not.toContain('apps/web/lib/server/qr.ts')
+    // The page (a server component) is its one importer, and hands the island the markup.
+    const page = readFileSync(join(WEB, 'app/verify/[market]/page.tsx'), 'utf8')
+    expect(page).toContain("from '../../../components/result-qr'")
+    expect(parse(join(WEB, 'app/verify/[market]/page.tsx')).useClient).toBe(false)
   })
 
   it('motion’s animation features load after the first render, not with it (R5c refix)', () => {
@@ -351,9 +383,23 @@ describe('the first load of / reaches no zod (S3)', () => {
     }
   })
 
-  it('the full client still loads where zod parses, and on / only with a claim or the faucet', () => {
-    // /me and /verify keep HoragonClient (lib/api.ts) and its zod checks; /game loads it with a send.
-    expect([...graph.keys()].map(name)).toContain('apps/web/lib/api.ts')
+  it('the full client loads on demand on every route: no first load reaches zod (v2 S10)', () => {
+    // /game, /me and /verify still read through HoragonClient (lib/api.ts) and its zod checks,
+    // reached by lib/api-lazy.ts with an import() beside the first paint (first screen v2 §11).
+    const files = [...graph.keys()].map(name)
+    expect(files).not.toContain('apps/web/lib/api.ts')
+    expect(files).not.toContain('apps/web/lib/chrono/evidence.ts')
+    expect(files).not.toContain('packages/sdk/src/schemas.ts')
+    expect([...graph].filter(([, v]) => v.some(isZod)).map(([f]) => name(f))).toEqual([])
+    expect([...graph].filter(([, v]) => v.includes('@horagon/sdk/client'))).toEqual([])
+    expect([...graph].filter(([, v]) => v.includes('@horagon/sdk/evidence'))).toEqual([])
+    expect(readFileSync(join(WEB, 'lib/api-lazy.ts'), 'utf8')).toContain("import('./api')")
+    for (const f of ['components/me-view.tsx', 'lib/use-trade.ts']) {
+      expect(readFileSync(join(WEB, f), 'utf8'), f).toContain('fullApi()')
+    }
+    const view = readFileSync(join(WEB, 'components/game-view.tsx'), 'utf8')
+    expect(view).toContain('leanGameApi.game(id)')
+    expect(view).not.toContain('fullApi')
     const wallet = readFileSync(join(WEB, 'components/wallet.tsx'), 'utf8')
     expect(wallet).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
     expect(wallet.match(/import\('\.\.\/lib\/api'\)/g)).toHaveLength(2)
@@ -417,9 +463,10 @@ describe('the first load of /game/[id] reaches no zod (S5)', () => {
   it('the full client comes with the signer, and the evidence check with a proposal', () => {
     const trade = read('lib/use-trade.ts')
     expect(trade).not.toMatch(/^import [^\n]*'\.\/api'/m)
-    expect(trade).toMatch(
-      /Promise\.all\(\[\s*import\('\.\/trade'\),\s*import\('\.\/api'\),?\s*\]\)/,
-    )
+    // The full client through its one shared import() (lib/api-lazy.ts), beside the signer's.
+    expect(trade).toMatch(/Promise\.all\(\[\s*import\('\.\/trade'\),\s*fullApi\(\),?\s*\]\)/)
+    expect(read('lib/api-lazy.ts')).toMatch(/import\('\.\/api'\)/)
+    expect(read('lib/api-lazy.ts')).not.toMatch(/^import [^\n]*'\.\/api'/m)
     const view = read('components/game-view.tsx')
     expect(view).not.toMatch(/^import [^\n]*'\.\.\/lib\/api'/m)
     expect(view).not.toMatch(/^import [^\n]*chrono\/evidence'/m)

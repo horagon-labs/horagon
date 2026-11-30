@@ -14,13 +14,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TonightPage from '../app/page'
 import { WalletProvider } from '../components/wallet'
 import { at, game } from '../lib/chrono/fixtures'
-import {
-  initialBoard,
-  initialLastNight,
-  initialPractice,
-  initialRecord,
-  initialStory,
-} from '../lib/server/api'
+import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
 import { HERO_STORY_MS, INITIAL_TIMEOUT_MS, type InitialBoard } from '../lib/server/initial'
 import { type LastNight, lastNightRowText, rowsOfNight } from '../lib/server/last-night'
 import { storyOfNight } from '../lib/server/story'
@@ -29,7 +23,6 @@ vi.mock('../lib/server/api', () => ({
   initialBoard: vi.fn(),
   initialLastNight: vi.fn(),
   initialPractice: vi.fn(),
-  initialRecord: vi.fn(),
   initialStory: vi.fn(),
 }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
@@ -116,7 +109,6 @@ describe('/ says "none" only from an answer that said so', () => {
     })
     vi.mocked(initialLastNight).mockResolvedValue(p.lastNight)
     vi.mocked(initialPractice).mockResolvedValue(null)
-    vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockImplementation(p.story ?? (async () => STORY))
     const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
     return await new Response(prelude).text()
@@ -179,7 +171,6 @@ describe('the hero face waits for its own budget; the strip shows once', () => {
     vi.mocked(initialBoard).mockResolvedValue({ games: TONIGHT, upcoming: null, now: NOW })
     vi.mocked(initialLastNight).mockResolvedValue(LAST)
     vi.mocked(initialPractice).mockResolvedValue(null)
-    vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockImplementation(story)
     const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
     return await new Response(prelude).text()
@@ -230,7 +221,6 @@ describe('last night that outlasts the board: the hero still draws the face (rev
     vi.mocked(initialBoard).mockResolvedValue({ games: TONIGHT, upcoming: null, now: NOW })
     vi.mocked(initialLastNight).mockImplementation(night)
     vi.mocked(initialPractice).mockResolvedValue(null)
-    vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockImplementation(async () => STORY)
     const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
     return await new Response(prelude).text()
@@ -280,7 +270,6 @@ describe('a story with no frame to draw: the night is told once (review finding 
     vi.mocked(initialBoard).mockResolvedValue({ games: TONIGHT, upcoming: null, now: NOW })
     vi.mocked(initialLastNight).mockResolvedValue(LAST)
     vi.mocked(initialPractice).mockResolvedValue(null)
-    vi.mocked(initialRecord).mockResolvedValue(null)
     vi.mocked(initialStory).mockResolvedValue(frameless)
     const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
     const html = await new Response(prelude).text()

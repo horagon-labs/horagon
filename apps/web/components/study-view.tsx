@@ -12,6 +12,8 @@ import {
 import { type StudySnapshot, UPSET_MAX_BPS } from '@horagon/sdk/study'
 import type { ReactNode } from 'react'
 import { explorerAddress, percent, shortKey } from '../lib/format'
+import { FeedText, Matchup, TEAM_MAX } from './feed-text'
+import { Glyph } from './glyph'
 import { DepthChart, LossChart } from './study-charts'
 
 export const STUDY_TITLE = 'How the model is checked'
@@ -215,10 +217,12 @@ function RowTable({ s }: { s: StudySnapshot }) {
             <tr key={r.market}>
               <td className={TD}>{day(r.night)}</td>
               <td className={TD}>
-                {r.away} @ {r.home}
+                <Matchup away={r.away} home={r.home} />
               </td>
               <td className={TD}>{percent(r.initialPriceBps / 10_000)}</td>
-              <td className={TD}>{r.outcome === 'home' ? r.home : r.away}</td>
+              <td className={TD}>
+                <FeedText value={r.outcome === 'home' ? r.home : r.away} max={TEAM_MAX} />
+              </td>
               <td className={TD}>
                 <a
                   href={explorerAddress(r.market, 'devnet')}
@@ -309,8 +313,8 @@ export function StudyView({ snapshot: s }: { snapshot: StudySnapshot }) {
             {P0_MAX * 100}% so no market opens near certain.
           </li>
           <li>
-            It sees no injuries, rest days or lineups. The in-game model behind the ▲ on the dial is
-            another model and is not scored here.
+            It sees no injuries, rest days or lineups. The in-game model behind the{' '}
+            <Glyph name="model" /> on the dial is another model and is not scored here.
           </li>
           <li>
             The opening price sits in the pm-AMM Market account as <Code>initialPriceBps</Code>,
@@ -391,8 +395,9 @@ export function StudyView({ snapshot: s }: { snapshot: StudySnapshot }) {
         <p>
           Each market opens with a {s.depth.seedUsdc} mUSDC seed {s.depth.createLeadSecs / 60} min
           before tip-off. Its liquidity decays on wall-clock time to a fixed end_ts,{' '}
-          {endMinutes / 60} h after the scheduled tip-off (L_eff = L0·√(T − t)). Timeouts, free
-          throws and overtime do not slow it, so the same buy moves the price more as end_ts nears.
+          {endMinutes / 60} h after the scheduled tip-off (L_eff = L0 times the square root of T −
+          t). Timeouts, free throws and overtime do not slow it, so the same buy moves the price
+          more as end_ts nears.
         </p>
         <p>
           The market itself closes at our first read of the final, a few seconds to minutes after

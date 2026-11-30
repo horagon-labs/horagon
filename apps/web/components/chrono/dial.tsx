@@ -334,16 +334,12 @@ export function Dial(p: DialProps) {
         })}
         {p.entry != null && Number.isFinite(p.entry) && p.state !== 'void' && (
           // Yours (h): the average entry at r86, a live ◆ that stays live on a stopped face.
-          <text
-            x={polar(C, C, 86, priceToAngle(p.entry)).x}
-            y={polar(C, C, 86, priceToAngle(p.entry)).y}
-            textAnchor="middle"
-            dominantBaseline="central"
+          <path
+            transform={`translate(${polar(C, C, 86, priceToAngle(p.entry)).x} ${polar(C, C, 86, priceToAngle(p.entry)).y})`}
+            d="M0-4 4 0 0 4-4 0Z"
             data-entry={Math.round(p.entry * 100)}
-            className="fill-live text-[8px]"
-          >
-            ◆
-          </text>
+            className="fill-live"
+          />
         )}
         {/* The ink hub with a paper pin (review §4.2). */}
         <circle cx={C} cy={C} r={5} className="fill-brass-500" />

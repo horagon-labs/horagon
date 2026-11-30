@@ -599,8 +599,11 @@ export function followChips(teams: readonly string[], follows: readonly string[]
   return [...teams, ...[...new Set(away)].sort()]
 }
 
-/** The follow toggle's summary, from every stored follow: "★ Following MEM, TOR". */
+/**
+ * The follow toggle's summary, from every stored follow: "Following MEM, TOR". The star before it
+ * is a Glyph (filled once a team is followed), not a character: ★ is in no built font (v2 §8.3).
+ */
 export function followSummary(follows: readonly string[], showAll = false): string {
-  if (follows.length === 0) return '☆ Follow teams'
-  return `★ Following ${follows.join(', ')}${showAll ? ' · all games shown' : ''}`
+  if (follows.length === 0) return 'Follow teams'
+  return `Following ${follows.join(', ')}${showAll ? ' · all games shown' : ''}`
 }

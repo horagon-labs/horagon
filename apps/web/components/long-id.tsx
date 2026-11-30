@@ -1,7 +1,9 @@
 // A long id in full (first screen v2 §8.4, skill §3.2): a program id, an address, a signature or
 // a hash, never shortened, because a shortened id invites an address-poisoning look-alike. Mono
-// 13 in groups of 4 spaced 0.5ch apart, 8 groups to a row from 360 px and 4 below, under a
-// hanging label, so two ids compare row by row. The drawn groups are aria-hidden and sit with no
+// 13 in groups of 4 spaced 0.5ch apart, 8 groups to a row and 4 below, under a hanging label, so
+// two ids compare row by row. The rule reads the groups' own column, not the viewport: 8 groups
+// (36ch of mono 13, about 281 px) need a 284 px column, so a card inside a 360 px screen gets
+// 4 groups to a row deliberately rather than a ragged 7. The drawn groups are aria-hidden and sit with no
 // space between them, so selecting them copies the id exactly; one visually hidden full copy is
 // what a screen reader reads. No hooks: a server page ships it as HTML only.
 import { Glyph } from './glyph'
@@ -36,11 +38,11 @@ export function LongId({
       data-long-id={value}
     >
       {label && <p className="text-13 text-ink-muted">{label}</p>}
-      <div className="min-w-0 space-y-1">
+      <div className="@container min-w-0 space-y-1">
         <p className="sr-only">{value}</p>
         <p
           aria-hidden="true"
-          className="ledger max-w-[18ch] text-13 leading-6 text-ink min-[360px]:max-w-[36ch]"
+          className="ledger max-w-[18ch] text-13 leading-6 text-ink @min-[284px]:max-w-[36ch]"
           data-groups
         >
           {idGroups(value).map((g, i) => (

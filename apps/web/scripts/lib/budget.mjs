@@ -44,6 +44,19 @@ export const FORBIDDEN = [
 ]
 
 /**
+ * Code that runs on the server only, never in any browser chunk (not just a first load): the
+ * printed result's QR encoder (S11b, §6 "Print"), so the code is drawn as a server path. Each
+ * marker must be found in the server's own output of this build, or its absence from the client
+ * files would prove nothing.
+ */
+export const SERVER_ONLY = [
+  {
+    name: 'uqr',
+    strings: ['String contains unencodable characters in alphanumeric mode'],
+  },
+]
+
+/**
  * First-load bans a later slice turns on (§13): printed as "pending" while the marker is still
  * there, so the number is logged, and never counted as a pass. None is pending since S4.
  */
@@ -174,6 +187,41 @@ export function markerSelfCheck(files, read, markers = MARKERS) {
   )
 }
 
+/** Every `.js` file of the server's output (`.next/server`), as `server/...` paths. */
+export function serverJsFiles(nextDir) {
+  const out = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name)
+      if (statSync(full).isDirectory()) walk(full)
+      else if (name.endsWith('.js')) out.push(relative(nextDir, full).split(sep).join('/'))
+    }
+  }
+  walk(join(nextDir, 'server'))
+  return out.sort()
+}
+
+/**
+ * The server-only check: each SERVER_ONLY marker is in at least one server file of this build
+ * (the self-check) and in no client file (every chunk under `.next/static/chunks`, which holds
+ * every route's first load and every chunk loaded later).
+ */
+export function serverOnlyCheck(clientFiles, serverFiles, read, markers = SERVER_ONLY) {
+  return markers.flatMap((m) =>
+    m.strings.map((s) => {
+      const server = serverFiles.filter((f) => read(f).text.includes(s))
+      const client = clientFiles.filter((f) => read(f).text.includes(s))
+      return {
+        marker: m.name,
+        string: s,
+        server,
+        client,
+        ok: server.length > 0 && client.length === 0,
+      }
+    }),
+  )
+}
+
 /** The whole report of one build: routes, the site, markers and every gate's verdict. */
 export function measure(nextDir) {
   const buildManifest = JSON.parse(readFileSync(join(nextDir, 'build-manifest.json'), 'utf8'))
@@ -201,6 +249,7 @@ export function measure(nextDir) {
   const siteFiles = staticJsFiles(nextDir)
   const site = siteFiles.reduce((s, f) => s + read(f).gzip, 0)
   const selfCheck = markerSelfCheck(siteFiles, read)
+  const serverOnly = serverOnlyCheck(siteFiles, serverJsFiles(nextDir), read)
   const home = routes.find((r) => r.route === TRIPWIRE.route)
   const tripwire = home
     ? { bytes: home.r7, limit: TRIPWIRE.bytes, pass: home.r7 <= TRIPWIRE.bytes }
@@ -222,7 +271,8 @@ export function measure(nextDir) {
     routes.every((r) => r.pass) &&
     site <= GATES.site &&
     tripwire.pass &&
-    forbidden.length === 0
+    forbidden.length === 0 &&
+    serverOnly.every((c) => c.ok)
   return {
     buildId,
     polyfills: polyfills.map((f) => ({ file: f, gzip: read(f).gzip })),
@@ -231,6 +281,7 @@ export function measure(nextDir) {
     tripwire,
     selfCheck,
     forbidden,
+    serverOnly,
     pending,
     clientModules,
     read,

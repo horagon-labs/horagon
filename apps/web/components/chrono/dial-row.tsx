@@ -14,9 +14,10 @@
 // CPU, 150 ms and 1.6 Mbps, the heading shows in 791 ms (Link: 2,164) and hydrates in 2,795 ms
 // (Link: 2,189). The game page renders per request, so a soft navigation waits for the whole
 // server render, while the document streams its heading first; the full load re-runs hydration.
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
+import { Matchup } from '../feed-text'
 import { dialName } from './dial-look'
 import { MiniDial } from './mini-dial'
 
@@ -32,6 +33,8 @@ export function DialRow(p: {
   /** Hovered here or on the Night dial (spec 4.1). */
   lit?: boolean
   onHover?: (id: string | null) => void
+  /** The ◆ shown on a row you hold, drawn on the server (components/board-glyphs.tsx). */
+  mark?: ReactNode
 }) {
   const { item } = p
   const facts = useId()
@@ -60,7 +63,7 @@ export function DialRow(p: {
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-15 text-ivory-100">
-          {g.away} @ {g.home}
+          <Matchup away={g.away} home={g.home} />
         </span>
         {score === null ? (
           <span className="block truncate font-mono text-13 text-ash-400 tabular-nums">
@@ -96,11 +99,7 @@ export function DialRow(p: {
         )}
       </span>
       {/* Yours: a live ◆, told from the live needle by its shape (review §3.2 row 15). */}
-      {item.held && (
-        <span aria-hidden="true" className="text-15 text-live">
-          ◆
-        </span>
-      )}
+      {item.held && p.mark}
       {/* Hidden, so it is no part of the name; a description still reads a hidden node. */}
       <span id={facts} hidden>
         {itemFacts(item)}

@@ -25,6 +25,7 @@ import { DIAL_STATES, type DialState, dialLabel } from '../../lib/chrono/state'
 import { checkTrade } from '../../lib/trade-form'
 import { BUY_AMOUNT, startAmount } from '../../lib/trade-view'
 import type { Trade } from '../../lib/use-trade'
+import { boardGlyphs } from '../board-glyphs'
 import { BoardView } from './board-view'
 import { CrownPanel } from './crown-panel'
 import { CrownSheet } from './crown-sheet'
@@ -89,6 +90,7 @@ function Board(p: { games: Game[] | undefined; health: Health }) {
       onSelect={setSelectedId}
       hoverId={hoverId}
       onHover={setHoverId}
+      glyphs={boardGlyphs()}
     />
   )
 }

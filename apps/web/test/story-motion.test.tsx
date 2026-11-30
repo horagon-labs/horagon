@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { type Game, type Night, type NightGame, NightSchema } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { boardGlyphs } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
@@ -259,9 +260,10 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
           }
         : g,
     )
-  const board = (over: Partial<BoardViewProps> = {}) =>
+  const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
     renderToStaticMarkup(
       <BoardView
+        glyphs={boardGlyphs()}
         games={friday()}
         portfolio={undefined}
         now={at('2026-11-27T22:58:00Z')}
@@ -293,7 +295,7 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
     expect(html).not.toContain('data-test-foot')
     expect(html).toContain('role="listbox"')
     expect(html).toMatch(
-      /<p [^>]*data-count[^>]*><span aria-hidden="true" class="text-live">●<\/span> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
+      /<p [^>]*data-count[^>]*><svg aria-hidden="true" class="glyph text-live"><use href="\/glyphs.svg#live"><\/use><\/svg> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
     )
     expect(html).toMatch(/<a [^>]*id="first-open"[^>]*href="\/game\/nba-401909326"/)
     // The compact story follows the board (dial and list), as the server lays out S3.
@@ -425,6 +427,7 @@ describe('a market opening under the poll swaps the idle face, no reload (G4, C1
       return renderToStaticMarkup(
         <WalletProvider>
           <TonightBoard
+            glyphs={boardGlyphs()}
             initial={p.initial}
             state={p.state}
             idleFace={<p data-test-face>FACE</p>}

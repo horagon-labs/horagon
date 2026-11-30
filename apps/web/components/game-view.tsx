@@ -27,6 +27,7 @@ import { GameLoading, GameScreen, NoGame } from './chrono/game-screen'
 import { GamePositions, MarketBlock, MarketPart } from './chrono/market-block'
 import { PracticeNote, PracticePlate } from './chrono/practice-plate'
 import { ErrorText } from './error-text'
+import { Matchup } from './feed-text'
 import { ShareButton } from './share-button'
 import { useWallet } from './wallet'
 
@@ -113,7 +114,7 @@ export function GameView({
       counterpartyMissed={counterpartyMissed}
       heading={
         <h1 className="pt-3 text-13 font-medium uppercase tracking-[0.2em] text-brass-500">
-          {game.away} @ {game.home}
+          <Matchup away={game.away} home={game.home} />
         </h1>
       }
       aside={

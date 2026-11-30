@@ -6,8 +6,9 @@
 // with the tap (R5c), never with the page.
 import { useState } from 'react'
 import { DISABLED } from '../lib/chrono/controls'
+import { FAUCET_BUTTON } from '../lib/faucet-copy'
 import { usdc } from '../lib/format'
-import { FAUCET_BUTTON, WALLET_PREPARING } from '../lib/wallet-copy'
+import { WALLET_PREPARING } from '../lib/wallet-copy'
 import { AgeCheckbox } from './age-dialog'
 import { ErrorText } from './error-text'
 import { useWallet } from './wallet'

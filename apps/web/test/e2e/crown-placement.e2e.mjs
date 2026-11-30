@@ -103,10 +103,11 @@ const report = (name, info) => {
   reported++
   console.log(`INFO ${name} ${JSON.stringify(info)}`)
 }
-/** The fresh browser's main control: the crown's no-wallet button (lib/wallet-copy.ts). */
-const FIRST_VISIT = /SET_UP_BUTTON = '([^']+)'/.exec(
-  readFileSync(join(WEB, 'lib', 'wallet-copy.ts'), 'utf8'),
-)[1]
+/** The fresh browser's main control: the crown's no-wallet button (lib/faucet-copy.ts). */
+const FIRST_VISIT = /SET_UP_BUTTON = '([^']+)'/
+  .exec(readFileSync(join(WEB, 'lib', 'faucet-copy.ts'), 'utf8'))[1]
+  // The source writes the no-break spaces as escapes; the page shows the characters.
+  .replace(/\\u00a0/g, '\u00a0')
 /** A shift summary without the per-entry detail, for a printed line. */
 const brief = ({ entries, ...s }) => ({
   ...s,

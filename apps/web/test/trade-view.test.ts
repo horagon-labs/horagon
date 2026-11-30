@@ -26,7 +26,7 @@ describe('trade view (Chronometer spec 3.3)', () => {
   })
 
   it('says what the send button does at each step', () => {
-    expect(sendText('no-wallet', null, 'buy', 'CLE')).toBe('Get 1,000 play mUSDC to start')
+    expect(sendText('no-wallet', null, 'buy', 'CLE')).toBe('Get 1,000 play mUSDC to start')
     expect(sendText('loading', null, 'buy', 'CLE')).toBe('Loading your balance…')
     // The phases follow the system (first screen v2 §3.3): never "Confirming…" before the receipt.
     expect(sendText('ready', 'building', 'buy', 'CLE')).toBe('Preparing your call…')
@@ -37,8 +37,8 @@ describe('trade view (Chronometer spec 3.3)', () => {
     expect(sendText('ready', 'requoting', 'buy', 'CLE')).toBe(
       'The price moved · getting a new quote…',
     )
-    expect(sendText('ready', null, 'buy', 'CLE')).toBe('Hold to call CLE')
-    expect(sendText('ready', null, 'sell', 'MEM')).toBe('Hold to sell MEM')
+    expect(sendText('ready', null, 'buy', 'CLE')).toBe('Hold to call CLE')
+    expect(sendText('ready', null, 'sell', 'MEM')).toBe('Hold to sell MEM')
   })
 
   it('waits for the balance and for a valid form, and lets a wallet be set up', () => {

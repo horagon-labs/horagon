@@ -7,9 +7,10 @@
 import type { Side } from '@horagon/sdk'
 import { DISABLED, SELECTED } from '../../lib/chrono/controls'
 import type { PusherMode } from '../../lib/chrono/pusher'
+import { FAUCET_BUTTON } from '../../lib/faucet-copy'
 import { percent } from '../../lib/format'
 import { sidePrice } from '../../lib/trade-view'
-import { FAUCET_BUTTON, WALLET_PREPARING } from '../../lib/wallet-copy'
+import { WALLET_PREPARING } from '../../lib/wallet-copy'
 
 export function Pusher(p: {
   mode: PusherMode

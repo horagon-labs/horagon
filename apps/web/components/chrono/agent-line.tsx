@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { AGENT_DISCLOSURE, whoMoved } from '../../lib/agent'
 import { DIAL_LEGEND } from '../../lib/chrono/copy'
 import { explorerAddress, shortKey } from '../../lib/format'
+import { Glyph } from '../glyph'
 
 // Ink in muted words is under 3:1 against them, so the link is underlined too (review §3.3).
 const LINK = 'text-ink underline underline-offset-4'
@@ -46,7 +47,7 @@ export function AgentLine({ activity }: { activity: GameActivity }) {
       data-agent-line
     >
       <p className="font-sans" data-dial-legend>
-        {DIAL_LEGEND}
+        <Glyph name="live" /> {DIAL_LEGEND.needle} · <Glyph name="model" /> {DIAL_LEGEND.model}
       </p>
       <p>
         {AGENT_DISCLOSURE} <HowLink /> ·{' '}

@@ -5,6 +5,7 @@
 import type { Game } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { boardGlyphs, entryMark } from '../components/board-glyphs'
 import { BoardView, type BoardViewProps } from '../components/chrono/board-view'
 import { DialRow } from '../components/chrono/dial-row'
 import { HERO_LINE, HERO_STEPS, HowItWorks } from '../components/chrono/hero'
@@ -68,9 +69,10 @@ const scheduled = (id: string, away: string, home: string, tip: string, modelPro
 
 const friday = (): Game[] => FRIDAY.map(([id, a, h, tip, p]) => scheduled(id, a, h, tip, p))
 
-const board = (over: Partial<BoardViewProps> = {}) =>
+const board = (over: Partial<Omit<BoardViewProps, 'glyphs'>> = {}) =>
   renderToStaticMarkup(
     <BoardView
+      glyphs={boardGlyphs()}
       games={friday()}
       portfolio={undefined}
       now={S2_NOW}
@@ -135,7 +137,7 @@ describe('a pre-open row says the model number and when it opens (C19)', () => {
   it('draws no dash, no "tip-off" prefix and no Live blue', () => {
     const html = renderToStaticMarkup(<DialRow item={nyk} now={S2_NOW} />)
     const text = shown(html)
-    expect(text).toContain('MIA @ NYK7:00 PM ET')
+    expect(text).toContain('MIA\u00a0@\u00a0NYK7:00 PM ET')
     expect(text).toContain('NYK to win79% modelopens in 14 h')
     expect(text).not.toContain('—')
     expect(text).not.toContain('tip-off')
@@ -324,7 +326,7 @@ describe('the board with markets open (spec §3 S3/S4, C17)', () => {
     expect(m.calendar).toBeNull()
     const html = board({ games: open(), now })
     expect(html).toMatch(
-      /<p [^>]*data-count[^>]*><span aria-hidden="true" class="text-live">●<\/span> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
+      /<p [^>]*data-count[^>]*><svg aria-hidden="true" class="glyph text-live"><use href="\/glyphs.svg#live"><\/use><\/svg> 1 market open now · <a href="#first-open"[^>]*>Pick a game<\/a><\/p>/,
     )
     expect(html).toMatch(/<a href="#first-open" class="[^"]*min-h-11[^"]*">Pick a game<\/a>/)
     expect(html).toMatch(/<a [^>]*id="first-open"[^>]*href="\/game\/nba-401909326"/)
@@ -450,7 +452,9 @@ describe('the rest line is date-true (C22)', () => {
 
 describe('the header chip hides at 0 open positions (C25)', () => {
   it('renders nothing for a wallet with none, and the chip with one', () => {
-    expect(renderToStaticMarkup(<YourHour portfolio={portfolio([])} onOpen={noop} />)).toBe('')
+    expect(
+      renderToStaticMarkup(<YourHour mark={entryMark()} portfolio={portfolio([])} onOpen={noop} />),
+    ).toBe('')
   })
 })
 
