@@ -12,12 +12,16 @@ import { isHoragonError } from '@horagon/sdk/errors'
 // the server parts load only on this page and only when needed, so its first load stays small.
 // Every link out of the page is a plain <a>, never next/link (R33): a soft navigation would carry
 // /verify's wider connect-src (https:) into pages where the play key lives.
+//
+// On paper (S11b, app/globals.css @media print) the island's last part, the printed sheet's foot,
+// shows: the server's QR code to this page, what this browser checked, and when it was printed.
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { fullApi } from '../lib/api-lazy'
 import { DISABLED } from '../lib/chrono/controls'
 import { arcPath, polar, priceToAngle } from '../lib/chrono/geometry'
 import { PUBLIC_RPC } from '../lib/format'
 import { glue } from '../lib/glue'
+import { printedLine, printStatus, rpcHost } from '../lib/print-sheet'
 import {
   type ChainStatus,
   chainStatus,
@@ -50,15 +54,6 @@ import { useWallet } from './wallet'
 const LINK = 'text-ink underline underline-offset-4'
 const BUTTON = `inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-rule px-4 text-13 font-medium text-ink ${DISABLED}`
 const HEX64 = /^[0-9a-f]{64}$/
-
-/** The host of an endpoint the viewer typed, or the text itself when it is no URL. */
-function hostOf(endpoint: string): string {
-  try {
-    return new URL(endpoint).host
-  } catch {
-    return endpoint
-  }
-}
 
 /** Reads the evidence's bytes for the hash; a non-2xx answer counts as no answer. */
 async function fetchBytes(url: string): Promise<Uint8Array> {
@@ -157,6 +152,11 @@ export interface VerifyRunProps {
   slots?: ResultSlots
   /** Unix seconds when the server rendered: the first frame reads the clock the server read. */
   now: number
+  /**
+   * The printed sheet's code to this page (components/result-qr.tsx), drawn on the server; null
+   * when the server knows no origin to encode.
+   */
+  qr?: ReactNode
 }
 
 export function VerifyRun(p: VerifyRunProps) {
@@ -172,6 +172,9 @@ export function VerifyRun(p: VerifyRunProps) {
   const [rpcError, setRpcError] = useState<string | null>(null)
   const [rawOpen, setRawOpen] = useState(false)
   const [copied, setCopied] = useState<'curl' | 'link' | null>(null)
+  // When the sheet was printed: the server's clock in its HTML (the copy printed with JS off),
+  // then the moment the browser starts to print.
+  const [printedAt, setPrintedAt] = useState(p.now)
   const runId = useRef(0)
   const statusRef = useRef<HTMLParagraphElement>(null)
   const rpcRef = useRef<HTMLInputElement>(null)
@@ -257,6 +260,12 @@ export function VerifyRun(p: VerifyRunProps) {
     }
   }, [seed, p.market])
 
+  useEffect(() => {
+    const stamp = () => setPrintedAt(Math.floor(Date.now() / 1000))
+    window.addEventListener('beforeprint', stamp)
+    return () => window.removeEventListener('beforeprint', stamp)
+  }, [])
+
   // The first check runs on its own, against the default RPC.
   const started = useRef(false)
   useEffect(() => {
@@ -319,6 +328,9 @@ export function VerifyRun(p: VerifyRunProps) {
   const calls = yourCall(positions, seed)
   const marks = entryMarks(positions, seed.market, slots.faceHome)
   const box = errorBoxOf(result, rpcError !== null)
+  const failedIndex = result?.checks.findIndex((c) => c.state === 'fail') ?? -1
+  const failedAt = failedIndex >= 0 ? failedIndex + 1 : null
+  const printed = printStatus(read, total, rpcHost(ranAt), failedAt)
 
   // The hash: on chain (the run's read, else our record's), and as this browser computed it.
   const hashCheck = rows.find((c) => c.id === 'hash')
@@ -352,7 +364,7 @@ export function VerifyRun(p: VerifyRunProps) {
         {calls.length === 0 && slots.context}
       </header>
 
-      <div className="space-y-4">
+      <div className="space-y-4" data-print-face>
         <div
           className="relative mx-auto aspect-square w-[236px] md:w-[283px]"
           data-result-face
@@ -476,6 +488,11 @@ export function VerifyRun(p: VerifyRunProps) {
           </div>
         )}
 
+        {/* On paper only: the market the code and the hash belong to, in full groups. */}
+        <div className="hidden print:block" data-print-market>
+          <LongId value={seed.market} label="Market" />
+        </div>
+
         {box && (
           <div
             role="alert"
@@ -487,7 +504,7 @@ export function VerifyRun(p: VerifyRunProps) {
               {box.code === 'RPC_UNREACHABLE' ? (
                 <>
                   Your browser could not reach the chain through{' '}
-                  <FeedText value={hostOf(ranAt)} max={60} />. {box.hint}
+                  <FeedText value={rpcHost(ranAt)} max={60} />. {box.hint}
                 </>
               ) : (
                 box.hint
@@ -632,11 +649,27 @@ export function VerifyRun(p: VerifyRunProps) {
         </button>
       </section>
 
-      <footer className="border-t border-rule-faint pt-4">
+      <footer className="border-t border-rule-faint pt-4" data-read-foot>
         <a href="/" className={`${LINK} inline-flex min-h-11 items-center text-15`}>
           See tonight's games
         </a>
       </footer>
+
+      {/* The printed sheet's foot (§6 "Print"), on paper only: the code to this page and its
+          address, what this browser checked, and when it was printed. */}
+      <section aria-label="Printed copy" className="hidden print:grid" data-print-sheet>
+        {p.qr}
+        <div className="space-y-1" data-print-words>
+          <p className="text-13 font-medium text-ink" data-print-status>
+            {printed.lead}
+            {printed.host !== null && <FeedText value={printed.host} max={60} />}
+            {glue(printed.tail)}
+          </p>
+          <p className="ledger text-12 text-ink-muted" data-printed>
+            {printedLine(printedAt)}
+          </p>
+        </div>
+      </section>
     </article>
   )
 }

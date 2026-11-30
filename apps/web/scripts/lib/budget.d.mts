@@ -10,6 +10,7 @@ export interface Marker {
 }
 export const MARKERS: Marker[]
 export const FORBIDDEN: Array<{ marker: string; routes: '*' | string[] }>
+export const SERVER_ONLY: Marker[]
 export const PENDING: Array<{ marker: string; route: string; slice: string }>
 export const UNSERVED: Record<string, string>
 export const EXPECTED_RED: Record<string, string>
@@ -46,6 +47,23 @@ export interface SelfCheck {
 }
 export function markerSelfCheck(files: string[], read: Reader, markers?: Marker[]): SelfCheck[]
 
+export interface ServerOnlyCheck {
+  marker: string
+  string: string
+  /** Server files of the build that hold the string: at least one, or the check proves nothing. */
+  server: string[]
+  /** Client files that hold it: none. */
+  client: string[]
+  ok: boolean
+}
+export function serverJsFiles(nextDir: string): string[]
+export function serverOnlyCheck(
+  clientFiles: string[],
+  serverFiles: string[],
+  read: Reader,
+  markers?: Marker[],
+): ServerOnlyCheck[]
+
 export interface RouteFile {
   file: string
   entries: string[]
@@ -73,6 +91,7 @@ export interface Report {
   tripwire: { bytes: number | null; limit: number; pass: boolean }
   selfCheck: SelfCheck[]
   forbidden: Array<{ route: string; marker: string }>
+  serverOnly: ServerOnlyCheck[]
   pending: Array<{ marker: string; route: string; slice: string; present: boolean }>
   clientModules: Map<string, string>
   read: Reader

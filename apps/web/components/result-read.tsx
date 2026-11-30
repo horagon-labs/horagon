@@ -147,7 +147,7 @@ export function ResultMovement({ d, now }: { d: ResultData; now: number }) {
       <h2 id="movement-title" className="text-title font-medium text-ink">
         How it moved
       </h2>
-      <p className="text-13 text-ink-muted">
+      <p className="text-13 text-ink-muted print:hidden">
         Times from our record, in ET and UTC. Each step on chain links to its transaction.
       </p>
       <ol className="relative">
@@ -183,7 +183,7 @@ export function ResultMovement({ d, now }: { d: ResultData; now: number }) {
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${LINK} inline-flex min-h-11 items-center gap-1 text-13`}
+                  className={`${LINK} inline-flex min-h-11 items-center gap-1 text-13 print:hidden`}
                 >
                   View on explorer
                   <span className="sr-only"> ({s.label})</span>
@@ -210,7 +210,7 @@ export function ResultStop() {
         Where this check stops
       </h2>
       <p className="text-body text-ink">{STOP_LINES.join(' ')}</p>
-      <p className="text-13">
+      <p className="text-13 print:hidden">
         <a href="/limits" className={`${LINK} inline-flex min-h-11 items-center gap-1`}>
           What we keep, and what we cannot vouch for
           <Glyph name="arrow" />

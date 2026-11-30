@@ -66,17 +66,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection()
   return (
     <html lang="en" className={`${grotesk.variable} ${mono.variable}`}>
-      <body className="min-h-dvh pb-14">
+      <body className="min-h-dvh pb-14 print:min-h-0 print:pb-0">
         <ChronoMotion>
           <WalletProvider>
             {/* Before the sticky header, so it scrolls away (§5.1); peeked, never awaited. */}
             <ProofLine record={peekRecord()} />
-            <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5">
+            <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-rule-faint bg-enamel-900 px-4 py-1.5 print:hidden">
               <HomeMark />
               {/* The chip's ◆ is drawn here, on the server: no glyph code in the layout chunk. */}
               <WalletButton entry={entryMark()} />
             </header>
-            <main className="mx-auto max-w-6xl px-4 py-4">
+            <main className="mx-auto max-w-6xl px-4 py-4 print:max-w-none print:p-0">
               {children}
               <SiteFooter />
             </main>

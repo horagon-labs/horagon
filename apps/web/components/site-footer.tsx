@@ -14,7 +14,7 @@ export const FOOTER_FACTS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-rule-faint pt-4" data-footer-facts>
+    <footer className="mt-12 border-t border-rule-faint pt-4 print:hidden" data-footer-facts>
       <h2 className="sr-only">Privacy</h2>
       <ul className="ledger text-12 leading-5 text-ink-muted lg:flex lg:flex-wrap">
         {FOOTER_FACTS.map((fact, i) => (

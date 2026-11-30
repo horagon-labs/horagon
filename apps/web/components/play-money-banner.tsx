@@ -10,7 +10,8 @@ export function PlayMoneyBanner() {
   return (
     <div
       role="note"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-enamel-900 px-4 py-2 text-center text-13 font-semibold text-ivory-100"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-enamel-900 px-4 py-2 text-center text-13 font-semibold text-ivory-100 print:static print:mt-[3mm] print:px-0 print:py-[2mm]"
+      data-legal-line
     >
       {PLAY_MONEY_NOTICE}
     </div>

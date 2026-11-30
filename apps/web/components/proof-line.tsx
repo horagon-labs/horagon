@@ -24,7 +24,7 @@ export function ProofLine({ record }: { record: RecordResponse | null }) {
   return (
     <aside
       aria-label="Proof"
-      className="h-6 overflow-clip border-b border-rule-faint bg-surface text-12 leading-6 whitespace-nowrap text-ink-muted [overflow-clip-margin:4px]"
+      className="h-6 overflow-clip print:hidden border-b border-rule-faint bg-surface text-12 leading-6 whitespace-nowrap text-ink-muted [overflow-clip-margin:4px]"
       data-proof-line={c.cold ? 'cold' : 'count'}
     >
       <div className="ledger mx-auto max-w-6xl px-4">
