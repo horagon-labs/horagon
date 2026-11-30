@@ -90,6 +90,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Nothing that scrolls into view, by Tab or by script, stops under the sticky header (56 px) or
+   the fixed legal line (37 px): first screen v2 §10 "never hidden", WCAG 2.4.11. The 8 px on each
+   keeps the 2 px focus ring and its 2 px offset clear of both bars. */
+html {
+  scroll-padding-top: calc(56px + 8px);
+  scroll-padding-bottom: calc(37px + 8px);
+}
+
 /* Focus ring (spec 2.6): ink, 2 px wide, 2 px away from the element. */
 :focus-visible {
   outline: 2px solid var(--color-ink);

@@ -353,6 +353,56 @@ for (const vp of [
   })
 }
 
+// Focus never hidden (§10, WCAG 2.4.11): the receipt comes in at the crown's end, which on a
+// desktop window is below the fold, under the fixed legal line. Its focused heading must be what
+// the eye finds there: the element at the heading's centre is the heading, nothing covers it.
+for (const vp of [
+  { width: 375, height: 812 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+] as const) {
+  test(`the receipt's focused heading is in view, under no bar (${vp.width}×${vp.height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(vp)
+    await openGame(page, { pending: 1 })
+    await readyCrown(page)
+    await holdAndRelease(page)
+    const heading = page.getByRole('heading', { name: 'Call recorded' })
+    await expect(heading).toBeFocused()
+    const seen = await heading.evaluate((h) => {
+      const r = h.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      // The legal line at the window's foot (and the sheet's own, below 1024 px): the highest top.
+      const bars = [...document.querySelectorAll('[role="note"]')]
+        .map((n) => n.getBoundingClientRect())
+        .filter((b) => b.height > 0 && b.bottom >= innerHeight - 1)
+      const card = h.closest('[data-receipt]')?.getBoundingClientRect()
+      return {
+        hit: hit !== null && (hit === h || h.contains(hit)),
+        top: r.top,
+        bottom: r.bottom,
+        barTop: Math.min(innerHeight, ...bars.map((b) => b.top)),
+        cardBottom: card?.bottom ?? 0,
+        cardHeight: card?.height ?? 0,
+        inSheet: h.closest('dialog') !== null,
+        innerHeight,
+      }
+    })
+    expect(seen.hit, JSON.stringify(seen)).toBe(true)
+    expect(seen.top).toBeGreaterThanOrEqual(56)
+    expect(seen.bottom).toBeLessThanOrEqual(seen.barTop)
+    // In the page, a card that fits between the bars shows whole: its link and next step are not
+    // cut off. In the sheet only the heading is brought into view (call-result.tsx says why).
+    if (!seen.inSheet && seen.cardHeight <= seen.barTop - 56) {
+      expect(seen.cardBottom, JSON.stringify(seen)).toBeLessThanOrEqual(seen.barTop)
+    }
+    await shot(page, 's6-receipt-in-view')
+  })
+}
+
 test('axe is clean at every phase, and the receipt, at 390', async ({ page }) => {
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 390, height: 844 })

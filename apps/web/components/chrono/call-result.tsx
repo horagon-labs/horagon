@@ -82,10 +82,28 @@ export function ReceiptCard({
   /** True once per receipt: then the heading takes the focus (§3.5). */
   takeFocus: (signature: string) => boolean
 }) {
+  const card = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  // Focus never hidden (§10): the heading takes the focus without the browser's own scroll, which
+  // counts an element under the fixed legal line as in view. Then, at once (no smooth scroll in any
+  // motion setting) and clear of the bars (scroll-padding):
+  // - in the page (the crown's column, 1024 px and up), the whole card comes into view: at the
+  //   crown's end it is often below the fold. One frame later, so the card's arrival and the scroll
+  //   are two frames, and nothing in view is seen to move;
+  // - in the sheet, only the heading: the sheet stays where the thumb left it, and its amount chips
+  //   do not slide under its sticky Close bar.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per receipt, by its signature.
   useEffect(() => {
-    if (takeFocus(r.signature)) heading.current?.focus()
+    if (!takeFocus(r.signature)) return
+    const h = heading.current
+    const c = card.current
+    if (!h || !c) return
+    h.focus({ preventScroll: true })
+    const target = c.closest('dialog') ? h : c
+    const id = requestAnimationFrame(() =>
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' }),
+    )
+    return () => cancelAnimationFrame(id)
   }, [r.signature])
   const q = r.quote
   const onSide = (yes: number) => (r.side === 'home' ? yes : 1 - yes)
@@ -100,6 +118,7 @@ export function ReceiptCard({
       : null
   return (
     <section
+      ref={card}
       aria-labelledby={`receipt-${r.signature}`}
       className="xfade space-y-3 rounded-card border border-rule bg-surface-raised p-4 text-left"
       data-receipt={r.status}
