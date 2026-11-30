@@ -67,6 +67,21 @@ export function recordedLine(g: Pick<Game, 'id' | 'home' | 'away'>): string {
   return `Recorded ${MONTHS[(month ?? 1) - 1]} ${day} ET · ${matchup(g)}`
 }
 
+/**
+ * The Practice card's eyebrow after its plate (first-screen v2 §7.6): "MEM @ CLE · recorded Nov 18",
+ * or "MEM @ CLE · a recorded game" when the recording's night is not known.
+ */
+export function practiceEyebrow(g: Pick<Game, 'id' | 'home' | 'away'>): string {
+  const espn = /^practice-(\d+)p[0-9a-z]+$/.exec(g.id)?.[1]
+  const date = espn ? PRACTICE_RECORDINGS[espn] : undefined
+  if (!date) return `${matchup(g)} · a recorded game`
+  const [, month, day] = date.split('-').map(Number)
+  return `${matchup(g)} · recorded ${MONTHS[(month ?? 1) - 1]} ${day}`
+}
+
+/** The Practice card's one line (§7.6): what Practice is, then that it never counts. */
+export const PRACTICE_CARD_LINE = `${PRACTICE_IS}. ${PRACTICE_NEVER_COUNTS}`
+
 export const counterpartyLine = (c: PracticeResponse['counterparty']): string =>
   c === 'agent' ? COUNTERPARTY_AGENT : COUNTERPARTY_NONE
 

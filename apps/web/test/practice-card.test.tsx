@@ -1,6 +1,6 @@
 // First screen, slice 6 "Practice" (first-screen spec §3 S6, §5 C24, §7 W8/W8b, §11 row 6): while a
 // Practice run is on the court and no NBA market is open, the Practice card leads the idle face
-// (the PRACTICE plate, string 26, the recording, the score and price, who else trades, and a filled
+// (the PRACTICE plate and its eyebrow, what Practice is, the score and price, who else trades, and a filled
 // ink "Play along"), the story card shrinks to its compact form below lg and stays full from lg,
 // and from lg the card tops the list's column. Between runs the foot keeps R8's one line. With
 // FLAG_PRACTICE off nothing shows. The card is a server component; only its score and price poll,
@@ -28,7 +28,8 @@ import {
   COUNTERPARTY_AGENT,
   COUNTERPARTY_NONE,
   PLAY_ALONG,
-  PRACTICE_LINE,
+  PRACTICE_CARD_LINE,
+  practiceEyebrow,
   practiceLive,
   practiceLiveLine,
   practiceStrip,
@@ -129,14 +130,18 @@ describe('the Practice card (W8)', () => {
   const html = renderToStaticMarkup(<PracticeCard run={RUN} counterparty="none" />)
   const t = text(html)
 
-  it('says the plate, line 1, string 26, the recording and who else trades, in order', () => {
+  it('says the plate, its eyebrow, what Practice is, the score and who else trades, in order', () => {
     expect(html).toMatch(/^<section [^>]*data-practice-card/)
     expect(html).toContain('data-practice-plate')
+    // §7.6, word for word: the eyebrow after the plate, then the one line.
+    expect(practiceEyebrow(RUN)).toBe('MEM @ CLE · recorded Nov 18')
+    expect(PRACTICE_CARD_LINE).toBe(
+      'A real NBA game from earlier this season, replayed 6× faster on a live market. Practice markets never count in our results record.',
+    )
     const order = [
       '>Practice<',
-      'Practice game live · MEM @ CLE · Replay',
-      PRACTICE_LINE,
-      'Recorded Nov 18 ET · MEM @ CLE',
+      'MEM @ CLE · recorded Nov 18',
+      PRACTICE_CARD_LINE,
       'MEM 78–84 CLE · Q3 4:12',
       COUNTERPARTY_NONE,
     ].map((s) => html.indexOf(s))
@@ -149,9 +154,12 @@ describe('the Practice card (W8)', () => {
     expect(agent).not.toContain(COUNTERPARTY_NONE)
   })
 
-  it('heads the card with the plate flowing beside line 1', () => {
+  it('heads the card with the plate flowing beside its eyebrow', () => {
     expect(html).toMatch(
-      /<h2 [^>]*class="[^"]*text-ink[^"]*"[^>]*><span class="mr-1"><span [^>]*data-practice-plate[^>]*>Practice<\/span><\/span> <span>Practice game live · MEM @ CLE · Replay<\/span><\/h2>/,
+      /<h2 [^>]*class="[^"]*text-ink[^"]*"[^>]*><span class="mr-1"><span [^>]*data-practice-plate[^>]*>Practice<\/span><\/span> <span>MEM @ CLE · recorded Nov 18<\/span><\/h2>/,
+    )
+    expect(practiceEyebrow({ ...RUN, id: 'practice-499999999p0' })).toBe(
+      'MEM @ CLE · a recorded game',
     )
   })
 
@@ -175,12 +183,12 @@ describe('the Practice card (W8)', () => {
   })
 
   // §9 at 375 over S5 ("Tonight on the dial · …" wraps, and the board says "All stopped."): the
-  // recording, the score and the price stack in one column beside the button, 6 px apart, and who
+  // score and the price stack in one column beside the button, 6 px apart, and who
   // else trades is set at 12 px, so the first board row stays above the 775 fold.
-  it('stacks the recording, the score and the price beside the button in one row', () => {
+  it('stacks the score and the price beside the button in one row', () => {
     expect(html).toMatch(/^<section [^>]*class="space-y-1\.5"/)
     expect(html).toMatch(
-      /<div class="flex items-center justify-between gap-3"><div class="min-w-0"><p class="font-mono text-12 text-ink-muted">Recorded Nov 18 ET · MEM @ CLE<\/p><div [^>]*data-practice-live[^>]*>[\s\S]*?<\/div><\/div><a [^>]*>Play along<\/a><\/div>/,
+      /<div class="flex items-center justify-between gap-3"><div class="min-w-0"><div [^>]*data-practice-live[^>]*>[\s\S]*?<\/div><\/div><a [^>]*>Play along<\/a><\/div>/,
     )
     expect(html).toMatch(/<p class="text-12 text-ink-muted" data-counterparty="none">/)
   })

@@ -1,8 +1,8 @@
 // The Practice card (first-screen S6, W8, C24): while a Practice run is on the court and no NBA
-// market is open, it leads the idle face below lg and tops the list's column from lg. R8's words
-// only: the PRACTICE plate with "Practice game live · MEM @ CLE · Replay", string 26, the
-// recording with the score and price under it (a 15 s text island, W8b) beside a filled ink "Play
-// along", then who else trades. A server component with a plain link (next/link from a server
+// market is open, it leads the idle face below lg and tops the list's column from lg. The PRACTICE
+// plate with its eyebrow "MEM @ CLE · recorded Nov 18", the one line of what Practice is and that
+// it never counts (first-screen v2 §7.6), the score and price (a 15 s text island, W8b) beside a
+// filled ink "Play along", then who else trades. A server component with a plain link (next/link from a server
 // component added a client chunk to `/`, slice 2), no style attribute or script (R9 CSP), and no
 // Live blue: on `/` blue means an NBA market is open (§4). Between runs the idle foot keeps R8's
 // one line.
@@ -10,9 +10,8 @@ import type { Game, PracticeResponse } from '@horagon/sdk'
 import {
   counterpartyLine,
   PLAY_ALONG,
-  PRACTICE_LINE,
-  practiceLiveLine,
-  recordedLine,
+  PRACTICE_CARD_LINE,
+  practiceEyebrow,
 } from '../../lib/chrono/practice'
 import { PracticeLive } from './practice-live'
 import { PracticePlate } from './practice-plate'
@@ -32,14 +31,13 @@ export function PracticeCard({
         <span className="mr-1">
           <PracticePlate />
         </span>{' '}
-        <span>{practiceLiveLine(run)}</span>
+        <span>{practiceEyebrow(run)}</span>
       </h2>
-      <p className="text-13 text-ink">{PRACTICE_LINE}</p>
-      {/* The recording, then its score and price, beside the button: one row, so at 375 the card
-          and the compact story keep the first board row above the fold in S2 and S5 (§9). */}
+      <p className="text-13 text-ink">{PRACTICE_CARD_LINE}</p>
+      {/* The score and price, beside the button: one row, so at 375 the card and the compact
+          story keep the first board row above the fold in S2 and S5 (§9). */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-mono text-12 text-ink-muted">{recordedLine(run)}</p>
           <PracticeLive run={run} />
         </div>
         {/* A plain <a>: the replay's game page loads as its own document. */}
