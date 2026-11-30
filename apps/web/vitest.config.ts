@@ -17,6 +17,9 @@ export default defineConfig({
     // The browser e2e (Playwright, `pnpm e2e`) runs on a production build, never in this run.
     exclude: ['test/e2e/**', 'node_modules/**'],
     environment: 'node',
+    // Several tests parse every source file (words, glyphs, glue); on a busy CI runner they take
+    // 5 to 9 s, past the 5 s default. What they check is unchanged; a hang still fails at 20 s.
+    testTimeout: 20_000,
     coverage: {
       provider: 'v8',
       // Components, the polling and trade hooks and the client singleton run in the browser;
