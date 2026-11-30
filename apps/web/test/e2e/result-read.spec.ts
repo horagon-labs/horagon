@@ -409,8 +409,10 @@ for (const vp of [
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await seed(page, s)
       await page.goto(PATH)
-      if (name === 'loading') await expect(page.locator('[data-result-read="loading"]')).toBeVisible()
-      else if (name === 'not-found') await expect(page.locator('[data-result-missing]')).toBeVisible()
+      if (name === 'loading')
+        await expect(page.locator('[data-result-read="loading"]')).toBeVisible()
+      else if (name === 'not-found')
+        await expect(page.locator('[data-result-missing]')).toBeVisible()
       else if (name === 'rpc-down') await expect(page.locator('[data-error-box]')).toBeVisible()
       else await expect(page.locator('[data-result-read]')).toHaveAttribute('data-run', 'done')
       // Past the 240 ms ink fade.
