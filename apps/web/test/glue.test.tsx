@@ -158,5 +158,6 @@ describe('no broken escape in a message (§4)', () => {
       visit(src)
     }
     expect(broken).toEqual([])
-  })
+    // Parses every source file: seconds on a busy CI runner, so it gets its own time.
+  }, 30_000)
 })

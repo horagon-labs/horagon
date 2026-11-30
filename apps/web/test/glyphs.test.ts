@@ -81,7 +81,8 @@ describe('every character the UI sets is in the self-hosted fonts (§8.3)', () =
       }
     }
     expect(misses).toEqual([])
-  })
+    // Parses every source file: seconds on a busy CI runner, so it gets its own time.
+  }, 30_000)
 })
 
 describe('the glyph sprite (public/glyphs.svg)', () => {
