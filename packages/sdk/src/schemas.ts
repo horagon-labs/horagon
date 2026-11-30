@@ -148,16 +148,81 @@ const AgentCapFields = {
 }
 
 /**
+ * The outside agents among `others` (packages/agent-kit): the bot wallets that named themselves
+ * with an `agent:<name>` memo. A subset of `others`, never added to the total a second time.
+ * Names are self-chosen labels, not verified; each is shown with its wallet.
+ */
+export const OutsideAgentsSchema = TradeTallySchema.extend({
+  agents: z.array(
+    z.object({
+      /** The wallet's newest agent name. */
+      name: z.string(),
+      wallet: PubkeySchema,
+      swaps: CountSchema,
+      volumeUsdc: AmountSchema,
+      lastTs: UnixSecondsSchema,
+    }),
+  ),
+})
+
+/**
  * Who traded a game (R2b): the reference agent is its wallet exactly; `others` holds the other
  * team wallets and the bots (the `horagon:bot` memo on any market, or 20 swaps on this game
  * within 300 s); everyone else is a fan. A live display: `scripts/count-fans.mjs` is the count.
+ * `agent + fans + others` is every swap; `outsideAgents` is a part of `others`.
  */
 export const GameActivitySchema = z.object({
   agent: TradeTallySchema.extend({ wallet: PubkeySchema, ...AgentCapFields }),
   fans: TradeTallySchema,
   others: TradeTallySchema,
+  /** Present when an outside agent traded the game; absent otherwise, and on older API builds. */
+  outsideAgents: OutsideAgentsSchema.optional(),
   lastFanTradeTs: UnixSecondsSchema.nullable(),
   lastAgentTradeTs: UnixSecondsSchema.nullable(),
+})
+
+/**
+ * Who sent one swap, in this order: the reference agent (its wallet exactly), another team
+ * wallet, an outside agent (a wallet that named itself with an `agent:<name>` memo), another bot
+ * (the `horagon:bot` memo, or 20 swaps on the game within 300 s), then a fan.
+ */
+export const CounterpartyKindSchema = z.enum([
+  'fan',
+  'reference-agent',
+  'outside-agent',
+  'team',
+  'bot',
+])
+
+/**
+ * `GET /api/v1/games/{id}/swaps`: the game's newest swaps, each with who sent it. A live
+ * display, like `activity`: `scripts/count-fans.mjs` is the official count.
+ */
+export const GameSwapsResponseSchema = z.object({
+  gameId: GameIdSchema,
+  swaps: z.array(
+    z.object({
+      sig: SignatureSchema,
+      ixIndex: z.number().int().nonnegative(),
+      ts: UnixSecondsSchema,
+      market: PubkeySchema,
+      kind: MarketKindSchema,
+      direction: SwapDirectionSchema,
+      /** The absolute USDC leg; 0 for a YES<->NO swap. */
+      usdc: AmountSchema,
+      by: z.object({
+        kind: CounterpartyKindSchema,
+        wallet: PubkeySchema,
+        /** The wallet's newest agent name, for an outside agent; null otherwise. */
+        name: z.string().nullable(),
+      }),
+    }),
+  ),
+})
+
+export const GameSwapsQuerySchema = z.strictObject({
+  /** Newest first, default 50, at most 200. */
+  limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
 export const GameDetailSchema = GameSchema.extend({
@@ -638,6 +703,10 @@ export type Game = z.infer<typeof GameSchema>
 export type GameDetail = z.infer<typeof GameDetailSchema>
 export type GameActivity = z.infer<typeof GameActivitySchema>
 export type TradeTally = z.infer<typeof TradeTallySchema>
+export type OutsideAgents = z.infer<typeof OutsideAgentsSchema>
+export type CounterpartyKind = z.infer<typeof CounterpartyKindSchema>
+export type GameSwaps = z.infer<typeof GameSwapsResponseSchema>
+export type GameSwap = GameSwaps['swaps'][number]
 export type Resolution = z.infer<typeof ResolutionSchema>
 export type GameHistory = z.infer<typeof HistorySchema>
 export type MarketState = z.infer<typeof MarketStateSchema>

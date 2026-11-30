@@ -9,10 +9,11 @@ import {
   TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js'
+import { HoragonError } from '../errors'
 import { PROTOCOL_DAO } from '../pm-amm/constants'
 import { buildSwapIx, type SwapIxInput } from '../pm-amm/ix'
 import { deriveNoMint, deriveYesMint } from '../pm-amm/pda'
-import { botMemoIx } from './memo'
+import { agentMemoIx, botMemoIx } from './memo'
 
 /** Swaps peak near 510k CU (S1, S3a); 800k leaves headroom and stays under the sponsor's 1M cap. */
 export const SWAP_COMPUTE_UNITS = 800_000
@@ -62,13 +63,25 @@ export interface BuildTradeTxInput {
   microLamportsPerCu?: number
   /** Add the `horagon:bot` memo right before the swap: the client declares itself a bot. */
   botMemo?: boolean
+  /**
+   * An outside agent's name: adds the `agent:<name>` memo right after the bot memo. It needs
+   * `botMemo: true` (an agent always declares itself a bot), else INVALID_INPUT.
+   */
+  agentName?: string
 }
 
 /**
  * Unsigned v0 swap transaction: compute budget, idempotent ATA creates, the bot memo when asked,
- * then the swap.
+ * the agent memo when named, then the swap.
  */
 export function buildTradeTransaction(input: BuildTradeTxInput): VersionedTransaction {
+  if (input.agentName !== undefined && input.botMemo !== true) {
+    throw new HoragonError('INVALID_INPUT', 'An agent name needs the horagon:bot memo too', {
+      hint: 'Pass botMemo: true with agentName: every outside agent declares itself a bot.',
+    })
+  }
+  // Built before the instruction list, so a bad name throws before anything else is done.
+  const agentMemo = input.agentName === undefined ? null : agentMemoIx(input.agentName)
   const instructions: TransactionInstruction[] = [
     ComputeBudgetProgram.setComputeUnitLimit({ units: input.computeUnits ?? SWAP_COMPUTE_UNITS }),
   ]
@@ -79,6 +92,7 @@ export function buildTradeTransaction(input: BuildTradeTxInput): VersionedTransa
   }
   instructions.push(...createAtaIxs(input.feePayer, input.createAtas))
   if (input.botMemo) instructions.push(botMemoIx())
+  if (agentMemo) instructions.push(agentMemo)
   instructions.push(buildSwapIx(input.swap))
   const message = new TransactionMessage({
     payerKey: input.feePayer,
