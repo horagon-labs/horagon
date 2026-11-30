@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Scorebug } from '../components/chrono/scorebug'
-import { scrollKey, stillPoints, Tape } from '../components/chrono/tape'
+import { scrollKey, stillPoints, stillSlots, Tape } from '../components/chrono/tape'
 import { game, history, market, NOW } from '../lib/chrono/fixtures'
 import { findRuns } from '../lib/chrono/runs'
 import { periodLabel, periodStarts, runMarkers, tapePercent, tapeTime } from '../lib/chrono/tape'
@@ -73,13 +73,44 @@ describe('the Tape on intent (first-screen v2 S4, spec 11.3)', () => {
     expect(h).toMatch(/<polyline points="[^"]+"[^>]*class="stroke-live"/)
   })
 
+  it('sizes the still plot to the chart’s plot, never by the viewBox’s ratio', () => {
+    const h = html()
+    // The plot is the box less the price scale (3.25rem) and the time axis (1.75rem), by an
+    // explicit width and height: insets alone leave an <svg> at its viewBox's height, a strip.
+    expect(h).toContain(
+      '<div class="absolute top-0 left-0 h-[calc(100%-1.75rem)] w-[calc(100%-3.25rem)]" data-tape-plot="true">',
+    )
+    // The lines fill the plot's height and stop 40 px short of its right edge, the chart's
+    // RIGHT_OFFSET_PX.
+    expect(h).toMatch(
+      /<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" class="absolute top-0 left-0 h-full w-\[calc\(100%-40px\)\]">/,
+    )
+    expect(h).toContain('<span class="absolute inset-x-0 top-1/2 h-px bg-rule-faint"></span>')
+  })
+
   it('places each point on the full 0-100% range with the chart’s margins', () => {
     const pts = [
       { time: 100, value: 1 },
       { time: 150, value: 0.5 },
       { time: 200, value: 0 },
     ]
-    expect(stillPoints(pts, 100, 200)).toBe('0.0,5.00 500.0,50.00 1000.0,95.00')
+    expect(stillPoints(pts, [100, 150, 200])).toBe('166.7,5.00 500.0,50.00 833.3,95.00')
+  })
+
+  it('spaces the points by slot, as the chart’s time scale does, not by clock time', () => {
+    // A trade between two snapshots takes a slot of its own on both lines.
+    const market = [
+      { time: 100, value: 0.5 },
+      { time: 110, value: 0.6 },
+    ]
+    const model = [
+      { time: 100, value: 0.5 },
+      { time: 400, value: 0.5 },
+    ]
+    const slots = stillSlots(market, model)
+    expect(slots).toEqual([100, 110, 400])
+    expect(stillPoints(market, slots)).toBe('166.7,50.00 500.0,41.00')
+    expect(stillPoints(model, slots)).toBe('166.7,50.00 833.3,50.00')
   })
 
   it('draws no line, and no NaN, before the history loads', () => {

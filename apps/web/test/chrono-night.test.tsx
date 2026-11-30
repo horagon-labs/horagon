@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { DialRow } from '../components/chrono/dial-row'
 import { NightDial } from '../components/chrono/night-dial'
-import { boardItem, itemLabel, listOrder } from '../lib/chrono/board'
+import { boardItem, itemFacts, itemLabel, listOrder } from '../lib/chrono/board'
 import { evening, game, market, NOW, portfolio, position } from '../lib/chrono/fixtures'
 import { keyStep } from '../lib/chrono/keys'
 
@@ -249,9 +249,22 @@ describe('DialRow (spec 3.2)', () => {
   const cle = boardItem(game(), held, NOW)
   const row = renderToStaticMarkup(<DialRow item={cle} now={NOW} />)
 
-  it('is one link to the game, named by the whole sentence', () => {
+  it('is one link to the game, named by its visible words and described by the facts (WCAG 2.5.3)', () => {
     expect(row).toContain('href="/game/nba-401810001"')
-    expect(row).toContain(`aria-label="${itemLabel(cle)}"`)
+    // No aria-label: the name is the row's own text, so it starts with the words a sighted user
+    // says to a voice control ("MEM @ CLE"), and the price is in it as shown.
+    expect(row).not.toContain('aria-label')
+    expect(row).toMatch(/^<a [^>]*><svg [^>]*aria-hidden="true"/)
+    expect(row).toContain('<span class="block truncate text-15 text-ivory-100">MEM @ CLE</span>')
+    // The described-by node holds whose chance, the price, the model, the state and your position.
+    const id = row.match(/aria-describedby="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(row).toContain(`<span id="${id}" hidden="">${itemFacts(cle)}</span>`)
+    expect(itemFacts(cle)).toBe(
+      'CLE to win, 77%, model 74%, open until our first read of the final. You hold a position',
+    )
+    // The diamond is said by the description, not read as a glyph.
+    expect(row).toContain('<span aria-hidden="true" class="text-15 text-live">◆</span>')
   })
 
   it('shows the mini dial, the score, whose chance, the % in mono 19 px, the move, the close from sm and your diamond', () => {
@@ -295,7 +308,7 @@ describe('DialRow (spec 3.2)', () => {
     const phx = items.find((i) => i.id === 'nba-401810004')
     const html = phx ? renderToStaticMarkup(<DialRow item={phx} now={NOW} />) : ''
     expect(html).toContain('>10:30 PM ET<')
-    expect(html.replace(/aria-label="[^"]*"/, '')).not.toContain('tip-off')
+    expect(html.replace(/<span id="[^"]+" hidden="">[^<]*<\/span>/, '')).not.toContain('tip-off')
     expect(html).toContain('44%<span class="font-sans text-12 text-ink-muted"> model</span>')
     expect(html).toContain('>opens in 22 min<')
     expect(html).not.toContain('—')

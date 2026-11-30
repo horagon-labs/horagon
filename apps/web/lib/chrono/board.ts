@@ -300,13 +300,13 @@ export function frameStale(
  */
 export const frameKey = (f: Frame): string => `${f.state}:${etNight(f.at)}:${etDay(f.at)}`
 
-/** What a screen reader hears for one game, on its row link and in the Night dial's list. */
-export function itemLabel(i: BoardItem): string {
+/**
+ * The facts a row shows only in part, for a screen reader: whose chance, the price, the model, the
+ * market's state and your position. The row link is named by its own visible words (WCAG 2.5.3,
+ * the name starts with "MEM @ CLE") and described by these.
+ */
+export function itemFacts(i: BoardItem): string {
   const g = i.game
-  const teams =
-    g.status === 'scheduled'
-      ? `${g.away} at ${g.home}`
-      : `${g.away} ${g.awayScore}, ${g.home} ${g.homeScore}`
   const words = dialLabel({
     game: g,
     outcome: i.market?.outcome ?? null,
@@ -315,7 +315,17 @@ export function itemLabel(i: BoardItem): string {
     state: i.state,
     secsLeft: i.secsLeft,
   })
-  return `${teams}. ${words}${i.held ? '. You hold a position' : ''}`
+  return `${words}${i.held ? '. You hold a position' : ''}`
+}
+
+/** What a screen reader hears for one game in the Night dial's list: the teams, then the facts. */
+export function itemLabel(i: BoardItem): string {
+  const g = i.game
+  const teams =
+    g.status === 'scheduled'
+      ? `${g.away} at ${g.home}`
+      : `${g.away} ${g.awayScore}, ${g.home} ${g.homeScore}`
+  return `${teams}. ${itemFacts(i)}`
 }
 
 /** The next games after tonight: the first tip-off and how many games share its ET day. */

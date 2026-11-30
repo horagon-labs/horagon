@@ -162,7 +162,7 @@ describe('live: the market is open (review §3.2)', () => {
 describe('yours: ◆ in live, the shape tells it apart (review §3.2 row 15)', () => {
   it('marks your game on the board row with a live ◆, and leaves the MiniDial rim alone', () => {
     const row = renderToStaticMarkup(<DialRow item={boardItem(game(), held, NOW)} now={NOW} />)
-    expect(row).toContain('<span class="text-15 text-live">◆</span>')
+    expect(row).toContain('<span aria-hidden="true" class="text-15 text-live">◆</span>')
     const bare = renderToStaticMarkup(
       <DialRow item={boardItem(game(), undefined, NOW)} now={NOW} />,
     )

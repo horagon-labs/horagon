@@ -85,10 +85,14 @@ const board = (over: Partial<BoardViewProps> = {}) =>
     />,
   )
 
-/** The text of every row link, tags stripped. */
+/** The text a row shows: its hidden description (the screen reader's facts) out, tags stripped. */
+const shown = (html: string) =>
+  html.replace(/<span id="[^"]+" hidden="">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '')
+
+/** The text of every row link, as shown. */
 const rowTexts = (html: string) =>
   [...html.matchAll(/<a [^>]*href="\/game\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) =>
-    (m[1] ?? '').replace(/<[^>]+>/g, ''),
+    shown(m[1] ?? ''),
   )
 
 describe('the shared relative times (W4: inMinutes moves to time.ts)', () => {
@@ -130,7 +134,7 @@ describe('a pre-open row says the model number and when it opens (C19)', () => {
 
   it('draws no dash, no "tip-off" prefix and no Live blue', () => {
     const html = renderToStaticMarkup(<DialRow item={nyk} now={S2_NOW} />)
-    const text = html.replace(/<[^>]+>/g, '')
+    const text = shown(html)
     expect(text).toContain('MIA @ NYK7:00 PM ET')
     expect(text).toContain('NYK to win79% modelopens in 14 h')
     expect(text).not.toContain('—')

@@ -20,16 +20,31 @@ export const scrollKey = (key: string, target: EventTarget | null): boolean =>
     target.closest('input, textarea, select, button, a, [role="slider"], [contenteditable]')
   )
 
-// The chart's own frame: its right price scale and its time axis, so the still lines sit about
-// where the chart will draw them.
-const PLOT = 'absolute inset-0 right-[3.25rem] bottom-[1.75rem]'
+// The chart's own frame, in the same fixed box: the right price scale is 3.25rem wide and the time
+// axis 1.75rem tall, so the plot is the box less those two. The still plot gets that size by its
+// own width and height: an absolutely placed <svg> takes its height from the viewBox's ratio when
+// only its insets are set, and would draw as a strip at the top.
+const PLOT = 'absolute top-0 left-0 h-[calc(100%-1.75rem)] w-[calc(100%-3.25rem)]'
+// The chart keeps 40 px after the last point (tape-chart.tsx RIGHT_OFFSET_PX), so the lines do too.
+const LINES = 'absolute top-0 left-0 h-full w-[calc(100%-40px)]'
 
-/** A line as SVG points in a 1000 x 100 box over [t0, t1], 0 to 100% with the chart's 5% margins. */
-export function stillPoints(points: readonly Point[], t0: number, t1: number): string {
-  const span = Math.max(1, t1 - t0)
+/** Every time either line has, once each, in order: the chart's time scale, one slot per time. */
+export function stillSlots(...lines: ReadonlyArray<readonly Point[]>): number[] {
+  return [...new Set(lines.flatMap((l) => l.map((p) => p.time)))].sort((a, b) => a - b)
+}
+
+/**
+ * A line as SVG points in a 1000 x 100 box, the way the chart fits its history (fitContent): the
+ * width is split into one equal slot per time in `slots`, each point at the middle of its slot,
+ * and 0 to 100% runs inside the chart's 5% margins.
+ */
+export function stillPoints(points: readonly Point[], slots: readonly number[]): string {
+  const at = new Map(slots.map((t, i) => [t, i]))
+  const n = Math.max(1, slots.length)
   return points
     .map(
-      (p) => `${(((p.time - t0) / span) * 1000).toFixed(1)},${(5 + (1 - p.value) * 90).toFixed(2)}`,
+      (p) =>
+        `${((((at.get(p.time) ?? 0) + 0.5) / n) * 1000).toFixed(1)},${(5 + (1 - p.value) * 90).toFixed(2)}`,
     )
     .join(' ')
 }
@@ -37,25 +52,20 @@ export function stillPoints(points: readonly Point[], t0: number, t1: number): s
 /** The still drawing: the market and model lines with no axis, until the chart has loaded. */
 function StillTape({ history, market }: Pick<TapeProps, 'history' | 'market'>) {
   const s = history ? chartSeries(history, market) : { market: [], model: [] }
-  const times = [...s.market, ...s.model].map((p) => p.time)
-  const t0 = Math.min(...times)
-  const t1 = Math.max(...times)
+  const slots = stillSlots(s.market, s.model)
   return (
     <div className="absolute inset-0" aria-hidden="true" data-tape-still>
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" className={PLOT}>
-        <line
-          x1={0}
-          x2={1000}
-          y1={50}
-          y2={50}
-          className="stroke-rule-faint"
-          strokeWidth={1}
-          vectorEffect="non-scaling-stroke"
-        />
-        {times.length > 0 && (
-          <>
+      <div className={PLOT} data-tape-plot>
+        <span className="absolute inset-x-0 top-1/2 h-px bg-rule-faint" />
+        {slots.length > 0 && (
+          <svg
+            viewBox="0 0 1000 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className={LINES}
+          >
             <polyline
-              points={stillPoints(s.model, t0, t1)}
+              points={stillPoints(s.model, slots)}
               fill="none"
               strokeWidth={1}
               strokeDasharray="4 3"
@@ -63,15 +73,15 @@ function StillTape({ history, market }: Pick<TapeProps, 'history' | 'market'>) {
               className="stroke-ink"
             />
             <polyline
-              points={stillPoints(s.market, t0, t1)}
+              points={stillPoints(s.market, slots)}
               fill="none"
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               className="stroke-live"
             />
-          </>
+          </svg>
         )}
-      </svg>
+      </div>
     </div>
   )
 }

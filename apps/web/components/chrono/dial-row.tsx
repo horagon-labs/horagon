@@ -4,9 +4,10 @@
 // note and a diamond for your position. Before a market opens the number is the model's, ink-muted
 // with " model" and a ▲ at the end of a dashed model arc on the MiniDial; while the market trades
 // it is Live blue with its move since open (first-screen spec C19, C20). The whole row is one link
-// to the game.
+// to the game, named by its visible words (WCAG 2.5.3) and described by the facts they show in part.
 import Link from 'next/link'
-import { type BoardItem, itemLabel, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
+import { useId } from 'react'
+import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
 import { MiniDial } from './mini-dial'
 
@@ -24,6 +25,7 @@ export function DialRow(p: {
   onHover?: (id: string | null) => void
 }) {
   const { item } = p
+  const facts = useId()
   const g = item.game
   const words = rowWords(item, p.now)
   const score = g.status === 'scheduled' ? null : scoreLine(g)
@@ -32,7 +34,7 @@ export function DialRow(p: {
     <Link
       href={`/game/${encodeURIComponent(g.id)}`}
       id={p.first ? 'first-open' : undefined}
-      aria-label={itemLabel(item)}
+      aria-describedby={facts}
       data-lit={p.lit ? 'true' : undefined}
       onPointerEnter={() => p.onHover?.(g.id)}
       onPointerLeave={() => p.onHover?.(null)}
@@ -84,7 +86,15 @@ export function DialRow(p: {
         )}
       </span>
       {/* Yours: a live ◆, told from the live needle by its shape (review §3.2 row 15). */}
-      {item.held && <span className="text-15 text-live">◆</span>}
+      {item.held && (
+        <span aria-hidden="true" className="text-15 text-live">
+          ◆
+        </span>
+      )}
+      {/* Hidden, so it is no part of the name; a description still reads a hidden node. */}
+      <span id={facts} hidden>
+        {itemFacts(item)}
+      </span>
     </Link>
   )
 }
