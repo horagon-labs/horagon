@@ -247,7 +247,8 @@ describe("live never colours a word (u3 §3.2; first-screen W4: an open market's
       for (const m of text.matchAll(
         /className="[^"]*\b(?:text|fill)-live\b[^"]*"[^>]*>([^<]*)</g,
       )) {
-        uses.push(`${file}: ${(m[1] ?? '').trim()}`)
+        // The kept face draws ◆ as a path (first-screen v2 §8.3), not as a glyph in a text node.
+        uses.push(`${file}: ${m[0].includes('data-entry') ? '◆' : (m[1] ?? '').trim()}`)
       }
     }
     expect(uses.length).toBeGreaterThan(0)

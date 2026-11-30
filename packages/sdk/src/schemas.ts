@@ -560,6 +560,8 @@ export const NightGameSchema = z.object({
   period: z.number().int(),
   /** The winner market. */
   market: PubkeySchema,
+  /** The winner market's `end_ts`, its time limit: the closed face's frozen ring and words. */
+  endTs: UnixSecondsSchema,
   /** The winner's opening price, in basis points (the model's pre-game % written on chain). */
   openedBps: z.number().int().min(0).max(10_000),
   /** The winner's side of the last indexed price, which stops at the halt; null when none. */
@@ -606,6 +608,8 @@ export const NightGameSchema = z.object({
   resolution: z.object({
     market: PubkeySchema,
     status: MarketStatusSchema,
+    /** As `ResolutionSchema.proposedAt`: when the result was proposed on chain. */
+    proposedAt: UnixSecondsSchema.nullable(),
     /** As `ResolutionSchema.challengeEndsAt`: only while proposed and the window was read. */
     challengeEndsAt: UnixSecondsSchema.nullable(),
     /** As `ResolutionSchema.evidenceHash`: the SHA-256 written on chain, 64 hex. */

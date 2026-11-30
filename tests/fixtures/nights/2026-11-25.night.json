@@ -13,6 +13,7 @@
       "scheduledTipoff": "2026-11-25T22:00:00.000Z",
       "period": 4,
       "market": "BzFpZWEn8L7R3rfpFxnD4fQwfTxj2Z7fG9ZfN8hp9Ru",
+      "endTs": 1795651800,
       "openedBps": 7291,
       "closed": 0.729099948527949,
       "moved": false,
@@ -562,6 +563,7 @@
       "resolution": {
         "market": "BzFpZWEn8L7R3rfpFxnD4fQwfTxj2Z7fG9ZfN8hp9Ru",
         "status": "recycled",
+        "proposedAt": 1795711127,
         "challengeEndsAt": null,
         "evidenceHash": "97871b8b8bd8d3fa4641333d22fd2ba171557fa9f5ad2833548597d6c6ee55ba"
       }
@@ -577,6 +579,7 @@
       "scheduledTipoff": "2026-11-26T00:00:00.000Z",
       "period": 4,
       "market": "BC7fVHWZFaGnTCQJ2BxdgUsdRbCxvLhxRPPyogp8tE3d",
+      "endTs": 1795659000,
       "openedBps": 2556,
       "closed": 0.25560006369587795,
       "moved": false,
@@ -1126,6 +1129,7 @@
       "resolution": {
         "market": "BC7fVHWZFaGnTCQJ2BxdgUsdRbCxvLhxRPPyogp8tE3d",
         "status": "recycled",
+        "proposedAt": 1795711197,
         "challengeEndsAt": null,
         "evidenceHash": "f584ac3f259bf649fee7c6b872e5e17c53c71e47760ed963a1f2b9066157eef0"
       }
@@ -1141,6 +1145,7 @@
       "scheduledTipoff": "2026-11-26T00:30:00.000Z",
       "period": 4,
       "market": "4t2csG5RjovHPvc4fC3XKWNuAgc7SLGu4WZqsd4GLKjf",
+      "endTs": 1795660800,
       "openedBps": 7648,
       "closed": 0.764799930602196,
       "moved": false,
@@ -1690,6 +1695,7 @@
       "resolution": {
         "market": "4t2csG5RjovHPvc4fC3XKWNuAgc7SLGu4WZqsd4GLKjf",
         "status": "recycled",
+        "proposedAt": 1795711224,
         "challengeEndsAt": null,
         "evidenceHash": "6037f58a9ffa85694818edb67615245302f1b4275a36c02ae66e2fc448bccd89"
       }
@@ -1705,6 +1711,7 @@
       "scheduledTipoff": "2026-11-26T00:30:00.000Z",
       "period": 4,
       "market": "54WUazC5Dcit8K8mjigTgNQfvEjeFxdUWU7QEDNPaD4G",
+      "endTs": 1795660800,
       "openedBps": 2819,
       "closed": 0.28190003916039297,
       "moved": false,
@@ -2254,6 +2261,7 @@
       "resolution": {
         "market": "54WUazC5Dcit8K8mjigTgNQfvEjeFxdUWU7QEDNPaD4G",
         "status": "recycled",
+        "proposedAt": 1795711278,
         "challengeEndsAt": null,
         "evidenceHash": "1623a6dbc7aec8fd0bcfa64de9fd34f75868a0174ae0fe580e2896bc97563cd9"
       }
@@ -2269,6 +2277,7 @@
       "scheduledTipoff": "2026-11-26T01:00:00.000Z",
       "period": 4,
       "market": "7aWpdU8jwdyfyb6KNtQR6bMboDhWyWC6tx1vGzzVU1Hy",
+      "endTs": 1795662600,
       "openedBps": 6177,
       "closed": 0.61770006822097,
       "moved": false,
@@ -2818,6 +2827,7 @@
       "resolution": {
         "market": "7aWpdU8jwdyfyb6KNtQR6bMboDhWyWC6tx1vGzzVU1Hy",
         "status": "recycled",
+        "proposedAt": 1795711334,
         "challengeEndsAt": null,
         "evidenceHash": "2ed62542d55fd9cb1877bf74c8040617592a48706edf5418d37238f4b2c399f5"
       }
@@ -2833,6 +2843,7 @@
       "scheduledTipoff": "2026-11-26T01:00:00.000Z",
       "period": 4,
       "market": "59z1Jw4eEZzzXkHbeYQziFFheHdnXKuhxdwhwTHLxXun",
+      "endTs": 1795662600,
       "openedBps": 3505,
       "closed": 0.35049994452963396,
       "moved": false,
@@ -3382,6 +3393,7 @@
       "resolution": {
         "market": "59z1Jw4eEZzzXkHbeYQziFFheHdnXKuhxdwhwTHLxXun",
         "status": "recycled",
+        "proposedAt": 1795711379,
         "challengeEndsAt": null,
         "evidenceHash": "b25ff5d2952f4edbeae67285318366c75bdcbc9425ace5e31a7bca62250388ac"
       }
@@ -3397,6 +3409,7 @@
       "scheduledTipoff": "2026-11-26T01:30:00.000Z",
       "period": 4,
       "market": "2jHVQnTK34zQp9fhVpBhcd9pVRnoigTBtHn6dunkBc2z",
+      "endTs": 1795664400,
       "openedBps": 7501,
       "closed": 0.750099933428076,
       "moved": false,
@@ -3946,6 +3959,7 @@
       "resolution": {
         "market": "2jHVQnTK34zQp9fhVpBhcd9pVRnoigTBtHn6dunkBc2z",
         "status": "recycled",
+        "proposedAt": 1795711410,
         "challengeEndsAt": null,
         "evidenceHash": "bab4f788b62b3249554bfc87de68388ed62a73b06bd68d2dd10948ed094a2e29"
       }
@@ -3961,6 +3975,7 @@
       "scheduledTipoff": "2026-11-26T03:00:00.000Z",
       "period": 4,
       "market": "AHW9K1oXpFiDPbB9Gu6773wKmuYaBKP9UqpuQuNowdCf",
+      "endTs": 1795669800,
       "openedBps": 8065,
       "closed": 0.806499958354522,
       "moved": false,
@@ -4510,6 +4525,7 @@
       "resolution": {
         "market": "AHW9K1oXpFiDPbB9Gu6773wKmuYaBKP9UqpuQuNowdCf",
         "status": "recycled",
+        "proposedAt": 1795711443,
         "challengeEndsAt": null,
         "evidenceHash": "81cc726adc846beeb018fa3b69e493813aa9185cc61045350c42cc97c1089af9"
       }
@@ -4525,6 +4541,7 @@
       "scheduledTipoff": "2026-11-26T03:00:00.000Z",
       "period": 4,
       "market": "DmxKJwB2GVZ8f2t4DYwrAb6VS9PsCDGRV8itS5hrEago",
+      "endTs": 1795669800,
       "openedBps": 4917,
       "closed": 0.491700041632275,
       "moved": false,
@@ -5074,6 +5091,7 @@
       "resolution": {
         "market": "DmxKJwB2GVZ8f2t4DYwrAb6VS9PsCDGRV8itS5hrEago",
         "status": "recycled",
+        "proposedAt": 1795711467,
         "challengeEndsAt": null,
         "evidenceHash": "24fe85a1e3848a3d734dda42336acdadd2365d11e9d173b85afc22b5ea9eff1f"
       }

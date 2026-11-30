@@ -5,6 +5,12 @@
 import type { Game, PracticeResponse } from '@horagon/sdk'
 import { etClock, inMinutes } from './time'
 
+/**
+ * How much faster than the game clock a Practice replay runs: the product's rule for every
+ * Practice run (first-screen v2 §7.3), engraved on a Practice face as "6×".
+ */
+export const PRACTICE_SPEED = 6
+
 /** String 26 of the culture plan, word for word. */
 export const PRACTICE_LINE = 'Replay · a recorded night · practice calls never count'
 export const COUNTERPARTY_NONE =

@@ -295,7 +295,8 @@ export function Dial(p: DialProps) {
               x2={C}
               y2={C - 72}
               strokeWidth={2.5}
-              strokeLinecap="round"
+              // Butt caps on the dashed needle, as on the dashed ring: round ones fill its gaps.
+              strokeLinecap={p.state === 'proposed' ? 'butt' : 'round'}
               strokeDasharray={p.state === 'proposed' ? '6 4' : undefined}
             />
           </Needle>

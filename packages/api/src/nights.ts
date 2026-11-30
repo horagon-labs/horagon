@@ -326,6 +326,7 @@ export function nightGame(i: NightInput): NightGame | null {
     scheduledTipoff: g.scheduledTipoff.toISOString(),
     period: g.period,
     market: m.pubkey,
+    endTs: secs(m.endTs),
     openedBps,
     closed,
     moved,
@@ -358,6 +359,7 @@ export function nightGame(i: NightInput): NightGame | null {
     resolution: {
       market: m.pubkey,
       status: m.status as MarketStatus,
+      proposedAt: m.proposedAt === null ? null : secs(m.proposedAt),
       challengeEndsAt: challengeEndsAt(m.status, m.proposedAt, i.windowSecs),
       evidenceHash: m.evidenceHash,
     },

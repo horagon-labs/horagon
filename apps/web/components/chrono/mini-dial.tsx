@@ -3,13 +3,17 @@
 // The row around it carries the words, so the picture stays hidden from screen readers. Your
 // position is the row's ◆, never the rim (light branding review §4.3). Before a market exists an
 // ink ▲ on the rim marks the model's chance (first-screen spec W4), like the big dial's model mark.
-// Before it opens (`pre`, no price) the ring carries that chance instead of a full time ring: a
+// Before it opens (`pre`, no price) an inner arc carries that chance instead of a full time ring: a
 // dashed ink arc along the price scale from 0 to the ▲, dashed like the story tape's model line,
-// so each row's dial has its own shape and none reads as an empty clock (fresh-eyes note 4).
+// so each row's dial has its own shape and none reads as an empty clock (fresh-eyes note 4). It
+// sits in the inner band (r33), off the status ring (first-screen v2 §2.2).
 import { arcPath, MIN_ANGLE, polar, priceToAngle } from '../../lib/chrono/geometry'
 import type { DialState } from '../../lib/chrono/state'
 import { needleClass, rimClass, rimWidth, ringClass, ringDash, ringShare } from './dial-look'
 import { Needle } from './needle'
+
+/** The pre-market model arc's radius, inside the status ring (r42). */
+export const MODEL_ARC_R = 33
 
 export function MiniDial(p: {
   price: number | null
@@ -40,8 +44,10 @@ export function MiniDial(p: {
       />
       <circle cx={50} cy={50} r={42} fill="none" strokeWidth={4} className="stroke-rule-faint" />
       {gauge !== null ? (
+        // In the inner band (r33), never on the status ring's radius (first-screen v2 §2.2): a
+        // proposed result's dotted ring and this dashed arc no longer share one.
         <path
-          d={arcPath(50, 50, 42, MIN_ANGLE, priceToAngle(gauge))}
+          d={arcPath(50, 50, MODEL_ARC_R, MIN_ANGLE, priceToAngle(gauge))}
           fill="none"
           strokeWidth={4}
           strokeDasharray="7 4"

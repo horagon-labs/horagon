@@ -39,10 +39,11 @@ const STATUS_RING: readonly DialState[] = ['halted', 'proposed', 'challenged']
  * How much of the time ring is drawn: the time left, except for a status no time left describes:
  * a halt while the game is still on the court (`halted`; a final game reads `closed`), the ink
  * hatched ring of spec 4.3, so a halt never looks like a normal close; a proposed result (dotted)
- * and one under review (error), so the face says where the result stands (review §4.2).
+ * and one under review (error), so the face says where the result stands (review §4.2). A final
+ * result has no ring at all: it is removed once final (first-screen v2 §2.1).
  */
 export const ringShare = (state: DialState, timeLeft: number): number =>
-  STATUS_RING.includes(state) ? 1 : timeLeft
+  STATUS_RING.includes(state) ? 1 : state === 'resolved' ? 0 : timeLeft
 
 /** The ring's dash: a halt hatched `3 3`, a proposed result dotted `1.5 3` (review §4.2). */
 export const ringDash = (state: DialState): string | undefined =>
