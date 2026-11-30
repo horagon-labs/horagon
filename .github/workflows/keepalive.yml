@@ -1,0 +1,45 @@
+name: keepalive
+
+# Free-plan Postgres projects pause after about a week with too few user queries. This job makes
+# real database reads on a schedule, so a database never looks idle even when the keeper is down,
+# and it fails (GitHub then emails the owner) when the production API cannot reach its database.
+#
+# 1. Production: GET /api/v1/health (no-store; it queries the database) and /api/v1/record on
+#    the public site. No secret is needed.
+# 2. Optional: a second Postgres project kept warm by `select now()`. It runs only when the
+#    repository secret KEEPALIVE_DATABASE_URL is set (a connection string the owner adds in the
+#    repository settings); the value is never printed.
+on:
+  schedule:
+    # Every 6 hours, at minute 17 (UTC).
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Health reads the database
+        run: |
+          body=$(curl -sS --retry 3 --retry-delay 10 --max-time 30 https://www.horagon.xyz/api/v1/health)
+          echo "$body" | jq -c '{ok, db, version}'
+          test "$(echo "$body" | jq -r '.db.ok')" = "true"
+      - name: Record reads the database
+        run: curl -sS --fail --retry 3 --retry-delay 10 --max-time 30 https://www.horagon.xyz/api/v1/record
+
+  extra-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KEEPALIVE_DATABASE_URL: ${{ secrets.KEEPALIVE_DATABASE_URL }}
+    steps:
+      - name: Select now() on the extra project
+        if: env.KEEPALIVE_DATABASE_URL != ''
+        run: psql "$KEEPALIVE_DATABASE_URL" --no-psqlrc --quiet --tuples-only --command 'select now()'
+      - name: No extra project configured
+        if: env.KEEPALIVE_DATABASE_URL == ''
+        run: echo "KEEPALIVE_DATABASE_URL is not set; only production was read."
