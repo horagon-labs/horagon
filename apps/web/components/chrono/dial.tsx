@@ -2,7 +2,7 @@
 // The dial (spec 3.2, 4.3): price needle, model mark, time ring and state on one face. It only
 // draws; every decision about what to show arrives in props.
 import * as m from 'motion/react-m'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { liveNumber } from '../../lib/chrono/copy'
 import { useMotionReduced } from '../../lib/chrono/feel'
 import { arcPath, polar, priceToAngle } from '../../lib/chrono/geometry'
@@ -91,6 +91,11 @@ export interface DialProps {
   reduced?: boolean
   /** The game's view-transition name (`dialName`), worn only by the game screen's face. */
   name?: string
+  /**
+   * A call's marks, drawn by the crown in this face's 200-unit box under the needles: the pending
+   * band, then the receipt ticks (first screen v2 §2.3 rows 8-10, components/chrono/call-marks.tsx).
+   */
+  marks?: ReactNode
   className?: string
 }
 
@@ -263,6 +268,7 @@ export function Dial(p: DialProps) {
             data-impact
           />
         )}
+        {!p.loading && p.marks}
         {ghost !== null && price !== null && (
           <Needle
             angle={priceToAngle(ghost)}

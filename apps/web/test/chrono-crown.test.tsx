@@ -35,7 +35,11 @@ function trade(over: Partial<Trade> = {}): Trade {
     lastQuote: undefined,
     quotePending: false,
     stage: null,
+    sentSignature: null,
+    releasedAt: null,
     done: null,
+    takeReceiptFocus: () => false,
+    rearmReceiptFocus: () => {},
     error: undefined,
     errorAt: NOW,
     errorQuoteNow: NOW,
@@ -372,6 +376,17 @@ describe('the crown in reach (first-screen v2 S4, spec 3.7, 5.4)', () => {
     // No CSS reorder and no positive tabindex anywhere in the panel (WCAG 2.4.3).
     const html = panel({ ageNeeded: true })
     expect(html).not.toMatch(/\border-\d|tabindex="[1-9]/)
+  })
+
+  it('puts what came of a send last, so nothing below it moves when it arrives (CLS 0)', () => {
+    const sig = '5'.repeat(88)
+    const recording = panel({ stage: 'confirming', sentSignature: sig })
+    expect(parts(recording).slice(-3)).toEqual(['cost', 'amount', 'outcome'])
+    expect(recording.indexOf('data-recording-link')).toBeGreaterThan(
+      recording.indexOf('data-crown-part="amount"'),
+    )
+    // Nothing came of a send yet: no outcome part at all.
+    expect(parts(panel()).at(-1)).toBe('amount')
   })
 
   it('keeps the fee, the worst case and the quote list inside "Details"', () => {

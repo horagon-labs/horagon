@@ -55,7 +55,14 @@ export interface KeptFaceProps {
 }
 
 /** The face itself: the SVG and the number, `aria-hidden` (the words or the label speak). */
-function FaceSvg({ f }: { f: FaceModel }) {
+export function FaceSvg({
+  f,
+  sheet = 'fill-surface-raised',
+}: {
+  f: FaceModel
+  /** The sheet's fill: white on paper; paper where the face sits on a white card. */
+  sheet?: 'fill-surface-raised' | 'fill-surface'
+}) {
   const rim = f.case
   const needleLine = (n: FaceModel['needles'][number], key: string) =>
     n.d ? (
@@ -97,7 +104,7 @@ function FaceSvg({ f }: { f: FaceModel }) {
       className="absolute inset-0 size-full overflow-visible"
     >
       {/* A flat white sheet: no gradient, no shadow. */}
-      <circle cx={C} cy={C} r={97} className="fill-surface-raised" />
+      <circle cx={C} cy={C} r={97} className={sheet} data-sheet />
       {f.case &&
         (f.case.cut ? (
           <path

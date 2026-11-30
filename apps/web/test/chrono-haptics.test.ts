@@ -2,17 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FEEL } from '../lib/chrono/feel'
-import {
-  buzz,
-  CONFIRM_BUZZ_MS,
-  playTick,
-  STEP_BUZZ_MS,
-  type TickAudio,
-} from '../lib/chrono/haptics'
+import { buzz, playTick, STEP_BUZZ_MS, type TickAudio, WOUND_BUZZ_MS } from '../lib/chrono/haptics'
 
 describe('buzz (spec 2.5)', () => {
-  it('buzzes 5 ms for a bezel step and 20 ms for a confirmed trade', () => {
-    expect([STEP_BUZZ_MS, CONFIRM_BUZZ_MS]).toEqual([5, 20])
+  it('buzzes 5 ms for a bezel step and 20 ms when the hold ring closes (R24)', () => {
+    expect([STEP_BUZZ_MS, WOUND_BUZZ_MS]).toEqual([5, 20])
   })
 
   it('vibrates only when allowed and supported', () => {

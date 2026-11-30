@@ -931,6 +931,99 @@ describe('status, claim, positions, faucet, health', () => {
     expect(failed).toMatchObject({ status: 'failed', error: { code: 'SLIPPAGE_EXCEEDED' } })
   })
 
+  it('gives the block time of a landed slot, and null when the chain has none (S6)', async () => {
+    type Status = { status: string; slot: number | null; blockTime: number | null }
+    const read = async () => (await (await get(`/tx/${sig}`)).json()) as Status
+    // Unknown: no slot, no time, and no getBlockTime call.
+    expect(await read()).toMatchObject({ status: 'unknown', slot: null, blockTime: null })
+    // Pending (processed): the slot may still be skipped, so no time is asked for.
+    env.chain.statuses.set(sig, {
+      slot: 41,
+      confirmations: 0,
+      err: null,
+      confirmationStatus: 'processed',
+    })
+    expect(await read()).toMatchObject({ status: 'pending', slot: 41, blockTime: null })
+    expect(env.chain.blockTimeCalls).toBe(0)
+    // Confirmed, and the chain has no time for the slot yet: null, never a guess.
+    env.chain.statuses.set(sig, {
+      slot: 41,
+      confirmations: 1,
+      err: null,
+      confirmationStatus: 'confirmed',
+    })
+    expect(await read()).toMatchObject({ status: 'confirmed', slot: 41, blockTime: null })
+    // The time comes in: it is given, and kept, so the next poll asks the chain nothing.
+    env.chain.blockTimes.set(41, 1_764_465_129)
+    expect(await read()).toMatchObject({ status: 'confirmed', slot: 41, blockTime: 1_764_465_129 })
+    const calls = env.chain.blockTimeCalls
+    env.chain.statuses.set(sig, {
+      slot: 41,
+      confirmations: null,
+      err: null,
+      confirmationStatus: 'finalized',
+    })
+    expect(await read()).toMatchObject({ status: 'finalized', blockTime: 1_764_465_129 })
+    expect(env.chain.blockTimeCalls).toBe(calls)
+    // A landed failure carries its block time too.
+    const failedSig = '6'.repeat(88)
+    env.chain.statuses.set(failedSig, {
+      slot: 42,
+      confirmations: null,
+      err: { InstructionError: [0, { Custom: 6007 }] },
+      confirmationStatus: 'confirmed',
+    })
+    env.chain.blockTimes.set(42, 1_764_465_130)
+    expect(await (await get(`/tx/${failedSig}`)).json()).toMatchObject({
+      status: 'failed',
+      slot: 42,
+      blockTime: 1_764_465_130,
+    })
+  })
+
+  it('answers the status with a null time when getBlockTime fails, not an error (S6)', async () => {
+    env.chain.statuses.set(sig, {
+      slot: 43,
+      confirmations: 1,
+      err: null,
+      confirmationStatus: 'confirmed',
+    })
+    const conn = env.deps.connection as { getBlockTime: (slot: number) => Promise<number | null> }
+    const spy = vi.spyOn(conn, 'getBlockTime').mockRejectedValue(new Error('slot 43 skipped'))
+    try {
+      const res = await get(`/tx/${sig}`)
+      expect(res.status).toBe(200)
+      expect(await res.json()).toMatchObject({ status: 'confirmed', slot: 43, blockTime: null })
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('documents blockTime in the OpenAPI document as a nullable integer (S6)', () => {
+    const doc = app.getOpenAPIDocument({
+      openapi: '3.0.0',
+      info: { title: 'Horagon', version: 'test' },
+    }) as unknown as {
+      paths: Record<string, Record<string, { responses: Record<string, unknown> }>>
+    }
+    const path = Object.keys(doc.paths).find((k) => k.endsWith('/tx/{signature}')) ?? ''
+    const op = doc.paths[path]?.get
+    if (!op) throw new Error('GET /tx/{signature} is not in the OpenAPI document')
+    const schema = (
+      op.responses['200'] as {
+        content: {
+          'application/json': {
+            schema: { properties: Record<string, unknown>; required?: string[] }
+          }
+        }
+      }
+    ).content['application/json'].schema
+    expect(schema.properties.blockTime).toMatchObject({ type: 'integer', nullable: true })
+    // The server always sends it; only clients read a missing one as null (TxStatusReadSchema).
+    expect(schema.required).toContain('blockTime')
+    expect(JSON.stringify(op)).toContain('block time')
+  })
+
   it('answers a failed signature in words with a hint, keeping the raw error in the log', async () => {
     const sig = 's'.repeat(88)
     env.chain.statuses.set(sig, {

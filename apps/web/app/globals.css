@@ -46,6 +46,8 @@
 
   --animate-blink: chrono-blink 1s steps(2, start) infinite;
   --animate-shake: chrono-shake 0.3s ease-in-out 2;
+  /* The HoldButton's early release (first screen v2 §3.4): one shake, never two. */
+  --animate-shake-once: chrono-shake 0.3s ease-in-out 1;
 
   @keyframes chrono-blink {
     50% {
@@ -95,6 +97,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Nothing that scrolls into view, by Tab or by script, stops under the sticky header (56 px) or
+   the fixed legal line (37 px): first screen v2 §10 "never hidden", WCAG 2.4.11. The 8 px on each
+   keeps the 2 px focus ring and its 2 px offset clear of both bars. */
+html {
+  scroll-padding-top: calc(56px + 8px);
+  scroll-padding-bottom: calc(37px + 8px);
+}
+
 /* Focus ring (spec 2.6): ink, 2 px wide, 2 px away from the element. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
@@ -109,20 +119,166 @@ body {
   touch-action: manipulation;
 }
 
-/* Reduced motion (spec 2.4): the system setting, unless the app's own switch says otherwise
-   (html data-motion, set by components/chrono/motion.tsx). `keep-motion` marks progress that
-   carries meaning (the hold ring), not decoration. `xfade` marks a crossfade that stays, at
-   120 ms of opacity only, because it is how reduced motion shows a change (§9): nothing moves.
-   Unlayered, so these beat every utility. */
+/* Reduced motion (spec 2.4, first screen v2 §9): the system setting, unless the app's own switch
+   says otherwise (html data-motion, set by components/chrono/motion.tsx). Nothing moves: every
+   change becomes a 120 ms crossfade. `keep-motion` marks progress that carries meaning (the hold
+   ring, which then fills by opacity), and `.xfade` an element whose only motion is an opacity
+   crossfade of 120 ms or less (a label that changes, a moment frame): both keep their own rules
+   here. Unlayered, so these beat every utility. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) *:not(.keep-motion, .xfade) {
+  html:not([data-motion="full"]) *:not(.keep-motion):not(.xfade) {
     animation: none;
     transition: none;
   }
 }
-html[data-motion="reduced"] *:not(.keep-motion, .xfade) {
+html[data-motion="reduced"] *:not(.keep-motion):not(.xfade) {
   animation: none;
   transition: none;
+}
+
+/* A label that changes crossfades in, in every motion setting (§9 "Phase label", "Wound"). */
+.xfade {
+  animation: xfade-in 120ms ease-out both;
+}
+@keyframes xfade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The HoldButton's wind (first screen v2 §3.6, §9): the bezel's ring closes clockwise as two
+   half-disc masks rotate, transform only. The right half winds in the first 250 ms, the left in
+   the next 250 ms, linear, because the timer decides and the ring only shows it. A release before
+   then slackens both back over 160 ms out-expo. Armed (a first press, tap or Enter): a quarter. */
+.wind {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+.wind > span {
+  position: absolute;
+  inset: 0;
+}
+.wind > span:first-child {
+  clip-path: inset(0 0 0 50%);
+}
+.wind > span:last-child {
+  clip-path: inset(0 50% 0 0);
+}
+.wind i {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transform: rotate(-180deg);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wind > span:first-child i {
+  background: linear-gradient(to right, transparent 50%, currentColor 50%);
+}
+.wind > span:last-child i {
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+[data-wind="full"] .wind > span i {
+  transform: rotate(0deg);
+}
+/* Closed, the ring is one solid disc under the face: the two halves leave no seam at 12 and 6. */
+[data-wind="full"] .wind {
+  background-color: currentColor;
+}
+[data-wind="winding"] .wind > span:first-child i {
+  transform: rotate(0deg);
+  transition: transform 250ms linear;
+}
+[data-wind="winding"] .wind > span:last-child i {
+  transform: rotate(0deg);
+  transition: transform 250ms linear 250ms;
+}
+[data-wind="quarter"] .wind > span:first-child i {
+  transform: rotate(-90deg);
+}
+
+/* Reduced motion: nothing rotates. The ring is drawn closed (or at its quarter) and shows by
+   opacity: over the 500 ms of the hold, and in a 120 ms crossfade back on release. The masks'
+   rule outranks the winding one above, so no state change ever turns them. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .wind {
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+  html:not([data-motion="full"]) [data-wind] .wind > span i {
+    transform: rotate(0deg);
+    transition: none;
+  }
+  html:not([data-motion="full"]) [data-wind="quarter"] .wind > span:first-child i {
+    transform: rotate(-90deg);
+  }
+  html:not([data-motion="full"]) [data-wind="quarter"] .wind > span:last-child i {
+    transform: rotate(-180deg);
+  }
+  html:not([data-motion="full"]) [data-wind="winding"] .wind {
+    opacity: 1;
+    transition: opacity 500ms linear;
+    background-color: currentColor;
+  }
+  html:not([data-motion="full"]) :is([data-wind="full"], [data-wind="quarter"]) .wind {
+    opacity: 1;
+  }
+}
+html[data-motion="reduced"] .wind {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+html[data-motion="reduced"] [data-wind] .wind > span i {
+  transform: rotate(0deg);
+  transition: none;
+}
+html[data-motion="reduced"] [data-wind="quarter"] .wind > span:first-child i {
+  transform: rotate(-90deg);
+}
+html[data-motion="reduced"] [data-wind="quarter"] .wind > span:last-child i {
+  transform: rotate(-180deg);
+}
+html[data-motion="reduced"] [data-wind="winding"] .wind {
+  opacity: 1;
+  transition: opacity 500ms linear;
+  background-color: currentColor;
+}
+html[data-motion="reduced"] :is([data-wind="full"], [data-wind="quarter"]) .wind {
+  opacity: 1;
+}
+
+/* Pressed, one shake on an early release, one pulse of the face on a plain mouse click: only
+   under no-preference (or the app's own "full" switch). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .hold-press {
+    transition: transform 90ms ease-out;
+  }
+  html:not([data-motion="reduced"]) .hold-press[data-pressing] {
+    transform: scale(0.98);
+  }
+  html:not([data-motion="reduced"]) .hold-press[data-shake] {
+    animation: var(--animate-shake-once);
+  }
+  html:not([data-motion="reduced"]) .hold-bezel[data-pulse] {
+    animation: hold-pulse 300ms ease-out 1;
+  }
+}
+html[data-motion="full"] .hold-press {
+  transition: transform 90ms ease-out;
+}
+html[data-motion="full"] .hold-press[data-pressing] {
+  transform: scale(0.98);
+}
+html[data-motion="full"] .hold-press[data-shake] {
+  animation: var(--animate-shake-once);
+}
+html[data-motion="full"] .hold-bezel[data-pulse] {
+  animation: hold-pulse 300ms ease-out 1;
+}
+@keyframes hold-pulse {
+  50% {
+    transform: scale(1.08);
+  }
 }
 
 /* The dial flies (M3): a board row's dial on `/` and the big face on `/game` wear one
@@ -184,6 +340,9 @@ html[data-motion="reduced"] :is(.dial, .dial-mini) {
    chips are hidden, so nothing pretends to work, and the rest frame (the Low) stays. */
 [data-moment-frame],
 [data-moment-line] {
+  /* A moment frame wears `.xfade` for its reduced-motion exemption only: it never fades in on
+     load (the hero stands still on first paint), it crossfades when a chip changes it. */
+  animation: none;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -249,6 +408,85 @@ html[data-motion="reduced"] :is(.dial, .dial-mini) {
   from {
     opacity: 0;
   }
+}
+
+/* A call in flight and its receipt (first screen v2 §9 "Recording", "Receipt"). Under
+   no-preference (or the app's "full" switch): the seconds tick steps once a second beside the
+   count, `steps(1)`, while the chain decides; the pending band fades in over 160 ms out-expo; the
+   receipt's ◆ scales 0 to 1 on the needle's spring (sampled: bounce 0.15, 420 ms). Reduced: the
+   tick stands still (the count still updates), the band keeps its 120 ms crossfade (.xfade) and
+   the ◆ only fades in, 120 ms. Transform and opacity only; nothing loops but the tick, which
+   stops with the recording. */
+:root {
+  /* The needle's spring (bounce 0.15) sampled over 420 ms, for CSS (§9 "Receipt"). */
+  --ease-spring: linear(
+    0,
+    0.033,
+    0.114,
+    0.219,
+    0.333,
+    0.445,
+    0.549,
+    0.641,
+    0.721,
+    0.788,
+    0.842,
+    0.886,
+    0.92,
+    0.947,
+    0.966,
+    0.98,
+    0.991,
+    0.997,
+    1.002,
+    1.004,
+    1.006,
+    1
+  );
+}
+@keyframes sec-tick {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes entry-in {
+  from {
+    transform: scale(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .sec-tick {
+    animation: sec-tick 1s steps(1) infinite;
+  }
+  html:not([data-motion="reduced"]) .call-band.xfade {
+    animation-duration: 160ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:not([data-motion="reduced"]) .receipt-face [data-entry] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: entry-in 420ms var(--ease-spring) both;
+  }
+}
+html[data-motion="full"] .sec-tick {
+  animation: sec-tick 1s steps(1) infinite;
+}
+html[data-motion="full"] .call-band.xfade {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-motion="full"] .receipt-face [data-entry] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: entry-in 420ms var(--ease-spring) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .receipt-face [data-entry] {
+    animation: xfade-in 120ms ease-out both;
+  }
+}
+html[data-motion="reduced"] .receipt-face [data-entry] {
+  animation: xfade-in 120ms ease-out both;
 }
 
 /* Clutch time (culture A2, R8): with the game close at the end and the price in doubt, the

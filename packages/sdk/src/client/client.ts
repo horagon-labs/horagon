@@ -48,7 +48,7 @@ import {
   SubmitResponseSchema,
   type TradeBuildRequest,
   type TxStatus,
-  TxStatusSchema,
+  TxStatusReadSchema,
 } from '../schemas'
 
 export type BuiltTx = z.infer<typeof BuiltTxWireSchema>
@@ -191,7 +191,7 @@ export class HoragonClient {
       }
     },
     status: (signature: string): Promise<TxStatus> =>
-      this.get(`/tx/${encodeURIComponent(signature)}`, {}, TxStatusSchema),
+      this.get(`/tx/${encodeURIComponent(signature)}`, {}, TxStatusReadSchema),
     /** Polls until confirmed, finalized or failed. A failure resolves; it does not throw. */
     waitFor: async (
       signature: string,
@@ -209,7 +209,7 @@ export class HoragonClient {
             const s = await this.get(
               `/tx/${encodeURIComponent(signature)}`,
               {},
-              TxStatusSchema,
+              TxStatusReadSchema,
               undefined,
               { ...(left > 0 ? { timeoutMs: left } : {}), retries: 0 },
             )

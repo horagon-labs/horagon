@@ -72,7 +72,11 @@ function crown(
     lastQuote: undefined,
     quotePending: false,
     stage: null,
+    sentSignature: null,
+    releasedAt: null,
     done: null,
+    takeReceiptFocus: () => false,
+    rearmReceiptFocus: noop,
     error: undefined,
     errorAt: NOW,
     errorQuoteNow: NOW,
@@ -310,7 +314,8 @@ describe('the first wallet action waits for its code, and checks again before it
     const t = source('lib/use-trade.ts')
     const submit = t.slice(t.indexOf('async function submit'), t.indexOf('return {\n    side,'))
     expect(submit).toContain('latestCheck.current(action, amount, side).ok')
-    expect(submit).toMatch(/whenStillOk\(\s*\(\) => import\('\.\/trade'\),\s*stillOk,/)
+    // The signer and the full client load together, inside the check (first screen v2 S5).
+    expect(submit).toMatch(/whenStillOk\([\s\S]*?import\('\.\/trade'\)[\s\S]*?\},\s*stillOk,/)
     expect(submit).not.toMatch(/!check\.ok/)
     // Pending from the hold: the stage is set before withAge, and cleared when no send started.
     const send = t.slice(t.indexOf('send: (affirmedHere)'))
@@ -321,8 +326,9 @@ describe('the first wallet action waits for its code, and checks again before it
 
   it('shows the crown pending while the key code loads, and its buttons waiting', () => {
     const pending = crown({ stage: 'building', check: { ok: true, quote: true } }, 'live', detail())
-    expect(pending).toContain('Preparing…')
-    expect(pending).toMatch(/<button type="button" disabled=""[^>]*class="hold-safe/)
+    expect(pending).toContain('Preparing your call…')
+    // A send in flight keeps the focus on the hold: aria-disabled, never disabled (§3.2).
+    expect(pending).toMatch(/<button type="button" aria-disabled="true"[^>]*class="hold-safe/)
     // No wallet yet: the set-up button says it is preparing, and waits.
     const none = crown({ ready: 'no-wallet' }, 'live', detail(), { preparing: true })
     expect(none).toMatch(/<button type="button" disabled=""[^>]*>Preparing…<\/button>/)

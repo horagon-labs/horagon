@@ -120,6 +120,7 @@ export function PositionCard(p: PositionCardProps) {
       {(claimable || p.claiming) && (
         <HoldButton
           label={p.claiming ? 'Claiming…' : p.preparing ? WALLET_PREPARING : 'Claim all'}
+          act="claim all"
           pending={p.claiming || p.preparing}
           onConfirm={p.onClaim}
         />

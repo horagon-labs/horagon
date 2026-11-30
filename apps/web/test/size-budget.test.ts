@@ -205,16 +205,27 @@ describe('measure', () => {
     expect(r.pass).toBe(false)
   })
 
-  it('fails when zod is in the first load of / (S3), and only there', () => {
-    const dir = writeBuild({ ...small, chunks: { ...small.chunks, 'layout.js': '"ZodError"' } })
+  it('fails when zod is in the first load of / (S3) or /game/[id] (S5), and only there', () => {
+    const dir = writeBuild({ ...small, chunks: { ...small.chunks, 'page.js': '"ZodError"' } })
     const r = measure(dir)
     expect(r.forbidden).toEqual([{ route: '/', marker: 'zod' }])
     expect(r.pending.find((p) => p.marker === 'zod')).toBeUndefined()
     expect(r.pass).toBe(false)
-    // On another route zod is allowed: /game, /me and /verify still parse with it.
+    // The game page's own chunk: S5's lean reads keep zod off it.
     const game = writeBuild({ ...small, chunks: { ...small.chunks, 'game.js': '"ZodError"' } })
-    expect(measure(game).forbidden).toEqual([])
-    expect(measure(game).pass).toBe(true)
+    expect(measure(game).forbidden).toEqual([{ route: '/game/[id]', marker: 'zod' }])
+    expect(measure(game).pass).toBe(false)
+    // On another route zod is allowed: /me and /verify still parse with it.
+    const me = writeBuild({
+      ...small,
+      chunks: { ...small.chunks, 'me.js': '"ZodError"' },
+      routes: {
+        ...small.routes,
+        me: { layout: ['static/chunks/layout.js'], 'me/page': ['static/chunks/me.js'] },
+      },
+    })
+    expect(measure(me).forbidden).toEqual([])
+    expect(measure(me).pass).toBe(true)
   })
 
   it('enforces every gate: no route is expected red since S4', () => {

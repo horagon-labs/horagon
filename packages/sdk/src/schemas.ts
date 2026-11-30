@@ -342,6 +342,11 @@ export const TxStatusSchema = z.object({
   signature: SignatureSchema,
   status: z.enum(['pending', 'confirmed', 'finalized', 'failed', 'unknown']),
   slot: z.number().int().nullable(),
+  /**
+   * Unix seconds of the slot's block, from the chain's getBlockTime; null while pending or
+   * unknown, and whenever the chain has no time for that slot yet (or the read failed).
+   */
+  blockTime: z.number().int().nullable(),
   error: z
     .object({
       code: z.enum(HORAGON_ERROR_CODES),
@@ -350,6 +355,16 @@ export const TxStatusSchema = z.object({
       programCode: z.number().int().optional(),
     })
     .nullable(),
+})
+
+/**
+ * GET /tx/{signature} as a client reads it. The API always sends `blockTime` (TxStatusSchema, the
+ * OpenAPI document), but the web and the SDK ship apart from the API: an API from before the
+ * field omits it, and that reads as null ("Recorded at slot …"), never as a shape error that would
+ * stop the poll and turn every call unsure.
+ */
+export const TxStatusReadSchema = TxStatusSchema.extend({
+  blockTime: z.number().int().nullable().default(null),
 })
 
 export const PositionSchema = z.object({

@@ -14,6 +14,7 @@ import {
   STALE_CASE,
 } from '../../components/chrono/dial-look'
 import { countdown, gameClock, percent } from '../format'
+import { phaseLine, recordedHeading, recordingLine, unsureTitle } from './call-words'
 import { NO_MARKET, OPEN_UNTIL_FINAL, spanAfterTip } from './copy'
 import { arcPath, MIN_ANGLE, type Point, polar, priceToAngle } from './geometry'
 import { PRACTICE_SPEED } from './practice'
@@ -240,12 +241,12 @@ export const ENGRAVING = { 'last-night': 'Last night', practice: `${PRACTICE_SPE
 /** The call's phases while the face shows the pending band (§3.3). */
 export type CallPhase = 'preparing' | 'signing' | 'sending' | 'recording'
 const PHASE_LINE: Record<Exclude<CallPhase, 'recording'>, string> = {
-  preparing: 'Preparing your call…',
-  signing: 'Signing with your play wallet…',
-  sending: 'Sending your call…',
+  preparing: phaseLine('building', 'call'),
+  signing: phaseLine('signing', 'call'),
+  sending: phaseLine('submitting', 'call'),
 }
-export const UNSURE_LINE = 'Your call may still land…'
-export const RECORDED_LINE = 'Call recorded'
+export const UNSURE_LINE = `${unsureTitle('call')}…`
+export const RECORDED_LINE = recordedHeading('call')
 
 /** The data behind the face's words: real values only, each optional where the data may lack it. */
 export interface FaceWords {
@@ -512,8 +513,7 @@ function stateWords(row: FaceRow, i: FaceInput): string | null {
     case 'stood-still':
       return stoodWords(w) ?? liveWords(i)
     case 'asked':
-      if (w.phase === 'recording')
-        return `Recording your call · ${Math.max(0, Math.floor(w.phaseSecs ?? 0))} s`
+      if (w.phase === 'recording') return recordingLine('call', w.phaseSecs ?? 0)
       return PHASE_LINE[w.phase ?? 'preparing']
     case 'unsure':
       return UNSURE_LINE

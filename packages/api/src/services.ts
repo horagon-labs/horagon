@@ -213,12 +213,40 @@ export async function buildClaims(ctx: Ctx, req: { wallet: string; sponsored?: b
   }
 }
 
+/** The most block times kept per connection: a slot's time never changes, so none goes stale. */
+const BLOCK_TIMES_KEPT = 512
+const blockTimes = new WeakMap<object, Map<number, number>>()
+
+/**
+ * Unix seconds of `slot`'s block (getBlockTime), or null when the chain has none for it yet or
+ * the read fails: a status is never failed for want of its time. Times found are kept per
+ * connection, so a client polling a landed signature costs one getBlockTime per slot.
+ */
+export async function blockTimeOf(ctx: Ctx, slot: number): Promise<number | null> {
+  const conn = ctx.deps.connection
+  let kept = blockTimes.get(conn)
+  if (!kept) {
+    kept = new Map()
+    blockTimes.set(conn, kept)
+  }
+  const known = kept.get(slot)
+  if (known !== undefined) return known
+  const time = await conn.getBlockTime(slot).catch(() => null)
+  if (typeof time !== 'number' || !Number.isInteger(time)) return null
+  if (kept.size >= BLOCK_TIMES_KEPT) {
+    const oldest = kept.keys().next().value
+    if (oldest !== undefined) kept.delete(oldest)
+  }
+  kept.set(slot, time)
+  return time
+}
+
 export async function txStatus(ctx: Ctx, signature: string): Promise<TxStatus> {
   const res = await rpc('getSignatureStatuses', () =>
     ctx.deps.connection.getSignatureStatuses([signature], { searchTransactionHistory: true }),
   )
   const s = res.value[0]
-  if (!s) return { signature, status: 'unknown', slot: null, error: null }
+  if (!s) return { signature, status: 'unknown', slot: null, blockTime: null, error: null }
   if (s.err) {
     const e = fromProgramError(s.err)
     ctx.deps.log.warn({ raw: rawProgramFailure(s.err), code: e.code, sig: signature }, 'tx failed')
@@ -226,6 +254,7 @@ export async function txStatus(ctx: Ctx, signature: string): Promise<TxStatus> {
       signature,
       status: 'failed',
       slot: s.slot,
+      blockTime: await blockTimeOf(ctx, s.slot),
       error: {
         code: e.code,
         message: e.message,
@@ -240,7 +269,9 @@ export async function txStatus(ctx: Ctx, signature: string): Promise<TxStatus> {
       : s.confirmationStatus === 'confirmed'
         ? 'confirmed'
         : 'pending'
-  return { signature, status, slot: s.slot, error: null }
+  // A processed slot can still be skipped: its time is given only once the slot is confirmed.
+  const blockTime = status === 'pending' ? null : await blockTimeOf(ctx, s.slot)
+  return { signature, status, slot: s.slot, blockTime, error: null }
 }
 
 /** The wallet's mUSDC, or null when the RPC is down (positions still come from the DB). */
