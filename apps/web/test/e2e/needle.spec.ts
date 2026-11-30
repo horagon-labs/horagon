@@ -26,7 +26,7 @@ async function open(page: Page, state: 'live' | 'closing', over?: (now: number) 
   if (m && over) m.endTs = over(now)
   await seedApi(page, [game], now)
   await page.goto(`/game/${game.id}`)
-  await expect(page.locator('[data-needle="price"]')).toBeAttached()
+  await expect(page.locator('[data-needle="price"]').first()).toBeAttached()
   return game
 }
 
