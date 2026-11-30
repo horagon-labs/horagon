@@ -1,6 +1,7 @@
 // The Horagon API v1, read with the SDK's own schemas, made lenient only for the fields a newer
-// API build adds (the reference agent's cap, a night's moments and halt time), so the server
-// works against the deployed build and the next one. A field the API does not serve stays
+// API build adds (the reference agent's cap, a night's moments and halt time, a night game's
+// end_ts and proposal time), so the server works against the deployed build and the one before
+// it. A field the API does not serve stays
 // absent; nothing fills it in here.
 import {
   GameActivitySchema,
@@ -27,8 +28,9 @@ export const NightGameLenientSchema = NightGameSchema.partial({
   firstFinalReadTs: true,
   haltTs: true,
   closedAt: true,
+  endTs: true,
 }).extend({
-  resolution: NightGameSchema.shape.resolution.partial({ evidenceHash: true }),
+  resolution: NightGameSchema.shape.resolution.partial({ evidenceHash: true, proposedAt: true }),
 })
 export const NightLenientSchema = NightSchema.extend({ games: z.array(NightGameLenientSchema) })
 

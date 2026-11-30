@@ -429,6 +429,27 @@ describe('get_night', () => {
     expect(r.summary).toContain('Reference agent (horagon:bot)')
     noBannedWords(r.summary)
   })
+  it('reads the cap facts a build that serves them answers, with end_ts and proposal time', async () => {
+    // Recorded from the API at de191b5: each night game carries agent, endTs and proposedAt.
+    const { deps, replay } = replayDeps(loadFixture('night-served'))
+    const r = await call(await connect(deps), 'get_night', { date: '2026-11-28' })
+    expect(r.isError).toBe(false)
+    expect(r.json.upsets).toBe(2)
+    const games = r.json.games as Array<{
+      calls: { fans: number }
+      agent: { source: string; capSwaps: number; capKind: string | null }
+    }>
+    expect(games).toHaveLength(5)
+    for (const g of games) {
+      expect(g.calls.fans).toBe(0)
+      expect(g.agent.source).toBe('api')
+      expect(g.agent.capSwaps).toBe(60)
+      expect(g.agent.capKind).toBeNull()
+    }
+    // Served cap facts: no game read is needed.
+    expect(replay.calls.filter((c) => c.includes('/games/'))).toHaveLength(0)
+    noBannedWords(r.summary)
+  })
 })
 
 describe('prepare_call', () => {
