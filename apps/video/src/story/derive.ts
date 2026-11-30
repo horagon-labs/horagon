@@ -176,6 +176,7 @@ export async function storyGame(date: string, saved: SavedGame): Promise<StoryGa
     // A tip-off time reads in ET, whatever the machine's time zone.
     clock: g.status === 'scheduled' ? `${gameClock(g, 'America/New_York')} ET` : gameClock(g),
     homePrice: m?.price ?? null,
+    endTs: m?.endTs ?? null,
     winner: homeWon === null ? null : homeWon ? g.home : g.away,
     loser: homeWon === null ? null : homeWon ? g.away : g.home,
     winnerOpenedBps,
@@ -209,9 +210,19 @@ async function storyNight(n: SavedNight): Promise<StoryNight> {
     upsets: games.filter((g) => g.upset === true).length,
     unfinished: games.filter((g) => g.status !== 'final').length,
     checked: games.filter((g) => g.result?.match).length,
+    hero: pickHero(games.map(candidate))?.id ?? null,
     calls: { agent: sum('agent'), fans: sum('fans'), others: sum('others') },
   }
 }
+
+/** What the hero rule reads of a story game: finished = final with its result checked. */
+export const candidate = (g: StoryGame) => ({
+  date: g.date,
+  id: g.id,
+  finished: g.winner !== null && g.result?.match === true,
+  low: g.low,
+  game: g,
+})
 
 /** The hero's path: its real price points with the score and clock each stood at. */
 export function heroPath(saved: SavedGame, game: StoryGame): PathPoint[] {
@@ -233,27 +244,30 @@ export function heroPath(saved: SavedGame, game: StoryGame): PathPoint[] {
         }
       : { period: 0, clockSecs: null, winnerScore: 0, loserScore: 0 }
   }
-  const path = kept.map((p) => {
+  // Our model at each point: the last snapshot's, from the winner's side.
+  const homeWon = game.winner === game.home
+  const modelAt = (ts: number): number | null => {
+    const s = saved.history.body.snapshots
+      .filter((x) => x.ts <= ts && x.period >= 1 && x.modelProb !== null)
+      .at(-1)
+    return s?.modelProb == null ? null : homeWon ? s.modelProb : 1 - s.modelProb
+  }
+  const path: PathPoint[] = kept.map((p) => {
     const [ts, prob] = priceLine[index.get(p as NightPointT) ?? 0] as NightPointT
-    return momentOf({ ts, prob, ...scoreAt(ts) }, saved.game.body.scheduledTipoff)
+    return {
+      ...momentOf({ ts, prob, ...scoreAt(ts) }, saved.game.body.scheduledTipoff),
+      model: modelAt(ts),
+    }
   })
   const final = game.moments.final
-  if (final && (path.at(-1)?.ts ?? 0) < final.ts) path.push(final)
+  if (final && (path.at(-1)?.ts ?? 0) < final.ts) path.push({ ...final, model: modelAt(final.ts) })
   return path
 }
 
 export async function deriveStory(snap: Snapshot): Promise<Story> {
   const nights = await Promise.all(snap.nights.map(storyNight))
   const all = nights.flatMap((n) => n.games)
-  const hero = pickHero(
-    all.map((g) => ({
-      date: g.date,
-      id: g.id,
-      finished: g.winner !== null && g.result?.match === true,
-      low: g.low,
-      game: g,
-    })),
-  )
+  const hero = pickHero(all.map(candidate))
   if (!hero) throw new Error('no finished game in the snapshots')
   const saved = snap.nights
     .find((n) => n.date === hero.date)
@@ -263,7 +277,15 @@ export async function deriveStory(snap: Snapshot): Promise<Story> {
   if (wallets.size !== 1) throw new Error(`expected one agent wallet, read ${wallets.size}`)
   return {
     nights,
-    hero: { date: hero.date, id: hero.id, path: heroPath(saved, hero.game) },
+    hero: { date: hero.date, id: hero.id },
+    paths: Object.fromEntries(
+      nights.flatMap((n, k) => {
+        const id = n.hero
+        const g = n.games.find((x) => x.id === id)
+        const s = snap.nights[k]?.games.find((x) => x.game.body.id === id)
+        return g && s ? [[g.id, heroPath(s, g)]] : []
+      }),
+    ),
     record: {
       markets: snap.record.body.markets,
       final: snap.record.body.final,

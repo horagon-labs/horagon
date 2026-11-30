@@ -8,6 +8,7 @@
     "derive": "tsx scripts/derive.ts",
     "studio": "remotion studio src/index.ts",
     "render": "tsx scripts/render.ts",
+    "captions": "tsx scripts/captions.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage"
   },

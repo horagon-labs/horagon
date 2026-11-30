@@ -1,0 +1,14 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    include: ['test/**/*.test.ts'],
+    environment: 'node',
+    // The story test loads packages/api and replays the result checks: give it room on a busy box.
+    testTimeout: 120_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/story/**/*.ts', 'src/script.ts', 'src/captions.ts', 'src/timeline.ts'],
+    },
+  },
+})

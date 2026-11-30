@@ -23,7 +23,10 @@ export interface StoryMoment {
 }
 
 /** A point of the hero's path: the price with the score and clock it stood at. */
-export type PathPoint = StoryMoment
+export interface PathPoint extends StoryMoment {
+  /** Our model's chance for the winner at that point, 0..1. */
+  model: number | null
+}
 
 export interface StoryResult {
   market: string
@@ -59,6 +62,8 @@ export interface StoryGame {
   clock: string
   /** The winner market's home-side price at the snapshot, 0..1, or null for no market. */
   homePrice: number | null
+  /** The winner market's end_ts (unix seconds), or null for no market. */
+  endTs: number | null
   /** Null until the game is final. */
   winner: string | null
   loser: string | null
@@ -92,6 +97,8 @@ export interface StoryNight {
   unfinished: number
   /** Results whose replayed check is a Match. */
   checked: number
+  /** The night's hero by the same rule (rules.ts pickHero), or null when none finished. */
+  hero: string | null
   /** Swaps on the night's winner markets, by who sent them. */
   calls: { agent: number; fans: number; others: number }
 }
@@ -99,7 +106,9 @@ export interface StoryNight {
 export interface Story {
   nights: StoryNight[]
   /** The hero (rules.ts pickHero): the date and the game id. */
-  hero: { date: string; id: string; path: PathPoint[] }
+  hero: { date: string; id: string }
+  /** The price path of every night's hero (the overall hero among them), by game id. */
+  paths: Record<string, PathPoint[]>
   record: { markets: number; final: number; source: Source }
   /** The reference agent's wallet, as /games/{id} activity names it. */
   agentWallet: string

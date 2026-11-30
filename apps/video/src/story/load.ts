@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Game } from '@horagon/sdk'
 import { DATA_DIR_NAME } from '../data/sources'
 
 export interface Saved<T> {
@@ -40,6 +41,7 @@ export interface ApiMarket {
   kind: string
   status: string
   initialPriceBps: number
+  endTs: number
   price: number | null
   priceTs: number | null
   outcome: string | null
@@ -51,7 +53,7 @@ export interface ApiGame {
   home: string
   away: string
   scheduledTipoff: string
-  status: string
+  status: Game['status']
   homeScore: number
   awayScore: number
   period: number
