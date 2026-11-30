@@ -28,10 +28,12 @@ export const REQUIRED_AUDITS = [
 
 /**
  * Markers a route's first load must not request, by route. web3.js loads with the first wallet
- * action everywhere (R5c). The rest are pending until their slice: printed, not failed.
+ * action everywhere (R5c), zod leaves `/` with S3. The rest are pending until their slice:
+ * printed, not failed. motion on `/` waits for S3b, which R37 runs only while `/` is over
+ * 190,000 B (185,650 B after S3).
  */
 export const FORBIDDEN_REQUESTS = {
-  '/': { enforced: ['web3.js'], pending: { zod: 'S3', motion: 'S3b' } },
+  '/': { enforced: ['web3.js', 'zod'], pending: { motion: 'S3b' } },
   game: {
     enforced: ['web3.js'],
     pending: { 'lightweight-charts': 'S4', CrownPanel: 'S4' },

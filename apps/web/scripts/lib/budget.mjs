@@ -30,16 +30,19 @@ export const MARKERS = [
 
 /**
  * First-load bans that hold today: a hit fails the gate. web3.js loads with the first wallet
- * action on every route (R5c, test/first-load-graph.test.ts).
+ * action on every route (R5c, test/first-load-graph.test.ts). zod leaves `/` with the lean client
+ * (S3, lib/api-lean.ts): the other routes still parse with it.
  */
-export const FORBIDDEN = [{ marker: 'web3.js', routes: '*' }]
+export const FORBIDDEN = [
+  { marker: 'web3.js', routes: '*' },
+  { marker: 'zod', routes: ['/'] },
+]
 
 /**
  * First-load bans a later slice turns on (§13): printed as "pending" while the marker is still
  * there, so the number is logged, and never counted as a pass.
  */
 export const PENDING = [
-  { marker: 'zod', route: '/', slice: 'S3' },
   { marker: 'lightweight-charts', route: '/game/[id]', slice: 'S4' },
   { marker: 'CrownPanel', route: '/game/[id]', slice: 'S4' },
 ]
@@ -50,8 +53,11 @@ export const PENDING = [
  */
 export const UNSERVED = { '/dev/chrono': 'notFound() in production (app/dev/chrono/page.tsx)' }
 
-/** Gates spec §11.1 expects red on today's build, with the slice that turns each green. */
-export const EXPECTED_RED = { '/': 'S3', '/game/[id]': 'S4' }
+/**
+ * Gates spec §11.1 expects red on today's build, with the slice that turns each green. `/` went
+ * green with S3 (221,231 → 185,650 B) and is enforced from then on.
+ */
+export const EXPECTED_RED = { '/game/[id]': 'S4' }
 
 export const gzipBytes = (buf) => gzipSync(buf, { level: 9 }).length
 

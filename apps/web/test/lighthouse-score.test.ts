@@ -132,15 +132,18 @@ describe('forbiddenHits', () => {
     expect(hits.enforced).toEqual([{ marker: 'web3.js', urls: [urls[1]] }])
   })
 
-  it('logs zod on / as pending until S3', () => {
-    const bodies = new Map([[urls[0] as string, 'class ZodError extends Error{}']])
+  it('fails zod on / from S3 on, and logs motion on / as pending until S3b', () => {
+    const bodies = new Map([
+      [urls[0] as string, 'class ZodError extends Error{}'],
+      [urls[1] as string, 'const MotionConfig=1'],
+    ])
     const hits = forbiddenHits(
       urls,
       bodies,
       FORBIDDEN_REQUESTS['/'] ?? { enforced: [], pending: {} },
       MARKERS,
     )
-    expect(hits.enforced).toEqual([])
-    expect(hits.pending).toEqual([{ marker: 'zod', slice: 'S3', urls: [urls[0]] }])
+    expect(hits.enforced).toEqual([{ marker: 'zod', urls: [urls[0]] }])
+    expect(hits.pending).toEqual([{ marker: 'motion', slice: 'S3b', urls: [urls[1]] }])
   })
 })

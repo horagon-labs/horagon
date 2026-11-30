@@ -12,7 +12,7 @@
 //   node scripts/size.mjs --next <dir>       another build directory
 import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { EXPECTED_RED, GATES, measure, splitChunk } from './lib/budget.mjs'
+import { EXPECTED_RED, FORBIDDEN, GATES, measure, splitChunk } from './lib/budget.mjs'
 import { htmlScripts } from './lib/html-scripts.mjs'
 import { startServer, WEB_DIR } from './lib/serve.mjs'
 
@@ -74,8 +74,12 @@ out(`Whole site (every .js under .next/static/chunks; gate ${B(GATES.site)})`)
 out(`  ${mark(report.site.pass)} ${B(report.site.bytes)} over ${report.site.files} files`)
 out()
 out('First-load bans')
-if (report.forbidden.length === 0) out("  ok   web3.js is in no route's first load")
-for (const f of report.forbidden) out(`  FAIL ${f.marker} is in the first load of ${f.route}`)
+for (const ban of FORBIDDEN) {
+  const where = ban.routes === '*' ? 'any route' : ban.routes.join(', ')
+  const hits = report.forbidden.filter((f) => f.marker === ban.marker)
+  if (hits.length === 0) out(`  ok   ${ban.marker} is in no first load of ${where}`)
+  for (const f of hits) out(`  FAIL ${f.marker} is in the first load of ${f.route}`)
+}
 for (const p of report.pending) {
   out(
     `  ${p.present ? 'pending' : 'ok     '} ${p.marker} ${p.present ? 'is still' : 'is not'} in the first load of ${p.route} (${p.slice} bans it)`,

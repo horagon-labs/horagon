@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   chunkModules,
+  EXPECTED_RED,
   GATES,
   gzipBytes,
   MARKERS,
@@ -204,10 +205,32 @@ describe('measure', () => {
     expect(r.pass).toBe(false)
   })
 
-  it('logs a pending ban without failing on it', () => {
+  it('fails when zod is in the first load of / (S3), and only there', () => {
     const dir = writeBuild({ ...small, chunks: { ...small.chunks, 'layout.js': '"ZodError"' } })
     const r = measure(dir)
-    expect(r.pending.find((p) => p.marker === 'zod')).toMatchObject({ present: true, slice: 'S3' })
+    expect(r.forbidden).toEqual([{ route: '/', marker: 'zod' }])
+    expect(r.pending.find((p) => p.marker === 'zod')).toBeUndefined()
+    expect(r.pass).toBe(false)
+    // On another route zod is allowed: /game, /me and /verify still parse with it.
+    const game = writeBuild({ ...small, chunks: { ...small.chunks, 'game.js': '"ZodError"' } })
+    expect(measure(game).forbidden).toEqual([])
+    expect(measure(game).pass).toBe(true)
+  })
+
+  it('enforces the / gate: no route but /game/[id] is expected red any more', () => {
+    expect(EXPECTED_RED).toEqual({ '/game/[id]': 'S4' })
+  })
+
+  it('logs a pending ban without failing on it', () => {
+    const dir = writeBuild({
+      ...small,
+      chunks: { ...small.chunks, 'game.js': '"tv-lightweight-charts"' },
+    })
+    const r = measure(dir)
+    expect(r.pending.find((p) => p.marker === 'lightweight-charts')).toMatchObject({
+      present: true,
+      slice: 'S4',
+    })
     expect(r.pass).toBe(true)
   })
 })
