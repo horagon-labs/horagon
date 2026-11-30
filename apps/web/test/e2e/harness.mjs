@@ -65,9 +65,34 @@ const problem = (status, code) =>
   json({ type: `/docs/errors#${code}`, title: code, status, code, message: code }, status)
 
 /**
+ * A NETWORK problem as the API's own problemBody (packages/api/src/problem.ts) writes it, with
+ * the API's words: what a reader really sees when the chain or the faucet does not answer.
+ */
+const network = (detail, hint) =>
+  json(
+    { type: '/docs/errors#NETWORK', title: 'NETWORK', status: 502, detail, code: 'NETWORK', hint },
+    502,
+  )
+/** A quote's pool read failing in the API's rpc() wrap (packages/api/src/chain.ts). */
+const QUOTE_DOWN = [
+  'RPC call failed: getAccountInfo',
+  'The server could not reach Solana; retry in a few seconds.',
+]
+/** A 503 page from in front of the API: the SDK says what it asked, as its own words. */
+const EDGE_503 = '<!doctype html><title>503 Service Unavailable</title>'
+/** The faucet not answering (packages/api/src/faucet.ts), with NETWORK's default hint. */
+const FAUCET_DOWN = [
+  'The pm-AMM faucet did not answer',
+  'Check your connection and RPC URL, then retry.',
+]
+
+/**
  * Answers /api/v1 from a scenario: `game` (a GameDetail), `history`, `startTs`, `quote`,
- * `balance`. With `failAfter`, the game poll fails after that many answers (the Reconnecting
- * line). Any other call is a 404, logged in `unmocked`.
+ * `balance`, `counterparty` (GET /practice, which a Practice game page reads in the browser when
+ * the server's first frame has none: here, always). With `failAfter`, the game poll fails after
+ * that many answers (the Reconnecting line); with `quoteFails` every quote, and with `faucetFails`
+ * every faucet request, is the API's NETWORK problem (`quoteFails: 'edge'`: a 503 page instead). Any other call is a 404, logged in
+ * `unmocked`.
  */
 export async function mockApi(context, s) {
   const f = fixtures
@@ -106,7 +131,20 @@ export async function mockApi(context, s) {
         }),
       )
     }
-    if (path === '/quote') return route.fulfill(json(s.quote ?? f.quote()))
+    if (path === '/quote') {
+      // 'edge': a 503 page from in front of the API (a proxy, a cold start), not a problem body.
+      if (s.quoteFails === 'edge') {
+        return route.fulfill({ status: 503, contentType: 'text/html', body: EDGE_503 })
+      }
+      if (s.quoteFails) return route.fulfill(network(...QUOTE_DOWN))
+      return route.fulfill(json(s.quote ?? f.quote()))
+    }
+    if (path === '/faucet' && s.faucetFails) return route.fulfill(network(...FAUCET_DOWN))
+    if (path === '/practice') {
+      return route.fulfill(
+        json({ current: null, nextAt: null, counterparty: s.counterparty ?? 'none' }),
+      )
+    }
     const positions = /^\/positions\/([1-9A-HJ-NP-Za-km-z]+)$/.exec(path)
     if (positions) {
       return route.fulfill(
@@ -151,11 +189,18 @@ export async function inFirstViewport(locator, { banner }) {
   return { found: true, top: box.y, bottom, fold: banner, room: banner - bottom }
 }
 
-/** Starts summing layout shifts from now on; `read()` returns both sums and the entries. */
-export async function watchShifts(page) {
-  await page.evaluate(() => {
+/**
+ * Sums layout shifts from the page's first script on (`buffered: true`), registered before any
+ * page script runs, so nothing that lands early is missed. `read()` counts only the entries after
+ * the game screen's first paint: two frames after its Pusher is in the DOM. Before that, the
+ * harness's server has no data and draws the loading dial (production's first HTML holds the
+ * game), so that swap is an artifact of the harness, not of the page.
+ */
+export async function watchShifts(context) {
+  await context.addInitScript(() => {
     const w = window
     w.__shifts = []
+    w.__gameAt = null
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) {
         w.__shifts.push({
@@ -169,16 +214,60 @@ export async function watchShifts(page) {
           })),
         })
       }
-    }).observe({ type: 'layout-shift', buffered: false })
+    }).observe({ type: 'layout-shift', buffered: true })
+    const seen = () => {
+      if (w.__gameAt !== null || !document.querySelector('[data-pusher]')) return false
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          w.__gameAt = performance.now()
+        }),
+      )
+      return true
+    }
+    const mo = new MutationObserver(() => {
+      if (seen()) mo.disconnect()
+    })
+    mo.observe(document, { childList: true, subtree: true })
   })
   return {
-    read: () =>
+    read: (page) =>
       page.evaluate(() => {
-        const all = window.__shifts
+        const at = window.__gameAt
+        const all = window.__shifts.filter((e) => at !== null && e.at > at)
         const sum = (xs) => xs.reduce((a, e) => a + e.value, 0)
-        return { raw: sum(all), cls: sum(all.filter((e) => !e.hadRecentInput)), entries: all }
+        return {
+          gameAt: at === null ? null : Math.round(at),
+          before: window.__shifts.length - all.length,
+          raw: sum(all),
+          cls: sum(all.filter((e) => !e.hadRecentInput)),
+          entries: all,
+        }
       }),
   }
+}
+
+/**
+ * Holds back each script chunk whose body holds one of `markers` by `ms`, so a lazy part (the
+ * crown panel, the tape's chart) lands while a shift observer is already running. `landed`
+ * records when each held chunk was let through (Date.now()).
+ */
+export async function delayChunks(context, markers, ms) {
+  const landed = []
+  await context.route('**/_next/static/chunks/**', async (route) => {
+    const res = await route.fetch()
+    const body = await res.text()
+    const hit = markers.find((m) => body.includes(m))
+    if (hit) {
+      await new Promise((r) => setTimeout(r, ms))
+      landed.push({ marker: hit, at: Date.now() })
+    }
+    // The body is decoded text now: drop the encoding headers that described the wire form.
+    const headers = { ...res.headers() }
+    delete headers['content-encoding']
+    delete headers['content-length']
+    return route.fulfill({ status: res.status(), headers, body })
+  })
+  return landed
 }
 
 /** axe-core in the page, by evaluating its source (the nonce CSP blocks an added script tag). */
