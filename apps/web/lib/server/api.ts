@@ -25,7 +25,9 @@ import {
   loadBoard,
   loadGame,
   loadNight,
+  loadPractice,
   loadRecord,
+  type PracticeRead,
   RECORD_TTL_MS,
   STORY_TTL_MS,
   ttlCache,
@@ -47,21 +49,39 @@ const INTERNAL = 'http://horagon.internal/api/v1'
 
 let client: HoragonClient | undefined
 
+/**
+ * The local gates only (scripts/lib/serve.mjs `--upstream`): the first frames read API v1 over
+ * HTTP from a loopback origin that serves recorded fixtures, so `/` is measured with real data and
+ * no database. Unset in every deploy; any origin off this machine is ignored.
+ */
+export function localUpstream(raw: string | undefined): string | null {
+  if (!raw) return null
+  try {
+    const u = new URL(raw)
+    const local = u.hostname === '127.0.0.1' || u.hostname === 'localhost'
+    return u.protocol === 'http:' && local ? u.origin : null
+  } catch {
+    return null
+  }
+}
+
 function serverClient(): HoragonClient {
-  client ??= new HoragonClient({
-    baseUrl: INTERNAL,
-    // One try: the first frame renders without the data rather than wait for a retry.
-    retries: 0,
-    fetch: async (input, init) => {
-      const req = input instanceof Request ? input : new Request(input, init)
-      return apiApp().fetch(req)
-    },
-  })
+  const upstream = localUpstream(process.env.HORAGON_LOCAL_UPSTREAM)
+  client ??= upstream
+    ? new HoragonClient({ baseUrl: `${upstream}/api/v1`, retries: 0 })
+    : new HoragonClient({
+        baseUrl: INTERNAL,
+        // One try: the first frame renders without the data rather than wait for a retry.
+        retries: 0,
+        fetch: async (input, init) => {
+          const req = input instanceof Request ? input : new Request(input, init)
+          return apiApp().fetch(req)
+        },
+      })
   return client
 }
 
 const boards = ttlCache<InitialBoard>(INITIAL_TTL_MS)
-const practices = ttlCache<PracticeResponse | null>(INITIAL_TTL_MS)
 const games = ttlCache<InitialGame>(INITIAL_TTL_MS)
 
 /** The board's first frame (see lib/server/initial.ts). Never throws. */
@@ -97,22 +117,34 @@ export function initialGame(id: string): Promise<InitialGame> {
   )
 }
 
+const practiceReads = ttlCache<PracticeRead>(INITIAL_TTL_MS)
+
 /**
- * GET /practice for the strip on `/`, /practice and a Practice game's counterparty line (R8).
- * Null with FLAG_PRACTICE off (NOT_FOUND), and when the API failed or was slow. Never throws.
+ * GET /practice, told apart (lib/server/initial.ts `loadPractice`): an answer, the feature off,
+ * or the API down or slow. Only an answer or `off` is kept. Never throws.
  */
-export function initialPractice(): Promise<PracticeResponse | null> {
-  return practices(
+export function practiceRead(timeoutMs = INITIAL_TIMEOUT_MS): Promise<PracticeRead> {
+  return practiceReads(
     'practice',
     async () => {
       try {
-        return (await within(serverClient().practice(), INITIAL_TIMEOUT_MS)) ?? null
+        return await loadPractice(serverClient(), timeoutMs)
       } catch {
-        return null
+        // depsFromEnv throws without its environment (a local build): the API is down.
+        return { kind: 'down' }
       }
     },
-    (p) => p !== null,
+    (r) => r.kind !== 'down',
   )
+}
+
+/**
+ * GET /practice for the strip on `/`, the CTA and a Practice game's counterparty line (R8). Null
+ * with FLAG_PRACTICE off (NOT_FOUND), and when the API failed or was slow. Never throws.
+ */
+export async function initialPractice(): Promise<PracticeResponse | null> {
+  const read = await practiceRead()
+  return read.kind === 'ok' ? read.practice : null
 }
 
 /** One ET game day's games, for its calendar file. Undefined when the API failed or was slow. */

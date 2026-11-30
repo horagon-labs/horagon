@@ -11,6 +11,17 @@ import { etClock, inMinutes } from './time'
  */
 export const PRACTICE_SPEED = 6
 
+/**
+ * About how many minutes a Practice run plays: the median recording, from its first live frame to
+ * its first Final frame, over PRACTICE_SPEED, rounded (test/practice-ready.test.ts reads
+ * tests/fixtures/replay and pins it).
+ */
+export const PRACTICE_MINUTES = 23
+
+/** What Practice is (first-screen v2 §7.3, §7.6): one definition, on /practice and the card. */
+export const PRACTICE_IS = `A real NBA game from earlier this season, replayed ${PRACTICE_SPEED}× faster on a live market`
+export const PRACTICE_NEVER_COUNTS = 'Practice markets never count in our results record.'
+
 /** String 26 of the culture plan, word for word. */
 export const PRACTICE_LINE = 'Replay · a recorded night · practice calls never count'
 export const COUNTERPARTY_NONE =
@@ -19,6 +30,8 @@ export const COUNTERPARTY_AGENT =
   'The reference agent (horagon:bot) trades this replay too, toward the model.'
 export const PRACTICE_RESULT_HEADING = 'Practice result on-chain'
 export const NO_PRACTICE_NEXT = 'No practice game is on the schedule yet.'
+/** /practice when GET /practice failed or was slow (§10): what happened; a Try again link follows. */
+export const PRACTICE_DOWN = 'The practice schedule did not load just now.'
 
 /**
  * The recordings the keeper replays (tests/fixtures/replay), by ESPN event id: the ET night each
@@ -111,4 +124,20 @@ export function practicePage(
   if (p.current) return { redirect: `/game/${p.current.id}` }
   if (p.nextAt !== null && p.nextAt > now) return { line: nextLine(p.nextAt, now) }
   return { line: NO_PRACTICE_NEXT }
+}
+
+/**
+ * The next Practice tip-off still ahead, for its calendar file: the listed run not yet tipped off
+ * (named), else the process's next slot. Null when none is known.
+ */
+export function practiceNextTip(
+  p: PracticeResponse | null,
+  now: number,
+): { tip: number; game: Pick<Game, 'home' | 'away'> | null } | null {
+  const c = p?.current
+  if (c?.status === 'scheduled') {
+    const tip = Math.floor(Date.parse(c.scheduledTipoff) / 1000)
+    if (tip > now) return { tip, game: c }
+  }
+  return p?.nextAt != null && p.nextAt > now ? { tip: p.nextAt, game: null } : null
 }
