@@ -170,6 +170,9 @@ describe('the receipt card (§3.5)', () => {
     expect(html).toContain('data-meaning="receipt-before"')
     expect(html).toContain('data-meaning="receipt-after"')
     expect(html).toContain('data-meaning="entry"')
+    // No rim at 64 px (§2.4): a paper sheet sets the face apart from the white card.
+    expect(html).toMatch(/<circle[^>]*class="fill-surface"[^>]*data-sheet/)
+    expect(html).not.toContain('data-rim')
     // No typed glyph: the ◆ and the arrow are paths.
     expect(html).not.toMatch(/[◆▲→↗]/)
   })

@@ -60,7 +60,11 @@ export function CallMarks(p: {
   )
 }
 
-/** The receipt's 64 px face (§3.5, §2.4 "Receipt face 64"), drawn aria-hidden: the words say it. */
+/**
+ * The receipt's 64 px face (§3.5, §2.4 "Receipt face 64"), drawn aria-hidden: the words say it.
+ * No rim and no ring at this size (§2.4), so its sheet is paper on the white card: the needles
+ * read as a face's, not as a stray stroke.
+ */
 export function ReceiptFace(p: {
   /** The bought side's price before the call and after it, 0..1. */
   before: number
@@ -82,7 +86,7 @@ export function ReceiptFace(p: {
   )
   return (
     <div aria-hidden="true" className="receipt-face relative size-16 shrink-0" data-receipt-face>
-      <FaceSvg f={f} />
+      <FaceSvg f={f} sheet="fill-surface" />
     </div>
   )
 }
