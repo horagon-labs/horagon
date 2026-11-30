@@ -387,6 +387,66 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
     expect(foot).not.toContain('Practice game live')
   })
 
+  // S9 (first-screen v2 §7): the first screen over the same matrix. The H1 by tense, one CTA
+  // chosen by state, and the hero face (last night's story at its low) only while nothing is open.
+  it('the first screen across S1-S6: the tense, the CTA and the hero by state', async () => {
+    const cases = [
+      { s: 'S1', p: { games: [], now: S2_NOW }, tense: 'idle', cta: 'rest', hero: 'face' },
+      { s: 'S2', p: { games: friday(), now: S2_NOW }, tense: 'idle', cta: 'tonight', hero: 'face' },
+      {
+        s: 'S3',
+        p: { games: preopen(), now: S3_NOW, practice: PRACTICE },
+        tense: 'open',
+        cta: 'open',
+        hero: null,
+      },
+      {
+        s: 'S4',
+        p: { games: live(), now: S4_NOW, practice: PRACTICE },
+        tense: 'open',
+        cta: 'open',
+        hero: null,
+      },
+      {
+        s: 'S5',
+        p: { games: stopped(), now: S5_NOW, story: null },
+        tense: 'idle',
+        cta: 'rest',
+        hero: 'strip',
+      },
+      {
+        s: 'S6',
+        p: { games: friday(), now: S2_NOW, practice: PRACTICE },
+        tense: 'idle',
+        cta: 'practice-now',
+        hero: 'face',
+      },
+      {
+        s: 'S6 between runs',
+        p: { games: friday(), now: S2_NOW, practice: BETWEEN },
+        tense: 'idle',
+        cta: 'practice-next',
+        hero: 'face',
+      },
+    ] as const
+    for (const c of cases) {
+      const html = await page(c.p)
+      const where = `${c.s}: ${html.match(/data-cta="[^"]*"/)?.[0]}`
+      expect(html, where).toContain(`data-tense="${c.tense}"`)
+      expect(html, where).toContain(`data-cta="${c.cta}"`)
+      expect(count(html, 'data-cta="'), where).toBe(1)
+      expect(html.includes('data-hero-face'), where).toBe(c.hero === 'face')
+      expect(html.includes('data-hero-strip'), where).toBe(c.hero === 'strip')
+      // The H1 comes before the board; the hero streams into its own slot above it (the e2e
+      // measures where it lands).
+      expect(html.indexOf('id="hero-title"'), where).toBeLessThan(html.indexOf('id="tonight"'))
+      if (c.hero === 'face') {
+        expect(html, where).toContain('data-moment-chips')
+        expect(html, where).toContain('data-disclosure')
+      }
+    }
+  })
+
   it('between runs: no card, the full story, and the foot keeps the next tip-off line', async () => {
     const html = await page({ games: friday(), now: S2_NOW, practice: BETWEEN })
     expect(html).not.toContain('data-idle-lead')
