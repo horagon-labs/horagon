@@ -165,6 +165,18 @@ html[data-motion="reduced"] *:not(.keep-motion) {
   animation: none;
   transition: none;
 }
+/* `xfade` (first screen v2 §9): a change that carries meaning (the result read's engraving
+   turning ink) stays a 120 ms opacity crossfade under reduced motion. Nothing moves, the change
+   still shows, and no information is removed. Same specificity as the blocks above, so it wins by
+   order. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .xfade {
+    transition: opacity 120ms linear;
+  }
+}
+html[data-motion="reduced"] .xfade {
+  transition: opacity 120ms linear;
+}
 
 /* The story's tape (first-screen spec §4, G1): the timekeeper writes the record once, then stops.
    Each line draws on first paint (a mask copy of it on pathLength 1, so the dashed model line

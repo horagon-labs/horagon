@@ -369,7 +369,7 @@ const FETCH = /(?<!typeof\s+)\bfetch\b/g
  */
 const ALLOWED_NETWORK = [
   {
-    file: 'components/verify-view.tsx',
+    file: 'components/verify-run.tsx',
     pattern: FETCH,
     count: 2,
     reason:

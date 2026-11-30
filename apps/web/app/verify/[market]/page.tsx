@@ -1,11 +1,15 @@
-// /verify/[market] (R6 part B): check a result against the chain, in the viewer's browser. This
-// shell looks the market's game up once (the title, and the view's first frame); the view reads
-// the GameMarket account from a public RPC and the evidence from the URI on chain. It reads only
-// public data and adds no API route, so it is not behind FLAG_VERIFY. Nothing on / imports it.
+// /verify/[market]: the result read (first screen v2 §6, S11a). The server reads our record once
+// (the title, and every server part: the scoreline, the face, the movement, the stop box and the
+// glossary, which ship no JS); the one client island, VerifyRun, places them and checks the result
+// against the chain in the viewer's browser. It reads only public data and adds no API route, so
+// it is not behind FLAG_VERIFY. Nothing on / imports it. The URL stays: posts and the on-chain
+// record point at it.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
-import { VerifyView } from '../../../components/verify-view'
+import { ResultMissing, resultSlots } from '../../../components/result-read'
+import { VerifyRun } from '../../../components/verify-run'
 import { fullTitle, verifyMeta } from '../../../lib/meta'
+import { seedOf } from '../../../lib/result-read'
 import { verifyTarget } from '../../../lib/server/api'
 
 type Props = { params: Promise<{ market: string }> }
@@ -33,7 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function VerifyPage({ params }: Props) {
   const market = marketOf((await params).market)
   await connection()
-  // The same cached lookup as the metadata above: one API call for both.
-  const target = market ? await verifyTarget(market) : null
-  return <VerifyView market={market} initial={target} />
+  if (!market) return <ResultMissing kind="not-found" />
+  // The same cached lookup as the metadata above: one API read for both.
+  const target = await verifyTarget(market)
+  if (target === null) return <ResultMissing kind="not-found" />
+  const now = Math.floor(Date.now() / 1000)
+  // Our record did not answer in time: the island asks again from the browser.
+  if (target === undefined) return <VerifyRun market={market} seed={undefined} now={now} />
+  const data = { market, game: target.game, resolution: target.resolution, night: target.night }
+  return <VerifyRun market={market} seed={seedOf(data)} slots={resultSlots(data, now)} now={now} />
 }

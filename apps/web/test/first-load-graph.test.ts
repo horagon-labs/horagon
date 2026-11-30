@@ -200,11 +200,14 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
 
   it('/verify reaches its checks only by a dynamic import(), and / never reaches it (R6 part B)', () => {
     const files = [...graph.keys()].map(name)
-    expect(files).toContain('apps/web/components/verify-view.tsx')
+    expect(files).toContain('apps/web/components/verify-run.tsx')
     expect(files).not.toContain('apps/web/lib/verify.ts')
-    expect(readFileSync(join(WEB, 'components/verify-view.tsx'), 'utf8')).toContain(
-      "import('../lib/verify')",
-    )
+    const island = readFileSync(join(WEB, 'components/verify-run.tsx'), 'utf8')
+    expect(island).toContain("import('../lib/verify')")
+    // The server parts (KeptFace and the face engine) reach the browser only when the server
+    // could not read our record: by a dynamic import(), never on the first load (S11a).
+    expect(files).not.toContain('apps/web/components/result-read.tsx')
+    expect(island).toContain("import('./result-read')")
     const home = new Set<string>()
     const walk = (file: string) => {
       if (home.has(file)) return
@@ -217,7 +220,7 @@ describe('the first load of / and /game/[id] has no web3.js (R5c)', () => {
     walk(join(WEB, 'app/page.tsx'))
     walk(join(WEB, 'app/layout.tsx'))
     const reached = [...home].map(name)
-    expect(reached).not.toContain('apps/web/components/verify-view.tsx')
+    expect(reached).not.toContain('apps/web/components/verify-run.tsx')
     expect(reached).not.toContain('apps/web/lib/verify.ts')
   })
 

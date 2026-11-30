@@ -154,7 +154,7 @@ describe('the FeedText lint (§4)', () => {
 })
 
 describe('/verify shows what the viewer and the RPC supply through FeedText (§4)', () => {
-  const src = readFileSync(join(WEB, 'components', 'verify-view.tsx'), 'utf8')
+  const src = readFileSync(join(WEB, 'components', 'verify-run.tsx'), 'utf8')
 
   it('names the RPC host the viewer typed, and the RPC error, as feed text', () => {
     expect(src).toContain('<FeedText value={hostOf(ranAt)} max={60} />')

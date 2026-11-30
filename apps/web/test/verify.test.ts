@@ -1,4 +1,4 @@
-import type { Resolution } from '@horagon/sdk'
+import type { GameDetail, Resolution } from '@horagon/sdk'
 import { canonicalize, type ResolutionEvidence, sha256, toHex } from '@horagon/sdk/evidence'
 import {
   asciiField,
@@ -389,16 +389,99 @@ describe('rpcAccount (plain-fetch JSON-RPC, no web3 Connection)', () => {
   })
 })
 
+describe('verifyMarket onStep (the result read shows each check as it arrives, S11a)', () => {
+  /** `ms` later, on the event loop: a slow RPC or evidence host. */
+  const later = <T>(ms: number, value: T) =>
+    new Promise<T>((done) => setTimeout(() => done(value), ms))
+
+  it('hands every check over in order, each once its own read has answered', async () => {
+    const base = deps()
+    const log: string[] = []
+    const seen: Array<[string, number]> = []
+    const r = await verifyMarket(
+      {
+        account: async (address) => {
+          log.push(`read ${address === CONFIG ? 'config' : 'market'}`)
+          const a = await base.account(address)
+          return later(address === CONFIG ? 30 : 40, a)
+        },
+        fetchBytes: async (url) => {
+          log.push('read evidence')
+          return later(25, await base.fetchBytes(url))
+        },
+        onStep: (c, i) => {
+          seen.push([c.id, i])
+          log.push(`step ${c.id}`)
+        },
+      },
+      input,
+    )
+    expect(seen).toEqual([
+      ['owner', 0],
+      ['address', 1],
+      ['market', 2],
+      ['hash', 3],
+      ['canonical', 4],
+      ['evidence', 5],
+      ['proposer', 6],
+    ])
+    // The account's three arrive before the evidence is read, the evidence's three before the
+    // Config is read, and the proposer last: no step runs ahead of the read it reports.
+    expect(log).toEqual([
+      'read market',
+      'step owner',
+      'step address',
+      'step market',
+      'read evidence',
+      'step hash',
+      'step canonical',
+      'step evidence',
+      'read config',
+      'step proposer',
+    ])
+    // The steps are the result's own checks, the same objects in the same order.
+    expect(r.checks.map((c) => c.id)).toEqual(seen.map(([id]) => id))
+  })
+
+  it('stops at the checks that ran: one step for an account that is not a GameMarket', async () => {
+    const seen: string[] = []
+    await verifyMarket(
+      {
+        ...deps({ owner: Keypair.generate().publicKey.toBase58() }),
+        onStep: (c) => seen.push(c.id),
+      },
+      input,
+    )
+    expect(seen).toEqual(['owner'])
+  })
+
+  it('hands over the unchecked hash when the evidence does not load', async () => {
+    const seen: Array<[string, string]> = []
+    await verifyMarket(
+      { ...deps({ served: {} }), onStep: (c) => seen.push([c.id, c.state]) },
+      input,
+    )
+    expect(seen).toEqual([
+      ['owner', 'pass'],
+      ['address', 'pass'],
+      ['market', 'pass'],
+      ['hash', 'unchecked'],
+      ['proposer', 'pass'],
+    ])
+  })
+})
+
 describe('lookupTarget (GET /markets/{market}, then GET /games/{gameId})', () => {
   const client = (resolutions: Array<{ market: string; gameMarket: string }>) => ({
     markets: { get: async () => ({ gameId: 'nba-401810001' }) },
     games: {
-      get: async (id: string) => ({
-        id,
-        home: 'CLE',
-        away: 'MEM',
-        resolutions: resolutions as unknown as Resolution[],
-      }),
+      get: async (id: string) =>
+        ({
+          id,
+          home: 'CLE',
+          away: 'MEM',
+          resolutions: resolutions as unknown as Resolution[],
+        }) as unknown as GameDetail,
     },
   })
 
