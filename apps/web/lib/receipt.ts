@@ -1,8 +1,10 @@
 // The receipt's words (first screen v2 §3.5), from the chain's confirmed answer and the quote the
 // send was built on, never typed by hand. Only a confirmed or finalized GET /tx/{signature} makes
 // a Receipt (lib/use-trade.ts), so nothing here can show before the chain said so. The fill price
-// says "about" until the portfolio shows what the trade really filled (lib/fill.ts awaitFill); the
-// price after the call is the quote's, so it always says "about".
+// says "about" until the portfolio shows what the trade really filled (lib/fill.ts awaitFill).
+// Ruling (a deviation from §3.5, which drops every "about" at the exact fill): the price after
+// the call keeps "about" — why: it is the quote's priceAfter, and the exact fill gives shares, not
+// the pool's price after them — cost if wrong: one hedged word on a number that was in fact exact.
 import type { Quote, Side, TradeAction } from '@horagon/sdk'
 import { formatAmount, parseAmount } from '@horagon/sdk/amount'
 import { type CallNoun, nounOf } from './chrono/call-words'
