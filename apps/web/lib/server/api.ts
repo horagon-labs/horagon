@@ -10,11 +10,13 @@ import {
   type Game,
   type Night,
   type NightGame,
+  NightSchema,
   type PracticeResponse,
   type RecordResponse,
 } from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
 import { isHoragonError } from '@horagon/sdk/errors'
+import { unstable_cache } from 'next/cache'
 import type { AgentBeat } from '../agent'
 import { lookupTarget, type VerifyTarget } from '../verify-target'
 import {
@@ -29,11 +31,12 @@ import {
   loadRecord,
   type PracticeRead,
   RECORD_TTL_MS,
+  STORY_READ_CAP_MS,
   STORY_TTL_MS,
   ttlCache,
   within,
 } from './initial'
-import { type LastNight, loadLastNight } from './last-night'
+import { type LastNight, readLastNight } from './last-night'
 import { storyOfNight } from './story'
 
 let app: ReturnType<typeof createApp> | undefined
@@ -207,26 +210,27 @@ export function initialAgent(): Promise<AgentBeat | null | undefined> {
 
 /** How long / keeps last night's strip. */
 const LAST_NIGHT_TTL_MS = 60_000
-const lastNights = ttlCache<LastNight | null>(LAST_NIGHT_TTL_MS)
+const lastNights = ttlCache<LastNight | null | undefined>(LAST_NIGHT_TTL_MS)
 
 /**
- * "Last night on the dial" for / (R10). Null when there is no such night, or the API was late or
- * failed; only a found night is kept, for 60 s, and per ET night: a page asked for again just after
- * the 06:00 ET rollover (components/tonight-board.tsx) gets the night that has just become last
- * night, not the one before it. Never throws.
+ * "Last night on the dial" for / (R10). The night; null only when every day asked answered with no
+ * final NBA game; undefined when the API was late or failed (`readLastNight`), so a page says
+ * nothing about absence. Only a found night is kept, for 60 s, and per ET night: a page asked for
+ * again just after the 06:00 ET rollover (components/tonight-board.tsx) gets the night that has
+ * just become last night, not the one before it. Never throws.
  */
-export function initialLastNight(): Promise<LastNight | null> {
+export function initialLastNight(): Promise<LastNight | null | undefined> {
   const now = Math.floor(Date.now() / 1000)
   return lastNights(
     `last-night:${etNight(now)}`,
     async () => {
       try {
-        return await loadLastNight(serverClient(), now)
+        return await readLastNight(serverClient(), now)
       } catch {
-        return null
+        return undefined
       }
     },
-    (n) => n !== null,
+    (n) => n != null,
   )
 }
 
@@ -251,23 +255,68 @@ export function initialRecord(): Promise<RecordResponse | null> {
   )
 }
 
-const stories = ttlCache<{ night: Night; game: NightGame } | null>(STORY_TTL_MS)
+type Story = { night: Night; game: NightGame } | null
+
+/** The shared /nights reads, one per date (STORY_READ_CAP_MS); only a found story is kept. */
+const stories = ttlCache<Story>(STORY_TTL_MS)
+
+/** No night to keep: the read failed or was late. Thrown, so the data cache keeps nothing. */
+class Missing extends Error {}
 
 /**
- * The story card's night on / (first-screen W1): GET /nights/{date} for the ET `date`, and the
- * game it tells (`pickStory`). Only a found story is kept, for 10 min. Null when the night has no
- * story, or the API failed or was slower than `timeoutMs` (what is left of the first frame's
- * budget); the card then shows its compact form. Never throws.
+ * GET /nights/{date} kept across server instances (Next's data cache, 10 min like the API's own
+ * cache-control), so a cold instance tells a finished night at once instead of reading its whole
+ * history again. Asked only for a settled night (every game of its date seen over), so a night
+ * that may still gain a game is never kept; a failed or late read throws, and nothing is kept.
  */
-export function initialStory(
+const keptNight = unstable_cache(
+  async (date: string): Promise<Night> => {
+    const night = await loadNight(serverClient(), date, STORY_READ_CAP_MS)
+    if (!night) throw new Missing()
+    return night
+  },
+  ['horagon-night-v1'],
+  { revalidate: STORY_TTL_MS / 1000 },
+)
+
+/**
+ * The data cache is for deploys: off in tests (no Next runtime), and for the local gates, whose
+ * loopback upstream changes its answers by scenario (scripts/lib/serve.mjs `--upstream`).
+ */
+const dataCacheOn = () =>
+  process.env.NEXT_RUNTIME !== undefined &&
+  localUpstream(process.env.HORAGON_LOCAL_UPSTREAM) === null
+
+async function readNight(date: string, settled: boolean): Promise<Night | null> {
+  if (!dataCacheOn() || !settled) return loadNight(serverClient(), date, STORY_READ_CAP_MS)
+  try {
+    // A kept answer comes back as JSON: it is checked again, never trusted as it is.
+    const kept = NightSchema.safeParse(await keptNight(date))
+    if (kept.success && kept.data.date === date) return kept.data
+  } catch (err) {
+    if (err instanceof Missing) return null
+  }
+  return loadNight(serverClient(), date, STORY_READ_CAP_MS)
+}
+
+/**
+ * The story card's night on / (first-screen W1, §7.2): GET /nights/{date} for the ET `date`, and
+ * the game it tells (`pickStory`). Null when the night has no story, or the API failed or was
+ * slower than `timeoutMs`; the hero then shows the night's strip and the card its compact form.
+ * One read per date is shared and runs up to STORY_READ_CAP_MS whatever this caller's wait, so a
+ * request that stops waiting still leaves its answer to the next; a found story is kept 10 min
+ * per instance and, for a `settled` night, across instances too. Never throws.
+ */
+export async function initialStory(
   date: string,
   timeoutMs = INITIAL_TIMEOUT_MS,
-): Promise<{ night: Night; game: NightGame } | null> {
-  return stories(
+  settled = false,
+): Promise<Story> {
+  const shared = stories(
     `story:${date}`,
     async () => {
       try {
-        const night = await loadNight(serverClient(), date, timeoutMs)
+        const night = await readNight(date, settled)
         return night ? storyOfNight(night) : null
       } catch {
         // depsFromEnv throws without its environment (a local build): no story.
@@ -276,4 +325,5 @@ export function initialStory(
     },
     (s) => s !== null,
   )
+  return (await within(shared, timeoutMs)) ?? null
 }

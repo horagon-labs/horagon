@@ -40,6 +40,25 @@ export interface LastNight {
   rows: LastNightRow[]
   /** Upsets among the night's games with a winner market. */
   upsets: number
+  /**
+   * Every NBA game of the date was seen over (final, postponed or canceled): the night will gain
+   * no game, so its story may be kept across server instances. Absent when not seen.
+   */
+  settled?: true
+}
+
+const OVER: ReadonlySet<Game['status']> = new Set(['final', 'postponed', 'canceled'])
+
+/** Every NBA game of `games` is over; with none, nothing is known. */
+const allOver = (games: readonly Game[]): boolean => {
+  const nba = games.filter((g) => g.league === 'NBA')
+  return nba.length > 0 && nba.every((g) => OVER.has(g.status))
+}
+
+const nightOf = (date: string, games: readonly Game[]): LastNight | null => {
+  const { rows, upsets } = nightRows(games)
+  if (rows.length === 0) return null
+  return allOver(games) ? { date, rows, upsets, settled: true } : { date, rows, upsets }
 }
 
 const isFinalNba = (g: Game) => g.status === 'final' && g.league === 'NBA'
@@ -120,8 +139,7 @@ export function currentNight(games: readonly Game[], nowSecs: number): LastNight
   const tonight = games.filter(
     (g) => etDay(Math.floor(Date.parse(g.scheduledTipoff) / 1000)) === date,
   )
-  const { rows, upsets } = nightRows(tonight)
-  return rows.length === 0 ? null : { date, rows, upsets }
+  return nightOf(date, tonight)
 }
 
 const etPrevDay = (date: string) =>
@@ -132,13 +150,27 @@ const etPrevDay = (date: string) =>
  * once under one `timeoutMs` cap (the shape of `lookAhead`), newest first; the first with a final
  * NBA game is the night. A day that fails or is still out when the cap ends stops the search, so
  * an older night never passes for last night. Null too when that night has no winner market.
- * Never throws.
+ * Never throws. `readLastNight` tells a search that stopped apart from one that found nothing.
  */
 export async function loadLastNight(
   client: BoardClient,
   nowSecs: number,
   timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<LastNight | null> {
+  return (await readLastNight(client, nowSecs, timeoutMs)) ?? null
+}
+
+/**
+ * `loadLastNight`, told apart: the night; null only when every day answered and none had a final
+ * NBA game; undefined when a day failed or was still out at the cap, or when the night found has
+ * no winner market to tell. Only null lets a page say no game is final (first-screen §10 empty).
+ * Never throws.
+ */
+export async function readLastNight(
+  client: BoardClient,
+  nowSecs: number,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<LastNight | null | undefined> {
   let date = etNight(nowSecs)
   const days = Array.from({ length: LAST_NIGHT_DAYS }, () => {
     date = etPrevDay(date)
@@ -155,10 +187,10 @@ export async function loadLastNight(
   try {
     for (const day of days) {
       const got = await Promise.race([day, late])
-      if (got === 'late' || got === undefined) return null
+      if (got === 'late' || got === undefined) return undefined
       if (!got.games.some(isFinalNba)) continue
-      const { rows, upsets } = nightRows(got.games)
-      return rows.length === 0 ? null : { date: got.date, rows, upsets }
+      // A final game with no winner market: a night was seen, so it is never "none".
+      return nightOf(got.date, got.games) ?? undefined
     }
     return null
   } finally {

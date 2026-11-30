@@ -543,10 +543,10 @@ describe('/ lays out the first screen per state (§7 page.tsx)', () => {
       expect(page).toContain(load)
     // The night the story tells (S5: the night that just ended, from currentNight) and the layout
     // per state are firstScreen's, pinned by behaviour in first-screen.test.tsx.
-    expect(page).toContain('const night = storyNight(b.games, b.now, last)')
-    expect(page).toMatch(/initialStory\(\s*night\.date,/)
-    expect(page).toContain(
-      'firstScreen({ games: initial.games, now: initial.now, lastNight, story, practice })',
+    expect(page).toContain('toldNight(b.games, b.now, last)')
+    expect(page).toMatch(/initialStory\(\s*t\.night\.date,/)
+    expect(page).toMatch(
+      /firstScreen\(\{\s*games: initial\.games,\s*now: initial\.now,\s*lastNight: lastNight \?\? null,\s*story,\s*practice,\s*hero,\s*\}\)/,
     )
     expect(read('lib', 'server', 'first-screen.ts')).toContain('currentNight(')
   })

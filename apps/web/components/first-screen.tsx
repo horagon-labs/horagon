@@ -335,7 +335,10 @@ export function HeroFallback() {
 /** The hero box's height at each width: what HeroFace and HeroFallback take, for the others. */
 const HERO_MIN = 'min-h-[288px] sm:min-h-[400px] lg:min-h-[480px]'
 
-/** /nights missed (§10 error): the night's strip, no face drawn, in the face's room. */
+/**
+ * /nights missed or was later than the hero's wait (§10 error): the night's strip, no face drawn,
+ * in the face's room. The board then leaves the strip to the hero (firstScreen `hero`).
+ */
 export function HeroStrip({ night, now }: { night: LastNight; now: number }) {
   return (
     <div className={cls(HERO_BOX, HERO_MIN)} data-hero-strip>
@@ -344,8 +347,13 @@ export function HeroStrip({ night, now }: { night: LastNight; now: number }) {
   )
 }
 
-/** No final night in the last six days (§10 empty): a dashed card with one action. */
-export function HeroEmpty({ upcoming, now }: { upcoming: Upcoming | null; now: number }) {
+/**
+ * No final night in the last six days (§10 empty): a dashed card with one action. Only for an
+ * observed absence (ToldNight `none`); a night that did not load keeps HeroFallback. `next` is
+ * `nextNight`: its sentence is left out while the next game night is not known.
+ */
+export function HeroEmpty({ next, now }: { next: Upcoming | null | undefined; now: number }) {
+  const line = heroEmptyLine(next, now)
   return (
     <div className={cls(HERO_BOX, HERO_MIN)} data-hero-empty>
       <section
@@ -355,7 +363,7 @@ export function HeroEmpty({ upcoming, now }: { upcoming: Upcoming | null; now: n
         <h2 id="hero-empty" className="text-15 font-medium text-ink">
           {HERO_EMPTY_TITLE}
         </h2>
-        <p className="text-13 text-ink-muted">{heroEmptyLine(upcoming, now)}</p>
+        {line && <p className="text-13 text-ink-muted">{line}</p>}
         <a
           href="#tonight"
           className="inline-flex min-h-11 items-center gap-1.5 text-14 text-ink underline underline-offset-4"

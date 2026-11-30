@@ -11,4 +11,4 @@ export function answer(
   search: URLSearchParams,
   scenario: string,
   now: number,
-): { body: unknown; delay?: number } | null
+): { body: unknown; delay?: number; status?: number } | null

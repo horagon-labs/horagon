@@ -12,6 +12,11 @@
 // - `slow`: `s2` with every read late: the board 500 ms, /practice 900 ms, /nights 600 ms and
 //   /record 800 ms, so the CTA keeps its fallback (past its 400 ms cap) and the hero streams in
 //   after the H1, still inside the first frame's 1,500 ms budget.
+// - `down`: `s2` with every GET /games read failing (the board and the days before tonight's), so
+//   no night is known: the hero keeps its fallback and nothing says "none" (first-screen §10).
+// - `nights-down`: `s2` with GET /nights failing: the hero shows the night's strip, once.
+// - `late-nights`: `s2` with GET /nights 3 s late, as production's cold reads were (2-5 s): past
+//   the first frame's 1,500 ms, inside the hero's own wait, so the kept face still renders.
 // Each of tonight's games also answers GET /games/{id} (its detail: no trade yet, a resolution
 // per market) and GET /games/{id}/history (empty), so a game page renders its face on the server
 // (the dial flight e2e, test/e2e/dial-flight.spec.ts).
@@ -129,6 +134,15 @@ const SCENARIOS = {
   s2: { open: false, delay: {} },
   open: { open: true, delay: {} },
   slow: { open: false, delay: { games: 500, practice: 900, nights: 600, record: 800 } },
+  down: { open: false, delay: {}, fail: ['games'] },
+  'nights-down': { open: false, delay: {}, fail: ['nights'] },
+  'late-nights': { open: false, delay: { nights: 3_000 } },
+}
+
+/** A failed read, as the API answers one. */
+const FAILED = {
+  status: 500,
+  body: { title: 'INTERNAL', status: 500, code: 'INTERNAL', message: 'e2e failure' },
 }
 
 /** The upstream's own clock: E2E_NOW at start, then running. */
@@ -139,6 +153,9 @@ function clock(nowIso = E2E_NOW) {
 
 export function answer(path, search, scenario, now) {
   const s = SCENARIOS[scenario] ?? SCENARIOS.s2
+  const fails = s.fail ?? []
+  if (path === '/games' && fails.includes('games')) return FAILED
+  if (path.startsWith('/nights/') && fails.includes('nights')) return FAILED
   if (path === '/games') {
     const date = search.get('date')
     if (date === LAST_NIGHT) return { body: { games: NIGHT_GAMES }, delay: s.delay.games }
@@ -210,7 +227,10 @@ export async function startUpstream({ port, now = E2E_NOW }) {
       return
     }
     if (got.delay) await new Promise((r) => setTimeout(r, got.delay))
-    res.writeHead(200, { 'content-type': 'application/json' })
+    const status = got.status ?? 200
+    res.writeHead(status, {
+      'content-type': status === 200 ? 'application/json' : 'application/problem+json',
+    })
     res.end(JSON.stringify(got.body))
   })
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))

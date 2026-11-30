@@ -8,6 +8,7 @@ import {
   loadBoard,
   loadGame,
   lookAhead,
+  lookAheadRead,
   ttlCache,
   within,
 } from '../lib/server/initial'
@@ -112,6 +113,39 @@ describe('loadBoard (R5)', () => {
     expect(list).toHaveBeenCalledTimes(1 + LOOKAHEAD_DAYS)
     const slow = { games: { list: () => new Promise<Game[]>(() => {}) } } as unknown as BoardClient
     expect(await loadBoard(slow, NOW, 5)).toEqual({ games: undefined, upcoming: null, now: NOW })
+  })
+})
+
+// Production 11-30 (first-screen hotfix): "not on the schedule" only from answers.
+describe('noneAhead: the schedule is said to be empty only from answers', () => {
+  it('is set when the list and every day looked ahead answered with no game to come', async () => {
+    const { c } = client({ default: [] })
+    expect(await loadBoard(c, NOW)).toEqual({
+      games: [],
+      upcoming: null,
+      now: NOW,
+      noneAhead: true,
+    })
+  })
+
+  it('is absent when a look-ahead day failed or was late, or a game is still to tip off', async () => {
+    const list = vi.fn(async (q?: { date?: string }) => {
+      if (q?.date === '2026-11-27') throw new Error('down')
+      return []
+    })
+    const down = { games: { list, get: vi.fn() } } as unknown as BoardClient
+    const b = await loadBoard(down, NOW)
+    expect(b).toEqual({ games: [], upcoming: null, now: NOW })
+    expect(await lookAheadRead(down, NOW)).toBeUndefined()
+    expect(await lookAhead(down, NOW)).toBeNull()
+    const late = {
+      games: {
+        list: (q?: { date?: string }) => (q?.date ? new Promise(() => {}) : Promise.resolve([])),
+      },
+    } as unknown as BoardClient
+    expect((await loadBoard(late, NOW, 20)).noneAhead).toBeUndefined()
+    // Tonight's slate listed: the next game night is known, so never "none".
+    expect((await loadBoard(client({ default: [thu7] }).c, NOW)).noneAhead).toBeUndefined()
   })
 })
 

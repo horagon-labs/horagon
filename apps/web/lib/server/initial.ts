@@ -43,6 +43,12 @@ export interface InitialBoard {
   upcoming: Upcoming | null
   /** Unix seconds the data is for: the first frame's clock, so the browser hydrates the same. */
   now: number
+  /**
+   * Set only when every day the board looked through answered and none has a game still to tip
+   * off: the one case a page may say no game night is on the schedule. Absent, a missing
+   * `upcoming` is not known to be absent (a late or failed look-ahead, or none asked).
+   */
+  noneAhead?: true
 }
 
 /**
@@ -61,22 +67,45 @@ export async function loadBoard(
   let upcoming = upcomingOf(games, nowSecs)
   // Also once every game of the night stopped, so "All stopped" can name the next tip-off.
   const ended = !tonight || nightOver(games, nowSecs)
-  if (ended && upcoming === null) upcoming = await lookAhead(client, nowSecs, timeoutMs)
+  if (ended && upcoming === null) {
+    const ahead = await lookAheadRead(client, nowSecs, timeoutMs)
+    upcoming = ahead ?? null
+    // Absence only from answers: every day asked said no, and the list itself has nothing ahead.
+    const listed = games.some((g) => g.status === 'scheduled' && tipSecs(g) > nowSecs)
+    if (ahead === null && !listed) return { games, upcoming, now: nowSecs, noneAhead: true }
+  }
   return { games, upcoming, now: nowSecs }
 }
+
+const tipSecs = (g: Pick<Game, 'scheduledTipoff'>) =>
+  Math.floor(Date.parse(g.scheduledTipoff) / 1000)
 
 /**
  * The next games past the default list's two days (`etNight` and the day after it): the next
  * LOOKAHEAD_DAYS ET days, stepped with `etNextDay`, are asked
  * all at once, under one `timeoutMs` cap for the lot (R5 review finding 8), and the first day
  * that has games answers. A day that fails or is still out when the cap ends stops the search
- * there, so a later day never passes for the next one. Never throws.
+ * there, so a later day never passes for the next one. Null both when no day has games and when
+ * the search stopped (`lookAheadRead` tells the two apart). Never throws.
  */
 export async function lookAhead(
   client: BoardClient,
   nowSecs: number,
   timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<Upcoming | null> {
+  return (await lookAheadRead(client, nowSecs, timeoutMs)) ?? null
+}
+
+/**
+ * `lookAhead`, told apart: the next games; null only when every day answered with none ahead;
+ * undefined when a day failed or was still out at the cap, so nothing is known about the days
+ * from there on. Never throws.
+ */
+export async function lookAheadRead(
+  client: BoardClient,
+  nowSecs: number,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<Upcoming | null | undefined> {
   let date = etNextDay(etNextDay(etNight(nowSecs)))
   const days = Array.from({ length: LOOKAHEAD_DAYS }, () => {
     const asked = date
@@ -90,7 +119,7 @@ export async function lookAhead(
   try {
     for (const day of days) {
       const more = await Promise.race([day, late])
-      if (more === 'late' || more === undefined) return null
+      if (more === 'late' || more === undefined) return undefined
       const next = upcomingOf(more, nowSecs)
       if (next) return next
     }
@@ -166,6 +195,23 @@ export async function loadRecord(
 
 /** How long / keeps a night's story: GET /nights is cached 10 min at the edge too. */
 export const STORY_TTL_MS = 600_000
+
+/**
+ * How long the hero waits for its night (first-screen §7.2, §10), from the request's start. GET
+ * /nights reads the night's whole price history: about 0.2-0.45 s in process on the recorded ET
+ * 11-27 night (11 games, 21,121 price points, 58 kB), and 2-5 s on a cold production instance
+ * (its database connection and the halts' block times on the RPC). The hero streams behind
+ * Suspense in a box of its own size, so a longer wait delays neither the first paint nor the H1;
+ * past it the night's strip stands in.
+ */
+export const HERO_STORY_MS = 6_000
+
+/**
+ * One /nights read is shared by every request that asks for its night while it runs, and may run
+ * this long: a request that stops waiting leaves it running, so its answer still reaches the next
+ * request, and a read that hangs frees its place.
+ */
+export const STORY_READ_CAP_MS = 15_000
 
 /**
  * One ET night for the story card (first-screen W1): GET /nights/{date} under the first frame's

@@ -1,8 +1,10 @@
 // The first screen's state and layout (first-screen spec §3), picked on the server from the first
 // frame's data. `firstScreen` is the page's one layout decision: whether the idle face takes the
-// dial's slot and what fills it (the story card, or the R10 strip when /nights misses), or the
-// Night dial keeps it with the compact story under the board; which night the story tells; and
-// whether a Practice run leads the face. app/page.tsx only renders it. The page hands the state to
+// dial's slot and what fills it (the story card, or the R10 strip when /nights misses and no hero
+// shows the strip already: one placement per state), or the Night dial keeps it with the compact
+// story under the board; which night the story tells (`toldNight` tells a night seen to be absent
+// from one that did not load); and whether a Practice run leads the face. app/page.tsx only
+// renders it. The page hands the state to
 // the board, which re-checks on every poll whether that face still fits, by the same `marketOpen`
 // and `nightOver` (lib/chrono/board.ts faceGone).
 import type { Game, Night, NightGame, PracticeResponse } from '@horagon/sdk'
@@ -45,6 +47,28 @@ export function storyNight(
   return (screenState(games, now) === 'after' && currentNight(games ?? [], now)) || lastNight
 }
 
+/**
+ * What the page knows of the night the story tells (first-screen §10): `found`; `none`, only when
+ * the board answered and every day before tonight's answered with no final NBA game (the hero's
+ * empty card); `unknown` when a read was late or failed, so nothing is said about absence.
+ */
+export type ToldNight = { kind: 'found'; night: LastNight } | { kind: 'none' } | { kind: 'unknown' }
+
+/**
+ * `storyNight` over reads told apart: `lastNight` is null only for an observed absence and
+ * undefined when it did not load (lib/server/api.ts initialLastNight); `games` undefined when the
+ * board did not answer, so tonight's own finals were not seen either.
+ */
+export function toldNight(
+  games: readonly Game[] | undefined,
+  now: number,
+  lastNight: LastNight | null | undefined,
+): ToldNight {
+  const night = storyNight(games, now, lastNight ?? null)
+  if (night) return { kind: 'found', night }
+  return games !== undefined && lastNight === null ? { kind: 'none' } : { kind: 'unknown' }
+}
+
 export interface FirstScreenData {
   /** The board's first frame (undefined: the API did not answer in time) and its clock. */
   games: readonly Game[] | undefined
@@ -55,6 +79,11 @@ export interface FirstScreenData {
   story: { night: Night; game: NightGame } | null
   /** GET /practice (R8); null with FLAG_PRACTICE off or no answer. */
   practice: PracticeResponse | null
+  /**
+   * The first screen's hero shows the night (the page's own state is idle): the night's strip is
+   * then the hero's on a /nights miss, so the board never shows it too (one placement per state).
+   */
+  hero?: boolean
 }
 
 /** How `/` lays out its first frame (§3); app/page.tsx renders exactly this. */
@@ -67,8 +96,16 @@ export interface FirstScreen {
    * the Night dial keeps it (S3, S4, or no night) and the compact story follows the board.
    */
   idle: boolean
-  /** What fills the idle face: the story card, the R10 strip on a /nights miss; null when not idle. */
+  /**
+   * What fills the idle face: the story card, or the R10 strip on a /nights miss while no hero
+   * shows it; null when not idle.
+   */
   face: 'story' | 'strip' | null
+  /**
+   * The R10 strip follows the board in the open foot: a /nights miss, and no hero showing the
+   * strip already.
+   */
+  openStrip: boolean
   /** The Practice run that leads the idle face (S6): live, or scheduled and past its tip-off. */
   lead: Game | null
   /**
@@ -81,13 +118,18 @@ export interface FirstScreen {
 export function firstScreen(d: FirstScreenData): FirstScreen {
   const state = screenState(d.games, d.now)
   const night = storyNight(d.games, d.now, d.lastNight)
-  const idle = idleState(state) && night !== null
+  // With the hero showing the night, a /nights miss leaves the strip to the hero: no idle face,
+  // and the Night dial keeps its slot.
+  const face =
+    !idleState(state) || night === null ? null : d.story ? 'story' : d.hero ? null : 'strip'
+  const idle = face !== null
   const lead = idle ? practiceLive(d.practice, d.now) : null
   return {
     state,
     night,
     idle,
-    face: !idle ? null : d.story ? 'story' : 'strip',
+    face,
+    openStrip: night !== null && d.story === null && !d.hero,
     lead,
     compact: lead !== null,
   }

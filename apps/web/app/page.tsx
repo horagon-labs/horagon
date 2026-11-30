@@ -8,7 +8,10 @@
 // (§7.7). Below: the board with the story card as its idle face (its tape, its tally and the
 // night's other games), the proof rail, and the reference agent's note while its claim shows (W9).
 // Which layout shows is one pure decision, `firstScreen` (lib/server/first-screen.ts); the first
-// screen's words are lib/server/hero.ts. Every loader starts at once, side by side.
+// screen's words are lib/server/hero.ts. Every loader starts at once, side by side. A slot says
+// "none" only from an answer that said so: a late or failed read keeps its fallback (§10). The
+// hero waits up to HERO_STORY_MS for the night, the board only for the first frame's budget, and
+// the night's strip shows in one place: the hero's while it shows, else the board's.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
@@ -45,10 +48,11 @@ import {
   firstScreen,
   type ScreenState,
   screenState,
-  storyNight,
+  type ToldNight,
+  toldNight,
 } from '../lib/server/first-screen'
-import { CTA_CAP_MS, ctaOf, isOpenState, nightWhose } from '../lib/server/hero'
-import { INITIAL_TIMEOUT_MS, type InitialBoard, within } from '../lib/server/initial'
+import { CTA_CAP_MS, ctaOf, isOpenState, nextNight, nightWhose } from '../lib/server/hero'
+import { HERO_STORY_MS, INITIAL_TIMEOUT_MS, type InitialBoard, within } from '../lib/server/initial'
 import { type LastNight, lastNightHeadParts, rowsOfNight } from '../lib/server/last-night'
 
 export const metadata: Metadata = {
@@ -72,31 +76,41 @@ type Story = Awaited<ReturnType<typeof initialStory>>
 interface Loads {
   started: number
   board: Promise<InitialBoard>
-  lastNight: Promise<LastNight | null>
+  /** The night; null only for an observed absence, undefined when it did not load. */
+  lastNight: Promise<LastNight | null | undefined>
   practice: ReturnType<typeof initialPractice>
   record: ReturnType<typeof initialRecord>
-  /** The night the story tells (storyNight) and its story, under what is left of the budget. */
-  told: Promise<{ night: LastNight | null; story: Story }>
+  /** The night the story tells (`toldNight`): found, seen to be none, or not loaded. */
+  told: Promise<ToldNight>
+  /**
+   * Its story, within HERO_STORY_MS of the request: the hero, the check link and the proof rail,
+   * which all stream in boxes of their own size, so they can wait for it.
+   */
+  story: Promise<Story>
+  /**
+   * The same story within what is left of the first frame's budget: the board's idle face. The
+   * board never waits for the hero's longer read; when the story comes later, the hero has it.
+   */
+  boardStory: Promise<Story>
 }
 
 function startLoads(): Loads {
   const started = Date.now()
+  const left = (budget: number) => Math.max(STORY_FLOOR_MS, budget - (Date.now() - started))
   const board = initialBoard()
   const lastNight = initialLastNight()
   const practice = initialPractice()
   const record = initialRecord()
-  const told = (async () => {
-    const [b, last] = await Promise.all([board, lastNight])
-    const night = storyNight(b.games, b.now, last)
-    const story = night
-      ? await initialStory(
-          night.date,
-          Math.max(STORY_FLOOR_MS, INITIAL_TIMEOUT_MS - (Date.now() - started)),
-        )
-      : null
-    return { night, story }
-  })()
-  return { started, board, lastNight, practice, record, told }
+  const told = Promise.all([board, lastNight]).then(([b, last]) => toldNight(b.games, b.now, last))
+  const story = told.then((t) =>
+    t.kind === 'found'
+      ? initialStory(t.night.date, left(HERO_STORY_MS), t.night.settled === true)
+      : null,
+  )
+  const boardStory = told.then(async (t) =>
+    t.kind === 'found' ? ((await within(story, left(INITIAL_TIMEOUT_MS))) ?? null) : null,
+  )
+  return { started, board, lastNight, practice, record, told, story, boardStory }
 }
 
 /** The CTA (§7.3): its data within CTA_CAP_MS of the request, else the fallback stays. */
@@ -106,46 +120,67 @@ async function CtaSlot({ loads, state }: { loads: Loads; state: ScreenState }) {
   if (!got || got[0].games === undefined) return <CtaFallback />
   const [b, practice] = got
   return (
-    <CtaBlock cta={ctaOf({ state, games: b.games, upcoming: b.upcoming, practice, now: b.now })} />
+    <CtaBlock
+      cta={ctaOf({
+        state,
+        games: b.games,
+        upcoming: b.upcoming,
+        noneAhead: b.noneAhead,
+        practice,
+        now: b.now,
+      })}
+    />
   )
 }
 
 /** The check link (§7.2): to the told story's own /verify, else the night's first market. */
 async function CheckSlot({ loads }: { loads: Loads }) {
-  const [b, { night, story }] = await Promise.all([loads.board, loads.told])
+  const [b, told, story] = await Promise.all([loads.board, loads.told, loads.story])
+  const night = told.kind === 'found' ? told.night : null
   const market = story?.game.market ?? night?.rows[0]?.market ?? null
   const whose = night ? nightWhose(lastNightHeadParts(night, b.now).head, night.date) : ''
   return <CheckLink market={market} whose={whose} />
 }
 
-/** The hero (§7.2, §10): the face, else the night's strip on a /nights miss, else empty. */
+/**
+ * The hero (§7.2, §10): the face; the night's strip when /nights missed or outlasted the hero's
+ * wait; the empty card only for an observed absence; and while the night did not load, the
+ * same-size fallback stays, so a late or failed read never reads as "none".
+ */
 async function HeroSlot({ loads }: { loads: Loads }) {
-  const [b, { night, story }] = await Promise.all([loads.board, loads.told])
-  if (story && night) {
-    const face = <HeroFace g={story.game} night={story.night} now={b.now} />
-    if (face) return face
-  }
-  if (night) return <HeroStrip night={night} now={b.now} />
-  return <HeroEmpty upcoming={b.upcoming} now={b.now} />
+  const [b, told, story] = await Promise.all([loads.board, loads.told, loads.story])
+  if (told.kind === 'unknown') return <HeroFallback />
+  if (told.kind === 'none') return <HeroEmpty next={nextNight(b)} now={b.now} />
+  // HeroFace is a plain server function: null when the game has no frame to draw.
+  const face = story ? HeroFace({ g: story.game, night: story.night, now: b.now }) : null
+  return face ?? <HeroStrip night={told.night} now={b.now} />
 }
 
 /** The proof rail (W6), under the first screen. */
 async function ProofSlot({ loads }: { loads: Loads }) {
-  const [record, { night, story }] = await Promise.all([loads.record, loads.told])
+  const [record, told, story] = await Promise.all([loads.record, loads.told, loads.story])
+  const night = told.kind === 'found' ? told.night : null
   return (
     <ProofRail record={record} proofMarket={story?.game.market ?? night?.rows[0]?.market ?? null} />
   )
 }
 
 /** The board and what follows it, laid out by `firstScreen` (§3). */
-async function BoardSlot({ loads }: { loads: Loads }) {
-  const [initial, lastNight, practice, { story }] = await Promise.all([
+async function BoardSlot({ loads, hero }: { loads: Loads; hero: boolean }) {
+  const [initial, lastNight, practice, story] = await Promise.all([
     loads.board,
     loads.lastNight,
     loads.practice,
-    loads.told,
+    loads.boardStory,
   ])
-  const screen = firstScreen({ games: initial.games, now: initial.now, lastNight, story, practice })
+  const screen = firstScreen({
+    games: initial.games,
+    now: initial.now,
+    lastNight: lastNight ?? null,
+    story,
+    practice,
+    hero,
+  })
   const { night } = screen
   const rows = story ? rowsOfNight(story.night, story.game.id) : []
   const strip = practiceStrip(practice, initial.now)
@@ -187,7 +222,7 @@ async function BoardSlot({ loads }: { loads: Loads }) {
                 <StoryCard story={story} now={initial.now} variant="compact" rows={rows} />
               </div>
             ) : (
-              night && <LastNightStrip night={night} now={initial.now} />
+              screen.openStrip && night && <LastNightStrip night={night} now={initial.now} />
             )}
             <PracticeStrip strip={strip} className="mt-6" />
           </>
@@ -236,7 +271,7 @@ export default async function TonightPage() {
       {/* "#tonight": the CTA's target in S1, S2 and S5, clear of the sticky header. */}
       <div id="tonight" className="scroll-mt-20">
         <Suspense fallback={null}>
-          <BoardSlot loads={loads} />
+          <BoardSlot loads={loads} hero={!open} />
         </Suspense>
       </div>
     </>

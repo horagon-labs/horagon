@@ -178,6 +178,7 @@ describe('firstScreen lays out each state (§3)', () => {
       night: LAST,
       idle: true,
       face: 'story',
+      openStrip: false,
       lead: null,
       compact: false,
     })
@@ -189,6 +190,7 @@ describe('firstScreen lays out each state (§3)', () => {
       night: LAST,
       idle: true,
       face: 'story',
+      openStrip: false,
       lead: null,
       compact: false,
     })
@@ -204,6 +206,7 @@ describe('firstScreen lays out each state (§3)', () => {
       night: LAST,
       idle: false,
       face: null,
+      openStrip: false,
       lead: null,
       compact: false,
     })
@@ -215,6 +218,7 @@ describe('firstScreen lays out each state (§3)', () => {
       night: LAST,
       idle: false,
       face: null,
+      openStrip: false,
       lead: null,
       compact: false,
     })
@@ -330,7 +334,11 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
     expect(html).toContain(
       'Last game night · Wed, Nov 25<span class="hidden lg:inline"> · 2 upsets</span>',
     )
-    expect(vi.mocked(initialStory)).toHaveBeenCalledWith('2026-11-25', expect.any(Number))
+    expect(vi.mocked(initialStory)).toHaveBeenCalledWith(
+      '2026-11-25',
+      expect.any(Number),
+      expect.any(Boolean),
+    )
   })
 
   it('S1: the same face over the rest card', async () => {
@@ -354,20 +362,27 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
     }
   })
 
-  it('S5: the face tells the night that just ended, loaded by its own date', async () => {
+  it('S5: the story night is the night that just ended, loaded by its own date', async () => {
     const html = await page({ games: stopped(), now: S5_NOW, story: null })
-    expect(vi.mocked(initialStory)).toHaveBeenCalledWith('2026-11-27', expect.any(Number))
-    expect(html).toMatch(/data-idle-face[^>]*>\s*<section [^>]*data-last-night/)
+    expect(vi.mocked(initialStory)).toHaveBeenCalledWith(
+      '2026-11-27',
+      expect.any(Number),
+      expect.any(Boolean),
+    )
+    // A /nights miss: the strip is the hero's, once (production 11-30: the same list twice).
+    expect(html).toMatch(/data-hero-strip[^>]*>\s*<section [^>]*data-last-night/)
     expect(html).toContain('Tonight · Fri, Nov 27 · no upsets')
-    expect(html).not.toContain('data-open-foot')
+    expect((html.match(/data-last-night(?![\w-])/g) ?? []).length).toBe(1)
   })
 
-  it('a /nights miss: the R10 strip is the idle face, and no story card shows', async () => {
+  it('a /nights miss: the R10 strip shows once, in the hero, and no story card shows', async () => {
     const html = await page({ games: friday(), now: S2_NOW, story: null })
-    expect(html).toMatch(/data-idle-face[^>]*>\s*<section [^>]*data-last-night/)
-    expect(html).toContain('data-idle-foot')
+    expect(html).toMatch(/data-hero-strip[^>]*>\s*<section [^>]*data-last-night/)
+    expect((html.match(/data-last-night(?![\w-])/g) ?? []).length).toBe(1)
+    expect(count(html, 'id="last-night"')).toBe(1)
+    // The board keeps its Night dial; its open foot never repeats the strip.
+    expect(html).not.toContain('data-idle-face')
     expect(html).not.toContain('data-story-card')
-    expect(html).not.toContain('data-open-foot')
   })
 
   it('no night at all: no face and no foot; the open foot follows the board from the first frame', async () => {

@@ -216,7 +216,7 @@ describe('the CTA block by state, first match wins (§7.3)', () => {
     practiceSoon: cta({ practice: practice({ current: RUN(NOW, 'scheduled', 300) }) }),
     practiceNext: cta({ games: slate(NOW), practice: practice({ nextAt: NOW + 47 * 60 }) }),
     tonight: cta({ games: slate(NOW) }),
-    rest: cta({}),
+    rest: cta({ noneAhead: true }),
   }
 
   it('S3/S4: the count of open markets, to the first open row', () => {

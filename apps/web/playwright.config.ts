@@ -9,6 +9,11 @@ import { DEFAULT_PORT } from './scripts/lib/serve.mjs'
 const port = Number(process.env.E2E_PORT ?? DEFAULT_PORT)
 /** The first-screen spec's own server, with its local upstream (test/e2e/first-screen-server.mjs). */
 const firstScreenPort = port + 1
+/**
+ * The first-screen truth spec's: the same server, its caches cold for its late and failed reads
+ * (port + 2 is the dial flight's own server).
+ */
+const truthPort = port + 3
 
 export default defineConfig({
   testDir: 'test/e2e',
@@ -38,6 +43,12 @@ export default defineConfig({
       command: `node test/e2e/first-screen-server.mjs --port ${firstScreenPort}`,
       // Not `/`: the first-screen spec's first request must meet cold caches (its slow loaders).
       url: `http://127.0.0.1:${firstScreenPort}/icon.svg`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: `node test/e2e/first-screen-server.mjs --port ${truthPort}`,
+      url: `http://127.0.0.1:${truthPort}/icon.svg`,
       reuseExistingServer: false,
       timeout: 120_000,
     },

@@ -15,6 +15,7 @@ import {
   lastNightRowText,
   loadLastNight,
   nightRows,
+  readLastNight,
 } from '../lib/server/last-night'
 
 const tip = (iso: string) => new Date(at(iso) * 1000).toISOString()
@@ -172,6 +173,42 @@ describe('loadLastNight: which night (R10)', () => {
       '2026-11-24': [final('nba-1', ['NYK', 110], ['BOS', 90], 6_000)],
     })
     expect(await loadLastNight(late.c, FIVE_AM, 20)).toBeNull()
+  })
+})
+
+// Production 11-30 (first-screen hotfix): a late /games read rendered "No games are final yet
+// this week" beside a night of 10 final games. Absence is only ever an answer.
+describe('readLastNight: none only when every day answered', () => {
+  const NBA = final('nba-1', ['NYK', 110], ['BOS', 90], 6_000)
+
+  it('is the night when found, null only when all six days answered with no final NBA game', async () => {
+    expect((await readLastNight(client({ '2026-11-25': [NBA] }).c, FIVE_AM, 200))?.date).toBe(
+      '2026-11-25',
+    )
+    expect(await readLastNight(client({}).c, FIVE_AM, 200)).toBeNull()
+  })
+
+  it('is undefined, never null, when a day failed or was late before a night was found', async () => {
+    const down = client({ '2026-11-25': new Error('down'), '2026-11-24': [NBA] })
+    expect(await readLastNight(down.c, FIVE_AM, 200)).toBeUndefined()
+    const late = client({ '2026-11-23': new Promise<Game[]>(() => {}) })
+    expect(await readLastNight(late.c, FIVE_AM, 20)).toBeUndefined()
+    // A final game with no winner market: a night was seen, so it is not "none" either.
+    const bare = final('nba-1', ['NYK', 110], ['BOS', 90], 6_000, { over: { markets: [] } })
+    expect(await readLastNight(client({ '2026-11-25': [bare] }).c, FIVE_AM, 200)).toBeUndefined()
+  })
+
+  it('marks a night settled only when every NBA game of its date was seen over', async () => {
+    const settled = await readLastNight(client({ '2026-11-25': [NBA] }).c, FIVE_AM, 200)
+    expect(settled?.settled).toBe(true)
+    const stillOn = game({
+      id: 'nba-9',
+      status: 'live',
+      scheduledTipoff: tip('2026-11-26T02:00:00Z'),
+    })
+    const open = await readLastNight(client({ '2026-11-25': [NBA, stillOn] }).c, FIVE_AM, 200)
+    expect(open?.date).toBe('2026-11-25')
+    expect(open?.settled).toBeUndefined()
   })
 })
 

@@ -9,7 +9,7 @@ import { boardModel, type Upcoming } from '../chrono/board'
 import type { FaceInput } from '../chrono/face'
 import { faceFromNight, NIGHT_FRAMES, type NightFrame } from '../chrono/face-data'
 import { PRACTICE_MINUTES, PRACTICE_RECORDINGS, PRACTICE_SPEED } from '../chrono/practice'
-import { etClock, etDayLabel, etWeekday, inMinutes } from '../chrono/time'
+import { etClock, etDay, etDayLabel, etWeekday, inMinutes } from '../chrono/time'
 import { PRE_OPEN_SECS } from '../chrono/tracks'
 import { gameClock, isTonight, percent } from '../format'
 import type { ScreenState } from './first-screen'
@@ -102,9 +102,37 @@ export interface CtaData {
   state: ScreenState
   games: readonly Game[] | undefined
   upcoming: Upcoming | null
+  /** The board saw no game ahead on any day it asked (InitialBoard `noneAhead`). */
+  noneAhead?: boolean
   practice: PracticeResponse | null
   now: number
 }
+
+/**
+ * The next game night whose first market is still to open: the board's own list first (tonight's
+ * games count), then the days it looked ahead. Null only when the board saw none on any day it
+ * asked (`noneAhead`); undefined when that is not known (a late or failed read), so no line
+ * says the schedule is empty.
+ */
+export function nextNight(
+  d: Pick<CtaData, 'games' | 'upcoming' | 'noneAhead' | 'now'>,
+): Upcoming | null | undefined {
+  const opens = (d.games ?? [])
+    .filter((g) => g.status === 'scheduled' && g.league !== 'PRACTICE')
+    .map(tipOf)
+    .filter((t) => t - PRE_OPEN_SECS > d.now)
+    .sort((a, b) => a - b)
+  const first = opens[0]
+  if (first !== undefined) {
+    const day = etDay(first)
+    return { tip: first, count: opens.filter((t) => etDay(t) === day).length }
+  }
+  if (d.upcoming && d.upcoming.tip - PRE_OPEN_SECS > d.now) return d.upcoming
+  return d.games !== undefined && d.noneAhead ? null : undefined
+}
+
+/** Said only when the board saw no game ahead on any day it asked (`nextNight` null). */
+export const NONE_AHEAD = 'No game night is on the schedule yet.'
 
 /** The CTA block by state (§7.3, R30), first match wins. */
 export function ctaOf(d: CtaData): Cta {
@@ -152,14 +180,16 @@ export function ctaOf(d: CtaData): Cta {
       sub: `First market opens ${etClock(opens)} · ${inMinutes(opens - d.now)}`,
     }
   }
-  const ahead = d.upcoming ?? null
+  const ahead = nextNight(d)
   return {
     kind: 'rest',
     label: 'See the next game night',
     href: '#tonight',
     sub: ahead
       ? `Next chance to call: ${etDayLabel(ahead.tip)}, first market opens ${etClock(ahead.tip - PRE_OPEN_SECS)}`
-      : 'No game night is on the schedule yet.',
+      : ahead === null
+        ? NONE_AHEAD
+        : null,
   }
 }
 
@@ -310,11 +340,19 @@ export const checkLine = (whose: string): string => `Check ${whose} result yours
 /** Its fallback while the night loads: never longer than any night's line (§10). */
 export const CHECK_FALLBACK = 'Check the result yourself'
 
-/** The empty hero (§10): no final night in the last six days. */
+/**
+ * The empty hero (§10): every one of the last six ET days answered, and none had a final NBA game
+ * (lastNight null, never a late or failed read).
+ */
 export const HERO_EMPTY_TITLE = 'No games are final yet this week'
 
-export function heroEmptyLine(upcoming: Upcoming | null, now: number): string {
-  if (!upcoming || upcoming.tip <= now) return 'The next game night is not on the schedule yet.'
-  const opens = upcoming.tip - PRE_OPEN_SECS
-  return `The first market of ${etDayLabel(upcoming.tip)} opens ${etClock(opens)}, ${inMinutes(Math.max(60, opens - now))}.`
+/**
+ * Its one sentence, from `nextNight`: the next first market's time; "not on the schedule" only
+ * when the board saw no game ahead; nothing when that is not known.
+ */
+export function heroEmptyLine(next: Upcoming | null | undefined, now: number): string | null {
+  if (next === undefined) return null
+  if (next === null) return 'The next game night is not on the schedule yet.'
+  const opens = next.tip - PRE_OPEN_SECS
+  return `The first market of ${etDayLabel(next.tip)} opens ${etClock(opens)}, ${inMinutes(Math.max(60, opens - now))}.`
 }

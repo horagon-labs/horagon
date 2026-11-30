@@ -5,15 +5,15 @@
 import type { Mock } from 'vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initialLastNight } from '../lib/server/api'
-import { type LastNight, loadLastNight } from '../lib/server/last-night'
+import { type LastNight, readLastNight } from '../lib/server/last-night'
 
 vi.mock('../lib/server/last-night', async (actual) => ({
   ...(await actual<typeof import('../lib/server/last-night')>()),
-  loadLastNight: vi.fn(),
+  readLastNight: vi.fn(),
 }))
 
 const night = (date: string): LastNight => ({ date, rows: [], upsets: 0 })
-const load = loadLastNight as unknown as Mock
+const load = readLastNight as unknown as Mock
 
 describe('initialLastNight keeps its answer per ET night', () => {
   beforeEach(() => {
