@@ -7,7 +7,13 @@
 // to the game, named by its visible words (WCAG 2.5.3) and described by the facts they show in part.
 // A plain <a> (M3): the game page loads as its own document, so the browser's cross-document view
 // transition flies the row's dial into the game's dial (`dialName`, app/globals.css). A soft
-// navigation would not fire it, and a browser without it simply navigates.
+// navigation would not fire it, and a browser without it simply navigates. This reverses spec §15
+// ("none": a soft navigation does not fire it) by the approved M3 plan. Its cost, measured on the
+// production build at 390×844 from the board row to the game's H1 (median of 7, warm server):
+// unthrottled, the heading shows in 207 ms (Link: 530) and hydrates in 354 ms (Link: 585); at 4×
+// CPU, 150 ms and 1.6 Mbps, the heading shows in 791 ms (Link: 2,164) and hydrates in 2,795 ms
+// (Link: 2,189). The game page renders per request, so a soft navigation waits for the whole
+// server render, while the document streams its heading first; the full load re-runs hydration.
 import { useId } from 'react'
 import { type BoardItem, itemFacts, openNow, rowWords, scoreLine } from '../../lib/chrono/board'
 import { etClock } from '../../lib/chrono/time'
