@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`replay of fade-extreme > is deterministic: the same calls each time (snapshot of calls per game) 1`] = `
+[
+  {
+    "calls": [
+      "Q1 11:24 away 20 @0.083",
+      "Q2 06:46 away 20 @0.120",
+      "Q2 04:52 away 20 @0.150",
+      "Q3 07:32 away 20 @0.105",
+      "Q3 04:07 away 20 @0.136",
+    ],
+    "gameId": "nba-401909327",
+    "totalUsdc": 100,
+  },
+  {
+    "calls": [
+      "Q1 03:10 home 20 @0.135",
+    ],
+    "gameId": "nba-401909328",
+    "totalUsdc": 20,
+  },
+  {
+    "calls": [
+      "Q2 03:04 away 20 @0.090",
+    ],
+    "gameId": "nba-401909329",
+    "totalUsdc": 20,
+  },
+]
+`;
+
+exports[`replay of follow-model > is deterministic: the same calls each time (snapshot of calls per game) 1`] = `
+[
+  {
+    "calls": [
+      "Q1 10:50 away 25 @0.083",
+      "Q1 05:44 away 25 @0.218",
+      "Q1 05:44 away 25 @0.285",
+      "Q1 05:44 away 25 @0.332",
+      "Q1 04:28 home 25 @0.619",
+      "Q2 02:44 away 25 @0.119",
+      "Q3 04:07 home 25 @0.838",
+      "Q3 01:57 home 25 @0.869",
+      "Q3 01:24 home 25 @0.902",
+    ],
+    "gameId": "nba-401909327",
+    "totalUsdc": 225,
+  },
+  {
+    "calls": [
+      "Q1 10:58 away 25 @0.711",
+      "Q1 09:18 away 25 @0.815",
+      "Q1 02:26 home 25 @0.135",
+      "Q2 04:11 away 25 @0.714",
+      "Q2 03:02 away 25 @0.774",
+      "Q2 02:38 away 25 @0.812",
+      "Q2 00:00 away 25 @0.844",
+      "Q3 11:23 away 25 @0.872",
+      "Q3 09:58 away 25 @0.919",
+    ],
+    "gameId": "nba-401909328",
+    "totalUsdc": 225,
+  },
+  {
+    "calls": [
+      "Q1 09:24 away 25 @0.186",
+      "Q1 07:46 home 25 @0.719",
+      "Q1 06:51 home 25 @0.767",
+      "Q1 04:25 away 25 @0.162",
+      "Q1 02:45 home 25 @0.763",
+      "Q1 01:52 home 25 @0.800",
+      "Q2 09:17 away 25 @0.167",
+      "Q2 07:40 home 25 @0.785",
+      "Q2 07:19 home 25 @0.826",
+    ],
+    "gameId": "nba-401909329",
+    "totalUsdc": 225,
+  },
+]
+`;

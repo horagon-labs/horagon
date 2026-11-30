@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "horagon-agent": "node packages/agent-kit/dist/cli.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
