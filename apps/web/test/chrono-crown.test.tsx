@@ -422,7 +422,7 @@ describe('the crown in reach (first-screen v2 S4, spec 3.7, 5.4)', () => {
 
   it('holds the place with a skeleton that has no needle, no number and no team', () => {
     const html = renderToStaticMarkup(<CrownSkeleton />)
-    expect(html).toMatch(/^<div class="space-y-2.5" aria-hidden="true" data-crown-skeleton/)
+    expect(html).toMatch(/^<div class="space-y-2.5 lg:space-y-2" aria-hidden="true" data-crown-skeleton/)
     expect(html).not.toContain('data-needle')
     // No words at all: the dial frame's scale numbers (0, 50, 100) are the only text.
     expect(html.replace(/<[^>]*>/g, '')).not.toMatch(/%|CLE|mUSDC|to win/)

@@ -35,6 +35,13 @@ const TOLD = {
       loser: 'OKC',
       winScore: 113,
       loseScore: 106,
+      id: 'nba-401909320',
+      openedBps: 2_819,
+      closed: 0.77,
+      moved: true,
+      upset: true,
+      overtime: false,
+      tipoff: '2026-11-26T01:00:00Z',
     },
   ],
 }
