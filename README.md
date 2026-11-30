@@ -169,7 +169,7 @@ pnpm --filter @horagon/sdk exec vitest run test/math/quote-s1.test.ts
 
 ## What is real, and what is planned
 
-Only what is on the deployed branch (`tier2`) today is called built. Production runs `0fa2065` on [www.horagon.xyz](https://www.horagon.xyz) (health at `/api/v1/health`) and the keeper server; [horagon.vercel.app](https://horagon.vercel.app) serves the same app.
+Only what is on the deployed branch (`tier2`) today is called built. Production runs it on [www.horagon.xyz](https://www.horagon.xyz) and the keeper server, and the running revision is whatever `/api/v1/health` reports as `version`; [horagon.vercel.app](https://horagon.vercel.app) serves the same app.
 
 | Piece                                                                                      | Status                                            |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
@@ -308,7 +308,7 @@ Night table, 655, 973, 1 fan swap, 26 markets, 7/0/0 capped ('a cap': six budget
 1,000 mUSDC = seedUsdc; faucet button 'Get 1,000 play mUSDC' = apps/web/lib/wallet-copy.ts FAUCET_BUTTON; end_ts 3 h = apps/keeper/src/planner.ts, spikes/src/end-ts.ts; JASA 1994 paper = packages/sdk/src/model/win-probability.ts (Brownian model), DOI from Crossref; Elo K 20, home 100 = packages/sdk/src/model/elo.ts; 15 s, 10 s horn = apps/keeper/src/planner.ts; 900 s = Config, docs/runbook.md.
 268 games, 2 h 32 min, 36, 5 = spikes/src/end-ts.ts on spikes/data, r11/facts.md. Heat 10 s = /games/nba-401909326/history 02:44:50 Q4 0:10 106-105, tip 00:00. Halts 3-10 s, median 5 s = story-bible. A third of depth = r11/facts.md. 2%, 1% = pm-AMM, docs/spikes.md.
 Agent numbers (60 s, 90 s, 4/2 points, 100/2,000/60, 10% OT, 8 reads, 120/20 s, 10%/55%) = apps/keeper/src/agent/config.ts, pace.ts. Simulation = output of `pnpm --filter @horagon/keeper exec tsx scripts/agent-pace.ts --only baseline,agent` at 0fa2065, 2026-11-30 (Q4 gap baseline 19.7/25.0, agent 6.1/9.6; flips 59/43 vs 0/0; cap out < Q4 6/6 vs 0/0). 0 of 15 capped = cappedAt null.
-Practice 6x, back to back since 05:22 on 11-30 = docs/runbook.md, ledger. Game page image = headless Edge screenshot of /game/practice-401910015pd on 2026-11-30 ~08:28 (Q2 8:21, BOS 40 DEN 30, price 27%, model 28%), docs/media/practice-game-page.png. 1% creator fee per swap into the PDA treasury = docs/spikes.md S2. 0fa2065 = /health.
+Practice 6x, back to back since 05:22 on 11-30 = docs/runbook.md, ledger. Game page image = headless Edge screenshot of /game/practice-401910015pd on 2026-11-30 ~08:28 (Q2 8:21, BOS 40 DEN 30, price 27%, model 28%), docs/media/practice-game-page.png. 1% creator fee per swap into the PDA treasury = docs/spikes.md S2. Running revision = /api/v1/health `version`.
 14 of 14 = scripts/check-claims.mjs, 2026-11-30. S1/S3a/S5 figures = spikes/results, packages/sdk/test/fixtures/s1-swaps.json, previous README.
 3,410 tests, 19 skipped = pnpm test at 0fa2065, this worktree, 2026-11-30 ~07:25.
 Sponsor limits = packages/api/src/sponsor/validate.ts, spike S3a; 2,986,880 and +1,488,440 = docs/spikes.md S3a. Upgrade authority = ops/check-upgrade-authority.mjs, 2026-11-30.
