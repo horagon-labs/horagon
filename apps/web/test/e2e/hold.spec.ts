@@ -1,11 +1,11 @@
 // Wind and release in the real browser (first screen v2 §3.2, §3.6, §9, S5). Keyboard only, from
 // /game to a receipt: Tab to the Pusher, Enter, Tab to the 18+ box, Space, Tab to the HoldButton,
 // hold Space until the ring closes, release; the send builds, signs with the play wallet made for
-// this test, submits and waits, and the done line links its transaction. The button keeps the
-// focus while the send is out (aria-disabled), and the zod that comes with the signer logs no CSP
-// violation. Then reduced motion: nothing rotates or shakes, the ring fills by opacity. Seeded
-// and mocked API answers only (test/e2e/seed.ts and the /tx routes below): nothing reaches a
-// real host, nothing is sent on any chain.
+// this test, submits and waits, and the receipt's heading takes the focus and links its
+// transaction. The button keeps the focus while the send is out (aria-disabled), and the zod
+// that comes with the signer logs no CSP violation. Then reduced motion: nothing rotates or
+// shakes, the ring fills by opacity. Seeded and mocked API answers only (test/e2e/seed.ts and
+// the /tx routes below): nothing reaches a real host, nothing is sent on any chain.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { PublicKey, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
 import bs58 from 'bs58'
@@ -66,6 +66,7 @@ async function mockSend(page: Page, wallet: string, now: number, pending = 2) {
         signature,
         status: done ? 'confirmed' : 'pending',
         slot: done ? 1 : null,
+        blockTime: null,
         error: null,
       })
     }
@@ -140,8 +141,10 @@ for (const vp of [
     await expect(hold).toBeFocused()
     expect(await hold.evaluate((b) => (b as HTMLButtonElement).disabled)).toBe(false)
 
-    // The receipt: the done line and its transaction.
-    const receipt = page.getByRole('link', { name: 'View transaction' })
+    // The receipt (S6): its heading takes the focus, and it links its transaction.
+    const heading = page.getByRole('heading', { name: 'Call recorded' })
+    await expect(heading).toBeFocused()
+    const receipt = page.locator('[data-receipt]').getByRole('link', { name: 'View on explorer' })
     await expect(receipt).toBeVisible()
     expect(send.built).toBe(1)
     expect(send.submitted).toHaveLength(1)

@@ -54,16 +54,21 @@ function useSecondsSince(since: number | null, on: boolean): number {
   return on && since !== null ? Math.max(0, (now - since) / 1000) : 0
 }
 
-/** True for REST_MS after a new receipt `signature` shows. */
-function useRest(signature: string | undefined): boolean {
-  const [resting, setResting] = useState<string | null>(null)
+/**
+ * True for REST_MS from `at` (performance.now() of the receipt), from its very first render, so
+ * the button never reads "Hold to call" between the recording and the rest.
+ */
+function useRest(at: number | undefined): boolean {
+  const [, setEnded] = useState(0)
+  const left = at === undefined ? 0 : at + REST_MS - performance.now()
   useEffect(() => {
-    if (!signature) return
-    setResting(signature)
-    const id = setTimeout(() => setResting(null), REST_MS)
+    if (at === undefined) return
+    const ms = at + REST_MS - performance.now()
+    if (ms <= 0) return
+    const id = setTimeout(() => setEnded(at), ms)
     return () => clearTimeout(id)
-  }, [signature])
-  return resting !== null && resting === signature
+  }, [at])
+  return left > 0
 }
 
 const BUY_PRESETS = ['10', '25', '50', '100'] as const
@@ -136,7 +141,7 @@ export function CrownPanel(p: CrownPanelProps) {
   const wait = effect === 'countdown' ? retryLeft(t.error, t.errorAt, p.now) : 0
   const noun = nounOf(t.action)
   const secs = useSecondsSince(t.releasedAt, t.stage === 'confirming')
-  const resting = useRest(t.done?.signature) && t.stage === null
+  const resting = useRest(t.done?.at) && t.stage === null
   const unsure = unsureSignature(t.error)
   const landed = landedOf(t.error)
   const label =

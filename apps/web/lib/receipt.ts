@@ -26,6 +26,8 @@ export interface Receipt {
   exact: bigint | null
   /** Milliseconds from the release that called to the chain's confirmed answer. */
   afterMs: number
+  /** performance.now() when the confirmed answer came: the button rests from then (§3.3). */
+  at: number
 }
 
 /** The side's price from a YES price. */

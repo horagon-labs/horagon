@@ -5,7 +5,7 @@
 import { parseAmount } from '@horagon/sdk/amount'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ReceiptCard, UnsureCard } from '../components/chrono/call-result'
+import { LandedFailedBox, ReceiptCard, UnsureCard } from '../components/chrono/call-result'
 import { idGroups, LongId } from '../components/long-id'
 import {
   failedTitle,
@@ -47,6 +47,7 @@ const receipt = (over: Partial<Receipt> = {}): Receipt => ({
   quote: quote(),
   exact: null,
   afterMs: 2_440,
+  at: 0,
   ...over,
 })
 
@@ -180,6 +181,31 @@ describe('the receipt card (§3.5)', () => {
     expect(html).toContain('Do not call again for about 90 s, until it expires;')
     expect(html).not.toMatch(/recorded|on chain|You called/i)
     expect(html).not.toContain('role="alert"')
+  })
+})
+
+describe('landed and failed (§10.1)', () => {
+  const box = (walletPaidFee: boolean) =>
+    renderToStaticMarkup(
+      <LandedFailedBox
+        landed={{ signature: SIG, walletPaidFee }}
+        action="buy"
+        code="PROGRAM_ERROR"
+        reason="The program refused the swap"
+      />,
+    )
+
+  it('says nothing left the wallet only when the sponsor paid the fee', () => {
+    expect(box(false)).toContain('Nothing left your wallet.')
+    expect(box(true)).not.toContain('Nothing left your wallet')
+  })
+
+  it('is an alert with the code, the reason and the explorer, and no receipt word', () => {
+    const html = box(false)
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('PROGRAM_ERROR · The program refused the swap')
+    expect(html).toContain(`href="https://explorer.solana.com/tx/${SIG}?cluster=devnet"`)
+    expect(html).not.toMatch(/recorded|on chain|You called/i)
   })
 })
 

@@ -278,6 +278,7 @@ export function useTrade(game: GameDetail, market: MarketSummary, opts: TradeOpt
         quote: r.quote,
         exact: null,
         afterMs: released.current === null ? 0 : performance.now() - released.current,
+        at: performance.now(),
       }
       shown.current = r.signature
       focusFor.current = r.signature
