@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { HoragonError, type PracticeResponse } from '@horagon/sdk'
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { prerender } from 'react-dom/static'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import PracticePage from '../app/practice/page'
 import { WalletProvider } from '../components/wallet'
 import { practiceCalendar, practiceCalendarResponse } from '../lib/calendar'
@@ -196,16 +196,22 @@ describe('the next run in your calendar (/practice/calendar)', () => {
 })
 
 describe("the e2e server's upstream (HORAGON_LOCAL_UPSTREAM) is a loopback origin only", () => {
-  const actual = () => vi.importActual<typeof import('../lib/server/api')>('../lib/server/api')
+  type Api = typeof import('../lib/server/api')
+  let api: Api
+  // The real server module is imported once, cold, outside the 5 s per-test limit: on a loaded
+  // machine that first import alone has taken longer than 5 s.
+  beforeAll(async () => {
+    api = await vi.importActual<Api>('../lib/server/api')
+  }, 60_000)
 
-  it('takes http on 127.0.0.1 or localhost, as its origin', async () => {
-    const { localUpstream } = await actual()
+  it('takes http on 127.0.0.1 or localhost, as its origin', () => {
+    const { localUpstream } = api
     expect(localUpstream('http://127.0.0.1:3191')).toBe('http://127.0.0.1:3191')
     expect(localUpstream('http://localhost:3191/api/v1')).toBe('http://localhost:3191')
   })
 
-  it('ignores anything else', async () => {
-    const { localUpstream } = await actual()
+  it('ignores anything else', () => {
+    const { localUpstream } = api
     for (const raw of [
       undefined,
       '',
