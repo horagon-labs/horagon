@@ -213,3 +213,22 @@ describe('HoragonApi', () => {
     expect(n).toBe(3)
   })
 })
+
+describe('docs', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+  const readme = readFileSync(join(root, 'packages', 'mcp', 'README.md'), 'utf8')
+  const skill = readFileSync(join(root, 'skills', 'horagon', 'SKILL.md'), 'utf8')
+
+  it('keep the wording rules', () => {
+    for (const text of [readme, skill]) {
+      expect(text).not.toMatch(BANNED_WORDS)
+      expect(text).toMatch(/play\s+money\s+on\s+Solana\s+devnet/i)
+      expect(text).toContain(REFERENCE_AGENT_WALLET)
+    }
+  })
+
+  it('give the skill its frontmatter', () => {
+    const front = /^---\nname: horagon\ndescription: (.+)\n---\n/.exec(skill.replace(/\r\n/g, '\n'))
+    expect(front?.[1]).toMatch(/Horagon/)
+  })
+})
