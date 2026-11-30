@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909328/winner",
+  "fetchedAt": "2026-11-30T00:42:46.925Z",
+  "status": 200,
+  "sha256": "3644cedf669f08cb2915bfb0d27e93a036af30cf5b977c11a88af1de8e4fecaa",
+  "raw": "{\"away\":\"PHI\",\"awayScore\":111,\"gameId\":\"401909328\",\"home\":\"IND\",\"homeScore\":87,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[22,30],[22,25],[14,30],[29,26]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T03:30:52Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/phi-vs-ind-0022600066/box-score\"},{\"fetchedAt\":\"2026-11-28T03:30:53Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/phi-vs-ind-0022600066/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

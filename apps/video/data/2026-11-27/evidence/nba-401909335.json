@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909335/winner",
+  "fetchedAt": "2026-11-30T00:43:16.658Z",
+  "status": 200,
+  "sha256": "40c37af97bbd4e51b9ea1f86d5189cc1a499f09735ded842468c4cdc822a860d",
+  "raw": "{\"away\":\"NOP\",\"awayScore\":105,\"gameId\":\"401909335\",\"home\":\"LAC\",\"homeScore\":104,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[28,29],[22,25],[27,26],[27,25]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T05:30:50Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/nop-vs-lac-0022600073/box-score\"},{\"fetchedAt\":\"2026-11-28T05:30:51Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/nop-vs-lac-0022600073/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

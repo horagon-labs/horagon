@@ -1,0 +1,4577 @@
+{
+  "nights": [
+    {
+      "date": "2026-11-27",
+      "source": {
+        "url": "https://www.horagon.xyz/api/v1/nights/2026-11-27",
+        "fetchedAt": "2026-11-30T00:42:31.335Z"
+      },
+      "games": [
+        {
+          "id": "nba-401909326",
+          "date": "2026-11-27",
+          "away": "MIA",
+          "home": "NYK",
+          "awayScore": 108,
+          "homeScore": 105,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.373318301031639,
+          "winner": "MIA",
+          "loser": "NYK",
+          "winnerOpenedBps": 2116,
+          "upset": true,
+          "low": {
+            "ts": 1795820410,
+            "prob": 0.2116,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "21%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795820410,
+              "prob": 0.2116,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "21%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795834032,
+              "prob": 0.626681698968361,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 108,
+              "loserScore": 105,
+              "clock": "Final",
+              "pct": "63%"
+            }
+          },
+          "closed": 0.626681698968361,
+          "calls": {
+            "agent": 40,
+            "fans": 1,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "7dTSuzATDHVJCqfZpNGhXENYbQtrhFJntKobcouD4wwE",
+            "gameMarket": "2CNvwibdL6xA5sHccPUEqexNGYVCmAjTTDD6cdAjTs1n",
+            "status": "recycled",
+            "onChainHash": "a456f880877fbbf559854b453f587ea08d7556d7d6db8c49f2524151c8f3e0c4",
+            "computedHash": "a456f880877fbbf559854b453f587ea08d7556d7d6db8c49f2524151c8f3e0c4",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "1iCatrMmXYuScEqwU61YDFkKjNDMXEUKZy7oi6oWBS1bmQtRFn7mFCPZe6DHiKghsFUCdByuQEXm6ju6htVeEnZ",
+            "finalizeSig": "9MxbeFpcQUQsuyHwypj1dsfZ5KwcdDRRmQHj7JmWHyRBJPi5Pe9zRtcE3hJAQrRbM5iwDchmYkQdYxfT4Lhj2Py",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909326/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:38.632Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909326",
+              "fetchedAt": "2026-11-30T00:42:35.666Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909326/history",
+              "fetchedAt": "2026-11-30T00:42:37.464Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909326/winner",
+              "fetchedAt": "2026-11-30T00:42:38.265Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909327",
+          "date": "2026-11-27",
+          "away": "MIL",
+          "home": "DET",
+          "awayScore": 98,
+          "homeScore": 113,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.966835229031223,
+          "winner": "DET",
+          "loser": "MIL",
+          "winnerOpenedBps": 9167,
+          "upset": false,
+          "low": {
+            "ts": 1795827378,
+            "prob": 0.618697594978715,
+            "period": 1,
+            "clockSecs": 344,
+            "winnerScore": 3,
+            "loserScore": 19,
+            "clock": "Q1 5:44",
+            "pct": "62%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795822208,
+              "prob": 0.9167,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "92%"
+            },
+            "low": {
+              "ts": 1795827378,
+              "prob": 0.618697594978715,
+              "period": 1,
+              "clockSecs": 344,
+              "winnerScore": 3,
+              "loserScore": 19,
+              "clock": "Q1 5:44",
+              "pct": "62%"
+            },
+            "firstLead": {
+              "ts": 1795828703,
+              "prob": 0.880006133743968,
+              "period": 2,
+              "clockSecs": 494,
+              "winnerScore": 31,
+              "loserScore": 29,
+              "clock": "Q2 8:14",
+              "pct": "88%"
+            },
+            "final": {
+              "ts": 1795834747,
+              "prob": 0.966835229031223,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 113,
+              "loserScore": 98,
+              "clock": "Final",
+              "pct": "97%"
+            }
+          },
+          "closed": 0.966835229031223,
+          "calls": {
+            "agent": 30,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "2LPKPkcmvVwXbC8FvWqLFHY1p338eToEJaLjDpFyoQi1",
+            "gameMarket": "9ZeEiMZzCTdGW658dNF2rPsWJXWd6x1guTL1g6MKjXuq",
+            "status": "recycled",
+            "onChainHash": "90b5541d10d980721f2c7743fe836acfbf6d928fa03fac20e5e9a86841e59947",
+            "computedHash": "90b5541d10d980721f2c7743fe836acfbf6d928fa03fac20e5e9a86841e59947",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "Ta8CFNaV5wtF82w7EXEwjdxAyDmTurYLwUyCvT3tdPGgYQS1FvPdakpA6EboiMnaNdgbTw4G3JrxNoqvoxdy9Gh",
+            "finalizeSig": "4M8cLCF9MUUwDfBWpFvDopQr7Lb5xoWtL2cvKYkjKe8rPqVbAUZUH52aMBZRamp9m4sMKE3PMY7a5Q1NfTcg2CGb",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909327/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:42.855Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909327",
+              "fetchedAt": "2026-11-30T00:42:40.197Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909327/history",
+              "fetchedAt": "2026-11-30T00:42:41.845Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909327/winner",
+              "fetchedAt": "2026-11-30T00:42:42.645Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909328",
+          "date": "2026-11-27",
+          "away": "PHI",
+          "home": "IND",
+          "awayScore": 111,
+          "homeScore": 87,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.0367190005300549,
+          "winner": "PHI",
+          "loser": "IND",
+          "winnerOpenedBps": 7111,
+          "upset": false,
+          "low": {
+            "ts": 1795822213,
+            "prob": 0.7111,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "71%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795822213,
+              "prob": 0.7111,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "71%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795834764,
+              "prob": 0.963280999469945,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 111,
+              "loserScore": 87,
+              "clock": "Final",
+              "pct": "96%"
+            }
+          },
+          "closed": 0.963280999469945,
+          "calls": {
+            "agent": 25,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "ApHo6GvKFmEsDtWzU3ZHQvo2HmURZcdAaimbReCt1aXE",
+            "gameMarket": "5zB6UJdiY9zn6uaoh9SSxAXVkpDYbf8mPG71tTkWq2mB",
+            "status": "recycled",
+            "onChainHash": "3644cedf669f08cb2915bfb0d27e93a036af30cf5b977c11a88af1de8e4fecaa",
+            "computedHash": "3644cedf669f08cb2915bfb0d27e93a036af30cf5b977c11a88af1de8e4fecaa",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "4i3LEr3aKLvmLYJEdbVss4v8GSxF7Mf96ehiNGAQUiAnbkTw2UEB95mCfcRqXjQn5NnQ1Djd2TUDVHqxNVBHJiHx",
+            "finalizeSig": "5XRPkDTbP6NHNYidhhcKdTb18RYzMMCnjj3EcqHN2twHs9kNi9GCapwVUWGaa9qJM5m4kvVYbZGV7ntvACBkbhNi",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909328/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:47.147Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909328",
+              "fetchedAt": "2026-11-30T00:42:44.435Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909328/history",
+              "fetchedAt": "2026-11-30T00:42:46.072Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909328/winner",
+              "fetchedAt": "2026-11-30T00:42:46.925Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909329",
+          "date": "2026-11-27",
+          "away": "BKN",
+          "home": "TOR",
+          "awayScore": 100,
+          "homeScore": 124,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.962293640563065,
+          "winner": "TOR",
+          "loser": "BKN",
+          "winnerOpenedBps": 7869,
+          "upset": false,
+          "low": {
+            "ts": 1795826976,
+            "prob": 0.719295128126844,
+            "period": 1,
+            "clockSecs": 553,
+            "winnerScore": 5,
+            "loserScore": 9,
+            "clock": "Q1 9:13",
+            "pct": "72%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795822213,
+              "prob": 0.7869,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "79%"
+            },
+            "low": {
+              "ts": 1795826976,
+              "prob": 0.719295128126844,
+              "period": 1,
+              "clockSecs": 553,
+              "winnerScore": 5,
+              "loserScore": 9,
+              "clock": "Q1 9:13",
+              "pct": "72%"
+            },
+            "firstLead": {
+              "ts": 1795827251,
+              "prob": 0.767499387289717,
+              "period": 1,
+              "clockSecs": 466,
+              "winnerScore": 12,
+              "loserScore": 11,
+              "clock": "Q1 7:46",
+              "pct": "77%"
+            },
+            "final": {
+              "ts": 1795835042,
+              "prob": 0.962293640563065,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 124,
+              "loserScore": 100,
+              "clock": "Final",
+              "pct": "96%"
+            }
+          },
+          "closed": 0.962293640563065,
+          "calls": {
+            "agent": 22,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "68fgYxobik26jXaDcZ2xhY2A11Jhnqag9x6yVGif4g9U",
+            "gameMarket": "7Ump2oFDd6poQQmczq6F3r5828ZvSdaTiSda8aMoSzYG",
+            "status": "recycled",
+            "onChainHash": "f8832d059825a91bd42711177f3887868fccc2e3906da82f190c034408a65527",
+            "computedHash": "f8832d059825a91bd42711177f3887868fccc2e3906da82f190c034408a65527",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "4D4LeK7UpJtScELfCpsufAgqvX7HrNLyeau8Ud6nhXvubhA26Ld3T1vEgj9zUQq9tzKPbQV89etNpUWaJWBaPAQK",
+            "finalizeSig": "5kmaM9cNDJkLMF6nzF734FT5b2Q91XnsbhGvmV6JqvYrP3q4L4DQB7FBPcqkjygSoDdnEDC3hAYCeKTmH1XzpU3Z",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909329/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:51.400Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909329",
+              "fetchedAt": "2026-11-30T00:42:48.724Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909329/history",
+              "fetchedAt": "2026-11-30T00:42:50.363Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909329/winner",
+              "fetchedAt": "2026-11-30T00:42:51.171Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909330",
+          "date": "2026-11-27",
+          "away": "ATL",
+          "home": "BOS",
+          "awayScore": 87,
+          "homeScore": 86,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.305199488261356,
+          "winner": "ATL",
+          "loser": "BOS",
+          "winnerOpenedBps": 2640,
+          "upset": true,
+          "low": {
+            "ts": 1795833165,
+            "prob": 0.059334829831501956,
+            "period": 3,
+            "clockSecs": 367,
+            "winnerScore": 53,
+            "loserScore": 65,
+            "clock": "Q3 6:07",
+            "pct": "6%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795824008,
+              "prob": 0.264,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "26%"
+            },
+            "low": {
+              "ts": 1795833165,
+              "prob": 0.059334829831501956,
+              "period": 3,
+              "clockSecs": 367,
+              "winnerScore": 53,
+              "loserScore": 65,
+              "clock": "Q3 6:07",
+              "pct": "6%"
+            },
+            "firstLead": {
+              "ts": 1795833842,
+              "prob": 0.400049602081087,
+              "period": 3,
+              "clockSecs": 25,
+              "winnerScore": 70,
+              "loserScore": 69,
+              "clock": "Q3 0:25",
+              "pct": "40%"
+            },
+            "final": {
+              "ts": 1795836276,
+              "prob": 0.694800511738644,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 87,
+              "loserScore": 86,
+              "clock": "Final",
+              "pct": "69%"
+            }
+          },
+          "closed": 0.694800511738644,
+          "calls": {
+            "agent": 29,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "HU3TJDAVzBngceniuowhSfyPQbDytYbpuFeKMubuF3e5",
+            "gameMarket": "4STNpt2ewgmLB6dN63DpSsBmHysn8k7pqYqDLRT3XMih",
+            "status": "recycled",
+            "onChainHash": "0d67e90c023d00ab3130d65236fb764b816c438d8d5396d49c08c4d84340d845",
+            "computedHash": "0d67e90c023d00ab3130d65236fb764b816c438d8d5396d49c08c4d84340d845",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "4rqtXiHWGaPf3UsAbr1dPFhMr4PwmwcBFksNPPGbCJi5bxV6bwKdKf4sGEc4oGM2zL25fG53ZevM2gZzRo5nYAco",
+            "finalizeSig": "57SC87M6oThBTVBMvepPBCt3oevmjqQrDchzgB6V9Kyzsdx7DJXp3xj5TmZLjnZ1BHTQN9DXrxHzXgcgua86SSax",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909330/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:55.616Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909330",
+              "fetchedAt": "2026-11-30T00:42:52.965Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909330/history",
+              "fetchedAt": "2026-11-30T00:42:54.589Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909330/winner",
+              "fetchedAt": "2026-11-30T00:42:55.395Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909331",
+          "date": "2026-11-27",
+          "away": "MEM",
+          "home": "MIN",
+          "awayScore": 114,
+          "homeScore": 109,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.795205779845135,
+          "winner": "MEM",
+          "loser": "MIN",
+          "winnerOpenedBps": 2003,
+          "upset": true,
+          "low": {
+            "ts": 1795825811,
+            "prob": 0.2003,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "20%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795825811,
+              "prob": 0.2003,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "20%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795837938,
+              "prob": 0.20479422015486504,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 114,
+              "loserScore": 109,
+              "clock": "Final",
+              "pct": "20%"
+            }
+          },
+          "closed": 0.20479422015486504,
+          "calls": {
+            "agent": 39,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "7o7u2eysjjjw27dxeCq8xEnn4ZKMcEGW5JNesdQpXHqg",
+            "gameMarket": "6ZEN4hdyzTk5rK8iWywMbhz5meDEPeMjmvv6Y4WFZgWB",
+            "status": "recycled",
+            "onChainHash": "554cdc6d3550732de15cfb889eecc25b72bcc556a58618cdd691b707ad267cca",
+            "computedHash": "554cdc6d3550732de15cfb889eecc25b72bcc556a58618cdd691b707ad267cca",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "2n55mNKCgJSxkuc8WR2FnMJdKRdE9acDiiD5xtaBa8JB6TEWLyNv1zwEhnHb76A67HNdjBSRLySv2m4L9GcRGocm",
+            "finalizeSig": "3QQXX83TbboYwuPsL9B3yfpoSbFGNKoqswYPqMZstkP8gaWMkvD5MSk9NN3skCeYCKU3SD2V2xXBDy4EXMmn4drT",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909331/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:42:59.863Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909331",
+              "fetchedAt": "2026-11-30T00:42:57.182Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909331/history",
+              "fetchedAt": "2026-11-30T00:42:59.013Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909331/winner",
+              "fetchedAt": "2026-11-30T00:42:59.619Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909332",
+          "date": "2026-11-27",
+          "away": "DAL",
+          "home": "PHX",
+          "awayScore": 113,
+          "homeScore": 109,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.856773442855642,
+          "winner": "DAL",
+          "loser": "PHX",
+          "winnerOpenedBps": 2984,
+          "upset": true,
+          "low": {
+            "ts": 1795834172,
+            "prob": 0.12881107021829996,
+            "period": 2,
+            "clockSecs": 478,
+            "winnerScore": 33,
+            "loserScore": 44,
+            "clock": "Q2 7:58",
+            "pct": "13%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795827613,
+              "prob": 0.2984,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "30%"
+            },
+            "low": {
+              "ts": 1795834172,
+              "prob": 0.12881107021829996,
+              "period": 2,
+              "clockSecs": 478,
+              "winnerScore": 33,
+              "loserScore": 44,
+              "clock": "Q2 7:58",
+              "pct": "13%"
+            },
+            "firstLead": {
+              "ts": 1795839715,
+              "prob": 0.14322655714435795,
+              "period": 4,
+              "clockSecs": 56,
+              "winnerScore": 107,
+              "loserScore": 106,
+              "clock": "Q4 0:56",
+              "pct": "14%"
+            },
+            "final": {
+              "ts": 1795840292,
+              "prob": 0.14322655714435795,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 113,
+              "loserScore": 109,
+              "clock": "Final",
+              "pct": "14%"
+            }
+          },
+          "closed": 0.14322655714435795,
+          "calls": {
+            "agent": 27,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "GnQfXU58AfQ69W4FUU5Bmzo2arxrBoqndnoB3VeE4qFL",
+            "gameMarket": "3sW4QVNc3ueNXquyNF4fPkrKd94XwknbqPqtA8gfrNsi",
+            "status": "recycled",
+            "onChainHash": "911b966337d2b3125ee164d54432aec4ce3422b3d84480098cdc6c5eee64598c",
+            "computedHash": "911b966337d2b3125ee164d54432aec4ce3422b3d84480098cdc6c5eee64598c",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "52Kcp52EHLzs29XEef8YhVDMmFf15YrWz1fDXAAz5CVXJvJHRFUvuVhALitgRKj5HhvXVQCT8sn9iYuhq7J1TCUs",
+            "finalizeSig": "24fev5BhDmbfRCRdRbE9TVbfEoZFScy5j2D21qbhGD5bksHxG4an153SGtncjDseMrRCGL2rJWdSBmQYY7tDWQMP",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909332/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:04.099Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909332",
+              "fetchedAt": "2026-11-30T00:43:01.433Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909332/history",
+              "fetchedAt": "2026-11-30T00:43:03.071Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909332/winner",
+              "fetchedAt": "2026-11-30T00:43:03.885Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909333",
+          "date": "2026-11-27",
+          "away": "LAL",
+          "home": "SAS",
+          "awayScore": 96,
+          "homeScore": 99,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.486565918356471,
+          "winner": "SAS",
+          "loser": "LAL",
+          "winnerOpenedBps": 6880,
+          "upset": false,
+          "low": {
+            "ts": 1795836715,
+            "prob": 0.135539994293145,
+            "period": 2,
+            "clockSecs": 266,
+            "winnerScore": 25,
+            "loserScore": 45,
+            "clock": "Q2 4:26",
+            "pct": "14%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795829410,
+              "prob": 0.688,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "69%"
+            },
+            "low": {
+              "ts": 1795836715,
+              "prob": 0.135539994293145,
+              "period": 2,
+              "clockSecs": 266,
+              "winnerScore": 25,
+              "loserScore": 45,
+              "clock": "Q2 4:26",
+              "pct": "14%"
+            },
+            "firstLead": {
+              "ts": 1795840070,
+              "prob": 0.486565918356471,
+              "period": 4,
+              "clockSecs": 688,
+              "winnerScore": 70,
+              "loserScore": 68,
+              "clock": "Q4 11:28",
+              "pct": "49%"
+            },
+            "final": {
+              "ts": 1795842836,
+              "prob": 0.486565918356471,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 99,
+              "loserScore": 96,
+              "clock": "Final",
+              "pct": "49%"
+            }
+          },
+          "closed": 0.486565918356471,
+          "calls": {
+            "agent": 28,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "ATjfRxDXYEx61okDDyRG3oxtd4U7nUfgFfRcDyFC6iAY",
+            "gameMarket": "8prhrjfrKFYGKLwUbiWvXvC4gdx3gfAqDA891jdBngew",
+            "status": "recycled",
+            "onChainHash": "a72c70f3b145fbb19cd74a13febccb5b1097c44f6c2cd6276bd70ac0258f4d1f",
+            "computedHash": "a72c70f3b145fbb19cd74a13febccb5b1097c44f6c2cd6276bd70ac0258f4d1f",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "66mtQq3NewVyNU498WergVnfpqmuwW8UTeghhfysmiJgkDrMd8L1VtYgPvrLZRH4hncqXJNpDEFukYX8MBUh3bEe",
+            "finalizeSig": "3xdzYhkE4TtSwKzD8VDesapirFFPqUfmFyKj64vhuAhuQtCmKALaRVigm1kBG2S8JV6oh7UX2GrYZYWuJK7CobtK",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909333/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:08.355Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909333",
+              "fetchedAt": "2026-11-30T00:43:05.659Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909333/history",
+              "fetchedAt": "2026-11-30T00:43:07.283Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909333/winner",
+              "fetchedAt": "2026-11-30T00:43:08.096Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909334",
+          "date": "2026-11-27",
+          "away": "DEN",
+          "home": "UTA",
+          "awayScore": 120,
+          "homeScore": 107,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.406316585903625,
+          "winner": "DEN",
+          "loser": "UTA",
+          "winnerOpenedBps": 6902,
+          "upset": false,
+          "low": {
+            "ts": 1795838093,
+            "prob": 0.497215830009457,
+            "period": 3,
+            "clockSecs": 473,
+            "winnerScore": 64,
+            "loserScore": 68,
+            "clock": "Q3 7:53",
+            "pct": "50%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795829417,
+              "prob": 0.6902,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "69%"
+            },
+            "low": {
+              "ts": 1795838093,
+              "prob": 0.497215830009457,
+              "period": 3,
+              "clockSecs": 473,
+              "winnerScore": 64,
+              "loserScore": 68,
+              "clock": "Q3 7:53",
+              "pct": "50%"
+            },
+            "firstLead": {
+              "ts": 1795839594,
+              "prob": 0.5936834140963749,
+              "period": 4,
+              "clockSecs": 699,
+              "winnerScore": 86,
+              "loserScore": 85,
+              "clock": "Q4 11:39",
+              "pct": "59%"
+            },
+            "final": {
+              "ts": 1795841403,
+              "prob": 0.5936834140963749,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 120,
+              "loserScore": 107,
+              "clock": "Final",
+              "pct": "59%"
+            }
+          },
+          "closed": 0.5936834140963749,
+          "calls": {
+            "agent": 33,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "6N5m4HBkYBAwCEgwtrqmUzEZb99zafzM1h8B4WBvrEnm",
+            "gameMarket": "6bT4FPXYbum6nbyp26g53NB2Zn7zQ5vu1ZziRRHUB977",
+            "status": "recycled",
+            "onChainHash": "18da0f302525e3e27ffebd29c4f2d783e6653853a01ea903e0e202b20a6fd531",
+            "computedHash": "18da0f302525e3e27ffebd29c4f2d783e6653853a01ea903e0e202b20a6fd531",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "3GNwuLGrCd3jxfbzGMfHMaT8CfUdVQq94tiR2w8yCFXZsQopHsbcBfePUTrpcRuGw7BiB1DoNvGkPbLGhmGvgkrU",
+            "finalizeSig": "5buzXATtFmT7L4mWgvxJqHb6AYzBh7Bg1NDSjDuWRLA8GGjSndXXbQfujALmbCsjVwT44AnoqX1QSU17NYYCHRuL",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909334/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:12.608Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909334",
+              "fetchedAt": "2026-11-30T00:43:09.920Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909334/history",
+              "fetchedAt": "2026-11-30T00:43:11.568Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909334/winner",
+              "fetchedAt": "2026-11-30T00:43:12.368Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909335",
+          "date": "2026-11-27",
+          "away": "NOP",
+          "home": "LAC",
+          "awayScore": 105,
+          "homeScore": 104,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.494788870421734,
+          "winner": "NOP",
+          "loser": "LAC",
+          "winnerOpenedBps": 2561,
+          "upset": true,
+          "low": {
+            "ts": 1795834190,
+            "prob": 0.11264157716595902,
+            "period": 1,
+            "clockSecs": 408,
+            "winnerScore": 6,
+            "loserScore": 17,
+            "clock": "Q1 6:48",
+            "pct": "11%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795829417,
+              "prob": 0.2561,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "26%"
+            },
+            "low": {
+              "ts": 1795834190,
+              "prob": 0.11264157716595902,
+              "period": 1,
+              "clockSecs": 408,
+              "winnerScore": 6,
+              "loserScore": 17,
+              "clock": "Q1 6:48",
+              "pct": "11%"
+            },
+            "firstLead": {
+              "ts": 1795835079,
+              "prob": 0.33755871739713905,
+              "period": 1,
+              "clockSecs": 41,
+              "winnerScore": 29,
+              "loserScore": 26,
+              "clock": "Q1 0:41",
+              "pct": "34%"
+            },
+            "final": {
+              "ts": 1795841957,
+              "prob": 0.505211129578266,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 105,
+              "loserScore": 104,
+              "clock": "Final",
+              "pct": "51%"
+            }
+          },
+          "closed": 0.505211129578266,
+          "calls": {
+            "agent": 35,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "7ECx7FqCZmk1dpC1fwkPthahBnMVphF8rYkN6294NBdT",
+            "gameMarket": "A8MxkRg99zshpiev7gUzQhHeEMZ2EqXfG2G2QniSb3na",
+            "status": "recycled",
+            "onChainHash": "40c37af97bbd4e51b9ea1f86d5189cc1a499f09735ded842468c4cdc822a860d",
+            "computedHash": "40c37af97bbd4e51b9ea1f86d5189cc1a499f09735ded842468c4cdc822a860d",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "2rQFwAmVoTXqsKQSEFpbyGSxW7Vbq2ie9ZUxDBqGRtbsF5GqX6TMVmgq2LBMQsdDkUmrABYHxKuM4VdMS1LdntrV",
+            "finalizeSig": "38Jw89XeaLQXaVXHNWcChE15cK6pZabYMs8KtrG4UaeunPsVJGVYppB7QW8tHbWerbMqyw8s4RacndJWQNdm7JfR",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909335/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:16.889Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909335",
+              "fetchedAt": "2026-11-30T00:43:14.183Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909335/history",
+              "fetchedAt": "2026-11-30T00:43:15.817Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909335/winner",
+              "fetchedAt": "2026-11-30T00:43:16.658Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401909336",
+          "date": "2026-11-27",
+          "away": "GSW",
+          "home": "POR",
+          "awayScore": 94,
+          "homeScore": 116,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.96835438316334,
+          "winner": "POR",
+          "loser": "GSW",
+          "winnerOpenedBps": 7691,
+          "upset": false,
+          "low": {
+            "ts": 1795829417,
+            "prob": 0.7691,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "77%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795829417,
+              "prob": 0.7691,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "77%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795842204,
+              "prob": 0.96835438316334,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 116,
+              "loserScore": 94,
+              "clock": "Final",
+              "pct": "97%"
+            }
+          },
+          "closed": 0.96835438316334,
+          "calls": {
+            "agent": 10,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "2E7aE233ghoHgFkeE2Kyb9hH37MsKRBkPEDMt7Me9TaG",
+            "gameMarket": "E5mHxWMD9ULmd6bZ7JHzEcR4GtkXBaz4cEK4eGiTpvNA",
+            "status": "recycled",
+            "onChainHash": "afc5b2611f9e4566c550bf23daf779ffb286b61a0b060ac698756438db9af1ea",
+            "computedHash": "afc5b2611f9e4566c550bf23daf779ffb286b61a0b060ac698756438db9af1ea",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "3uHS2eboqonJX3NgoKp1ZaE7ymbtWk91jHoEmMsg6g7QzNQFCV3Nahvo2dLVXn55Va4gL6Ex1xGAdnKJarPRTWkj",
+            "finalizeSig": "5xNcW15t48zwBwASj7mRRrsTRz5t5Jp9kaPcdz6oGg9ACRoU5yRcpcDpAxueWbX8hJk4A9fNCePhN2zvTYrVm4ew",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401909336/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:21.150Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909336",
+              "fetchedAt": "2026-11-30T00:43:18.463Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401909336/history",
+              "fetchedAt": "2026-11-30T00:43:20.101Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909336/winner",
+              "fetchedAt": "2026-11-30T00:43:20.933Z"
+            }
+          }
+        }
+      ],
+      "finals": 11,
+      "upsets": 5,
+      "unfinished": 0,
+      "checked": 11,
+      "calls": {
+        "agent": 318,
+        "fans": 1,
+        "others": 0
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "source": {
+        "url": "https://www.horagon.xyz/api/v1/nights/2026-11-28",
+        "fetchedAt": "2026-11-30T00:43:21.302Z"
+      },
+      "games": [
+        {
+          "id": "nba-401910046",
+          "date": "2026-11-28",
+          "away": "ORL",
+          "home": "WAS",
+          "awayScore": 116,
+          "homeScore": 91,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.0836412439053789,
+          "winner": "ORL",
+          "loser": "WAS",
+          "winnerOpenedBps": 6079,
+          "upset": false,
+          "low": {
+            "ts": 1795899622,
+            "prob": 0.6079,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "61%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795899622,
+              "prob": 0.6079,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "61%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795911748,
+              "prob": 0.9163587560946211,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 116,
+              "loserScore": 91,
+              "clock": "Final",
+              "pct": "92%"
+            }
+          },
+          "closed": 0.9163587560946211,
+          "calls": {
+            "agent": 33,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "CZnvrkyn3fYHiEPHsw1vHcTvB9FgZntTshMLmuVShEmP",
+            "gameMarket": "2skpE9kXJRUVvqcoirFMcWuufwCybmGkk2enUhwas8yh",
+            "status": "recycled",
+            "onChainHash": "e49abe9c73faa5abcc467670cf03931c9c790c63604e4e4e782711c7186744cc",
+            "computedHash": "e49abe9c73faa5abcc467670cf03931c9c790c63604e4e4e782711c7186744cc",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "5SVVa7oHkTLK69JRkAkEm2SHj5hLextz1CeR4yWtkACSuqymsc7MbjBdAoSegmcenBfPGPCfFhkiurf1iXgmCkrJ",
+            "finalizeSig": "3DNeXfZ2KkQhUpP5gpB4oFsrmrZ9MGyDCFbJbEjmqLHDY2fsFB829rL4qHdZ8H4oKFv75HGiEj3xKbSYeFEkakPE",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910046/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:27.244Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910046",
+              "fetchedAt": "2026-11-30T00:43:24.239Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910046/history",
+              "fetchedAt": "2026-11-30T00:43:26.020Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910046/winner",
+              "fetchedAt": "2026-11-30T00:43:26.844Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910047",
+          "date": "2026-11-28",
+          "away": "BKN",
+          "home": "CHA",
+          "awayScore": 118,
+          "homeScore": 116,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.0387924826830617,
+          "winner": "BKN",
+          "loser": "CHA",
+          "winnerOpenedBps": 2043,
+          "upset": true,
+          "low": {
+            "ts": 1795903213,
+            "prob": 0.2043,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "20%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795903213,
+              "prob": 0.2043,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "20%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795916301,
+              "prob": 0.9612075173169383,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 118,
+              "loserScore": 116,
+              "clock": "Final",
+              "pct": "96%"
+            }
+          },
+          "closed": 0.9612075173169383,
+          "calls": {
+            "agent": 43,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "H2bhhcrRiL7vfurrLLrTPCnoLmiCRXf57eVVUzfScyoA",
+            "gameMarket": "25c5wP8YTwQsxsonBo1XKwS2vBfSx4cmkfy69iwAmTyD",
+            "status": "recycled",
+            "onChainHash": "ebd6f1ba98ed3410749cbd6971182e12ad5c05ca1ab1d5a497f925ee10703f8c",
+            "computedHash": "ebd6f1ba98ed3410749cbd6971182e12ad5c05ca1ab1d5a497f925ee10703f8c",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "42gthvHewdKbVU2mLezGuEjCWZWRYReyeWzN691myME2DUe7gA6bf34ktLhaVagn7ieQgtR9wAkiYykwvQPMwiok",
+            "finalizeSig": "4LawSWMmeQCccEegC5nPPGnz45sSMeZMiLwnm35MedkRmgqhQ9mpKosiADXnVx9PcF2UtKE62cho1KQ5ppT7Sfkh",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910047/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:31.784Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910047",
+              "fetchedAt": "2026-11-30T00:43:28.821Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910047/history",
+              "fetchedAt": "2026-11-30T00:43:30.599Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910047/winner",
+              "fetchedAt": "2026-11-30T00:43:31.410Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910048",
+          "date": "2026-11-28",
+          "away": "IND",
+          "home": "CHI",
+          "awayScore": 107,
+          "homeScore": 108,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.409211870858439,
+          "winner": "CHI",
+          "loser": "IND",
+          "winnerOpenedBps": 7270,
+          "upset": false,
+          "low": {
+            "ts": 1795920767,
+            "prob": 0.245031272515921,
+            "period": 4,
+            "clockSecs": 629,
+            "winnerScore": 80,
+            "loserScore": 88,
+            "clock": "Q4 10:29",
+            "pct": "25%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795910418,
+              "prob": 0.727,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "73%"
+            },
+            "low": {
+              "ts": 1795920767,
+              "prob": 0.245031272515921,
+              "period": 4,
+              "clockSecs": 629,
+              "winnerScore": 80,
+              "loserScore": 88,
+              "clock": "Q4 10:29",
+              "pct": "25%"
+            },
+            "firstLead": {
+              "ts": 1795921932,
+              "prob": 0.610895087152614,
+              "period": 4,
+              "clockSecs": 252,
+              "winnerScore": 101,
+              "loserScore": 100,
+              "clock": "Q4 4:12",
+              "pct": "61%"
+            },
+            "final": {
+              "ts": 1795922514,
+              "prob": 0.409211870858439,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 108,
+              "loserScore": 107,
+              "clock": "Final",
+              "pct": "41%"
+            }
+          },
+          "closed": 0.409211870858439,
+          "calls": {
+            "agent": 47,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "JCaXmEaXdBeJhz99dRbKwYDxwqHxp6fiwHRBKsyTCDpC",
+            "gameMarket": "DAi1zMgFGyrcbCXWaBAVL21KAL44j9WC2D7kL8tbAQbR",
+            "status": "recycled",
+            "onChainHash": "de1b248b8a5a986303375d88d2099e66f9d9353e734920af2dd2d1ef5c0a2813",
+            "computedHash": "de1b248b8a5a986303375d88d2099e66f9d9353e734920af2dd2d1ef5c0a2813",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "5n2T1uHkssJihfKLvjfhqawtNgj4oaY5ZTkSer85cQYdKsP8KxzjLUdSR9Fh2AW9C71gEuzQJxYCE8P64tL7Gt5b",
+            "finalizeSig": "2p8ou4kAoqbKWB3kAwCQK594vqW3phUiAzYRRu6HnLcttyYC5xER6wGjmR2tgpEY92ui2goV2H7xcVMwuhPGDqy9",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910048/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:36.545Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910048",
+              "fetchedAt": "2026-11-30T00:43:33.536Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910048/history",
+              "fetchedAt": "2026-11-30T00:43:35.328Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910048/winner",
+              "fetchedAt": "2026-11-30T00:43:36.159Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910049",
+          "date": "2026-11-28",
+          "away": "OKC",
+          "home": "MIL",
+          "awayScore": 111,
+          "homeScore": 119,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.928269934786103,
+          "winner": "MIL",
+          "loser": "OKC",
+          "winnerOpenedBps": 2290,
+          "upset": true,
+          "low": {
+            "ts": 1795917284,
+            "prob": 0.140239416046053,
+            "period": 2,
+            "clockSecs": 185,
+            "winnerScore": 44,
+            "loserScore": 54,
+            "clock": "Q2 3:05",
+            "pct": "14%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795910428,
+              "prob": 0.229,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "23%"
+            },
+            "low": {
+              "ts": 1795917284,
+              "prob": 0.140239416046053,
+              "period": 2,
+              "clockSecs": 185,
+              "winnerScore": 44,
+              "loserScore": 54,
+              "clock": "Q2 3:05",
+              "pct": "14%"
+            },
+            "firstLead": {
+              "ts": 1795919337,
+              "prob": 0.254324397493235,
+              "period": 3,
+              "clockSecs": 392,
+              "winnerScore": 72,
+              "loserScore": 71,
+              "clock": "Q3 6:32",
+              "pct": "25%"
+            },
+            "final": {
+              "ts": 1795922316,
+              "prob": 0.928269934786103,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 119,
+              "loserScore": 111,
+              "clock": "Final",
+              "pct": "93%"
+            }
+          },
+          "closed": 0.928269934786103,
+          "calls": {
+            "agent": 51,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9",
+            "gameMarket": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb",
+            "status": "recycled",
+            "onChainHash": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "computedHash": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3",
+            "finalizeSig": "rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:41.221Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910049",
+              "fetchedAt": "2026-11-30T00:43:38.249Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910049/history",
+              "fetchedAt": "2026-11-30T00:43:40.037Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner",
+              "fetchedAt": "2026-11-30T00:43:40.833Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910050",
+          "date": "2026-11-28",
+          "away": "PHI",
+          "home": "HOU",
+          "awayScore": 93,
+          "homeScore": 131,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.865445079496449,
+          "winner": "HOU",
+          "loser": "PHI",
+          "winnerOpenedBps": 6211,
+          "upset": false,
+          "low": {
+            "ts": 1795916703,
+            "prob": 0.514049536070788,
+            "period": 1,
+            "clockSecs": 521,
+            "winnerScore": 2,
+            "loserScore": 10,
+            "clock": "Q1 8:41",
+            "pct": "51%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795912214,
+              "prob": 0.6211,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "62%"
+            },
+            "low": {
+              "ts": 1795916703,
+              "prob": 0.514049536070788,
+              "period": 1,
+              "clockSecs": 521,
+              "winnerScore": 2,
+              "loserScore": 10,
+              "clock": "Q1 8:41",
+              "pct": "51%"
+            },
+            "firstLead": {
+              "ts": 1795917406,
+              "prob": 0.514049536070788,
+              "period": 1,
+              "clockSecs": 0,
+              "winnerScore": 20,
+              "loserScore": 18,
+              "clock": "End Q1",
+              "pct": "51%"
+            },
+            "final": {
+              "ts": 1795923760,
+              "prob": 0.865445079496449,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 131,
+              "loserScore": 93,
+              "clock": "Final",
+              "pct": "87%"
+            }
+          },
+          "closed": 0.865445079496449,
+          "calls": {
+            "agent": 33,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "6fnzEKW1Tu2DAXUjd9qkMUuUtMYXJ37LfSN8WaU5UYgy",
+            "gameMarket": "GgYjw1519KAMraTKgE2yiry9nG6DLSJP8UbzPSdgRPup",
+            "status": "recycled",
+            "onChainHash": "11d8aa2ac7704fcbb8f6cabaf6128ccba7bb78f45063a2671edc4e2838b57d87",
+            "computedHash": "11d8aa2ac7704fcbb8f6cabaf6128ccba7bb78f45063a2671edc4e2838b57d87",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "2QviW5RZJwBRkuZHPdnQTNXByvnRdZAh2MneaWQvEmLMpYxPXCxyEyoTzo3jiCzBAESoh5rBwokP3nyyjaYY3KCc",
+            "finalizeSig": "3DMzNWSAjeQQJMbaDjQueaiYfaMDZ4TLvF3FpMLTQ7HPVdgUpnPCrBQ2rVUZbgEdGdswLFbbjqifcBhQcpo5MmoD",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910050/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:45.551Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910050",
+              "fetchedAt": "2026-11-30T00:43:42.816Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910050/history",
+              "fetchedAt": "2026-11-30T00:43:44.457Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910050/winner",
+              "fetchedAt": "2026-11-30T00:43:45.258Z"
+            }
+          }
+        }
+      ],
+      "finals": 5,
+      "upsets": 2,
+      "unfinished": 0,
+      "checked": 5,
+      "calls": {
+        "agent": 207,
+        "fans": 0,
+        "others": 0
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "source": {
+        "url": "https://www.horagon.xyz/api/v1/nights/2026-11-29",
+        "fetchedAt": "2026-11-30T00:43:48.059Z"
+      },
+      "games": [
+        {
+          "id": "nba-401910054",
+          "date": "2026-11-29",
+          "away": "MIA",
+          "home": "CLE",
+          "awayScore": 124,
+          "homeScore": 119,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.43943652779583,
+          "winner": "MIA",
+          "loser": "CLE",
+          "winnerOpenedBps": 3619,
+          "upset": false,
+          "low": {
+            "ts": 1795993044,
+            "prob": 0.27523475180773904,
+            "period": 4,
+            "clockSecs": 92,
+            "winnerScore": 116,
+            "loserScore": 116,
+            "clock": "Q4 1:32",
+            "pct": "28%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795980613,
+              "prob": 0.3619,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "36%"
+            },
+            "low": {
+              "ts": 1795993044,
+              "prob": 0.27523475180773904,
+              "period": 4,
+              "clockSecs": 92,
+              "winnerScore": 116,
+              "loserScore": 116,
+              "clock": "Q4 1:32",
+              "pct": "28%"
+            },
+            "firstLead": {
+              "ts": 1795993099,
+              "prob": 0.27523475180773904,
+              "period": 4,
+              "clockSecs": 83,
+              "winnerScore": 117,
+              "loserScore": 116,
+              "clock": "Q4 1:23",
+              "pct": "28%"
+            },
+            "final": {
+              "ts": 1795993811,
+              "prob": 0.56056347220417,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 124,
+              "loserScore": 119,
+              "clock": "Final",
+              "pct": "56%"
+            }
+          },
+          "closed": 0.56056347220417,
+          "calls": {
+            "agent": 49,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "ATDhJcbxLvpGUxgdNjZjoPTR3Tyk9PbjuoedtiuuUsAQ",
+            "gameMarket": "GArFsKVcboQfVYiKQXwbUkZ9G4apZcBeo1TJcw7hveF9",
+            "status": "recycled",
+            "onChainHash": "0ae49cbc5dc89d8e7bef8126d18ecb5a27ad40b22cf8c4aac9ecd0923435b103",
+            "computedHash": "0ae49cbc5dc89d8e7bef8126d18ecb5a27ad40b22cf8c4aac9ecd0923435b103",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "5shhZKzgFUki1gBj614z4yGFA6kdFz4p2UEYhjjQtFRAfgMp1ujRfNZWMPirCC4BGd71y8vEkYrE2kNXjEQaTStt",
+            "finalizeSig": "4EeFwMw7bygTLWFQhip9Y6P3w2UhjjsWQyuq3TLcXKVtksWiJqjHKLoGUY8L1VuB7sLLDTuVnZjphDSjbhxBiN44",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910054/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:53.828Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910054",
+              "fetchedAt": "2026-11-30T00:43:50.972Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910054/history",
+              "fetchedAt": "2026-11-30T00:43:52.618Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910054/winner",
+              "fetchedAt": "2026-11-30T00:43:53.426Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910051",
+          "date": "2026-11-29",
+          "away": "LAL",
+          "home": "MEM",
+          "awayScore": 103,
+          "homeScore": 95,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.239652708635332,
+          "winner": "LAL",
+          "loser": "MEM",
+          "winnerOpenedBps": 5601,
+          "upset": false,
+          "low": {
+            "ts": 1795982417,
+            "prob": 0.5601,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "56%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795982417,
+              "prob": 0.5601,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "56%"
+            },
+            "low": null,
+            "firstLead": null,
+            "final": {
+              "ts": 1795994547,
+              "prob": 0.760347291364668,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 103,
+              "loserScore": 95,
+              "clock": "Final",
+              "pct": "76%"
+            }
+          },
+          "closed": 0.760347291364668,
+          "calls": {
+            "agent": 47,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "G8qMLfgZULCyVoBVyT8yZRxveoK4cMvbF4Biu3fh2DXU",
+            "gameMarket": "A19C7JdktS4HHVANzdESvd3JvP9sfKyHkB59NwBaBazV",
+            "status": "recycled",
+            "onChainHash": "d6642d1923b873683f9a6e60bf9e4320c97b9ba69a5506554db877c9f614c08e",
+            "computedHash": "d6642d1923b873683f9a6e60bf9e4320c97b9ba69a5506554db877c9f614c08e",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "39VqiB8WF9YK5imjCpi5K13MzwiJHofyMVxGLvzMivKN54x6HBVUsrxcyMqbKSxmBQaGrvpon76zFX3aRzZp7K79",
+            "finalizeSig": "3uevyHzVbve9QJoTk6L2AHiWjjWkCVK1evVdP5DAbU4ADb4oVDbTfaoD46f95UTP4LdFMtG3xthv8zNRJTjPbbi4",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:43:58.611Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910051",
+              "fetchedAt": "2026-11-30T00:43:55.603Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910051/history",
+              "fetchedAt": "2026-11-30T00:43:57.409Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
+              "fetchedAt": "2026-11-30T00:43:58.214Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910052",
+          "date": "2026-11-29",
+          "away": "BOS",
+          "home": "SAS",
+          "awayScore": 105,
+          "homeScore": 126,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.921829755749454,
+          "winner": "SAS",
+          "loser": "BOS",
+          "winnerOpenedBps": 7044,
+          "upset": false,
+          "low": {
+            "ts": 1795988580,
+            "prob": 0.550539104906794,
+            "period": 2,
+            "clockSecs": 655,
+            "winnerScore": 24,
+            "loserScore": 31,
+            "clock": "Q2 10:55",
+            "pct": "55%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795982422,
+              "prob": 0.7044,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "70%"
+            },
+            "low": {
+              "ts": 1795988580,
+              "prob": 0.550539104906794,
+              "period": 2,
+              "clockSecs": 655,
+              "winnerScore": 24,
+              "loserScore": 31,
+              "clock": "Q2 10:55",
+              "pct": "55%"
+            },
+            "firstLead": {
+              "ts": 1795989307,
+              "prob": 0.621354661669969,
+              "period": 2,
+              "clockSecs": 349,
+              "winnerScore": 44,
+              "loserScore": 42,
+              "clock": "Q2 5:49",
+              "pct": "62%"
+            },
+            "final": {
+              "ts": 1795994704,
+              "prob": 0.921829755749454,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 126,
+              "loserScore": 105,
+              "clock": "Final",
+              "pct": "92%"
+            }
+          },
+          "closed": 0.921829755749454,
+          "calls": {
+            "agent": 39,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": {
+            "market": "EEfkoJTJbviMuVUdJaqevgWb6dzZ6tAYJeZzYuXkgA5k",
+            "gameMarket": "6q5XtEAsU1QBZRAH3uSAjNTVGMDK61WT3YC2QTSk5dXd",
+            "status": "recycled",
+            "onChainHash": "03617489de6c8dcf2d8247aae6c5c6b9c8e18a0fb37c279bbc119a0699d7e909",
+            "computedHash": "03617489de6c8dcf2d8247aae6c5c6b9c8e18a0fb37c279bbc119a0699d7e909",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "3FqfXmqeaFDfyjRvxy74gNXJKPtmR4Xc6NRWXYwPDd732aGYqooCNmG6Q6ojBZocemqQqtmaxTnMQhb8NhUNWGWc",
+            "finalizeSig": "aGngvHFjSqGxKmbjaXrAhdNmvgPixivyqH3Wk76HaUNYgyPHKjhThLUs61zpSLDhMdL13AQ6as2AzsqtMD71j8r",
+            "sigStatus": ["finalized", "finalized"],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910052/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-11-30T00:44:02.903Z"
+            }
+          },
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910052",
+              "fetchedAt": "2026-11-30T00:44:00.212Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910052/history",
+              "fetchedAt": "2026-11-30T00:44:02.065Z"
+            },
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910052/winner",
+              "fetchedAt": "2026-11-30T00:44:02.675Z"
+            }
+          }
+        },
+        {
+          "id": "nba-401910053",
+          "date": "2026-11-29",
+          "away": "PHX",
+          "home": "UTA",
+          "awayScore": 105,
+          "homeScore": 112,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.549309463468134,
+          "winner": "UTA",
+          "loser": "PHX",
+          "winnerOpenedBps": 4048,
+          "upset": false,
+          "low": {
+            "ts": 1795992717,
+            "prob": 0.380284099663842,
+            "period": 2,
+            "clockSecs": 365,
+            "winnerScore": 40,
+            "loserScore": 46,
+            "clock": "Q2 6:05",
+            "pct": "38%"
+          },
+          "moments": {
+            "open": {
+              "ts": 1795986016,
+              "prob": 0.4048,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "40%"
+            },
+            "low": {
+              "ts": 1795992717,
+              "prob": 0.380284099663842,
+              "period": 2,
+              "clockSecs": 365,
+              "winnerScore": 40,
+              "loserScore": 46,
+              "clock": "Q2 6:05",
+              "pct": "38%"
+            },
+            "firstLead": {
+              "ts": 1795993150,
+              "prob": 0.431450156937702,
+              "period": 2,
+              "clockSecs": 207,
+              "winnerScore": 51,
+              "loserScore": 48,
+              "clock": "Q2 3:27",
+              "pct": "43%"
+            },
+            "final": {
+              "ts": 1795998192,
+              "prob": 0.549309463468134,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 112,
+              "loserScore": 105,
+              "clock": "Final",
+              "pct": "55%"
+            }
+          },
+          "closed": 0.549309463468134,
+          "calls": {
+            "agent": 49,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910053",
+              "fetchedAt": "2026-11-30T00:44:04.609Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910053/history",
+              "fetchedAt": "2026-11-30T00:44:06.285Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910055",
+          "date": "2026-11-29",
+          "away": "ORL",
+          "home": "DET",
+          "awayScore": 68,
+          "homeScore": 70,
+          "status": "live",
+          "clock": "Q3 2:45",
+          "homePrice": 0.772601570076469,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 19,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910055",
+              "fetchedAt": "2026-11-30T00:44:07.943Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910055/history",
+              "fetchedAt": "2026-11-30T00:44:09.590Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910056",
+          "date": "2026-11-29",
+          "away": "ATL",
+          "home": "NYK",
+          "awayScore": 93,
+          "homeScore": 74,
+          "status": "live",
+          "clock": "Q3 3:23",
+          "homePrice": 0.124970049420064,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 29,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910056",
+              "fetchedAt": "2026-11-30T00:44:11.101Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910056/history",
+              "fetchedAt": "2026-11-30T00:44:12.734Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910057",
+          "date": "2026-11-29",
+          "away": "DEN",
+          "home": "TOR",
+          "awayScore": 87,
+          "homeScore": 75,
+          "status": "live",
+          "clock": "Q3 3:57",
+          "homePrice": 0.423050975561659,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 28,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910057",
+              "fetchedAt": "2026-11-30T00:44:14.238Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910057/history",
+              "fetchedAt": "2026-11-30T00:44:16.258Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910058",
+          "date": "2026-11-29",
+          "away": "NOP",
+          "home": "POR",
+          "awayScore": 59,
+          "homeScore": 56,
+          "status": "live",
+          "clock": "Q3 8:09",
+          "homePrice": 0.662160828635573,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 12,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910058",
+              "fetchedAt": "2026-11-30T00:44:18.224Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910058/history",
+              "fetchedAt": "2026-11-30T00:44:20.023Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910059",
+          "date": "2026-11-29",
+          "away": "LAC",
+          "home": "GSW",
+          "awayScore": 0,
+          "homeScore": 0,
+          "status": "scheduled",
+          "clock": "8:30 PM ET",
+          "homePrice": 0.661000042620505,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 0,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910059",
+              "fetchedAt": "2026-11-30T00:44:21.477Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910059/history",
+              "fetchedAt": "2026-11-30T00:44:22.901Z"
+            },
+            "evidence": null
+          }
+        },
+        {
+          "id": "nba-401910060",
+          "date": "2026-11-29",
+          "away": "MIN",
+          "home": "SAC",
+          "awayScore": 0,
+          "homeScore": 0,
+          "status": "scheduled",
+          "clock": "9:00 PM ET",
+          "homePrice": null,
+          "winner": null,
+          "loser": null,
+          "winnerOpenedBps": null,
+          "upset": null,
+          "low": null,
+          "moments": {
+            "open": null,
+            "low": null,
+            "firstLead": null,
+            "final": null
+          },
+          "closed": null,
+          "calls": {
+            "agent": 0,
+            "fans": 0,
+            "others": 0,
+            "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+          },
+          "result": null,
+          "sources": {
+            "game": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910060",
+              "fetchedAt": "2026-11-30T00:44:23.944Z"
+            },
+            "history": {
+              "url": "https://www.horagon.xyz/api/v1/games/nba-401910060/history",
+              "fetchedAt": "2026-11-30T00:44:25.153Z"
+            },
+            "evidence": null
+          }
+        }
+      ],
+      "finals": 4,
+      "upsets": 0,
+      "unfinished": 6,
+      "checked": 3,
+      "calls": {
+        "agent": 272,
+        "fans": 0,
+        "others": 0
+      }
+    }
+  ],
+  "hero": {
+    "date": "2026-11-27",
+    "id": "nba-401909330",
+    "path": [
+      {
+        "ts": 1795824008,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824014,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824077,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824138,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824195,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824256,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824312,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824372,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824427,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824482,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824542,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824597,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824659,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824714,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824778,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824834,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824891,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795824953,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825010,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825078,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825133,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825194,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825255,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825310,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825371,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825426,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825488,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825550,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825613,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825670,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825725,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825785,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825846,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825915,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795825972,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826032,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826091,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826148,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826211,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826268,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826333,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826389,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826452,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826513,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826574,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826638,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826696,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826760,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826824,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826884,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795826947,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827011,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827075,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827134,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827194,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827252,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827329,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827394,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827449,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827515,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827573,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827650,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827726,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827794,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827866,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795827937,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828014,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828076,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828152,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828217,
+        "prob": 0.264000057756685,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828287,
+        "prob": 0.264000057756685,
+        "period": 1,
+        "clockSecs": 693,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Q1 11:33",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828354,
+        "prob": 0.264000057756685,
+        "period": 1,
+        "clockSecs": 635,
+        "winnerScore": 0,
+        "loserScore": 2,
+        "clock": "Q1 10:35",
+        "pct": "26%"
+      },
+      {
+        "ts": 1795828421,
+        "prob": 0.225409745624917,
+        "period": 1,
+        "clockSecs": 596,
+        "winnerScore": 0,
+        "loserScore": 4,
+        "clock": "Q1 9:56",
+        "pct": "23%"
+      },
+      {
+        "ts": 1795828494,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 569,
+        "winnerScore": 0,
+        "loserScore": 5,
+        "clock": "Q1 9:29",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828563,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 520,
+        "winnerScore": 3,
+        "loserScore": 5,
+        "clock": "Q1 8:40",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828652,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 466,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 7:46",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828714,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 440,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 7:20",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828784,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 411,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 6:51",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828862,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 351,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 5:51",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828927,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 351,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 5:51",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795828997,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 351,
+        "winnerScore": 3,
+        "loserScore": 8,
+        "clock": "Q1 5:51",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795829061,
+        "prob": 0.19699793462504,
+        "period": 1,
+        "clockSecs": 316,
+        "winnerScore": 5,
+        "loserScore": 8,
+        "clock": "Q1 5:16",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795829135,
+        "prob": 0.16596735599954404,
+        "period": 1,
+        "clockSecs": 263,
+        "winnerScore": 7,
+        "loserScore": 13,
+        "clock": "Q1 4:23",
+        "pct": "17%"
+      },
+      {
+        "ts": 1795829203,
+        "prob": 0.16596735599954404,
+        "period": 1,
+        "clockSecs": 223,
+        "winnerScore": 9,
+        "loserScore": 17,
+        "clock": "Q1 3:43",
+        "pct": "17%"
+      },
+      {
+        "ts": 1795829270,
+        "prob": 0.13898615737166897,
+        "period": 1,
+        "clockSecs": 191,
+        "winnerScore": 12,
+        "loserScore": 19,
+        "clock": "Q1 3:11",
+        "pct": "14%"
+      },
+      {
+        "ts": 1795829340,
+        "prob": 0.13898615737166897,
+        "period": 1,
+        "clockSecs": 142,
+        "winnerScore": 12,
+        "loserScore": 21,
+        "clock": "Q1 2:22",
+        "pct": "14%"
+      },
+      {
+        "ts": 1795829410,
+        "prob": 0.13898615737166897,
+        "period": 1,
+        "clockSecs": 142,
+        "winnerScore": 12,
+        "loserScore": 21,
+        "clock": "Q1 2:22",
+        "pct": "14%"
+      },
+      {
+        "ts": 1795829535,
+        "prob": 0.13898615737166897,
+        "period": 1,
+        "clockSecs": 108,
+        "winnerScore": 12,
+        "loserScore": 23,
+        "clock": "Q1 1:48",
+        "pct": "14%"
+      },
+      {
+        "ts": 1795829645,
+        "prob": 0.09525638265057301,
+        "period": 1,
+        "clockSecs": 80,
+        "winnerScore": 13,
+        "loserScore": 26,
+        "clock": "Q1 1:20",
+        "pct": "10%"
+      },
+      {
+        "ts": 1795829757,
+        "prob": 0.09525638265057301,
+        "period": 1,
+        "clockSecs": 0,
+        "winnerScore": 14,
+        "loserScore": 29,
+        "clock": "End Q1",
+        "pct": "10%"
+      },
+      {
+        "ts": 1795829861,
+        "prob": 0.07800377409266102,
+        "period": 1,
+        "clockSecs": 0,
+        "winnerScore": 14,
+        "loserScore": 29,
+        "clock": "End Q1",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795829967,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 681,
+        "winnerScore": 17,
+        "loserScore": 29,
+        "clock": "Q2 11:21",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830085,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 580,
+        "winnerScore": 20,
+        "loserScore": 34,
+        "clock": "Q2 9:40",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830186,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 524,
+        "winnerScore": 20,
+        "loserScore": 36,
+        "clock": "Q2 8:44",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830292,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 472,
+        "winnerScore": 25,
+        "loserScore": 37,
+        "clock": "Q2 7:52",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830394,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 456,
+        "winnerScore": 25,
+        "loserScore": 39,
+        "clock": "Q2 7:36",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830505,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 456,
+        "winnerScore": 25,
+        "loserScore": 39,
+        "clock": "Q2 7:36",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830603,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 400,
+        "winnerScore": 25,
+        "loserScore": 39,
+        "clock": "Q2 6:40",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830712,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 376,
+        "winnerScore": 27,
+        "loserScore": 39,
+        "clock": "Q2 6:16",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830814,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 332,
+        "winnerScore": 27,
+        "loserScore": 41,
+        "clock": "Q2 5:32",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795830913,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 280,
+        "winnerScore": 30,
+        "loserScore": 43,
+        "clock": "Q2 4:40",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831027,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 248,
+        "winnerScore": 30,
+        "loserScore": 43,
+        "clock": "Q2 4:08",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831127,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 248,
+        "winnerScore": 30,
+        "loserScore": 43,
+        "clock": "Q2 4:08",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831248,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 182,
+        "winnerScore": 30,
+        "loserScore": 45,
+        "clock": "Q2 3:02",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831364,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 142,
+        "winnerScore": 34,
+        "loserScore": 48,
+        "clock": "Q2 2:22",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831462,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 65,
+        "winnerScore": 37,
+        "loserScore": 51,
+        "clock": "Q2 1:05",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831578,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831680,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831792,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795831896,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832004,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832116,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832219,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832335,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832438,
+        "prob": 0.07800377409266102,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 39,
+        "loserScore": 51,
+        "clock": "Half",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832544,
+        "prob": 0.07800377409266102,
+        "period": 3,
+        "clockSecs": 666,
+        "winnerScore": 41,
+        "loserScore": 51,
+        "clock": "Q3 11:06",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832643,
+        "prob": 0.07800377409266102,
+        "period": 3,
+        "clockSecs": 610,
+        "winnerScore": 46,
+        "loserScore": 53,
+        "clock": "Q3 10:10",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795832759,
+        "prob": 0.126333385311462,
+        "period": 3,
+        "clockSecs": 541,
+        "winnerScore": 48,
+        "loserScore": 58,
+        "clock": "Q3 9:01",
+        "pct": "13%"
+      },
+      {
+        "ts": 1795832852,
+        "prob": 0.126333385311462,
+        "period": 3,
+        "clockSecs": 493,
+        "winnerScore": 48,
+        "loserScore": 60,
+        "clock": "Q3 8:13",
+        "pct": "13%"
+      },
+      {
+        "ts": 1795832954,
+        "prob": 0.07745318761948705,
+        "period": 3,
+        "clockSecs": 402,
+        "winnerScore": 50,
+        "loserScore": 63,
+        "clock": "Q3 6:42",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795833067,
+        "prob": 0.07745318761948705,
+        "period": 3,
+        "clockSecs": 402,
+        "winnerScore": 50,
+        "loserScore": 63,
+        "clock": "Q3 6:42",
+        "pct": "8%"
+      },
+      {
+        "ts": 1795833165,
+        "prob": 0.059334829831501956,
+        "period": 3,
+        "clockSecs": 367,
+        "winnerScore": 53,
+        "loserScore": 65,
+        "clock": "Q3 6:07",
+        "pct": "6%"
+      },
+      {
+        "ts": 1795833270,
+        "prob": 0.059334829831501956,
+        "period": 3,
+        "clockSecs": 272,
+        "winnerScore": 56,
+        "loserScore": 65,
+        "clock": "Q3 4:32",
+        "pct": "6%"
+      },
+      {
+        "ts": 1795833374,
+        "prob": 0.16690842746272705,
+        "period": 3,
+        "clockSecs": 238,
+        "winnerScore": 60,
+        "loserScore": 65,
+        "clock": "Q3 3:58",
+        "pct": "17%"
+      },
+      {
+        "ts": 1795833474,
+        "prob": 0.16690842746272705,
+        "period": 3,
+        "clockSecs": 238,
+        "winnerScore": 60,
+        "loserScore": 65,
+        "clock": "Q3 3:58",
+        "pct": "17%"
+      },
+      {
+        "ts": 1795833581,
+        "prob": 0.19596713511991004,
+        "period": 3,
+        "clockSecs": 150,
+        "winnerScore": 63,
+        "loserScore": 67,
+        "clock": "Q3 2:30",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795833684,
+        "prob": 0.19596713511991004,
+        "period": 3,
+        "clockSecs": 140,
+        "winnerScore": 63,
+        "loserScore": 69,
+        "clock": "Q3 2:20",
+        "pct": "20%"
+      },
+      {
+        "ts": 1795833800,
+        "prob": 0.307145839327125,
+        "period": 3,
+        "clockSecs": 70,
+        "winnerScore": 68,
+        "loserScore": 69,
+        "clock": "Q3 1:10",
+        "pct": "31%"
+      },
+      {
+        "ts": 1795833899,
+        "prob": 0.400049602081087,
+        "period": 3,
+        "clockSecs": 0,
+        "winnerScore": 70,
+        "loserScore": 69,
+        "clock": "End Q3",
+        "pct": "40%"
+      },
+      {
+        "ts": 1795834011,
+        "prob": 0.400049602081087,
+        "period": 3,
+        "clockSecs": 0,
+        "winnerScore": 70,
+        "loserScore": 69,
+        "clock": "End Q3",
+        "pct": "40%"
+      },
+      {
+        "ts": 1795834100,
+        "prob": 0.353050608672975,
+        "period": 4,
+        "clockSecs": 679,
+        "winnerScore": 70,
+        "loserScore": 71,
+        "clock": "Q4 11:19",
+        "pct": "35%"
+      },
+      {
+        "ts": 1795834190,
+        "prob": 0.408215161388116,
+        "period": 4,
+        "clockSecs": 637,
+        "winnerScore": 74,
+        "loserScore": 71,
+        "clock": "Q4 10:37",
+        "pct": "41%"
+      },
+      {
+        "ts": 1795834288,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 567,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 9:27",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834376,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 548,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 9:08",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834476,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 548,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 9:08",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834562,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 548,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 9:08",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834652,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 548,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 9:08",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834737,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 523,
+        "winnerScore": 77,
+        "loserScore": 74,
+        "clock": "Q4 8:43",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834815,
+        "prob": 0.531640886346466,
+        "period": 4,
+        "clockSecs": 500,
+        "winnerScore": 77,
+        "loserScore": 75,
+        "clock": "Q4 8:20",
+        "pct": "53%"
+      },
+      {
+        "ts": 1795834906,
+        "prob": 0.36408820348522797,
+        "period": 4,
+        "clockSecs": 436,
+        "winnerScore": 77,
+        "loserScore": 78,
+        "clock": "Q4 7:16",
+        "pct": "36%"
+      },
+      {
+        "ts": 1795834984,
+        "prob": 0.36408820348522797,
+        "period": 4,
+        "clockSecs": 406,
+        "winnerScore": 77,
+        "loserScore": 78,
+        "clock": "Q4 6:46",
+        "pct": "36%"
+      },
+      {
+        "ts": 1795835064,
+        "prob": 0.36408820348522797,
+        "period": 4,
+        "clockSecs": 333,
+        "winnerScore": 77,
+        "loserScore": 78,
+        "clock": "Q4 5:33",
+        "pct": "36%"
+      },
+      {
+        "ts": 1795835144,
+        "prob": 0.36408820348522797,
+        "period": 4,
+        "clockSecs": 297,
+        "winnerScore": 77,
+        "loserScore": 78,
+        "clock": "Q4 4:57",
+        "pct": "36%"
+      },
+      {
+        "ts": 1795835217,
+        "prob": 0.481054284036765,
+        "period": 4,
+        "clockSecs": 264,
+        "winnerScore": 79,
+        "loserScore": 78,
+        "clock": "Q4 4:24",
+        "pct": "48%"
+      },
+      {
+        "ts": 1795835279,
+        "prob": 0.481054284036765,
+        "period": 4,
+        "clockSecs": 264,
+        "winnerScore": 79,
+        "loserScore": 78,
+        "clock": "Q4 4:24",
+        "pct": "48%"
+      },
+      {
+        "ts": 1795835348,
+        "prob": 0.481054284036765,
+        "period": 4,
+        "clockSecs": 264,
+        "winnerScore": 79,
+        "loserScore": 78,
+        "clock": "Q4 4:24",
+        "pct": "48%"
+      },
+      {
+        "ts": 1795835426,
+        "prob": 0.652819828771228,
+        "period": 4,
+        "clockSecs": 197,
+        "winnerScore": 81,
+        "loserScore": 78,
+        "clock": "Q4 3:17",
+        "pct": "65%"
+      },
+      {
+        "ts": 1795835498,
+        "prob": 0.682003051177996,
+        "period": 4,
+        "clockSecs": 157,
+        "winnerScore": 81,
+        "loserScore": 78,
+        "clock": "Q4 2:37",
+        "pct": "68%"
+      },
+      {
+        "ts": 1795835511,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 157,
+        "winnerScore": 81,
+        "loserScore": 78,
+        "clock": "Q4 2:37",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835574,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 136,
+        "winnerScore": 81,
+        "loserScore": 78,
+        "clock": "Q4 2:16",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835641,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 119,
+        "winnerScore": 82,
+        "loserScore": 79,
+        "clock": "Q4 1:59",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835718,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 103,
+        "winnerScore": 83,
+        "loserScore": 79,
+        "clock": "Q4 1:43",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835786,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 67,
+        "winnerScore": 83,
+        "loserScore": 83,
+        "clock": "Q4 1:07",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835856,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 24,
+        "winnerScore": 85,
+        "loserScore": 83,
+        "clock": "Q4 0:24",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795835933,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 12,
+        "winnerScore": 85,
+        "loserScore": 83,
+        "clock": "Q4 0:12",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795836000,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 12,
+        "winnerScore": 85,
+        "loserScore": 83,
+        "clock": "Q4 0:12",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795836074,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 3,
+        "winnerScore": 87,
+        "loserScore": 83,
+        "clock": "Q4 0:03",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795836139,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 0,
+        "winnerScore": 87,
+        "loserScore": 86,
+        "clock": "End Q4",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795836207,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 0,
+        "winnerScore": 87,
+        "loserScore": 86,
+        "clock": "End Q4",
+        "pct": "69%"
+      },
+      {
+        "ts": 1795836276,
+        "prob": 0.694800511738644,
+        "period": 4,
+        "clockSecs": 720,
+        "winnerScore": 87,
+        "loserScore": 86,
+        "clock": "Q4 12:00",
+        "pct": "69%"
+      }
+    ]
+  },
+  "record": {
+    "markets": 37,
+    "final": 31,
+    "source": {
+      "url": "https://www.horagon.xyz/api/v1/record",
+      "fetchedAt": "2026-11-30T00:44:26.303Z"
+    }
+  },
+  "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+}

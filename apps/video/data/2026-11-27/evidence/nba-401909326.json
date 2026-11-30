@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909326/winner",
+  "fetchedAt": "2026-11-30T00:42:38.265Z",
+  "status": 200,
+  "sha256": "a456f880877fbbf559854b453f587ea08d7556d7d6db8c49f2524151c8f3e0c4",
+  "raw": "{\"away\":\"MIA\",\"awayScore\":108,\"gameId\":\"401909326\",\"home\":\"NYK\",\"homeScore\":105,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[21,31],[23,29],[35,26],[26,22]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T03:01:52Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/mia-vs-nyk-0022600064/box-score\"},{\"fetchedAt\":\"2026-11-28T03:01:52Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/mia-vs-nyk-0022600064/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

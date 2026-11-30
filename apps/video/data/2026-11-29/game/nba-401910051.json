@@ -1,0 +1,79 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910051",
+  "fetchedAt": "2026-11-30T00:43:55.603Z",
+  "status": 200,
+  "body": {
+    "id": "nba-401910051",
+    "league": "NBA",
+    "home": "MEM",
+    "away": "LAL",
+    "scheduledTipoff": "2026-11-29T21:00:00.000Z",
+    "status": "final",
+    "homeScore": 95,
+    "awayScore": 103,
+    "period": 4,
+    "clockSecs": null,
+    "featured": true,
+    "modelProb": 0,
+    "markets": [
+      {
+        "pubkey": "G8qMLfgZULCyVoBVyT8yZRxveoK4cMvbF4Biu3fh2DXU",
+        "kind": "winner",
+        "status": "recycled",
+        "endTs": 1795996800,
+        "initialPriceBps": 4399,
+        "seedUsdc": "1000",
+        "price": 0.239652708635332,
+        "priceTs": 1795994552,
+        "outcome": "no"
+      }
+    ],
+    "updatedAt": "2026-11-29T23:57:02.025Z",
+    "rules": [
+      "Winner market: YES if MEM (home) wins, overtime included. Buy LAL = buy NO.",
+      "This market closed with a halt, before its latest close 3 hours after the scheduled tip-off. The keeper also halts a market if it has not started 24 hours after the scheduled tip-off, if it is postponed or canceled, or if every score feed goes silent for more than 10 minutes in Q4 or overtime.",
+      "A guardian can also halt a market by hand, for example when the score feed is down near the close or shows something wrong. A halt cannot be undone.",
+      "Postponed games: a makeup game within 7 days of the scheduled tip-off decides the market; otherwise it resolves NO. Redeeming a YES + NO pair for 1 mUSDC works at any time.",
+      "Results are proposed with public evidence and can be challenged by a guardian during the challenge window before they become final. The window is a setting in the program's Config that the admin key can change, from 60 s to 7 days. Play money on devnet: no real value, no prizes."
+    ],
+    "resolutions": [
+      {
+        "market": "G8qMLfgZULCyVoBVyT8yZRxveoK4cMvbF4Biu3fh2DXU",
+        "kind": "winner",
+        "status": "recycled",
+        "outcome": "no",
+        "evidenceHash": "d6642d1923b873683f9a6e60bf9e4320c97b9ba69a5506554db877c9f614c08e",
+        "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
+        "createSig": "3fGXXsn7U3m9P3ZCb7xJJ55dnMu57D4TVbJks8TYToqSHgQoeBFp43BGkZVNBXEqb57p7LHiruSaaZrFNEwTpsCE",
+        "haltSig": "gSnMAZRDHYUUfQcyE7f83Dx4uE2xEJctek1ZBj7WcbysMdpDwYFNxpBWJ969btG6nGNPFckxKxsU2goTUu7JgwF",
+        "proposeSig": "39VqiB8WF9YK5imjCpi5K13MzwiJHofyMVxGLvzMivKN54x6HBVUsrxcyMqbKSxmBQaGrvpon76zFX3aRzZp7K79",
+        "finalizeSig": "3uevyHzVbve9QJoTk6L2AHiWjjWkCVK1evVdP5DAbU4ADb4oVDbTfaoD46f95UTP4LdFMtG3xthv8zNRJTjPbbi4",
+        "recycleSig": "247C3exYWY3ftr9xpBZ8JPqQh7AxjP8qvjZGJEqNKVaeKSjMYJ2rZoctVtsgX2oX3Har2XRX8scseR5PeXQ3a3To",
+        "externalLp": false,
+        "gameMarket": "A19C7JdktS4HHVANzdESvd3JvP9sfKyHkB59NwBaBazV",
+        "proposedAt": 1795996820,
+        "challengeEndsAt": null
+      }
+    ],
+    "activity": {
+      "agent": {
+        "swaps": 47,
+        "wallets": 1,
+        "volumeUsdc": "1690.767078",
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+      },
+      "fans": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "others": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "lastFanTradeTs": null,
+      "lastAgentTradeTs": 1795994384
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909332/winner",
+  "fetchedAt": "2026-11-30T00:43:03.885Z",
+  "status": 200,
+  "sha256": "911b966337d2b3125ee164d54432aec4ce3422b3d84480098cdc6c5eee64598c",
+  "raw": "{\"away\":\"DAL\",\"awayScore\":113,\"gameId\":\"401909332\",\"home\":\"PHX\",\"homeScore\":109,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[29,28],[34,25],[32,25],[14,35]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T05:00:45Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/dal-vs-phx-0022600070/box-score\"},{\"fetchedAt\":\"2026-11-28T05:00:45Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/dal-vs-phx-0022600070/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

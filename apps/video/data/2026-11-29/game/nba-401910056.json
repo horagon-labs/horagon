@@ -1,0 +1,79 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910056",
+  "fetchedAt": "2026-11-30T00:44:11.101Z",
+  "status": 200,
+  "body": {
+    "id": "nba-401910056",
+    "league": "NBA",
+    "home": "NYK",
+    "away": "ATL",
+    "scheduledTipoff": "2026-11-29T23:00:00.000Z",
+    "status": "live",
+    "homeScore": 74,
+    "awayScore": 93,
+    "period": 3,
+    "clockSecs": 203,
+    "featured": true,
+    "modelProb": 0.0459204911157396,
+    "markets": [
+      {
+        "pubkey": "576NzXptnhMpWfBDa49gHF91qPrWjWDDYnfVYBz7hsLi",
+        "kind": "winner",
+        "status": "open",
+        "endTs": 1796004000,
+        "initialPriceBps": 7308,
+        "seedUsdc": "1000",
+        "price": 0.124970049420064,
+        "priceTs": 1795999441,
+        "outcome": null
+      }
+    ],
+    "updatedAt": "2026-11-30T00:42:08.274Z",
+    "rules": [
+      "Winner market: YES if NYK (home) wins, overtime included. Buy ATL = buy NO.",
+      "A market closes at the final buzzer (the keeper halts it on the first Final read), or 3 hours after the scheduled tip-off at the latest. The keeper also halts a market if it has not started 24 hours after the scheduled tip-off, if it is postponed or canceled, or if every score feed goes silent for more than 10 minutes in Q4 or overtime.",
+      "A guardian can also halt a market by hand, for example when the score feed is down near the close or shows something wrong. A halt cannot be undone.",
+      "Postponed games: a makeup game within 7 days of the scheduled tip-off decides the market; otherwise it resolves NO. Redeeming a YES + NO pair for 1 mUSDC works at any time.",
+      "Results are proposed with public evidence and can be challenged by a guardian during the challenge window before they become final. The window is a setting in the program's Config that the admin key can change, from 60 s to 7 days. Play money on devnet: no real value, no prizes."
+    ],
+    "resolutions": [
+      {
+        "market": "576NzXptnhMpWfBDa49gHF91qPrWjWDDYnfVYBz7hsLi",
+        "kind": "winner",
+        "status": "open",
+        "outcome": null,
+        "evidenceHash": null,
+        "evidenceUrl": null,
+        "createSig": "2qdNUnvUSsyUh6sD3d2KU29yj2zaVYm4mTz8Cq3qXjzwRYwRdatdxnGzSmA9AbV1ZyyE3guaPXyg9mor4dFbaHQH",
+        "haltSig": null,
+        "proposeSig": null,
+        "finalizeSig": null,
+        "recycleSig": null,
+        "externalLp": false,
+        "gameMarket": "D7HW6tELTfqWriZ77ySGD5fmhS4kx7SiTzNizzrNpuap",
+        "proposedAt": null,
+        "challengeEndsAt": null
+      }
+    ],
+    "activity": {
+      "agent": {
+        "swaps": 29,
+        "wallets": 1,
+        "volumeUsdc": "977.136372",
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+      },
+      "fans": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "others": {
+        "swaps": 0,
+        "wallets": 0,
+        "volumeUsdc": "0"
+      },
+      "lastFanTradeTs": null,
+      "lastAgentTradeTs": 1795999313
+    }
+  }
+}

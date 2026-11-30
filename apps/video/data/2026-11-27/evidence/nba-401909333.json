@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401909333/winner",
+  "fetchedAt": "2026-11-30T00:43:08.096Z",
+  "status": 200,
+  "sha256": "a72c70f3b145fbb19cd74a13febccb5b1097c44f6c2cd6276bd70ac0258f4d1f",
+  "raw": "{\"away\":\"LAL\",\"awayScore\":96,\"gameId\":\"401909333\",\"home\":\"SAS\",\"homeScore\":99,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[14,27],[24,27],[30,14],[31,28]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-28T05:32:04Z\",\"name\":\"espn\",\"url\":\"https://www.nba.com/game/lal-vs-sas-0022600071/box-score\"},{\"fetchedAt\":\"2026-11-28T05:32:04Z\",\"name\":\"nba\",\"url\":\"https://www.nba.com/game/lal-vs-sas-0022600071/box-score\"}],\"status\":\"final\",\"v\":1}"
+}

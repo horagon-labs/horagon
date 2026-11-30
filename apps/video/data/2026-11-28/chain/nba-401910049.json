@@ -1,0 +1,171 @@
+{
+  "rpc": "https://api.devnet.solana.com",
+  "checkedAt": "2026-11-30T00:43:41.221Z",
+  "input": {
+    "market": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9",
+    "gameMarket": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb",
+    "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner"
+  },
+  "accounts": {
+    "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb": {
+      "owner": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+      "data": "IykohyPY2lqbAB6FHqTwHOPaQJiRr4dg/PDe9gOJ2iFD6d4c6SJrXnXQYQY8G+1/AE5CQQAAAAAACQAAADQwMTkxMDA0OU1JTABPS0MAEHkLawAAAABAowtrAAAAAADKmjsAAAAABQEA5vb/8nsHcX3Odep3eJ986MFWWpx6Yt4mRNVnCKdDAgE8AAAAaHR0cHM6Ly93d3cuaG9yYWdvbi54eXovYXBpL3YxL2V2aWRlbmNlL25iYS00MDE5MTAwNDkvd2lubmVyXKMLawAAAADvNKHyUUkuAtgnswARoZpJQYop751W+0Ht3+JZvJnBZQDlpgtrAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "7k8hvj9cykrXvjiHgenKjLxtcc7V4QA5o7tGPGq55ikN": {
+      "owner": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+      "data": "mwyq4B76zIKzoTNO29ZAWn46651tnxDuM0JT8LDj9QTW7JIk4Tw8Nu80ofJRSS4C2CezABGhmklBiinvnVb7Qe3f4lm8mcFlNmkbko8c3dqoQgnesMGltPY6dWghsjdu/j95bBjTc3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIQDAAAlP1+cJYaaPldNPMJAhJzTaLWqqLnD97wThC+HwPsxlgD8"
+    }
+  },
+  "bytes": {
+    "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner": {
+      "fetchedAt": "2026-11-30T00:43:41.142Z",
+      "status": 200,
+      "data": "eyJhd2F5IjoiT0tDIiwiYXdheVNjb3JlIjoxMTEsImdhbWVJZCI6IjQwMTkxMDA0OSIsImhvbWUiOiJNSUwiLCJob21lU2NvcmUiOjExOSwia2luZCI6MCwibGVhZ3VlIjoiTkJBIiwib3V0Y29tZSI6InllcyIsInBlcmlvZHMiOltbMjcsMjZdLFszMSwzOF0sWzM0LDE4XSxbMjcsMjldXSwicnVsZSI6Indpbm5lci1pbmNsLW90Iiwic291cmNlcyI6W3siZmV0Y2hlZEF0IjoiMjAyNi0xMS0yOVQwMzoxODozNFoiLCJuYW1lIjoiZXNwbiIsInVybCI6Imh0dHBzOi8vc2l0ZS5hcGkuZXNwbi5jb20vYXBpcy9zaXRlL3YyL3Nwb3J0cy9iYXNrZXRiYWxsL25iYS9zY29yZWJvYXJkP2RhdGVzPTIwMjYxMTI4In0seyJmZXRjaGVkQXQiOiIyMDI2LTExLTI5VDAzOjE5OjQxWiIsIm5hbWUiOiJiYWxsZG9udGxpZSIsInVybCI6Imh0dHBzOi8vYXBpLmJhbGxkb250bGllLmlvL3YxL2dhbWVzLzIxNzE4MjA3In1dLCJzdGF0dXMiOiJmaW5hbCIsInYiOjF9"
+    }
+  },
+  "result": {
+    "status": "recycled",
+    "checks": [
+      {
+        "id": "owner",
+        "label": "The account belongs to the Horagon program",
+        "state": "pass",
+        "values": [
+          {
+            "name": "Program",
+            "value": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF"
+          },
+          {
+            "name": "Owner",
+            "value": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF"
+          }
+        ]
+      },
+      {
+        "id": "address",
+        "label": "Its address comes from the market id",
+        "state": "pass",
+        "values": [
+          {
+            "name": "From market id 9218053956916334709",
+            "value": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb"
+          },
+          {
+            "name": "Read",
+            "value": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb"
+          }
+        ]
+      },
+      {
+        "id": "market",
+        "label": "It is the account of this market",
+        "state": "pass",
+        "values": [
+          {
+            "name": "This page",
+            "value": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9"
+          },
+          {
+            "name": "On chain",
+            "value": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9"
+          }
+        ]
+      },
+      {
+        "id": "hash",
+        "label": "The evidence hashes to the hash on chain",
+        "state": "pass",
+        "values": [
+          {
+            "name": "On chain",
+            "value": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201"
+          },
+          {
+            "name": "Computed",
+            "value": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201"
+          }
+        ]
+      },
+      {
+        "id": "canonical",
+        "label": "The evidence is in canonical form",
+        "state": "pass",
+        "values": [
+          {
+            "name": "Published",
+            "value": "{\"away\":\"OKC\",\"awayScore\":111,\"gameId\":\"401910049\",\"home\":\"MIL\",\"homeScore\":119,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[27,26],[31,38],[34,18],[27,29]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-29T03:18:34Z\",\"name\":\"espn\",\"url\":\"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261128\"},{\"fetchedAt\":\"2026-11-29T03:19:41Z\",\"name\":\"balldontlie\",\"url\":\"https://api.balldontlie.io/v1/games/21718207\"}],\"status\":\"final\",\"v\":1}"
+          },
+          {
+            "name": "Canonical (RFC 8785)",
+            "value": "{\"away\":\"OKC\",\"awayScore\":111,\"gameId\":\"401910049\",\"home\":\"MIL\",\"homeScore\":119,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"yes\",\"periods\":[[27,26],[31,38],[34,18],[27,29]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-29T03:18:34Z\",\"name\":\"espn\",\"url\":\"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261128\"},{\"fetchedAt\":\"2026-11-29T03:19:41Z\",\"name\":\"balldontlie\",\"url\":\"https://api.balldontlie.io/v1/games/21718207\"}],\"status\":\"final\",\"v\":1}"
+          }
+        ]
+      },
+      {
+        "id": "evidence",
+        "label": "The evidence passes the rules and names the result on chain",
+        "state": "pass",
+        "values": [
+          {
+            "name": "On chain",
+            "value": "YES · game 401910049 · OKC @ MIL"
+          },
+          {
+            "name": "Evidence",
+            "value": "YES · game 401910049 · OKC @ MIL"
+          }
+        ]
+      },
+      {
+        "id": "proposer",
+        "label": "The attestor or a guardian proposed it",
+        "state": "pass",
+        "values": [
+          {
+            "name": "Allowed",
+            "value": "the attestor or a guardian, as Config names them"
+          },
+          {
+            "name": "Proposer",
+            "value": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx (automated attestor)"
+          }
+        ]
+      }
+    ],
+    "verdict": {
+      "kind": "match",
+      "text": "Match: the published evidence is the one on chain"
+    },
+    "evidenceUri": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner",
+    "curl": "curl -s 'https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner' | sha256sum",
+    "windowEndsAt": 1795925728
+  },
+  "signatures": {
+    "rpc": "https://api.devnet.solana.com",
+    "checkedAt": "2026-11-30T00:43:41.297Z",
+    "sigs": [
+      "67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3",
+      "rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn"
+    ],
+    "value": [
+      {
+        "confirmationStatus": "finalized",
+        "confirmations": null,
+        "err": null,
+        "slot": 527460304,
+        "status": {
+          "Ok": null
+        }
+      },
+      {
+        "confirmationStatus": "finalized",
+        "confirmations": null,
+        "err": null,
+        "slot": 527464062,
+        "status": {
+          "Ok": null
+        }
+      }
+    ]
+  }
+}
