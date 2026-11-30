@@ -17,7 +17,8 @@
       "!packages/sdk/idl",
       "!**/.next",
       "!**/next-env.d.ts",
-      "!**/SKILL.md"
+      "!**/SKILL.md",
+      "!.changeset/*.md"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

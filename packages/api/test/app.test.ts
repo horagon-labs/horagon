@@ -16,6 +16,7 @@ import {
   DEVNET_MUSDC_MINT,
   formatAmount,
   GameDetailSchema,
+  GameSwapsResponseSchema,
   MAINNET_GENESIS_HASH,
   PM_AMM_PROGRAM_ID,
   PROTOCOL_DAO,
@@ -268,6 +269,133 @@ describe('GET /games/{id}: who traded (R2b)', () => {
       lastFanTradeTs: null,
       lastAgentTradeTs: null,
     })
+  })
+})
+
+describe('outside agents (W3): GET /games/{id} activity and GET /games/{id}/swaps', () => {
+  /** The other team-burner of docs/metrics-wallets.json. */
+  const TEAM = '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN'
+  let n = 0
+  const swap = (
+    wallet: string,
+    secs: number,
+    over: { market?: string; botMemo?: boolean; agentName?: string; usdc?: bigint } = {},
+  ) => {
+    const usdc = over.usdc ?? 1_000_000n
+    return {
+      // Unique and base58 (no 0: the digit is spelled z).
+      sig: `${String(n++).replaceAll('0', 'z')}X`.padEnd(88, 'd'),
+      ixIndex: 2,
+      market: over.market ?? env.market.pubkey.toBase58(),
+      wallet,
+      direction: 'usdcToYes',
+      usdcAmount: usdc,
+      usdcDelta: -usdc,
+      yesDelta: usdc,
+      noDelta: 0n,
+      fee: 0n,
+      slot: BigInt(secs),
+      blockTime: new Date((env.market.swap.now + secs) * 1000),
+      botMemo: over.botMemo ?? over.agentName !== undefined,
+      agentName: over.agentName ?? null,
+    }
+  }
+  const outside = Keypair.generate().publicKey.toBase58()
+  const memoBot = Keypair.generate().publicKey.toBase58()
+  const fan = Keypair.generate().publicKey.toBase58()
+
+  async function seed() {
+    await insertTrades(env.h.db, [
+      swap(REFERENCE_AGENT_WALLET, 10, { botMemo: true }),
+      // The reference agent and a team wallet that sent an agent memo stay who they are.
+      swap(REFERENCE_AGENT_WALLET, 15, { agentName: 'not-the-agent' }),
+      swap(TEAM, 20, { agentName: 'not-team' }),
+      swap(outside, 30, { agentName: 'first-name', usdc: 25_000_000n }),
+      swap(outside, 40, { agentName: 'follow-model', usdc: 5_000_000n }),
+      swap(memoBot, 50, { botMemo: true }),
+      swap(fan, 60),
+    ])
+  }
+
+  it('fills activity.outsideAgents, a part of others, never the agent or team', async () => {
+    await seed()
+    const body = GameDetailSchema.parse(await (await get(`/games/${GAME_ID}`)).json())
+    const a = body.activity
+    expect(a.agent.swaps + a.fans.swaps + a.others.swaps).toBe(7)
+    expect(a.others).toEqual({ swaps: 4, wallets: 3, volumeUsdc: '32' })
+    expect(a.outsideAgents).toEqual({
+      swaps: 2,
+      wallets: 1,
+      volumeUsdc: '30',
+      agents: [
+        {
+          name: 'follow-model',
+          wallet: outside,
+          swaps: 2,
+          volumeUsdc: '30',
+          lastTs: env.market.swap.now + 40,
+        },
+      ],
+    })
+  })
+
+  it('lists the swaps newest first, each with who sent it', async () => {
+    await seed()
+    const res = await get(`/games/${GAME_ID}/swaps`)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('s-maxage=1, stale-while-revalidate=5')
+    const body = GameSwapsResponseSchema.parse(await res.json())
+    expect(body.gameId).toBe(GAME_ID)
+    expect(body.swaps.map((s) => [s.ts - env.market.swap.now, s.by.kind, s.by.name])).toEqual([
+      [60, 'fan', null],
+      [50, 'bot', null],
+      [40, 'outside-agent', 'follow-model'],
+      // An outside agent's swaps all carry its newest name.
+      [30, 'outside-agent', 'follow-model'],
+      [20, 'team', null],
+      [15, 'reference-agent', null],
+      [10, 'reference-agent', null],
+    ])
+    expect(body.swaps[2]).toMatchObject({
+      market: env.market.pubkey.toBase58(),
+      kind: 'winner',
+      direction: 'usdcToYes',
+      usdc: '5',
+      ixIndex: 2,
+      by: { wallet: outside },
+    })
+  })
+
+  it('returns 50 by default and at most 200', async () => {
+    await insertTrades(
+      env.h.db,
+      Array.from({ length: 210 }, (_, i) => swap(fan, i)),
+    )
+    const byDefault = GameSwapsResponseSchema.parse(
+      await (await get(`/games/${GAME_ID}/swaps`)).json(),
+    )
+    expect(byDefault.swaps).toHaveLength(50)
+    expect(byDefault.swaps[0]?.ts).toBe(env.market.swap.now + 209)
+    const most = GameSwapsResponseSchema.parse(
+      await (await get(`/games/${GAME_ID}/swaps?limit=200`)).json(),
+    )
+    expect(most.swaps).toHaveLength(200)
+    const ten = GameSwapsResponseSchema.parse(
+      await (await get(`/games/${GAME_ID}/swaps?limit=10`)).json(),
+    )
+    expect(ten.swaps.map((s) => s.ts)).toEqual(
+      Array.from({ length: 10 }, (_, i) => env.market.swap.now + 209 - i),
+    )
+    // A rate bot on this game: 210 swaps within 300 s.
+    expect(new Set(ten.swaps.map((s) => s.by.kind))).toEqual(new Set(['bot']))
+    expect((await get(`/games/${GAME_ID}/swaps?limit=201`)).status).toBe(400)
+    expect((await get(`/games/${GAME_ID}/swaps?limit=0`)).status).toBe(400)
+  })
+
+  it('answers an empty list for a game with no swaps, and 404 for no game', async () => {
+    const body = GameSwapsResponseSchema.parse(await (await get(`/games/${GAME_ID}/swaps`)).json())
+    expect(body).toEqual({ gameId: GAME_ID, swaps: [] })
+    expect((await get('/games/nba-1/swaps')).status).toBe(404)
   })
 })
 

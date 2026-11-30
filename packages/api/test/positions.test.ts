@@ -54,6 +54,7 @@ function trade(usdc: bigint, yes: bigint, no: bigint): TradeRow {
     slot: BigInt(n),
     blockTime: new Date(n * 1000),
     botMemo: false,
+    agentName: null,
   }
 }
 

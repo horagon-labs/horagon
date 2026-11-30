@@ -36,6 +36,13 @@
       "when": 1795759311917,
       "tag": "0004_market_id_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796022231924,
+      "tag": "0005_trades_agent_name",
+      "breakpoints": true
     }
   ]
 }

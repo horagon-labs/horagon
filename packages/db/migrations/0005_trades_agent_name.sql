@@ -1,0 +1,1 @@
+ALTER TABLE "trades" ADD COLUMN "agent_name" text;

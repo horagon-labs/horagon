@@ -21,6 +21,8 @@ import {
   type GameHistory,
   GameSchema,
   type GameStatus,
+  type GameSwaps,
+  GameSwapsResponseSchema,
   type Health,
   HealthSchema,
   HistorySchema,
@@ -144,6 +146,13 @@ export class HoragonClient {
       this.get(`/games/${encodeURIComponent(id)}`, {}, GameDetailSchema),
     history: (id: string): Promise<GameHistory> =>
       this.get(`/games/${encodeURIComponent(id)}/history`, {}, HistorySchema),
+    /** The game's newest swaps (default 50, at most 200), each with who sent it. */
+    swaps: (id: string, q: { limit?: number } = {}): Promise<GameSwaps> =>
+      this.get(
+        `/games/${encodeURIComponent(id)}/swaps`,
+        { limit: q.limit },
+        GameSwapsResponseSchema,
+      ),
   }
 
   readonly markets = {

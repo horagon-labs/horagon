@@ -254,6 +254,23 @@ export async function walletsWithBotMemo(db: Db, wallets: string[]): Promise<Set
   return new Set(rows.map((r) => r.wallet))
 }
 
+/**
+ * The newest agent name of each wallet in `wallets` that sent a swap with an `agent:<name>` memo,
+ * on any market (the indexer sets `agent_name` only beside the `horagon:bot` memo). Wallets with
+ * no named swap are absent. Names are self-chosen labels, never verified.
+ */
+export async function walletAgentNames(db: Db, wallets: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (wallets.length === 0) return out
+  const rows = await db
+    .selectDistinctOn([trades.wallet], { wallet: trades.wallet, name: trades.agentName })
+    .from(trades)
+    .where(and(inArray(trades.wallet, wallets), isNotNull(trades.agentName)))
+    .orderBy(trades.wallet, desc(trades.blockTime), desc(trades.slot), desc(trades.sig))
+  for (const r of rows) if (r.name !== null) out.set(r.wallet, r.name)
+  return out
+}
+
 export async function marketsByPubkeys(db: Db, pubkeys: string[]) {
   if (pubkeys.length === 0) return []
   return db.select().from(markets).where(inArray(markets.pubkey, pubkeys))

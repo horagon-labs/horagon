@@ -1,4 +1,11 @@
-import { botMemoIx, buildClaimTransactions, MEMO_PROGRAM_ID } from '@horagon/sdk'
+import {
+  agentMemoIx,
+  botMemoIx,
+  buildClaimTransactions,
+  buildTradeTransaction,
+  MEMO_PROGRAM_ID,
+  tradeAtas,
+} from '@horagon/sdk'
 import {
   DEVNET_MUSDC_MINT,
   PM_AMM_IX_DISCRIMINATORS,
@@ -499,6 +506,54 @@ describe('validateSponsoredTransaction and the horagon:bot memo', () => {
     const verdict = validateSponsoredTransaction(tx, policy)
     expect(verdict.ok).toBe(false)
     if (!verdict.ok) expect(verdict.reason).toBe(reason)
+  })
+})
+
+// The open agent kit (packages/agent-kit) pays its own fees: the sponsor never takes its
+// `agent:<name>` memo, beside the bot memo or alone. This gate is not widened for it.
+describe('validateSponsoredTransaction and an agent memo', () => {
+  it.each([
+    ['the bot memo and an agent memo', [botMemoIx(), agentMemoIx('follow-model')]],
+    ['an agent memo before the bot memo', [agentMemoIx('follow-model'), botMemoIx()]],
+    ['an agent memo alone', [agentMemoIx('follow-model')]],
+  ])('rejects a sponsored buy with %s', (_label, memos) => {
+    const tx = build([...BUY.slice(0, -1), ...memos, pmAmm('swap')])
+    const verdict = validateSponsoredTransaction(tx, policy)
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) expect(verdict.reason).toBe('PROGRAM_NOT_ALLOWED')
+  })
+
+  it("rejects the SDK's own agent swap when the sponsor is put in as fee payer", () => {
+    const swap = {
+      user,
+      market,
+      collateralMint: usdc,
+      authority,
+      direction: 'usdcToYes' as const,
+      amountIn: 20_000_000n,
+      minOut: 1n,
+    }
+    const tx = buildTradeTransaction({
+      feePayer: sponsor,
+      recentBlockhash: PublicKey.default.toBase58(),
+      swap,
+      createAtas: [],
+      botMemo: true,
+      agentName: 'follow-model',
+    })
+    const verdict = validateSponsoredTransaction(tx, policy)
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) expect(verdict.reason).toBe('PROGRAM_NOT_ALLOWED')
+    // With its ATA creates too, it is still refused.
+    const full = buildTradeTransaction({
+      feePayer: sponsor,
+      recentBlockhash: PublicKey.default.toBase58(),
+      swap,
+      createAtas: tradeAtas(swap).slice(0, 3),
+      botMemo: true,
+      agentName: 'follow-model',
+    })
+    expect(validateSponsoredTransaction(full, policy).ok).toBe(false)
   })
 })
 

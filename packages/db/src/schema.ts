@@ -157,6 +157,12 @@ export const trades = pgTable(
      * Null: indexed before the column existed; `horagon-ops backfill-bot-memo` fills it.
      */
     botMemo: boolean('bot_memo'),
+    /**
+     * The outside agent's name (packages/agent-kit): set only when the transaction carries the
+     * top-level `horagon:bot` memo and exactly one distinct valid `agent:<name>` memo. Null: no
+     * agent memo, or indexed before the column existed (there is no backfill).
+     */
+    agentName: text('agent_name'),
   },
   (t) => [
     primaryKey({ columns: [t.sig, t.ixIndex] }),

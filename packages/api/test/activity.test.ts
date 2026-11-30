@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
 import type { TradeRow } from '@horagon/db'
 import { GameActivitySchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
+import { Keypair } from '@solana/web3.js'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
   BOT_RATE as COUNT_FANS_BOT_RATE,
   isRateBot as countFansIsRateBot,
 } from '../../../scripts/count-fans.mjs'
-import { BOT_RATE, gameActivity, isRateBot, TEAM_WALLETS } from '../src/activity'
+import { BOT_RATE, counterpartyOf, gameActivity, isRateBot, TEAM_WALLETS } from '../src/activity'
 
 const AGENT = REFERENCE_AGENT_WALLET
 /** The other team-burner of docs/metrics-wallets.json. */
@@ -35,6 +36,7 @@ function row(
     slot: 1n,
     blockTime: new Date((T0 + (over.secs ?? 0)) * 1000),
     botMemo: over.botMemo === undefined ? false : over.botMemo,
+    agentName: null,
   }
 }
 
@@ -198,6 +200,119 @@ describe('gameActivity (R2b)', () => {
     })
     // The default agent is a listed team wallet when it is not the agent.
     expect(a.others.wallets).toBe(1)
+  })
+})
+
+describe('gameActivity: outside agents (W3)', () => {
+  const pk = (seed: number) => Keypair.fromSeed(new Uint8Array(32).fill(seed)).publicKey.toBase58()
+  const OUT1 = pk(1)
+  const OUT2 = pk(2)
+  const BOT = pk(3)
+  const FAN = pk(4)
+
+  it('picks the named bots out of others, a part of them, newest first', () => {
+    const rows = [
+      row(AGENT, { secs: 1, botMemo: true }),
+      row(OUT1, { secs: 2, botMemo: true, usdc: 25_000_000n }),
+      row(OUT1, { secs: 30, botMemo: true, usdc: 5_000_000n }),
+      row(OUT2, { secs: 40, botMemo: true, usdc: 2_500_000n }),
+      row(BOT, { secs: 5, botMemo: true }),
+      row(FAN, { secs: 6 }),
+    ]
+    const names = new Map([
+      [OUT1, 'follow-model'],
+      [OUT2, 'fade-extreme'],
+    ])
+    const a = gameActivity(rows, new Set([AGENT, OUT1, OUT2, BOT]), undefined, undefined, names)
+    // The buckets and the total are what they were without names.
+    const plain = gameActivity(rows, new Set([AGENT, OUT1, OUT2, BOT]))
+    expect({ ...a, outsideAgents: undefined }).toEqual({ ...plain, outsideAgents: undefined })
+    expect(a.agent.swaps + a.fans.swaps + a.others.swaps).toBe(rows.length)
+    expect(a.outsideAgents).toEqual({
+      swaps: 3,
+      wallets: 2,
+      volumeUsdc: '32.5',
+      agents: [
+        { name: 'fade-extreme', wallet: OUT2, swaps: 1, volumeUsdc: '2.5', lastTs: T0 + 40 },
+        { name: 'follow-model', wallet: OUT1, swaps: 2, volumeUsdc: '30', lastTs: T0 + 30 },
+      ],
+    })
+    const outside = a.outsideAgents as NonNullable<typeof a.outsideAgents>
+    expect(outside.swaps).toBeLessThanOrEqual(a.others.swaps)
+    expect(outside.wallets).toBeLessThanOrEqual(a.others.wallets)
+    expect(GameActivitySchema.parse(a)).toEqual(a)
+  })
+
+  it('never counts the reference agent or a team wallet as an outside agent, whatever its memo', () => {
+    const rows = [row(AGENT, { botMemo: true }), row(TEAM, { botMemo: true })]
+    const names = new Map([
+      [AGENT, 'not-the-agent'],
+      [TEAM, 'not-team'],
+    ])
+    const a = gameActivity(rows, new Set([AGENT, TEAM]), undefined, undefined, names)
+    expect(a.outsideAgents).toBeUndefined()
+    expect(a.agent.swaps).toBe(1)
+    expect(a.others).toEqual({ swaps: 1, wallets: 1, volumeUsdc: '1' })
+  })
+
+  it('leaves outsideAgents out when no outside agent traded, or without names', () => {
+    const rows = [row(BOT, { botMemo: true }), row(FAN)]
+    expect(gameActivity(rows, new Set([BOT]), undefined, undefined, new Map())).not.toHaveProperty(
+      'outsideAgents',
+    )
+    expect(gameActivity(rows, new Set([BOT]))).not.toHaveProperty('outsideAgents')
+  })
+
+  it('keeps outsideAgents within others on any rows', () => {
+    const wallets = [AGENT, TEAM, OUT1, OUT2, BOT, FAN]
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            w: fc.constantFrom(...wallets),
+            secs: fc.integer({ min: 0, max: 600 }),
+            memo: fc.boolean(),
+          }),
+          { maxLength: 60 },
+        ),
+        fc.subarray(wallets),
+        (spec, named) => {
+          const rows = spec.map((x) => row(x.w, { secs: x.secs, botMemo: x.memo }))
+          const memo = new Set(spec.filter((x) => x.memo).map((x) => x.w))
+          const names = new Map(named.map((w) => [w, `n-${w.length}`] as const))
+          const a = gameActivity(rows, memo, undefined, undefined, names)
+          expect(a.agent.swaps + a.fans.swaps + a.others.swaps).toBe(rows.length)
+          const o = a.outsideAgents ?? { swaps: 0, wallets: 0, agents: [] }
+          expect(o.swaps).toBeLessThanOrEqual(a.others.swaps)
+          expect(o.wallets).toBeLessThanOrEqual(a.others.wallets)
+          for (const x of o.agents) {
+            expect(x.wallet).not.toBe(AGENT)
+            expect(TEAM_WALLETS.has(x.wallet)).toBe(false)
+          }
+        },
+      ),
+    )
+  })
+})
+
+describe('counterpartyOf: reference agent > team > outside agent > bot > fan', () => {
+  const names = new Map([
+    [AGENT, 'x1'],
+    [TEAM, 'x2'],
+    ['Named', 'follow-model'],
+  ])
+  const memo = new Set([AGENT, TEAM, 'Named', 'MemoBot'])
+
+  it.each([
+    ['the reference agent, even named', AGENT, [row(AGENT)], 'reference-agent', null],
+    ['a team wallet, even named', TEAM, [row(TEAM)], 'team', null],
+    ['a named bot', 'Named', [row('Named', { botMemo: true })], 'outside-agent', 'follow-model'],
+    ['a memo bot', 'MemoBot', [row('MemoBot')], 'bot', null],
+    ['a memo on this game', 'Here', [row('Here', { botMemo: true })], 'bot', null],
+    ['a rate bot', 'Fast', burst('Fast', 20, 1), 'bot', null],
+    ['a fan', 'Fan', [row('Fan')], 'fan', null],
+  ] as const)('%s', (_label, wallet, swaps, kind, name) => {
+    expect(counterpartyOf(wallet, [...swaps], memo, names)).toEqual({ kind, name })
   })
 })
 
