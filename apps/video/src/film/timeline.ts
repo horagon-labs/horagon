@@ -7,7 +7,7 @@
 // Inside a scene, shots and captions keep the script's planned order and proportions; one with
 // an anchor phrase starts as the voice says that phrase. Subtitles (the sidecar SRT) are timed
 // one sentence at a time, each starting where the voice starts its sentence.
-import { BREATH_MS, LEAD_MS, type LineVoice, phraseAt, type Span } from '../timeline'
+import { BREATH_MS, LEAD_MS, type LineVoice, type Span } from '../timeline'
 import type { Film, FilmCaption, FilmScene } from './types'
 
 /** A piece of a scene's voice file, laid at `atMs` of the film. */
@@ -42,12 +42,43 @@ export interface FilmCut {
 /** Sentences, split after a full stop or question mark before a letter or a figure. */
 export const sentences = (text: string) => text.split(/(?<=[.?])\s+(?=[A-Za-z0-9"])/)
 
+/** How far a pause may sit from the estimate and still be the one before the phrase. */
+const SNAP_MS = 1500
+
+/**
+ * Where `phrase` starts in a scene's recording, in ms. A scene is a long line, so the place is
+ * first read in proportion to the characters before it over the speaking time (the pauses
+ * between are kept as they fall); a phrase that follows a punctuation mark then snaps to the end
+ * of the nearest pause, where the voice took that breath.
+ */
+export function phraseTime(v: LineVoice, phrase: string): number {
+  const k = v.text.indexOf(phrase)
+  if (k <= 0) return 0
+  const pauses = [...(v.pausesMs ?? [])].sort((a, b) => a[0] - b[0])
+  const speaking = v.speechMs - pauses.reduce((a, p) => a + (p[1] - p[0]), 0)
+  let left = (speaking * k) / v.text.length
+  let t = 0
+  for (const p of pauses) {
+    if (p[0] - t >= left) break
+    left -= p[0] - t
+    t = p[1]
+  }
+  const guess = Math.round(t + left)
+  if (!/[.,:;?]\s*$/.test(v.text.slice(0, k))) return guess
+  let best: Span | undefined
+  for (const p of pauses) {
+    if (Math.abs(p[1] - guess) > SNAP_MS) continue
+    if (!best || Math.abs(p[1] - guess) < Math.abs(best[1] - guess)) best = p
+  }
+  return best ? best[1] : guess
+}
+
 /** Where in the scene's file each beat cuts: inside the pause before its phrase. */
 export function beatCuts(scene: FilmScene, v: LineVoice): Array<{ cutMs: number; ms: number }> {
   return scene.beats
     .map((b) => {
       if (!scene.tts.includes(b.before)) throw new Error(`${scene.id}: no phrase "${b.before}"`)
-      const t = phraseAt(v, b.before)
+      const t = phraseTime(v, b.before)
       const pause = (v.pausesMs ?? []).find((p) => p[1] === t)
       return {
         cutMs: pause ? Math.round((pause[0] + pause[1]) / 2) : Math.max(0, t - 30),
@@ -79,7 +110,7 @@ function cutScene(
     const clock = voiceClock(start, cuts)
     const beats = cuts.reduce((a, c) => a + c.ms, 0)
     length = Math.max(minMs, LEAD_MS + v.speechMs + beats + BREATH_MS + (scene.holdSec ?? 0) * 1000)
-    at = (phrase) => (scene.tts.includes(phrase) ? clock(phraseAt(v, phrase)) : null)
+    at = (phrase) => (scene.tts.includes(phrase) ? clock(phraseTime(v, phrase)) : null)
     const edges = [0, ...cuts.map((c) => c.cutMs), v.speechMs]
     for (let i = 0; i < edges.length - 1; i++) {
       const from = edges[i] as number
@@ -114,10 +145,20 @@ function cutScene(
   }))
 
   // Captions: their anchor or planned place; at least 3 s, never over the next one or the end.
-  const capStarts = scene.captions.map((c) => {
+  // Starts keep the script order: each 3 s after the one before (1 s for an anchored one), and 1.5 s before the end.
+  const capStarts: number[] = []
+  for (const c of scene.captions) {
     const anchored = c.anchor ? at(c.anchor) : null
-    return anchored ?? start + c.at * 1000 * scale
-  })
+    const prev = capStarts[capStarts.length - 1]
+    let t = anchored ?? start + c.at * 1000 * scale
+    if (prev !== undefined) t = Math.max(t, prev + (anchored === null ? 3000 : 1000))
+    capStarts.push(Math.max(start, Math.min(t, end - 1500)))
+  }
+  // Too many for the room left: pull the crowded ones back, 2.5 s apart, never before the start.
+  for (let i = capStarts.length - 2; i >= 0; i--) {
+    const next = capStarts[i + 1] as number
+    capStarts[i] = Math.max(start, Math.min(capStarts[i] as number, next - 2500))
+  }
   const captions = scene.captions.map((c, i) => {
     const s = capStarts[i] as number
     const next = capStarts[i + 1] ?? end

@@ -168,6 +168,7 @@ const s3: PitchScene = {
   tts: 'An order book needs a maker quoting every game. This pool needs one deposit. Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game. Its end is fixed at creation, so we timed real games and set it three hours after tip-off. At our first read of the final, we pull the deposit, and trading stops.',
   subtitle: `An order book needs a maker quoting every game. This pool needs one deposit. Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game. Its end is fixed at creation, so we timed real games and set it ${F.endOffsetH.value} hours after tip-off. At our first read of the final, we pull the deposit, and trading stops.`,
   plannedSec: 33,
+  holdSec: 1.5,
   beats: [
     { before: 'Its end is fixed', ms: 400 },
     { before: 'At our first read', ms: 500 },
@@ -295,6 +296,7 @@ const s5: PitchScene = {
   subtitle: `${F.endOffsetH.value} hours after tip-off, when the pool's clock runs out, the keeper checks the final against a second score source and proposes it on chain with its evidence hash. On its first two nights: ${F.matched.value} of ${F.matched.value} results, all matching the official box score. A guardian has ${F.window.value} minutes to challenge. Check it yourself: in your browser, or with any AI agent through our MCP server.`,
   plannedSec: 30,
   beats: [{ before: 'Check it yourself', ms: 500 }],
+  holdSec: 2,
   shots: [
     shot('P5-02', 'live-clip', 0, 5, {
       draw: 'clip',
@@ -367,7 +369,7 @@ const s6: PitchScene = {
   id: 'S6',
   title: 'So far',
   tts: "Over three counted nights, our bot made nine hundred seventy-three swaps. Fans made one. Our pre-registered metric, wallets trading on three different nights, stands at zero of a hundred, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.",
-  subtitle: `Over ${F.nights.value} counted nights, our bot made ${F.botTotal.value} swaps. Fans made ${F.fanTotal.value}. Our pre-registered metric, wallets trading on 3 different nights, stands at {{fans_3night}} of ${F.target.value}, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.`,
+  subtitle: `Over ${F.nights.value} counted nights, our bot made ${F.botTotal.value} swaps. Fans made ${F.fanTotal.value}. Our pre-registered metric, wallets trading on 3 different nights, stands at ${F.fans3.value} of ${F.target.value}, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.`,
   plannedSec: 24,
   beats: [{ before: 'The next move', ms: 400 }],
   shots: [
@@ -407,14 +409,11 @@ const s6: PitchScene = {
       { anchor: 'Fans made one' },
     ),
     cap(
-      `3-Night Fans: {{fans_3night}} of a target of ${F.target.value}`,
-      [F.target, F.metricsQuote],
+      `3-Night Fans: ${F.fans3.value} of a target of ${F.target.value}`,
+      [F.fans3, F.target, F.metricsQuote],
       8,
       13,
-      {
-        anchor: 'Our pre-registered metric',
-        tokens: [T.fans3],
-      },
+      { anchor: 'Our pre-registered metric' },
     ),
     withSource(
       cap('Every share card names who moved the price', [], 13, 18, { anchor: 'The next move' }),

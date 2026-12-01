@@ -1,0 +1,6 @@
+{
+  "ranAt": "2026-12-01T05:01:03.271Z",
+  "command": "node ops/check-upgrade-authority.mjs",
+  "exit": 0,
+  "stdout": "rpc host: api.devnet.solana.com\nprogram: HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF\nprogram data: se7Jbref2WP7fukMcD11k4VrGQzbqUS4XjGoghATJTd\nlast deploy slot: 525864448\nupgrade authority: D6CYaG4YPm52oetuEy5yzXPSWsFv7yCWp2YAHeaodviR\n"
+}

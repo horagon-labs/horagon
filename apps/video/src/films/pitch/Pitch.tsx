@@ -699,7 +699,7 @@ function Sources() {
         <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginTop: 30, lineHeight: 1.6 }}>
           {`API reads ${F.apiRead.value} · devnet getTransaction · code at ${F.codeCommit.value}`}
           <br />
-          <WithSlots text={`Upgrade key: {{${T.upgrade.token}}}`} size={28} />
+          {`Upgrade key: ${F.upgradeKey.value}, read ${F.upgradeKey.readAt?.slice(0, 10)}`}
         </div>
       </Card>
     </AbsoluteFill>

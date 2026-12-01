@@ -19,7 +19,9 @@ import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README
 import libRs from '../../../data/films/code/b70f44f-programs_horagon_src_lib_rs.json'
 import readme from '../../../data/films/code/b70f44f-README_md.json'
 import metrics from '../../../data/films/code/d09f50b-docs_metrics_md.json'
+import countFans from '../../../data/films/count-fans.json'
 import mcpRun from '../../../data/films/mcp/P5-04.json'
+import upgradeAuthority from '../../../data/films/upgrade-authority.json'
 import type { Fact, Token } from '../../film/types'
 import { gameOf, nightOf, story } from '../../story'
 import { capGames, nightGames } from './games'
@@ -386,6 +388,18 @@ export const PITCH_FACTS = {
     (metrics.lines[20] as string).match(/at least (\d+)/)?.[1] ?? '',
     `docs/metrics.md:21 @ ${metrics.commit}`,
   ),
+  fans3: fact(
+    (JSON.parse(countFans.stdout) as { threeNightFans: number }).threeNightFans,
+    `${countFans.command}, run ${utc(countFans.ranAt)}`,
+    countFans.ranAt,
+  ),
+  upgradeKey: fact(
+    ((key) => `${key.slice(0, 4)}…${key.slice(-3)}`)(
+      upgradeAuthority.stdout.match(/upgrade authority: (\w+)/)?.[1] ?? '',
+    ),
+    `${upgradeAuthority.command}, run ${utc(upgradeAuthority.ranAt)}`,
+    upgradeAuthority.ranAt,
+  ),
   agentKit: fact(
     `${agentKit.lines[14]} ${agentKit.lines[15]}`,
     `packages/agent-kit/README.md:15-16 @ ${agentKit.commit}`,
@@ -429,11 +443,6 @@ export const PITCH_TOKENS = {
   keeperTotal: {
     token: 'keeper_auto_total',
     source: 'resolutions proposed by the attestor key since ET 11-28, read at render',
-  },
-  fans3: { token: 'fans_3night', source: 'node scripts/count-fans.mjs, with its run time' },
-  upgrade: {
-    token: 'upgrade_authority_label',
-    source: 'node ops/check-upgrade-authority.mjs at render',
   },
 } satisfies Record<string, Token>
 
