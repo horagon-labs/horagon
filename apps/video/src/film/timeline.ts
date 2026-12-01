@@ -39,8 +39,8 @@ export interface FilmCut {
   silent: string[]
 }
 
-/** Sentences, split after a full stop or question mark before a capital or a figure. */
-export const sentences = (text: string) => text.split(/(?<=[.?])\s+(?=[A-Z0-9"])/)
+/** Sentences, split after a full stop or question mark before a letter or a figure. */
+export const sentences = (text: string) => text.split(/(?<=[.?])\s+(?=[A-Za-z0-9"])/)
 
 /** Where in the scene's file each beat cuts: inside the pause before its phrase. */
 export function beatCuts(scene: FilmScene, v: LineVoice): Array<{ cutMs: number; ms: number }> {

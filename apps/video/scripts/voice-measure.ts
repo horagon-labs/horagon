@@ -98,12 +98,17 @@ const stale: string[] = []
 for (const c of voicedCompositions()) {
   const dir = join(root, c.id)
   const missing = c.words.filter((w) => !existsSync(join(dir, `${w.id}.mp3`)))
-  if (missing.length > 0) {
+  // A film is measured scene by scene, as its files exist (a blocked scene has none yet).
+  const words = c.partial ? c.words.filter((w) => !missing.includes(w)) : c.words
+  if (missing.length > 0 && !c.partial) {
     console.log(`${c.id}: not measured, no file for ${missing.map((w) => w.id).join(', ')}`)
     continue
   }
+  if (c.partial && missing.length > 0) {
+    console.log(`${c.id}: no file yet for ${missing.map((w) => w.id).join(', ')}`)
+  }
   const lines: Record<string, LineVoice> = {}
-  for (const w of c.words) {
+  for (const w of words) {
     const file = join(dir, `${w.id}.mp3`)
     const length = lengthOf(file)
     const m = measureOf(silencesOf(file, length), length)
@@ -111,7 +116,7 @@ for (const c of voicedCompositions()) {
     console.log(`${c.id}/${w.id}: ${m.speechMs} ms of speech in ${Math.round(length * 1000)} ms`)
   }
   out.lines[c.id] = lines
-  stale.push(...voiceProblems(c.id, c.words, out))
+  stale.push(...voiceProblems(c.id, words, out))
 }
 
 const file = join(pkg, 'data', 'voice.json')

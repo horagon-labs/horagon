@@ -3,13 +3,15 @@
 // value; captured clips are played from the render's public dir; a value or shot that cannot be
 // read yet is a marked slot (draft only).
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion'
-import { timeLeftFraction } from '../../../../web/lib/chrono/geometry'
-import { DialMark } from '../../../../web/components/chrono/dial-mark'
 import { PLAY_MONEY_NOTICE } from '../../../../../packages/sdk/src/notice'
-import { AGENT_NAME, engraving } from '../../copy'
+import { DialMark } from '../../../../web/components/chrono/dial-mark'
+import { timeLeftFraction } from '../../../../web/lib/chrono/geometry'
+import readme from '../../../data/films/code/b70f44f-README_md.json'
+import mcpOut from '../../../data/films/mcp/P5-04-stdout.json'
 import { Face } from '../../components/Face'
 import { HeroFace } from '../../components/HeroFace'
 import { enter } from '../../components/motion'
+import { AGENT_NAME, engraving } from '../../copy'
 import {
   Card,
   ChainCard,
@@ -31,10 +33,8 @@ import type { FilmCut } from '../../film/timeline'
 import { pathOf, story } from '../../story'
 import { C, FONT, MACHINE } from '../../theme'
 import { toFrame } from '../../timeline'
-import mcpOut from '../../../data/films/mcp/P5-04-stdout.json'
-import readme from '../../../data/films/code/b70f44f-README_md.json'
-import { ATL_BOS, KEEPER_BARS, OKC_MIL, PITCH_FACTS as F, PITCH_TOKENS as T, utc } from './facts'
 import { pitchCut } from './cut'
+import { ATL_BOS, PITCH_FACTS as F, KEEPER_BARS, OKC_MIL, PITCH_TOKENS as T, utc } from './facts'
 import { CORNER_TAG, PITCH, type PitchDraw, QUESTION } from './script'
 
 export type PitchProps = { audio?: FilmAudio }
@@ -301,8 +301,8 @@ function Depth() {
             <div style={{ ...MACHINE, fontSize: 26, marginBottom: 8 }}>
               Order book · a maker every game
             </div>
-            {Array.from({ length: 9 }, (_, i) => (
-              <div key={i} style={{ display: 'flex', gap: 12 }}>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={`row-${i * 37}`} style={{ display: 'flex', gap: 12 }}>
                 <div style={{ width: 140 + ((i * 37) % 90), height: 30, background: C.muted }} />
                 <div
                   style={{
@@ -360,7 +360,7 @@ function Depth() {
     const [x1, y1] = pt(ang(m1), R)
     return (
       <line
-        key={i}
+        key={`seg-${m0}`}
         x1={x0}
         y1={y0}
         x2={x1}
@@ -380,7 +380,14 @@ function Depth() {
   const tick = Math.floor(frame / (fps / 2)) % 2 === 0
   return (
     <AbsoluteFill>
-      <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+      <svg
+        width={1920}
+        height={1080}
+        style={{ position: 'absolute', inset: 0 }}
+        role="img"
+        aria-label="pm-AMM depth ring"
+      >
+        <title>pm-AMM depth ring</title>
         <circle cx={cx} cy={cy} r={R} fill="none" stroke={C.ruleFaint} strokeWidth={2} />
         {segs}
         <circle cx={tx} cy={ty} r={tick ? 9 : 6} fill={C.brass} />
@@ -422,8 +429,8 @@ function Depth() {
       <div
         style={{
           position: 'absolute',
-          left: 160,
-          top: 170,
+          left: 1380,
+          top: 300,
           width: 440,
           display: 'flex',
           flexDirection: 'column',

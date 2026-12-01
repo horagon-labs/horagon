@@ -108,6 +108,7 @@ const CODE: Array<[string, string]> = [
   ['b70f44f', 'packages/agent-kit/README.md'],
   ['b70f44f', 'programs/horagon/src/lib.rs'],
   ['b70f44f', 'apps/keeper/src/planner.ts'],
+  ['b70f44f', 'apps/web/lib/chrono/hold.ts'],
 ]
 if (!only || only === 'code') {
   for (const [commit, path] of CODE) {

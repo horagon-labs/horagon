@@ -185,8 +185,8 @@ const s3: PitchScene = {
         draw: 'clip',
         clip: {
           file: 'P7-02-nba-401910065-2026-12-01T0316.mp4',
-          fromSec: 652,
-          lenSec: 14,
+          fromSec: 657,
+          lenSec: 10,
           url: `${site}/game/${F.liveGameId.value}`,
         },
       },
@@ -262,10 +262,7 @@ const s4: PitchScene = {
       cap('Trading sits behind "I am 18 or older" · play money, no real value', [], 0, 4),
       'apps/web/components/age-dialog.tsx:19; README "Play money"',
     ),
-    withSource(
-      cap('Hold 0.5 s to call · release early and nothing is sent', [], 4, 9),
-      'apps/web/lib/chrono/hold.ts:11 (HOLD_MS = 500)',
-    ),
+    cap(`Hold ${F.holdSec.value} s to call · release early and nothing is sent`, [F.holdSec], 4, 9),
     cap(
       '"Call recorded" appears only after the chain confirms · this take: {{call_confirm_s}} s',
       [],
@@ -303,7 +300,7 @@ const s5: PitchScene = {
       draw: 'clip',
       clip: {
         file: 'P5-02-nba-401910064-2026-12-01T0322.mp4',
-        fromSec: 21,
+        fromSec: 23,
         lenSec: 12,
         url: `${site}/game/nba-401910064`,
       },
@@ -396,7 +393,12 @@ const s6: PitchScene = {
     shot('P6-04', 'remotion', 18, 4, { draw: 'agentKit' }, 'through our open agent kit'),
   ],
   captions: [
-    cap(`ET 11-27 to 11-29: ${F.markets.value} markets, all final on chain`, [F.markets], 0, 4),
+    cap(
+      `${F.nightRange.value}: ${F.markets.value} markets, all final on chain`,
+      [F.nightRange, F.markets],
+      0,
+      4,
+    ),
     cap(
       `Bot ${F.swapsByNight.value} = ${F.botTotal.value} swaps · fans ${F.fanTotal.value} swap, ${F.fanTotal.value} wallet`,
       [F.swapsByNight, F.botTotal, F.fanTotal],
@@ -404,10 +406,16 @@ const s6: PitchScene = {
       8,
       { anchor: 'Fans made one' },
     ),
-    cap(`3-Night Fans: {{fans_3night}} of a target of ${F.target.value}`, [F.target], 8, 13, {
-      anchor: 'Our pre-registered metric',
-      tokens: [T.fans3],
-    }),
+    cap(
+      `3-Night Fans: {{fans_3night}} of a target of ${F.target.value}`,
+      [F.target, F.metricsQuote],
+      8,
+      13,
+      {
+        anchor: 'Our pre-registered metric',
+        tokens: [T.fans3],
+      },
+    ),
     withSource(
       cap('Every share card names who moved the price', [], 13, 18, { anchor: 'The next move' }),
       'apps/web/lib/og-card.ts:102',

@@ -133,7 +133,12 @@ export function WithSlots(p: { text: string; size?: number }) {
     <>
       {parts.map((s, i) => {
         const m = s.match(/^\{\{(.+)\}\}$/)
-        return m ? <Slot key={i} name={m[1] as string} size={p.size} /> : <span key={i}>{s}</span>
+        const key = `${i}:${s}`
+        return m ? (
+          <Slot key={key} name={m[1] as string} size={p.size} />
+        ) : (
+          <span key={key}>{s}</span>
+        )
       })}
     </>
   )
@@ -209,15 +214,15 @@ export function ClipShot(p: { id: string; clip: ClipSpec }) {
   const { durationInFrames } = useVideoConfig()
   const push = p.clip.push ?? 0
   const z = 1 + push * Math.min(1, frame / Math.max(1, durationInFrames))
-  const w = 1600
-  const h = 900
+  const w = 1568
+  const h = 882
   return (
     <AbsoluteFill>
       <div
         style={{
           position: 'absolute',
           left: (1920 - w) / 2,
-          top: 34,
+          top: 72,
           width: w,
           height: h,
           overflow: 'hidden',
@@ -416,6 +421,7 @@ export function TerminalShot(p: {
       >
         <div style={{ color: C.brass }}>{`$ ${p.command}`}</div>
         {p.lines.slice(0, shown).map((l, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a printed line's place is its identity (lines repeat)
           <div key={i} style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
             {l || ' '}
           </div>

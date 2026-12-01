@@ -2,24 +2,26 @@
 // by hand: each value is computed from the night snapshots (data/<ET date>/), the film reads
 // (data/films/, written by `film:fetch`), the story (src/data/story.json) or a file at a commit
 // (data/films/code/). The sources go to the sources SRT and the description, never on screen.
-import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
+
 import miaNykGame from '../../../data/2026-11-27/game/nba-401909326.json'
 import miaNykHistory from '../../../data/2026-11-27/history/nba-401909326.json'
+import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
+import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
 import atlBosApi from '../../../data/films/api/nba-401909330.json'
 import okcMilApi from '../../../data/films/api/nba-401910049.json'
 import bosDalApi from '../../../data/films/api/nba-401910065.json'
 import bosDalHistory from '../../../data/films/api/nba-401910065-history.json'
-import fanTx from '../../../data/films/chain/33GtXxTFVS5f9xjCguAjxSUYFezLDyHvesh32VfedeLGLh8MKabquVygmSpxkG9zZHSMHpUzuDcKB4rAMF8U2JqB.json'
 import bosDalHalt from '../../../data/films/chain/4HM1piPif7axZrfRwm4sTrZwF4a87rA1y5426MtXr8LjJ3YtFYcGi4W7EARELG89N3Cj5AdciN1GkAVBY2jLpoXy.json'
-import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README_md.json'
-import readme from '../../../data/films/code/b70f44f-README_md.json'
-import libRs from '../../../data/films/code/b70f44f-programs_horagon_src_lib_rs.json'
+import fanTx from '../../../data/films/chain/33GtXxTFVS5f9xjCguAjxSUYFezLDyHvesh32VfedeLGLh8MKabquVygmSpxkG9zZHSMHpUzuDcKB4rAMF8U2JqB.json'
 import planner from '../../../data/films/code/b70f44f-apps_keeper_src_planner_ts.json'
-import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
+import hold from '../../../data/films/code/b70f44f-apps_web_lib_chrono_hold_ts.json'
+import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README_md.json'
+import libRs from '../../../data/films/code/b70f44f-programs_horagon_src_lib_rs.json'
+import readme from '../../../data/films/code/b70f44f-README_md.json'
 import metrics from '../../../data/films/code/d09f50b-docs_metrics_md.json'
 import mcpRun from '../../../data/films/mcp/P5-04.json'
-import { gameOf, nightOf, story } from '../../story'
 import type { Fact, Token } from '../../film/types'
+import { gameOf, nightOf, story } from '../../story'
 import { capGames, nightGames } from './games'
 
 // ---- helpers ------------------------------------------------------------------------------
@@ -329,6 +331,15 @@ export const PITCH_FACTS = {
     ft.meta.logMessages.filter((l) => /Instruction: Swap$/.test(l)).length,
     `${txSrc} logMessages`,
   ),
+  holdSec: fact(
+    Number(
+      hold.lines
+        .find((l) => /^export const HOLD_MS = /.test(l))
+        ?.match(/= ([\d_]+)/)?.[1]
+        ?.replace(/_/g, ''),
+    ) / 1000,
+    `apps/web/lib/chrono/hold.ts:${hold.lines.findIndex((l) => /^export const HOLD_MS = /.test(l)) + 1} @ ${hold.commit} (HOLD_MS)`,
+  ),
   // S5
   bars: fact(
     bars.map((b) => b.secs).join(', '),
@@ -351,6 +362,10 @@ export const PITCH_FACTS = {
   ),
   // S6
   nights: fact(nights.length, 'ET 11-27, 11-28, 11-29'),
+  nightRange: fact(
+    `ET ${nights[0]?.date.slice(5)} to ${nights.at(-1)?.date.slice(5)}`,
+    'the counted nights (data/<ET date>/night.json)',
+  ),
   markets: fact(markets.length, '/api/v1/games?date= per night + /games/{id}'),
   swapsByNight: fact(
     swapsBy.join(' + '),
@@ -381,7 +396,10 @@ export const PITCH_FACTS = {
     readme.lines.slice(268, 272).join('\n'),
     `README.md:269-272 @ ${readme.commit}`,
   ),
-  apiRead: fact(utc(atlApi.fetchedAt), "the films' API reads (data/films/api)"),
+  apiRead: fact(
+    `${utc(nights[0]?.source.fetchedAt ?? '').slice(0, 16)}Z to ${utc(atlApi.fetchedAt).slice(0, 16)}Z`,
+    "the night snapshots (data/<ET date>) and the films' API reads (data/films/api)",
+  ),
 } satisfies Record<string, Fact>
 
 export type PitchFacts = typeof PITCH_FACTS

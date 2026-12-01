@@ -15,6 +15,8 @@ import { MODEL_ID, OUTPUT_FORMAT, VOICE_ID, VOICE_SETTINGS } from './voice-confi
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const force = args.includes('--force')
 const only = flagOf(args, '--only')
+/** Only these line ids (a film's scenes), comma separated. */
+const lineIds = flagOf(args, '--lines')?.split(',')
 
 const key = process.env.ELEVENLABS_API_KEY
 if (!key) {
@@ -55,6 +57,7 @@ for (const c of voicedCompositions()) {
   const dir = join(root, c.id)
   mkdirSync(dir, { recursive: true })
   for (const w of c.words) {
+    if (lineIds && !lineIds.includes(w.id)) continue
     const text = spoken(w.text)
     const mp3 = join(dir, `${w.id}.mp3`)
     if (existsSync(mp3) && !force) {

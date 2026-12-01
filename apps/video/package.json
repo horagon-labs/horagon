@@ -15,7 +15,9 @@
     "capture": "tsx scripts/capture.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "film:fetch": "tsx scripts/film-fetch.ts"
+    "film:fetch": "tsx scripts/film-fetch.ts",
+    "render:film": "tsx scripts/render-film.ts",
+    "music": "tsx scripts/music.ts"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "5.3.0",
