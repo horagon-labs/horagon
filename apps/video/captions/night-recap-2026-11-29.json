@@ -1,67 +1,67 @@
 {
   "composition": "NightRecap-2026-11-29",
-  "durationMs": 32000,
+  "durationMs": 50797,
   "captions": [
     {
-      "text": "November 29, ET. 4 of 10 games final when we read it.",
-      "startMs": 300,
-      "endMs": 3400,
+      "text": "November 29, ET. 10 games, 2 upsets.",
+      "startMs": 200,
+      "endMs": 4596,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Each face stops at the winner's lowest chance.",
-      "startMs": 3900,
-      "endMs": 7800,
+      "startMs": 5146,
+      "endMs": 8371,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "An upset is marked: the winner opened at 33% or less.",
-      "startMs": 8200,
-      "endMs": 12900,
+      "startMs": 8721,
+      "endMs": 13389,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "MIA at CLE. MIA opened at 36%.",
-      "startMs": 13500,
-      "endMs": 16400,
+      "text": "NOP at POR. POR opened at 84%.",
+      "startMs": 14746,
+      "endMs": 19814,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "The lowest: MIA at 28%, Q4 1:32, tied.",
-      "startMs": 16600,
-      "endMs": 19500,
+      "text": "The lowest: POR at 8%, Q4 9:44, down 13.",
+      "startMs": 20164,
+      "endMs": 27086,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "Final: MIA 124, CLE 119.",
-      "startMs": 19700,
-      "endMs": 21300,
+      "text": "Final: POR 112, NOP 109.",
+      "startMs": 28986,
+      "endMs": 33113,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "3 of 4 results checked on chain.",
-      "startMs": 21900,
-      "endMs": 24900,
+      "text": "10 of 10 results checked on chain.",
+      "startMs": 33663,
+      "endMs": 36166,
       "timestampMs": null,
       "confidence": null
     },
     {
-      "text": "Our reference agent, horagon:bot, sent 272 of 272 swaps. Fans sent 0.",
-      "startMs": 25400,
-      "endMs": 28600,
+      "text": "Our reference agent, horagon:bot, sent 448 of 448 swaps. Fans sent 0.",
+      "startMs": 37263,
+      "endMs": 45936,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Game time, kept. Play money on Solana devnet.",
-      "startMs": 29000,
-      "endMs": 31700,
+      "startMs": 46486,
+      "endMs": 50447,
       "timestampMs": null,
       "confidence": null
     }
