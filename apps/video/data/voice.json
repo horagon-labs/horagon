@@ -185,81 +185,32 @@
       "S1": {
         "text": "Down twelve in the third: what was your team's chance? The market on that game, priced by our own disclosed trading bot, not by a fan, fell to six percent. They won by one. This is Horagon: play money on Solana devnet, one P M A M M pool for every NBA game, one deposit, no market maker.",
         "speechMs": 24560,
-        "pausesMs": [
-          [1303, 1976],
-          [3238, 4033],
-          [5103, 5535],
-          [7946, 8387],
-          [9256, 9791],
-          [10969, 11921],
-          [12741, 13632],
-          [14637, 15133],
-          [17057, 17618],
-          [20371, 20735],
-          [22289, 22739],
-          [23427, 23646]
-        ]
+        "pausesMs": [[1303, 1976], [3238, 4033], [5103, 5535], [7946, 8387], [9256, 9791], [10969, 11921], [12741, 13632], [14637, 15133], [17057, 17618], [20371, 20735], [22289, 22739], [23427, 23646]]
       },
       "S2": {
         "text": "With two thirty-seven left, our bot hit its budget. The game kept going; the price did not. The next day we paced it by the game clock, and in the fifteen games after, it never hit a cap.",
         "speechMs": 12826,
-        "pausesMs": [
-          [1395, 1772],
-          [2873, 3721],
-          [4664, 5063],
-          [5662, 5805],
-          [6190, 7256],
-          [9137, 9579],
-          [11017, 11312],
-          [11954, 12126]
-        ]
+        "pausesMs": [[1395, 1772], [2873, 3721], [4664, 5063], [5662, 5805], [6190, 7256], [9137, 9579], [11017, 11312], [11954, 12126]]
       },
       "S3": {
         "text": "An order book needs a maker quoting every game. This pool needs one deposit. Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game. Its end is fixed at creation, so we timed real games and set it three hours after tip-off. At our first read of the final, we pull the deposit, and trading stops.",
         "speechMs": 26358,
-        "pausesMs": [
-          [2697, 3439],
-          [4925, 5312],
-          [8475, 8740],
-          [8845, 9126],
-          [11665, 12338],
-          [14385, 14780],
-          [14891, 15171],
-          [17242, 17757],
-          [21637, 22340],
-          [23828, 24068],
-          [24993, 25259]
-        ]
+        "pausesMs": [[2697, 3439], [4925, 5312], [8475, 8740], [8845, 9126], [11665, 12338], [14385, 14780], [14891, 15171], [17242, 17757], [21637, 22340], [23828, 24068], [24993, 25259]]
       },
       "S5": {
         "text": "Three hours after tip-off, when the pool's clock runs out, the keeper checks the final against a second score source and proposes it on chain with its evidence hash. On its first two nights: fifteen of fifteen results, all matching the official box score. A guardian has fifteen minutes to challenge. Check it yourself: in your browser, or with any AI agent through our M C P server.",
         "speechMs": 25731,
-        "pausesMs": [
-          [2867, 3289],
-          [6151, 6345],
-          [6345, 6783],
-          [9523, 10542],
-          [11615, 12020],
-          [13801, 14327],
-          [16109, 17247],
-          [19476, 20099],
-          [20988, 21147],
-          [21818, 22447]
-        ]
+        "pausesMs": [[2867, 3289], [6151, 6345], [6345, 6783], [9523, 10542], [11615, 12020], [13801, 14327], [16109, 17247], [19476, 20099], [20988, 21147], [21818, 22447]]
+      },
+      "S6": {
+        "text": "Over three counted nights, our bot made nine hundred seventy-three swaps. Fans made one. Our pre-registered metric, wallets trading on three different nights, stands at zero of a hundred, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.",
+        "speechMs": 22338,
+        "pausesMs": [[3, 133], [4428, 5165], [5741, 6281], [6755, 7298], [9051, 9217], [11316, 11446], [13336, 13530], [14119, 14776], [16195, 16539], [17386, 17605], [19021, 19318], [19514, 19718], [21323, 21486]]
       },
       "S7": {
         "text": "Where we are going: prices moved by the people watching. One builder and an AI coding agent built this; the limits are in the read-me. Horagon dot x y z. Game time, kept.",
         "speechMs": 14446,
-        "pausesMs": [
-          [941, 1552],
-          [3510, 4457],
-          [7064, 7541],
-          [9151, 9889],
-          [10529, 10760],
-          [10999, 11180],
-          [12234, 12807],
-          [13474, 14008]
-        ]
+        "pausesMs": [[941, 1552], [3510, 4457], [7064, 7541], [9151, 9889], [10529, 10760], [10999, 11180], [12234, 12807], [13474, 14008]]
       }
     }
   }
