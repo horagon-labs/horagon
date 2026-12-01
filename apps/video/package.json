@@ -12,6 +12,7 @@
     "voice": "tsx scripts/voice.ts",
     "voice:measure": "tsx scripts/voice-measure.ts",
     "voice:track": "tsx scripts/voice-track.ts",
+    "capture": "tsx scripts/capture.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage"
   },
