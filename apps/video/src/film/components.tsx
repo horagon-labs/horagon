@@ -1,0 +1,497 @@
+// The shot components both films share, in the product's own look (theme.ts: ivory, one ink,
+// Space Grotesk for the product, JetBrains Mono for the machine). Text layers stay at four at
+// most: the corner tag, one strip (the URL actually loaded, or the source a face is redrawn
+// from), one caption, and a disclosure under-line where a price moves.
+import type { CSSProperties, ReactNode } from 'react'
+import {
+  AbsoluteFill,
+  Audio,
+  interpolate,
+  OffthreadVideo,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion'
+import { bedVolume, srcOf } from '../components/Frame'
+import { enter, leave } from '../components/motion'
+import { C, FONT, MACHINE } from '../theme'
+import { toFrame } from '../timeline'
+import { type ClipSpec, stagedClip } from './clip'
+import type { FilmCut, VoiceSegment } from './timeline'
+import type { Token } from './types'
+
+export type FilmAudio = {
+  /** The assembled voice track, in the public dir. */
+  voice?: string
+  /** The looped music bed, as long as the film. */
+  music?: string
+  musicVolume?: number
+}
+
+/** The bed's level at `ms`: down under the voice, up 6 dB in a gap over 1 s. */
+export function duckAt(ms: number, segments: readonly VoiceSegment[]): number {
+  const speaking = segments.some(
+    (s) => ms >= s.atMs - 250 && ms <= s.atMs + (s.toMs - s.fromMs) + 600,
+  )
+  return speaking ? 1 : 2
+}
+
+/** Ivory, the corner tag, the voice and the bed under it. */
+export function FilmFrame(p: {
+  children: ReactNode
+  audio?: FilmAudio
+  cut: FilmCut
+  cornerTag: string
+}) {
+  const { durationInFrames, fps } = useVideoConfig()
+  const level = p.audio?.musicVolume ?? 0.12
+  return (
+    <AbsoluteFill style={{ background: C.surface, color: C.ink, fontFamily: FONT.product }}>
+      {p.children}
+      <CornerTag text={p.cornerTag} />
+      {p.audio?.music && (
+        <Audio
+          src={srcOf(p.audio.music)}
+          volume={(f) =>
+            bedVolume(f, durationInFrames, fps, level) * duckAt((f / fps) * 1000, p.cut.segments)
+          }
+        />
+      )}
+      {p.audio?.voice && <Audio src={srcOf(p.audio.voice)} />}
+    </AbsoluteFill>
+  )
+}
+
+export function CornerTag(p: { text: string }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 26,
+        right: 34,
+        ...MACHINE,
+        fontSize: 20,
+        letterSpacing: '0.04em',
+        color: C.ink,
+        background: C.raised,
+        border: `1.5px solid ${C.ink}`,
+        borderRadius: 999,
+        padding: '6px 16px',
+      }}
+    >
+      {p.text}
+    </div>
+  )
+}
+
+/** The one strip: the URL a clip loaded, or the source a face is redrawn from. */
+export function Strip(p: { text: string }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 40,
+        bottom: 22,
+        maxWidth: 1840,
+        ...MACHINE,
+        fontSize: 19,
+        color: C.muted,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {p.text}
+    </div>
+  )
+}
+
+/** A slot for a value not read yet: drawn plainly as one, never as a value. */
+export function Slot(p: { name: string; size?: number }) {
+  return (
+    <span
+      style={{
+        ...MACHINE,
+        fontSize: p.size ? p.size * 0.8 : undefined,
+        background: C.sunk,
+        border: `1.5px dashed ${C.error}`,
+        color: C.error,
+        borderRadius: 6,
+        padding: '0 8px',
+      }}
+    >
+      {`{{${p.name}}}`}
+    </span>
+  )
+}
+
+/** Text with its {{token}} slots marked. */
+export function WithSlots(p: { text: string; size?: number }) {
+  const parts = p.text.split(/(\{\{[a-z0-9_]+\}\})/i)
+  return (
+    <>
+      {parts.map((s, i) => {
+        const m = s.match(/^\{\{(.+)\}\}$/)
+        return m ? <Slot key={i} name={m[1] as string} size={p.size} /> : <span key={i}>{s}</span>
+      })}
+    </>
+  )
+}
+
+/** One caption at a time, on its span, over the bottom of the frame. */
+export function FilmCaptions(p: { cut: FilmCut; size?: number }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const ms = (frame / fps) * 1000
+  const all = p.cut.scenes.flatMap((s) => s.captions)
+  const c = all.find((x) => ms >= x.span[0] && ms < x.span[1])
+  if (!c) return null
+  const size = p.size ?? 34
+  const o = interpolate(ms, [c.span[0], c.span[0] + 120], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  })
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: '50%',
+        bottom: 62,
+        transform: 'translateX(-50%)',
+        width: 1500,
+        display: 'flex',
+        justifyContent: 'center',
+        opacity: o,
+      }}
+    >
+      <div
+        style={{
+          background: C.raised,
+          border: `1.5px solid ${C.ink}`,
+          borderRadius: 14,
+          padding: `${size * 0.36}px ${size * 0.7}px`,
+          fontFamily: FONT.product,
+          fontWeight: 500,
+          fontSize: size,
+          lineHeight: 1.28,
+          textAlign: 'center',
+          textWrap: 'balance',
+        }}
+      >
+        <WithSlots text={c.caption.text} size={size} />
+      </div>
+    </div>
+  )
+}
+
+/** A shot shown over its span, with a 240 ms fade at each cut. */
+export function ShotSpan(p: { span: readonly [number, number]; children: ReactNode }) {
+  const from = toFrame(p.span[0])
+  const length = Math.max(1, toFrame(p.span[1]) - from)
+  return (
+    <Sequence from={from} durationInFrames={length} layout="none">
+      <Fade length={length}>{p.children}</Fade>
+    </Sequence>
+  )
+}
+
+function Fade(p: { children: ReactNode; length: number }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const o = Math.min(enter(frame, 0, fps, 240), leave(frame, p.length, fps, 200))
+  return <AbsoluteFill style={{ opacity: o }}>{p.children}</AbsoluteFill>
+}
+
+/** A captured clip, framed on ivory with the URL it loaded under it. */
+export function ClipShot(p: { id: string; clip: ClipSpec }) {
+  const frame = useCurrentFrame()
+  const { durationInFrames } = useVideoConfig()
+  const push = p.clip.push ?? 0
+  const z = 1 + push * Math.min(1, frame / Math.max(1, durationInFrames))
+  const w = 1600
+  const h = 900
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: 'absolute',
+          left: (1920 - w) / 2,
+          top: 34,
+          width: w,
+          height: h,
+          overflow: 'hidden',
+          borderRadius: 12,
+          border: `1.5px solid ${C.ink}`,
+          background: C.raised,
+        }}
+      >
+        <OffthreadVideo
+          src={staticFile(stagedClip(p.id))}
+          muted
+          style={{ width: w, height: h, transform: `scale(${z})`, transformOrigin: '50% 40%' }}
+        />
+        {p.clip.burned && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 16,
+              left: 16,
+              ...MACHINE,
+              fontSize: 22,
+              background: C.ink,
+              color: C.raised,
+              padding: '6px 12px',
+              borderRadius: 6,
+            }}
+          >
+            {p.clip.burned}
+          </div>
+        )}
+      </div>
+      <Strip text={p.clip.url} />
+    </AbsoluteFill>
+  )
+}
+
+/** A centred card on ivory: the base of every drawn shot. */
+export function Card(p: { children: ReactNode; width?: number; style?: CSSProperties }) {
+  return (
+    <AbsoluteFill
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingBottom: 110,
+      }}
+    >
+      <div style={{ width: p.width ?? 1500, ...p.style }}>{p.children}</div>
+    </AbsoluteFill>
+  )
+}
+
+/** A clearly marked stand-in for a shot or value that does not exist yet (draft only). */
+export function Slate(p: { title: string; lines: string[]; tokens: Token[] }) {
+  return (
+    <Card width={1400}>
+      <div
+        style={{
+          border: `4px dashed ${C.error}`,
+          borderRadius: 18,
+          padding: '56px 64px',
+          background: C.raised,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 26,
+        }}
+      >
+        <div style={{ ...MACHINE, fontSize: 24, color: C.error, letterSpacing: '0.14em' }}>
+          DRAFT · PLACEHOLDER
+        </div>
+        <div style={{ fontFamily: FONT.product, fontWeight: 500, fontSize: 64, lineHeight: 1.05 }}>
+          {p.title}
+        </div>
+        {p.lines.map((l) => (
+          <div key={l} style={{ fontSize: 28, lineHeight: 1.35, color: C.muted }}>
+            {l}
+          </div>
+        ))}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+          {p.tokens.map((t) => (
+            <div key={t.token} style={{ fontSize: 24, display: 'flex', gap: 14 }}>
+              <Slot name={t.token} size={30} />
+              <span style={{ color: C.muted }}>{t.source}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/** Lines of a real file at a named commit, the cited ones lit. Never typed: read by git show. */
+export function CodeShot(p: {
+  path: string
+  commit: string
+  first: number
+  lines: string[]
+  lit: readonly [number, number]
+}) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const last = p.first + p.lines.length - 1
+  return (
+    <Card width={1640}>
+      <div
+        style={{
+          border: `1.5px solid ${C.ink}`,
+          borderRadius: 14,
+          background: C.raised,
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            ...MACHINE,
+            fontSize: 22,
+            padding: '16px 26px',
+            borderBottom: `1.5px solid ${C.ruleFaint}`,
+            color: C.muted,
+          }}
+        >
+          {`${p.path}:${p.first}-${last} @ ${p.commit}`}
+        </div>
+        <div style={{ padding: '22px 0' }}>
+          {p.lines.map((l, i) => {
+            const n = p.first + i
+            const on = n >= p.lit[0] && n <= p.lit[1]
+            const a = on ? enter(frame, Math.round(fps * 0.5) + i * 4, fps, 420) : 0
+            return (
+              <div
+                key={n}
+                style={{
+                  display: 'flex',
+                  gap: 26,
+                  padding: '6px 26px',
+                  background: on ? `rgba(140, 118, 80, ${0.16 * a})` : 'transparent',
+                  borderLeft: `4px solid ${on && a > 0.5 ? C.brass : 'transparent'}`,
+                }}
+              >
+                <span
+                  style={{
+                    ...MACHINE,
+                    fontSize: 24,
+                    color: C.muted,
+                    width: 56,
+                    textAlign: 'right',
+                  }}
+                >
+                  {n}
+                </span>
+                <span
+                  style={{
+                    ...MACHINE,
+                    fontSize: 26,
+                    lineHeight: 1.45,
+                    color: on ? C.ink : C.muted,
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {l || ' '}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/** A real terminal session's printed text, revealed line by line, its waits shortened. */
+export function TerminalShot(p: {
+  command: string
+  lines: string[]
+  label: string
+  perLineMs?: number
+}) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const ms = (frame / fps) * 1000
+  const shown = Math.floor(Math.max(0, ms - 500) / (p.perLineMs ?? 160))
+  return (
+    <Card width={1700}>
+      <div
+        style={{
+          background: C.ink,
+          color: C.raised,
+          borderRadius: 14,
+          padding: '26px 32px',
+          ...MACHINE,
+          fontSize: 21,
+          lineHeight: 1.42,
+          height: 780,
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ color: C.brass }}>{`$ ${p.command}`}</div>
+        {p.lines.slice(0, shown).map((l, i) => (
+          <div key={i} style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+            {l || ' '}
+          </div>
+        ))}
+      </div>
+      <div style={{ ...MACHINE, fontSize: 20, color: C.muted, marginTop: 14 }}>{p.label}</div>
+    </Card>
+  )
+}
+
+/** A long id in mono groups of 4. */
+export const groups4 = (s: string) => s.match(/.{1,4}/g)?.join(' ') ?? s
+/** "32tQ…Bnrc" */
+export const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`
+
+/** A transaction drawn from its devnet read: rows of label and value. */
+export function ChainCard(p: {
+  head: string
+  sig: string
+  rows: Array<[string, string]>
+  foot: string
+}) {
+  return (
+    <Card width={1560}>
+      <div
+        style={{
+          border: `1.5px solid ${C.ink}`,
+          borderRadius: 14,
+          background: C.raised,
+          padding: '36px 44px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 18,
+        }}
+      >
+        <div style={{ fontWeight: 500, fontSize: 40 }}>{p.head}</div>
+        <div style={{ ...MACHINE, fontSize: 23, color: C.ink, lineHeight: 1.45 }}>
+          {groups4(p.sig)}
+        </div>
+        <div style={{ height: 1.5, background: C.ruleFaint }} />
+        {p.rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', gap: 24, fontSize: 28 }}>
+            <span style={{ width: 360, color: C.muted }}>{k}</span>
+            <span style={{ ...MACHINE }}>{v}</span>
+          </div>
+        ))}
+        <div style={{ ...MACHINE, fontSize: 19, color: C.muted, wordBreak: 'break-all' }}>
+          {p.foot}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/** A quoted passage of a committed file, with its path, commit and commit time. */
+export function QuoteCard(p: { header: string; text: string }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const a = enter(frame, 0, fps, 720)
+  return (
+    <Card width={1500}>
+      <div style={{ ...MACHINE, fontSize: 22, color: C.muted, marginBottom: 30 }}>{p.header}</div>
+      <div
+        style={{
+          opacity: a,
+          transform: `translateY(${(1 - a) * 16}px)`,
+          borderLeft: `6px solid ${C.brass}`,
+          paddingLeft: 40,
+          fontSize: 50,
+          lineHeight: 1.25,
+          fontWeight: 500,
+          whiteSpace: 'pre-wrap',
+        }}
+      >
+        {p.text}
+      </div>
+    </Card>
+  )
+}

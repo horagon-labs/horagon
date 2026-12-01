@@ -1,0 +1,21 @@
+{
+  "lines": [
+    "tools: list_games, get_market, why_did_price_move, verify_resolution, get_night, prepare_call",
+    "",
+    "=== why_did_price_move {\"gameId\":\"nba-401910049\",\"from\":\"2026-11-29T03:05:00Z\",\"to\":\"2026-11-29T03:14:00Z\"} (ok, 6236 ms, structured: yes)",
+    "nba-401910049 OKC @ MIL: final OKC 111-119 MIL, MIL won. Prices are the chance MIL wins.",
+    "Window 2026-11-29T03:05:00Z to 2026-11-29T03:14:00Z: 9 price moves, 9 swaps read on chain (57 transactions on the market).",
+    "Reference agent (horagon:bot) caused 7 of 9 moves (net 9.3 pts); fans 0; other wallets 0; mixed 0; no swap found 2.",
+    "No fan traded in this window.",
+    "Largest moves:",
+    "- 2026-11-29T03:06:59Z Q4 2:16 OKC 103-110 MIL: 78.7% -> 84.5% (+5.8 pts), model 96.3%, toward the model. no swap found on chain in this stretch.",
+    "- 2026-11-29T03:07:23Z Q4 2:16 OKC 103-110 MIL: 84.5% -> 86.7% (+2.2 pts), model 96.3%, toward the model. Reference agent (horagon:bot) bought MIL for 44.88 mUSDC.",
+    "- 2026-11-29T03:05:42Z Q4 3:49 OKC 100-105 MIL: 76.5% -> 78.7% (+2.1 pts), model 80.7%, toward the model. Reference agent (horagon:bot) bought MIL for 30.42 mUSDC.",
+    "- 2026-11-29T03:11:41Z Q4 1:13 OKC 108-114 MIL: 89.4% -> 90.9% (+1.5 pts), model 98.5%, toward the model. Reference agent (horagon:bot) bought MIL for 40.34 mUSDC.",
+    "- 2026-11-29T03:09:42Z Q4 2:00 OKC 106-110 MIL: 86.7% -> 87.7% (+1.1 pts), model 85.0%, away from the model. Reference agent (horagon:bot) bought MIL for 23.73 mUSDC.",
+    "API tally for comparison: agent 51 swaps, fans 0, others 0; read on chain (the 9 swaps of the window): agent 9, fans 0, others 0.",
+    "Reference agent (horagon:bot), wallet 7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z, is Horagon's own disclosed bot: it trades toward the model so the price has something to follow. Its trades are not fans.",
+    "Play money on Solana devnet: mUSDC has no real value.",
+    ""
+  ]
+}

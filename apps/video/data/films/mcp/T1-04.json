@@ -1,0 +1,230 @@
+{
+  "shot": "T1-04",
+  "smokeRun": {
+    "command": "node packages/mcp/scripts/smoke.mjs verify_resolution '{\"gameId\":\"nba-401910049\"}'",
+    "ranAt": "2026-12-01T03:25:13Z",
+    "entry": "packages/mcp/scripts/smoke.mjs -> packages/mcp/dist/cli.js (built at b70f44f)",
+    "stdout": "the .txt beside this file, byte for byte"
+  },
+  "structuredRun": {
+    "ranAt": "2026-12-01T03:26:40.018Z",
+    "endpoints": {
+      "api": "https://www.horagon.xyz/api/v1",
+      "rpc": "https://api.devnet.solana.com"
+    },
+    "entry": "packages/mcp/dist/cli.js over stdio (MCP client)",
+    "tools": [
+      "list_games",
+      "get_market",
+      "why_did_price_move",
+      "verify_resolution",
+      "get_night",
+      "prepare_call"
+    ],
+    "call": {
+      "name": "verify_resolution",
+      "arguments": {
+        "gameId": "nba-401910049"
+      }
+    },
+    "wallMs": 3353,
+    "progress": [],
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "nba-401910049 OKC @ MIL, market BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9: VERIFIED (12 pass, 0 fail, 0 skip).\n- PASS game-market-account: owned by the Horagon program, and its address is the PDA of its own market id\n- PASS game-identity: the on-chain record names this game, these teams and this market\n- PASS result-on-chain: a result is written on chain (on chain: recycled, outcome YES)\n- PASS evidence-hash: SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain (computed e6f6fff2...0201, on chain e6f6fff2...0201)\n- PASS evidence-canonical: SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain (computed e6f6fff2...0201)\n- PASS evidence-rules: the evidence is well formed: the periods add up to the final score, the rule fits the market kind\n- PASS evidence-identity: the evidence names the same game, teams and market kind as the chain\n- PASS outcome-from-score: the final score OKC 111-119 MIL implies YES (YES = MIL wins, overtime included); the chain says YES\n- PASS pm-amm-resolution: the pm-AMM market is resolved on the same side as the Horagon result\n- PASS propose-transaction: succeeded on chain and holds the Horagon proposeResult instruction on this GameMarket (found: proposeResult)\n- PASS finalize-transaction: succeeded on chain and holds the Horagon finalize instruction on this GameMarket (found: finalize)\n- PASS api-agrees: the API serves the same evidence hash and outcome as the chain\nSignatures: propose 67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3; finalize rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn; recycle 5uQfKDeqq2kC477CXrbaBD3T4yBtmGCzojQwW3u2BxPkPH1RgBxvWmhn5QTZMynPzM6S4cUc5wcLKzFhhME9Vho4.\nPlay money on Solana devnet: mUSDC has no real value."
+      },
+      {
+        "type": "text",
+        "text": "{\"gameId\":\"nba-401910049\",\"market\":\"BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9\",\"verdict\":\"verified\",\"final\":true,\"outcome\":\"yes\",\"onChainStatus\":\"recycled\",\"challengeEndsAt\":null,\"checks\":[{\"name\":\"game-market-account\",\"status\":\"pass\",\"detail\":\"owned by the Horagon program, and its address is the PDA of its own market id\",\"values\":{\"address\":\"HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb\",\"owner\":\"HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF\",\"horagonProgram\":\"HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF\",\"marketId\":\"9218053956916334709\",\"derivedPda\":\"HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb\"}},{\"name\":\"game-identity\",\"status\":\"pass\",\"detail\":\"the on-chain record names this game, these teams and this market\",\"values\":{\"market\":\"BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9\",\"league\":\"NBA\",\"externalGameId\":\"401910049\",\"home\":\"MIL\",\"away\":\"OKC\",\"kind\":\"winner\",\"scheduledTipoff\":\"2026-11-29T01:00:00Z\"}},{\"name\":\"result-on-chain\",\"status\":\"pass\",\"detail\":\"a result is written on chain (on chain: recycled, outcome YES)\",\"values\":{\"status\":\"recycled\",\"proposedOutcome\":\"yes\",\"evidenceHash\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\",\"evidenceUri\":\"https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner\",\"proposedAt\":\"2026-11-29T04:00:28Z\",\"proposer\":\"H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx\",\"challengeCount\":0,\"finalizedAt\":\"2026-11-29T04:15:33Z\"}},{\"name\":\"evidence-hash\",\"status\":\"pass\",\"detail\":\"SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain (computed e6f6fff2...0201, on chain e6f6fff2...0201)\",\"values\":{\"computed\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\",\"onChain\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\",\"bytes\":480,\"uri\":\"https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner\"}},{\"name\":\"evidence-canonical\",\"status\":\"pass\",\"detail\":\"SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain (computed e6f6fff2...0201)\",\"values\":{\"computed\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\",\"onChain\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\"}},{\"name\":\"evidence-rules\",\"status\":\"pass\",\"detail\":\"the evidence is well formed: the periods add up to the final score, the rule fits the market kind\",\"values\":{\"status\":\"final\",\"rule\":\"winner-incl-ot\",\"homeScore\":119,\"awayScore\":111,\"periods\":[[27,26],[31,38],[34,18],[27,29]],\"sources\":[{\"name\":\"espn\",\"url\":\"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261128\",\"fetchedAt\":\"2026-11-29T03:18:34Z\"},{\"name\":\"balldontlie\",\"url\":\"https://api.balldontlie.io/v1/games/21718207\",\"fetchedAt\":\"2026-11-29T03:19:41Z\"}]}},{\"name\":\"evidence-identity\",\"status\":\"pass\",\"detail\":\"the evidence names the same game, teams and market kind as the chain\",\"values\":{\"gameId\":\"401910049\",\"home\":\"MIL\",\"away\":\"OKC\",\"kind\":0}},{\"name\":\"outcome-from-score\",\"status\":\"pass\",\"detail\":\"the final score OKC 111-119 MIL implies YES (YES = MIL wins, overtime included); the chain says YES\",\"values\":{\"implied\":\"yes\",\"onChain\":\"yes\",\"inEvidence\":\"yes\"}},{\"name\":\"pm-amm-resolution\",\"status\":\"pass\",\"detail\":\"the pm-AMM market is resolved on the same side as the Horagon result\",\"values\":{\"resolved\":true,\"winningSide\":\"yes\",\"name\":\"HRG NBA OKC@MIL 1128 W\"}},{\"name\":\"propose-transaction\",\"status\":\"pass\",\"detail\":\"succeeded on chain and holds the Horagon proposeResult instruction on this GameMarket (found: proposeResult)\",\"values\":{\"signature\":\"67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3\",\"slot\":527460304,\"blockTime\":\"2026-11-29T04:00:29Z\",\"signer\":\"H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx\",\"error\":null,\"expected\":\"proposeResult\",\"horagonInstructions\":[{\"name\":\"proposeResult\",\"onThisMarket\":true}]}},{\"name\":\"finalize-transaction\",\"status\":\"pass\",\"detail\":\"succeeded on chain and holds the Horagon finalize instruction on this GameMarket (found: finalize)\",\"values\":{\"signature\":\"rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn\",\"slot\":527464062,\"blockTime\":\"2026-11-29T04:15:33Z\",\"signer\":\"H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx\",\"error\":null,\"expected\":\"finalize\",\"horagonInstructions\":[{\"name\":\"finalize\",\"onThisMarket\":true}]}},{\"name\":\"api-agrees\",\"status\":\"pass\",\"detail\":\"the API serves the same evidence hash and outcome as the chain\",\"values\":{\"apiHash\":\"e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201\",\"apiOutcome\":\"yes\",\"apiStatus\":\"recycled\"}}],\"signatures\":{\"propose\":\"67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3\",\"finalize\":\"rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn\",\"recycle\":\"5uQfKDeqq2kC477CXrbaBD3T4yBtmGCzojQwW3u2BxPkPH1RgBxvWmhn5QTZMynPzM6S4cUc5wcLKzFhhME9Vho4\",\"explorer\":[\"https://explorer.solana.com/tx/67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3?cluster=devnet\",\"https://explorer.solana.com/tx/rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn?cluster=devnet\"]},\"notice\":\"Play money on Solana devnet: mUSDC has no real value.\"}"
+      }
+    ],
+    "structuredContent": {
+      "gameId": "nba-401910049",
+      "market": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9",
+      "verdict": "verified",
+      "final": true,
+      "outcome": "yes",
+      "onChainStatus": "recycled",
+      "challengeEndsAt": null,
+      "checks": [
+        {
+          "name": "game-market-account",
+          "status": "pass",
+          "detail": "owned by the Horagon program, and its address is the PDA of its own market id",
+          "values": {
+            "address": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb",
+            "owner": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+            "horagonProgram": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+            "marketId": "9218053956916334709",
+            "derivedPda": "HDJ7zz1M7XoYCGoWKkwR5BJVUn14cHm51U71nn8s3nsb"
+          }
+        },
+        {
+          "name": "game-identity",
+          "status": "pass",
+          "detail": "the on-chain record names this game, these teams and this market",
+          "values": {
+            "market": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9",
+            "league": "NBA",
+            "externalGameId": "401910049",
+            "home": "MIL",
+            "away": "OKC",
+            "kind": "winner",
+            "scheduledTipoff": "2026-11-29T01:00:00Z"
+          }
+        },
+        {
+          "name": "result-on-chain",
+          "status": "pass",
+          "detail": "a result is written on chain (on chain: recycled, outcome YES)",
+          "values": {
+            "status": "recycled",
+            "proposedOutcome": "yes",
+            "evidenceHash": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "evidenceUri": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner",
+            "proposedAt": "2026-11-29T04:00:28Z",
+            "proposer": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+            "challengeCount": 0,
+            "finalizedAt": "2026-11-29T04:15:33Z"
+          }
+        },
+        {
+          "name": "evidence-hash",
+          "status": "pass",
+          "detail": "SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain (computed e6f6fff2...0201, on chain e6f6fff2...0201)",
+          "values": {
+            "computed": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "onChain": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "bytes": 480,
+            "uri": "https://www.horagon.xyz/api/v1/evidence/nba-401910049/winner"
+          }
+        },
+        {
+          "name": "evidence-canonical",
+          "status": "pass",
+          "detail": "SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain (computed e6f6fff2...0201)",
+          "values": {
+            "computed": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "onChain": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201"
+          }
+        },
+        {
+          "name": "evidence-rules",
+          "status": "pass",
+          "detail": "the evidence is well formed: the periods add up to the final score, the rule fits the market kind",
+          "values": {
+            "status": "final",
+            "rule": "winner-incl-ot",
+            "homeScore": 119,
+            "awayScore": 111,
+            "periods": [[27, 26], [31, 38], [34, 18], [27, 29]],
+            "sources": [
+              {
+                "name": "espn",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261128",
+                "fetchedAt": "2026-11-29T03:18:34Z"
+              },
+              {
+                "name": "balldontlie",
+                "url": "https://api.balldontlie.io/v1/games/21718207",
+                "fetchedAt": "2026-11-29T03:19:41Z"
+              }
+            ]
+          }
+        },
+        {
+          "name": "evidence-identity",
+          "status": "pass",
+          "detail": "the evidence names the same game, teams and market kind as the chain",
+          "values": {
+            "gameId": "401910049",
+            "home": "MIL",
+            "away": "OKC",
+            "kind": 0
+          }
+        },
+        {
+          "name": "outcome-from-score",
+          "status": "pass",
+          "detail": "the final score OKC 111-119 MIL implies YES (YES = MIL wins, overtime included); the chain says YES",
+          "values": {
+            "implied": "yes",
+            "onChain": "yes",
+            "inEvidence": "yes"
+          }
+        },
+        {
+          "name": "pm-amm-resolution",
+          "status": "pass",
+          "detail": "the pm-AMM market is resolved on the same side as the Horagon result",
+          "values": {
+            "resolved": true,
+            "winningSide": "yes",
+            "name": "HRG NBA OKC@MIL 1128 W"
+          }
+        },
+        {
+          "name": "propose-transaction",
+          "status": "pass",
+          "detail": "succeeded on chain and holds the Horagon proposeResult instruction on this GameMarket (found: proposeResult)",
+          "values": {
+            "signature": "67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3",
+            "slot": 527460304,
+            "blockTime": "2026-11-29T04:00:29Z",
+            "signer": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+            "error": null,
+            "expected": "proposeResult",
+            "horagonInstructions": [
+              {
+                "name": "proposeResult",
+                "onThisMarket": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "finalize-transaction",
+          "status": "pass",
+          "detail": "succeeded on chain and holds the Horagon finalize instruction on this GameMarket (found: finalize)",
+          "values": {
+            "signature": "rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn",
+            "slot": 527464062,
+            "blockTime": "2026-11-29T04:15:33Z",
+            "signer": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+            "error": null,
+            "expected": "finalize",
+            "horagonInstructions": [
+              {
+                "name": "finalize",
+                "onThisMarket": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "api-agrees",
+          "status": "pass",
+          "detail": "the API serves the same evidence hash and outcome as the chain",
+          "values": {
+            "apiHash": "e6f6fff27b07717dce75ea77789f7ce8c1565a9c7a62de2644d56708a7430201",
+            "apiOutcome": "yes",
+            "apiStatus": "recycled"
+          }
+        }
+      ],
+      "signatures": {
+        "propose": "67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3",
+        "finalize": "rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn",
+        "recycle": "5uQfKDeqq2kC477CXrbaBD3T4yBtmGCzojQwW3u2BxPkPH1RgBxvWmhn5QTZMynPzM6S4cUc5wcLKzFhhME9Vho4",
+        "explorer": [
+          "https://explorer.solana.com/tx/67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3?cluster=devnet",
+          "https://explorer.solana.com/tx/rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn?cluster=devnet"
+        ]
+      },
+      "notice": "Play money on Solana devnet: mUSDC has no real value."
+    }
+  },
+  "note": "Read-only: send_call is not registered (HORAGON_ALLOW_SEND unset). Play money on Solana devnet."
+}

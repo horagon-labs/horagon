@@ -14,7 +14,8 @@
     "voice:track": "tsx scripts/voice-track.ts",
     "capture": "tsx scripts/capture.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "film:fetch": "tsx scripts/film-fetch.ts"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "5.3.0",

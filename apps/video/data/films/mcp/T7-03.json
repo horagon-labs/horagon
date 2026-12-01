@@ -1,0 +1,675 @@
+{
+  "shot": "T7-03",
+  "smokeRun": {
+    "command": "node packages/mcp/scripts/smoke.mjs why_did_price_move '{\"gameId\":\"nba-401910049\",\"from\":\"2026-11-29T03:05:00Z\",\"to\":\"2026-11-29T03:14:00Z\"}'",
+    "ranAt": "2026-12-01T03:25:59Z",
+    "entry": "packages/mcp/scripts/smoke.mjs -> packages/mcp/dist/cli.js (built at b70f44f)",
+    "stdout": "the .txt beside this file, byte for byte"
+  },
+  "structuredRun": {
+    "ranAt": "2026-12-01T03:26:50.606Z",
+    "endpoints": {
+      "api": "https://www.horagon.xyz/api/v1",
+      "rpc": "https://api.devnet.solana.com"
+    },
+    "entry": "packages/mcp/dist/cli.js over stdio (MCP client)",
+    "tools": [
+      "list_games",
+      "get_market",
+      "why_did_price_move",
+      "verify_resolution",
+      "get_night",
+      "prepare_call"
+    ],
+    "call": {
+      "name": "why_did_price_move",
+      "arguments": {
+        "gameId": "nba-401910049",
+        "from": "2026-11-29T03:05:00Z",
+        "to": "2026-11-29T03:14:00Z"
+      }
+    },
+    "wallMs": 5470,
+    "progress": [
+      {
+        "ms": 3671,
+        "progress": 1,
+        "total": 9,
+        "message": "read 1 of 9 transactions on chain"
+      },
+      {
+        "ms": 3744,
+        "progress": 2,
+        "total": 9,
+        "message": "read 2 of 9 transactions on chain"
+      },
+      {
+        "ms": 3836,
+        "progress": 3,
+        "total": 9,
+        "message": "read 3 of 9 transactions on chain"
+      },
+      {
+        "ms": 3921,
+        "progress": 4,
+        "total": 9,
+        "message": "read 4 of 9 transactions on chain"
+      },
+      {
+        "ms": 4009,
+        "progress": 5,
+        "total": 9,
+        "message": "read 5 of 9 transactions on chain"
+      },
+      {
+        "ms": 4091,
+        "progress": 6,
+        "total": 9,
+        "message": "read 6 of 9 transactions on chain"
+      },
+      {
+        "ms": 4169,
+        "progress": 7,
+        "total": 9,
+        "message": "read 7 of 9 transactions on chain"
+      },
+      {
+        "ms": 4248,
+        "progress": 8,
+        "total": 9,
+        "message": "read 8 of 9 transactions on chain"
+      },
+      {
+        "ms": 5462,
+        "progress": 9,
+        "total": 9,
+        "message": "read 9 of 9 transactions on chain"
+      }
+    ],
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "nba-401910049 OKC @ MIL: final OKC 111-119 MIL, MIL won. Prices are the chance MIL wins.\nWindow 2026-11-29T03:05:00Z to 2026-11-29T03:14:00Z: 9 price moves, 9 swaps read on chain (57 transactions on the market).\nReference agent (horagon:bot) caused 7 of 9 moves (net 9.3 pts); fans 0; other wallets 0; mixed 0; no swap found 2.\nNo fan traded in this window.\nLargest moves:\n- 2026-11-29T03:06:59Z Q4 2:16 OKC 103-110 MIL: 78.7% -> 84.5% (+5.8 pts), model 96.3%, toward the model. no swap found on chain in this stretch.\n- 2026-11-29T03:07:23Z Q4 2:16 OKC 103-110 MIL: 84.5% -> 86.7% (+2.2 pts), model 96.3%, toward the model. Reference agent (horagon:bot) bought MIL for 44.88 mUSDC.\n- 2026-11-29T03:05:42Z Q4 3:49 OKC 100-105 MIL: 76.5% -> 78.7% (+2.1 pts), model 80.7%, toward the model. Reference agent (horagon:bot) bought MIL for 30.42 mUSDC.\n- 2026-11-29T03:11:41Z Q4 1:13 OKC 108-114 MIL: 89.4% -> 90.9% (+1.5 pts), model 98.5%, toward the model. Reference agent (horagon:bot) bought MIL for 40.34 mUSDC.\n- 2026-11-29T03:09:42Z Q4 2:00 OKC 106-110 MIL: 86.7% -> 87.7% (+1.1 pts), model 85.0%, away from the model. Reference agent (horagon:bot) bought MIL for 23.73 mUSDC.\nAPI tally for comparison: agent 51 swaps, fans 0, others 0; read on chain (the 9 swaps of the window): agent 9, fans 0, others 0.\nReference agent (horagon:bot), wallet 7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z, is Horagon's own disclosed bot: it trades toward the model so the price has something to follow. Its trades are not fans.\nPlay money on Solana devnet: mUSDC has no real value."
+      },
+      {
+        "type": "text",
+        "text": "{\"gameId\":\"nba-401910049\",\"matchup\":\"OKC @ MIL\",\"market\":\"BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9\",\"window\":{\"from\":\"2026-11-29T03:05:00Z\",\"to\":\"2026-11-29T03:14:00Z\"},\"moves\":[{\"from\":\"2026-11-29T03:05:37Z\",\"to\":\"2026-11-29T03:05:42Z\",\"fromTs\":1795921537,\"toTs\":1795921542,\"homeChanceBefore\":0.765469673650681,\"homeChanceAfter\":0.786580736616434,\"deltaPts\":2.1,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":105,\"away\":100},\"clock\":\"Q4 3:49\",\"period\":4,\"clockSecs\":229,\"modelHomeChance\":0.806574502234362},\"swaps\":[{\"signature\":\"2tVmEJzR2CQzKSNBpJkATA19hSih14gMjfZj5CcQmNayXKGY1RKMqXeqcf4vozHYCMmQmVbwdSfgQNn124hAGyEF\",\"blockTime\":\"2026-11-29T03:05:41Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 30.42 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"30.423023\",\"usdcChange\":\"-30.423023\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:06:54Z\",\"to\":\"2026-11-29T03:06:59Z\",\"fromTs\":1795921614,\"toTs\":1795921619,\"homeChanceBefore\":0.786580736616434,\"homeChanceAfter\":0.844993045017274,\"deltaPts\":5.8,\"by\":\"unattributed\",\"agentCaused\":false,\"towardModel\":true,\"game\":{\"score\":{\"home\":110,\"away\":103},\"clock\":\"Q4 2:16\",\"period\":4,\"clockSecs\":136,\"modelHomeChance\":0.963351605044635},\"swaps\":[]},{\"from\":\"2026-11-29T03:07:18Z\",\"to\":\"2026-11-29T03:07:23Z\",\"fromTs\":1795921638,\"toTs\":1795921643,\"homeChanceBefore\":0.844993045017274,\"homeChanceAfter\":0.866739305312781,\"deltaPts\":2.2,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":110,\"away\":103},\"clock\":\"Q4 2:16\",\"period\":4,\"clockSecs\":136,\"modelHomeChance\":0.963351605044635},\"swaps\":[{\"signature\":\"5vig1RPPQMbKLHzyJFe1jh5BPUAnnKKrbaVoT8vA1cMxrJ5Hj5w5YNzScKgwGsyLheH23QFNwQmpvw2M9Vr4LSHN\",\"blockTime\":\"2026-11-29T03:07:21Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 44.88 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"44.881112\",\"usdcChange\":\"-44.881112\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:09:37Z\",\"to\":\"2026-11-29T03:09:42Z\",\"fromTs\":1795921777,\"toTs\":1795921782,\"homeChanceBefore\":0.866739305312781,\"homeChanceAfter\":0.877387763257379,\"deltaPts\":1.1,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":false,\"game\":{\"score\":{\"home\":110,\"away\":106},\"clock\":\"Q4 2:00\",\"period\":4,\"clockSecs\":120,\"modelHomeChance\":0.849926895996222},\"swaps\":[{\"signature\":\"3qg2Chxk77dYZXTf286LqZQyJKnSVSbRk1exgfWLSgYa8qwfMgNRARNyQL3eDdB5s74wRKpg6niUUsVeNXTcDBwM\",\"blockTime\":\"2026-11-29T03:09:41Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 23.73 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"23.728682\",\"usdcChange\":\"-23.728682\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:09:55Z\",\"to\":\"2026-11-29T03:10:00Z\",\"fromTs\":1795921795,\"toTs\":1795921800,\"homeChanceBefore\":0.877387763257379,\"homeChanceAfter\":0.888673632512501,\"deltaPts\":1.1,\"by\":\"unattributed\",\"agentCaused\":false,\"towardModel\":true,\"game\":{\"score\":{\"home\":112,\"away\":106},\"clock\":\"Q4 1:43\",\"period\":4,\"clockSecs\":103,\"modelHomeChance\":0.962664355658408},\"swaps\":[]},{\"from\":\"2026-11-29T03:10:20Z\",\"to\":\"2026-11-29T03:10:28Z\",\"fromTs\":1795921820,\"toTs\":1795921828,\"homeChanceBefore\":0.888673632512501,\"homeChanceAfter\":0.893987181270355,\"deltaPts\":0.5,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":112,\"away\":106},\"clock\":\"Q4 1:35\",\"period\":4,\"clockSecs\":95,\"modelHomeChance\":0.969074706975164},\"swaps\":[{\"signature\":\"38wLxQ12Uur8LWFmGLHZshJ2rs8heRM3K82JoAhpvVfvMUdZrFfksDu6n6hLx64bBKUzHeNy2Q1vnNW1nK2f5iag\",\"blockTime\":\"2026-11-29T03:10:22Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 13.49 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"13.486752\",\"usdcChange\":\"-13.486752\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:11:36Z\",\"to\":\"2026-11-29T03:11:41Z\",\"fromTs\":1795921896,\"toTs\":1795921901,\"homeChanceBefore\":0.893987181270355,\"homeChanceAfter\":0.90881194542917,\"deltaPts\":1.5,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":114,\"away\":108},\"clock\":\"Q4 1:13\",\"period\":4,\"clockSecs\":73,\"modelHomeChance\":0.984839025179076},\"swaps\":[{\"signature\":\"3sreuGeQyPp41wsFDHorDaWMNDNsQQKind2RdnVaMkUKsRwHyUxKk8dQ8p6JT8QEgv2ND86avKXooDBTANYXNmod\",\"blockTime\":\"2026-11-29T03:11:41Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 40.34 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"40.342822\",\"usdcChange\":\"-40.342822\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:12:37Z\",\"to\":\"2026-11-29T03:12:42Z\",\"fromTs\":1795921957,\"toTs\":1795921962,\"homeChanceBefore\":0.90881194542917,\"homeChanceAfter\":0.919124644696832,\"deltaPts\":1,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":114,\"away\":108},\"clock\":\"Q4 0:58\",\"period\":4,\"clockSecs\":58,\"modelHomeChance\":0.992996453089639},\"swaps\":[{\"signature\":\"hDJJUgbeZ5dsQdJJsChzJa1EpiqFxYR1vvRDnhWGEDLP2LYtGHFSxA1SJ8X6p6vcEJHcs619zSspjYp2E2CCX9x\",\"blockTime\":\"2026-11-29T03:12:41Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 31.13 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"31.133802\",\"usdcChange\":\"-31.133802\",\"botMemo\":true}]},{\"from\":\"2026-11-29T03:12:54Z\",\"to\":\"2026-11-29T03:12:59Z\",\"fromTs\":1795921974,\"toTs\":1795921979,\"homeChanceBefore\":0.919124644696832,\"homeChanceAfter\":0.928269934786103,\"deltaPts\":0.9,\"by\":\"agent\",\"agentCaused\":true,\"towardModel\":true,\"game\":{\"score\":{\"home\":114,\"away\":108},\"clock\":\"Q4 0:45\",\"period\":4,\"clockSecs\":45,\"modelHomeChance\":0.997571057473364},\"swaps\":[{\"signature\":\"4rHKNtdtmmwo7pww37NdtoG5tFtBnLdeJ8ubnrbwiWt9PQwyJHSttBWedCS2EGTr6a23rWTWJ2Ams7rQNBeZyBjw\",\"blockTime\":\"2026-11-29T03:13:01Z\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"class\":\"agent\",\"label\":\"Reference agent (horagon:bot)\",\"action\":\"bought MIL for 30.44 mUSDC\",\"direction\":\"usdcToYes\",\"amountIn\":\"30.440796\",\"usdcChange\":\"-30.440796\",\"botMemo\":true}]}],\"summary\":{\"moves\":9,\"byAgent\":7,\"byFans\":0,\"byOthers\":0,\"mixed\":0,\"unattributed\":2,\"netPtsByAgent\":9.3,\"swapsInWindow\":{\"agent\":{\"swaps\":9,\"wallets\":1},\"fan\":{\"swaps\":0,\"wallets\":0},\"other\":{\"swaps\":0,\"wallets\":0}},\"fanCaveat\":null},\"stoodStill\":null,\"chain\":{\"transactions\":57,\"swaps\":9,\"unreadable\":[],\"swapsNotMatchedToAMove\":[\"2FFteaFVTWPw5bMwcbwvY8XJ67TUycg8vwz9ULCCPw7Zkum5ZWaLXbQQeKjQJAqum8kqcgj7Akz4ffec5BBYXxh\",\"2ERg3dzPjnhZKXFCvSMQ215R7UewCCG8uVbVqY4QUiayKb4j7JLWVLhNiS8RBZiESbP89HeEMVUcfAwjHiE4oCyJ\"]},\"apiActivity\":{\"agent\":{\"swaps\":51,\"wallets\":1,\"volumeUsdc\":\"1775\",\"wallet\":\"7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z\",\"cappedAt\":null,\"capKind\":null},\"fans\":{\"swaps\":0,\"wallets\":0,\"volumeUsdc\":\"0\"},\"others\":{\"swaps\":0,\"wallets\":0,\"volumeUsdc\":\"0\"},\"lastFanTradeTs\":null,\"lastAgentTradeTs\":1795921981,\"moves\":[{\"ts\":1795915080,\"by\":\"agent\"},{\"ts\":1795915380,\"by\":\"agent\"},{\"ts\":1795915420,\"by\":\"agent\"},{\"ts\":1795915880,\"by\":\"agent\"},{\"ts\":1795915900,\"by\":\"agent\"},{\"ts\":1795915941,\"by\":\"agent\"},{\"ts\":1795916200,\"by\":\"agent\"},{\"ts\":1795916820,\"by\":\"agent\"},{\"ts\":1795916901,\"by\":\"agent\"},{\"ts\":1795916921,\"by\":\"agent\"},{\"ts\":1795917000,\"by\":\"agent\"},{\"ts\":1795917240,\"by\":\"agent\"},{\"ts\":1795917281,\"by\":\"agent\"},{\"ts\":1795918721,\"by\":\"agent\"},{\"ts\":1795919181,\"by\":\"agent\"},{\"ts\":1795919301,\"by\":\"agent\"},{\"ts\":1795919341,\"by\":\"agent\"},{\"ts\":1795919381,\"by\":\"agent\"},{\"ts\":1795919741,\"by\":\"agent\"},{\"ts\":1795919761,\"by\":\"agent\"},{\"ts\":1795919781,\"by\":\"agent\"},{\"ts\":1795919821,\"by\":\"agent\"},{\"ts\":1795919841,\"by\":\"agent\"},{\"ts\":1795919901,\"by\":\"agent\"},{\"ts\":1795919921,\"by\":\"agent\"},{\"ts\":1795919941,\"by\":\"agent\"},{\"ts\":1795919960,\"by\":\"agent\"},{\"ts\":1795919981,\"by\":\"agent\"},{\"ts\":1795920001,\"by\":\"agent\"},{\"ts\":1795920041,\"by\":\"agent\"},{\"ts\":1795920122,\"by\":\"agent\"},{\"ts\":1795920141,\"by\":\"agent\"},{\"ts\":1795920302,\"by\":\"agent\"},{\"ts\":1795920621,\"by\":\"agent\"},{\"ts\":1795920681,\"by\":\"agent\"},{\"ts\":1795920903,\"by\":\"agent\"},{\"ts\":1795920941,\"by\":\"agent\"},{\"ts\":1795920962,\"by\":\"agent\"},{\"ts\":1795921003,\"by\":\"agent\"},{\"ts\":1795921243,\"by\":\"agent\"},{\"ts\":1795921282,\"by\":\"agent\"},{\"ts\":1795921362,\"by\":\"agent\"},{\"ts\":1795921541,\"by\":\"agent\"},{\"ts\":1795921622,\"by\":\"agent\"},{\"ts\":1795921641,\"by\":\"agent\"},{\"ts\":1795921781,\"by\":\"agent\"},{\"ts\":1795921804,\"by\":\"agent\"},{\"ts\":1795921822,\"by\":\"agent\"},{\"ts\":1795921901,\"by\":\"agent\"},{\"ts\":1795921961,\"by\":\"agent\"},{\"ts\":1795921981,\"by\":\"agent\"}]},\"disclosure\":\"Reference agent (horagon:bot), wallet 7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z, is Horagon's own disclosed bot: it trades toward the model so the price has something to follow. Its trades are not fans.\",\"notice\":\"Play money on Solana devnet: mUSDC has no real value.\"}"
+      }
+    ],
+    "structuredContent": {
+      "gameId": "nba-401910049",
+      "matchup": "OKC @ MIL",
+      "market": "BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9",
+      "window": {
+        "from": "2026-11-29T03:05:00Z",
+        "to": "2026-11-29T03:14:00Z"
+      },
+      "moves": [
+        {
+          "from": "2026-11-29T03:05:37Z",
+          "to": "2026-11-29T03:05:42Z",
+          "fromTs": 1795921537,
+          "toTs": 1795921542,
+          "homeChanceBefore": 0.765469673650681,
+          "homeChanceAfter": 0.786580736616434,
+          "deltaPts": 2.1,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 105,
+              "away": 100
+            },
+            "clock": "Q4 3:49",
+            "period": 4,
+            "clockSecs": 229,
+            "modelHomeChance": 0.806574502234362
+          },
+          "swaps": [
+            {
+              "signature": "2tVmEJzR2CQzKSNBpJkATA19hSih14gMjfZj5CcQmNayXKGY1RKMqXeqcf4vozHYCMmQmVbwdSfgQNn124hAGyEF",
+              "blockTime": "2026-11-29T03:05:41Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 30.42 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "30.423023",
+              "usdcChange": "-30.423023",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:06:54Z",
+          "to": "2026-11-29T03:06:59Z",
+          "fromTs": 1795921614,
+          "toTs": 1795921619,
+          "homeChanceBefore": 0.786580736616434,
+          "homeChanceAfter": 0.844993045017274,
+          "deltaPts": 5.8,
+          "by": "unattributed",
+          "agentCaused": false,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 110,
+              "away": 103
+            },
+            "clock": "Q4 2:16",
+            "period": 4,
+            "clockSecs": 136,
+            "modelHomeChance": 0.963351605044635
+          },
+          "swaps": []
+        },
+        {
+          "from": "2026-11-29T03:07:18Z",
+          "to": "2026-11-29T03:07:23Z",
+          "fromTs": 1795921638,
+          "toTs": 1795921643,
+          "homeChanceBefore": 0.844993045017274,
+          "homeChanceAfter": 0.866739305312781,
+          "deltaPts": 2.2,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 110,
+              "away": 103
+            },
+            "clock": "Q4 2:16",
+            "period": 4,
+            "clockSecs": 136,
+            "modelHomeChance": 0.963351605044635
+          },
+          "swaps": [
+            {
+              "signature": "5vig1RPPQMbKLHzyJFe1jh5BPUAnnKKrbaVoT8vA1cMxrJ5Hj5w5YNzScKgwGsyLheH23QFNwQmpvw2M9Vr4LSHN",
+              "blockTime": "2026-11-29T03:07:21Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 44.88 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "44.881112",
+              "usdcChange": "-44.881112",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:09:37Z",
+          "to": "2026-11-29T03:09:42Z",
+          "fromTs": 1795921777,
+          "toTs": 1795921782,
+          "homeChanceBefore": 0.866739305312781,
+          "homeChanceAfter": 0.877387763257379,
+          "deltaPts": 1.1,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": false,
+          "game": {
+            "score": {
+              "home": 110,
+              "away": 106
+            },
+            "clock": "Q4 2:00",
+            "period": 4,
+            "clockSecs": 120,
+            "modelHomeChance": 0.849926895996222
+          },
+          "swaps": [
+            {
+              "signature": "3qg2Chxk77dYZXTf286LqZQyJKnSVSbRk1exgfWLSgYa8qwfMgNRARNyQL3eDdB5s74wRKpg6niUUsVeNXTcDBwM",
+              "blockTime": "2026-11-29T03:09:41Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 23.73 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "23.728682",
+              "usdcChange": "-23.728682",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:09:55Z",
+          "to": "2026-11-29T03:10:00Z",
+          "fromTs": 1795921795,
+          "toTs": 1795921800,
+          "homeChanceBefore": 0.877387763257379,
+          "homeChanceAfter": 0.888673632512501,
+          "deltaPts": 1.1,
+          "by": "unattributed",
+          "agentCaused": false,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 112,
+              "away": 106
+            },
+            "clock": "Q4 1:43",
+            "period": 4,
+            "clockSecs": 103,
+            "modelHomeChance": 0.962664355658408
+          },
+          "swaps": []
+        },
+        {
+          "from": "2026-11-29T03:10:20Z",
+          "to": "2026-11-29T03:10:28Z",
+          "fromTs": 1795921820,
+          "toTs": 1795921828,
+          "homeChanceBefore": 0.888673632512501,
+          "homeChanceAfter": 0.893987181270355,
+          "deltaPts": 0.5,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 112,
+              "away": 106
+            },
+            "clock": "Q4 1:35",
+            "period": 4,
+            "clockSecs": 95,
+            "modelHomeChance": 0.969074706975164
+          },
+          "swaps": [
+            {
+              "signature": "38wLxQ12Uur8LWFmGLHZshJ2rs8heRM3K82JoAhpvVfvMUdZrFfksDu6n6hLx64bBKUzHeNy2Q1vnNW1nK2f5iag",
+              "blockTime": "2026-11-29T03:10:22Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 13.49 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "13.486752",
+              "usdcChange": "-13.486752",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:11:36Z",
+          "to": "2026-11-29T03:11:41Z",
+          "fromTs": 1795921896,
+          "toTs": 1795921901,
+          "homeChanceBefore": 0.893987181270355,
+          "homeChanceAfter": 0.90881194542917,
+          "deltaPts": 1.5,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 114,
+              "away": 108
+            },
+            "clock": "Q4 1:13",
+            "period": 4,
+            "clockSecs": 73,
+            "modelHomeChance": 0.984839025179076
+          },
+          "swaps": [
+            {
+              "signature": "3sreuGeQyPp41wsFDHorDaWMNDNsQQKind2RdnVaMkUKsRwHyUxKk8dQ8p6JT8QEgv2ND86avKXooDBTANYXNmod",
+              "blockTime": "2026-11-29T03:11:41Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 40.34 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "40.342822",
+              "usdcChange": "-40.342822",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:12:37Z",
+          "to": "2026-11-29T03:12:42Z",
+          "fromTs": 1795921957,
+          "toTs": 1795921962,
+          "homeChanceBefore": 0.90881194542917,
+          "homeChanceAfter": 0.919124644696832,
+          "deltaPts": 1,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 114,
+              "away": 108
+            },
+            "clock": "Q4 0:58",
+            "period": 4,
+            "clockSecs": 58,
+            "modelHomeChance": 0.992996453089639
+          },
+          "swaps": [
+            {
+              "signature": "hDJJUgbeZ5dsQdJJsChzJa1EpiqFxYR1vvRDnhWGEDLP2LYtGHFSxA1SJ8X6p6vcEJHcs619zSspjYp2E2CCX9x",
+              "blockTime": "2026-11-29T03:12:41Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 31.13 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "31.133802",
+              "usdcChange": "-31.133802",
+              "botMemo": true
+            }
+          ]
+        },
+        {
+          "from": "2026-11-29T03:12:54Z",
+          "to": "2026-11-29T03:12:59Z",
+          "fromTs": 1795921974,
+          "toTs": 1795921979,
+          "homeChanceBefore": 0.919124644696832,
+          "homeChanceAfter": 0.928269934786103,
+          "deltaPts": 0.9,
+          "by": "agent",
+          "agentCaused": true,
+          "towardModel": true,
+          "game": {
+            "score": {
+              "home": 114,
+              "away": 108
+            },
+            "clock": "Q4 0:45",
+            "period": 4,
+            "clockSecs": 45,
+            "modelHomeChance": 0.997571057473364
+          },
+          "swaps": [
+            {
+              "signature": "4rHKNtdtmmwo7pww37NdtoG5tFtBnLdeJ8ubnrbwiWt9PQwyJHSttBWedCS2EGTr6a23rWTWJ2Ams7rQNBeZyBjw",
+              "blockTime": "2026-11-29T03:13:01Z",
+              "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+              "class": "agent",
+              "label": "Reference agent (horagon:bot)",
+              "action": "bought MIL for 30.44 mUSDC",
+              "direction": "usdcToYes",
+              "amountIn": "30.440796",
+              "usdcChange": "-30.440796",
+              "botMemo": true
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "moves": 9,
+        "byAgent": 7,
+        "byFans": 0,
+        "byOthers": 0,
+        "mixed": 0,
+        "unattributed": 2,
+        "netPtsByAgent": 9.3,
+        "swapsInWindow": {
+          "agent": {
+            "swaps": 9,
+            "wallets": 1
+          },
+          "fan": {
+            "swaps": 0,
+            "wallets": 0
+          },
+          "other": {
+            "swaps": 0,
+            "wallets": 0
+          }
+        },
+        "fanCaveat": null
+      },
+      "stoodStill": null,
+      "chain": {
+        "transactions": 57,
+        "swaps": 9,
+        "unreadable": [],
+        "swapsNotMatchedToAMove": [
+          "2FFteaFVTWPw5bMwcbwvY8XJ67TUycg8vwz9ULCCPw7Zkum5ZWaLXbQQeKjQJAqum8kqcgj7Akz4ffec5BBYXxh",
+          "2ERg3dzPjnhZKXFCvSMQ215R7UewCCG8uVbVqY4QUiayKb4j7JLWVLhNiS8RBZiESbP89HeEMVUcfAwjHiE4oCyJ"
+        ]
+      },
+      "apiActivity": {
+        "agent": {
+          "swaps": 51,
+          "wallets": 1,
+          "volumeUsdc": "1775",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+          "cappedAt": null,
+          "capKind": null
+        },
+        "fans": {
+          "swaps": 0,
+          "wallets": 0,
+          "volumeUsdc": "0"
+        },
+        "others": {
+          "swaps": 0,
+          "wallets": 0,
+          "volumeUsdc": "0"
+        },
+        "lastFanTradeTs": null,
+        "lastAgentTradeTs": 1795921981,
+        "moves": [
+          {
+            "ts": 1795915080,
+            "by": "agent"
+          },
+          {
+            "ts": 1795915380,
+            "by": "agent"
+          },
+          {
+            "ts": 1795915420,
+            "by": "agent"
+          },
+          {
+            "ts": 1795915880,
+            "by": "agent"
+          },
+          {
+            "ts": 1795915900,
+            "by": "agent"
+          },
+          {
+            "ts": 1795915941,
+            "by": "agent"
+          },
+          {
+            "ts": 1795916200,
+            "by": "agent"
+          },
+          {
+            "ts": 1795916820,
+            "by": "agent"
+          },
+          {
+            "ts": 1795916901,
+            "by": "agent"
+          },
+          {
+            "ts": 1795916921,
+            "by": "agent"
+          },
+          {
+            "ts": 1795917000,
+            "by": "agent"
+          },
+          {
+            "ts": 1795917240,
+            "by": "agent"
+          },
+          {
+            "ts": 1795917281,
+            "by": "agent"
+          },
+          {
+            "ts": 1795918721,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919181,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919301,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919341,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919381,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919741,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919761,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919781,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919821,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919841,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919901,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919921,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919941,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919960,
+            "by": "agent"
+          },
+          {
+            "ts": 1795919981,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920001,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920041,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920122,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920141,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920302,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920621,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920681,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920903,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920941,
+            "by": "agent"
+          },
+          {
+            "ts": 1795920962,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921003,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921243,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921282,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921362,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921541,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921622,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921641,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921781,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921804,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921822,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921901,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921961,
+            "by": "agent"
+          },
+          {
+            "ts": 1795921981,
+            "by": "agent"
+          }
+        ]
+      },
+      "disclosure": "Reference agent (horagon:bot), wallet 7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z, is Horagon's own disclosed bot: it trades toward the model so the price has something to follow. Its trades are not fans.",
+      "notice": "Play money on Solana devnet: mUSDC has no real value."
+    }
+  },
+  "note": "Read-only: send_call is not registered (HORAGON_ALLOW_SEND unset). Play money on Solana devnet."
+}

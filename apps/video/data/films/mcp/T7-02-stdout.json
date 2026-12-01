@@ -1,0 +1,23 @@
+{
+  "lines": [
+    "tools: list_games, get_market, why_did_price_move, verify_resolution, get_night, prepare_call",
+    "",
+    "=== verify_resolution {\"gameId\":\"nba-401910049\"} (ok, 4167 ms, structured: yes)",
+    "nba-401910049 OKC @ MIL, market BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9: VERIFIED (12 pass, 0 fail, 0 skip).",
+    "- PASS game-market-account: owned by the Horagon program, and its address is the PDA of its own market id",
+    "- PASS game-identity: the on-chain record names this game, these teams and this market",
+    "- PASS result-on-chain: a result is written on chain (on chain: recycled, outcome YES)",
+    "- PASS evidence-hash: SHA-256 of the downloaded evidence bytes equals the evidence hash stored on chain (computed e6f6fff2...0201, on chain e6f6fff2...0201)",
+    "- PASS evidence-canonical: SHA-256 of the RFC 8785 canonical form of the evidence equals the hash on chain (computed e6f6fff2...0201)",
+    "- PASS evidence-rules: the evidence is well formed: the periods add up to the final score, the rule fits the market kind",
+    "- PASS evidence-identity: the evidence names the same game, teams and market kind as the chain",
+    "- PASS outcome-from-score: the final score OKC 111-119 MIL implies YES (YES = MIL wins, overtime included); the chain says YES",
+    "- PASS pm-amm-resolution: the pm-AMM market is resolved on the same side as the Horagon result",
+    "- PASS propose-transaction: succeeded on chain and holds the Horagon proposeResult instruction on this GameMarket (found: proposeResult)",
+    "- PASS finalize-transaction: succeeded on chain and holds the Horagon finalize instruction on this GameMarket (found: finalize)",
+    "- PASS api-agrees: the API serves the same evidence hash and outcome as the chain",
+    "Signatures: propose 67TFTL5xXCDoMSVssxxTLwns6V8zZ4irKaH4VsNnTUCnDpYHx62k1hh2x1PqqfmaADcFeRf55XR7XX75p6bq4LJ3; finalize rBw87t1NxZB761N6rL3GGvJhZF3V8SsWkUeGjeLGUUKs1yWfvWhb27oSwPhVpu8mC7t6BAoESLThd7vrnq9zCdn; recycle 5uQfKDeqq2kC477CXrbaBD3T4yBtmGCzojQwW3u2BxPkPH1RgBxvWmhn5QTZMynPzM6S4cUc5wcLKzFhhME9Vho4.",
+    "Play money on Solana devnet: mUSDC has no real value.",
+    ""
+  ]
+}

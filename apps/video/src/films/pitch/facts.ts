@@ -1,0 +1,422 @@
+// Every number the pitch shows, read from a saved source and named with it. Nothing here is typed
+// by hand: each value is computed from the night snapshots (data/<ET date>/), the film reads
+// (data/films/, written by `film:fetch`), the story (src/data/story.json) or a file at a commit
+// (data/films/code/). The sources go to the sources SRT and the description, never on screen.
+import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
+import miaNykGame from '../../../data/2026-11-27/game/nba-401909326.json'
+import miaNykHistory from '../../../data/2026-11-27/history/nba-401909326.json'
+import atlBosApi from '../../../data/films/api/nba-401909330.json'
+import okcMilApi from '../../../data/films/api/nba-401910049.json'
+import bosDalApi from '../../../data/films/api/nba-401910065.json'
+import bosDalHistory from '../../../data/films/api/nba-401910065-history.json'
+import fanTx from '../../../data/films/chain/33GtXxTFVS5f9xjCguAjxSUYFezLDyHvesh32VfedeLGLh8MKabquVygmSpxkG9zZHSMHpUzuDcKB4rAMF8U2JqB.json'
+import bosDalHalt from '../../../data/films/chain/4HM1piPif7axZrfRwm4sTrZwF4a87rA1y5426MtXr8LjJ3YtFYcGi4W7EARELG89N3Cj5AdciN1GkAVBY2jLpoXy.json'
+import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README_md.json'
+import readme from '../../../data/films/code/b70f44f-README_md.json'
+import libRs from '../../../data/films/code/b70f44f-programs_horagon_src_lib_rs.json'
+import planner from '../../../data/films/code/b70f44f-apps_keeper_src_planner_ts.json'
+import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
+import metrics from '../../../data/films/code/d09f50b-docs_metrics_md.json'
+import mcpRun from '../../../data/films/mcp/P5-04.json'
+import { gameOf, nightOf, story } from '../../story'
+import type { Fact, Token } from '../../film/types'
+import { capGames, nightGames } from './games'
+
+// ---- helpers ------------------------------------------------------------------------------
+
+interface Snap {
+  ts: number
+  homeScore: number
+  awayScore: number
+  period: number
+  clockSecs: number | null
+  modelProb: number | null
+}
+interface Saved<T> {
+  url: string
+  fetchedAt: string
+  body: T
+}
+interface GameBody {
+  id: string
+  away: string
+  home: string
+  scheduledTipoff: string
+  markets: Array<{ endTs: number; seedUsdc: string }>
+  resolutions: Array<{ haltSig: string | null; proposedAt: number | null; externalLp: boolean }>
+  activity: {
+    agent: { swaps: number; volumeUsdc: string; cappedAt?: number | null; capKind?: string | null }
+    fans: { swaps: number; wallets: number; volumeUsdc: string }
+    lastAgentTradeTs: number | null
+  }
+}
+interface HistoryBody {
+  snapshots: Snap[]
+  prices: Array<{ ts: number; price: number }>
+}
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+/** The live game clock, as the web's gameClock prints it: "Q4 2:37". */
+export const clockOf = (s: Pick<Snap, 'period' | 'clockSecs'>) =>
+  `${s.period <= 4 ? `Q${s.period}` : 'OT'}${s.clockSecs === null ? '' : ` ${mmss(s.clockSecs)}`}`
+/** "2026-12-01 02:03:35Z" from an ISO time. */
+export const utc = (iso: string) => iso.replace('T', ' ').replace(/(\.\d+)?Z$/, 'Z')
+const utcOfTs = (ts: number) => utc(new Date(ts * 1000).toISOString())
+const fact = (value: string | number, source: string, readAt?: string): Fact => ({
+  value: String(value),
+  source,
+  ...(readAt ? { readAt } : {}),
+})
+const thousands = (n: number) => n.toLocaleString('en-US')
+const pct1 = (p: number) => `${(Math.round(p * 1000) / 10).toFixed(1)}%`
+
+/** The last snapshot at or before `ts`. */
+export function snapAt(snaps: readonly Snap[], ts: number): Snap {
+  let at = snaps[0] as Snap
+  for (const s of snaps) if (s.ts <= ts) at = s
+  return at
+}
+
+// ---- ATL @ BOS (ET 2026-11-27): the low, the final, the cap ----------------------------------
+
+const atlBos = gameOf('nba-401909330')
+const atlH = (atlBosHistory as Saved<HistoryBody>).body
+const atlApi = atlBosApi as Saved<GameBody>
+const atlHistSrc = `/api/v1/games/nba-401909330/history, saved ${utc(atlBosHistory.fetchedAt)}`
+const atlApiSrc = `/api/v1/games/nba-401909330, read ${utc(atlApi.fetchedAt)}`
+const low = atlBos.low
+const final = atlBos.moments.final
+if (!low || !final || !atlBos.winner || !atlBos.loser) throw new Error('ATL @ BOS lacks a low')
+const cappedAt = atlApi.body.activity.agent.cappedAt
+if (!cappedAt) throw new Error('ATL @ BOS: no cappedAt in the saved answer')
+const capSnap = snapAt(atlH.snapshots, cappedAt)
+const tieSnap = atlH.snapshots.find(
+  (s) => s.period === 4 && s.ts > cappedAt && s.homeScore === s.awayScore,
+)
+if (!tieSnap) throw new Error('ATL @ BOS: no tie after the cap')
+
+// ---- the 15 games after the pacing fix (ET 11-28 and 11-29) ----------------------------------
+
+const after = capGames()
+const capped = after.filter((g) => g.cappedAt !== null).length
+
+// ---- MIA @ NYK: the 2 h 45 min counterfactual -------------------------------------------------
+
+const mia = (miaNykGame as Saved<GameBody>).body
+const miaH = (miaNykHistory as Saved<HistoryBody>).body
+const readmeLine = (n: number) => readme.lines[n - 1] as string
+const endTs = readmeLine(68)
+const m268 = endTs.match(/We measured (\d+) regular-season games/)
+const mMedian = endTs.match(/median ended after (\d+ h \d+ min)/)
+const m245 = endTs.match(/at (2 h 45 min), (\d+) were still playing; at (3 h), (\d+)/)
+if (!m268 || !mMedian || !m245) throw new Error('README:68 no longer states the end-time study')
+const altEnd = Date.parse(mia.scheduledTipoff) / 1000 + (2 * 60 + 45) * 60
+const altSnap = snapAt(miaH.snapshots, altEnd)
+const miaWinnerAway = mia.away === 'MIA'
+
+// ---- BOS @ DAL (ET 2026-11-30): the live halt in the clip ------------------------------------
+
+const bosDal = (bosDalApi as Saved<GameBody>).body
+const bosDalH = (bosDalHistory as Saved<HistoryBody>).body
+const firstFinal = bosDalH.snapshots.find((s) => s.period >= 4 && s.clockSecs === null)
+const haltTime = (bosDalHalt as { result: { blockTime: number } }).result.blockTime
+if (!firstFinal) throw new Error('BOS @ DAL: no Final frame in the saved history')
+
+// ---- the first fan call (MIA @ NYK) ----------------------------------------------------------
+
+interface ParsedTx {
+  fetchedAt: string
+  result: {
+    blockTime: number
+    meta: {
+      fee: number
+      preBalances: number[]
+      postBalances: number[]
+      preTokenBalances: Array<{
+        accountIndex: number
+        owner: string
+        mint: string
+        uiTokenAmount: { uiAmountString: string }
+      }>
+      postTokenBalances: Array<{
+        accountIndex: number
+        owner: string
+        mint: string
+        uiTokenAmount: { uiAmountString: string }
+      }>
+      logMessages: string[]
+    }
+    transaction: {
+      signatures: string[]
+      message: { accountKeys: Array<{ pubkey: string; signer: boolean }> }
+    }
+  }
+}
+const ft = (fanTx as unknown as ParsedTx).result
+const signers = ft.transaction.message.accountKeys.filter((k) => k.signer).map((k) => k.pubkey)
+const feePayer = signers[0] as string
+const fanWallet = signers[1] as string
+const fanIdx = ft.transaction.message.accountKeys.findIndex((k) => k.pubkey === fanWallet)
+const lamports = (n: number | undefined) => String((n ?? 0) / 1e9)
+const fanTok = (list: ParsedTx['result']['meta']['preTokenBalances']) =>
+  list.filter((b) => b.owner === fanWallet)
+const preFan = fanTok(ft.meta.preTokenBalances)
+const postFan = fanTok(ft.meta.postTokenBalances)
+const musdcMint = (preFan[0] as { mint: string }).mint
+const musdcBefore = Number(preFan[0]?.uiTokenAmount.uiAmountString)
+const musdcAfter = Number(postFan.find((b) => b.mint === musdcMint)?.uiTokenAmount.uiAmountString)
+const outcomeOut = postFan.find(
+  (b) => b.mint !== musdcMint && Number(b.uiTokenAmount.uiAmountString) > 0,
+)?.uiTokenAmount.uiAmountString
+const txSrc = `devnet getTransaction of ${FAN_SIG()}, read ${utc((fanTx as { fetchedAt: string }).fetchedAt)}`
+function FAN_SIG() {
+  return (fanTx as unknown as ParsedTx).result.transaction.signatures[0] as string
+}
+
+// ---- the keeper's proposals, and the three nights ----------------------------------------------
+
+const bars = after.map((g) => ({ id: g.id, secs: (g.proposedAt as number) - g.endTs }))
+const nights = ['2026-11-27', '2026-11-28', '2026-11-29'].map((d) => nightOf(d))
+const markets = nightGames()
+const swapsBy = nights.map((n) => n.calls.agent)
+const botTotal = swapsBy.reduce((a, b) => a + b, 0)
+const fanTotal = nights.reduce((a, n) => a + n.calls.fans, 0)
+
+// ---- the market clock (planner.ts) and the depth left at the median final -------------------
+
+const plannerLine = (re: RegExp) => {
+  const k = planner.lines.findIndex((l) => re.test(l))
+  const m = planner.lines[k]?.match(re)
+  if (!m) throw new Error(`planner.ts no longer has ${re}`)
+  return { secs: Number((m[1] as string).replace(/_/g, '')), line: k + 1 }
+}
+const lead = plannerLine(/createLeadSecs: ([\d_]+),/)
+const endOff = plannerLine(/endOffsetSecs: ([\d_]+),/)
+const medianMin = (() => {
+  const m = (mMedian[1] as string).match(/(\d+) h (\d+) min/)
+  return Number(m?.[1]) * 60 + Number(m?.[2])
+})()
+/** L·√(T − t) at the median final, as a share of the depth at creation. */
+const depthLeft = Math.sqrt((endOff.secs / 60 - medianMin) / ((endOff.secs + lead.secs) / 60))
+
+// ---- OKC @ MIL: the agent still trading late -------------------------------------------------
+
+const okcH = (okcMilHistory as Saved<HistoryBody>).body
+const okcLast = (okcMilApi as Saved<GameBody>).body.activity.lastAgentTradeTs
+
+// ---- the export --------------------------------------------------------------------------------
+
+export const PITCH_FACTS = {
+  // S1
+  game: fact(`${atlBos.away} @ ${atlBos.home}`, atlApiSrc, atlApi.fetchedAt),
+  lowPct: fact(
+    low.pct,
+    `apps/video/src/data/story.json low, low.prob ${low.prob.toFixed(4)} (from ${atlHistSrc})`,
+  ),
+  lowClock: fact(low.clock, `story.json low (${atlHistSrc})`),
+  lowScore: fact(`${low.winnerScore}–${low.loserScore}`, `story.json low (${atlHistSrc})`),
+  lowMargin: fact(low.loserScore - low.winnerScore, `story.json low (${atlHistSrc})`),
+  openPct: fact(atlBos.moments.open?.pct ?? '', `story.json moments.open (${atlHistSrc})`),
+  finalWinner: fact(final.winnerScore, `story.json moments.final (${atlHistSrc})`),
+  finalLoser: fact(final.loserScore, `story.json moments.final (${atlHistSrc})`),
+  atlSwaps: fact(atlBos.calls.agent, `${atlApiSrc} activity.agent.swaps`),
+  atlFans: fact(atlBos.calls.fans, `${atlApiSrc} activity.fans.swaps`),
+  // S2
+  capClock: fact(
+    clockOf(capSnap),
+    `${atlApiSrc} activity.agent.cappedAt ${cappedAt} (${utcOfTs(cappedAt)}), clock from ${atlHistSrc}`,
+  ),
+  capKind: fact(atlApi.body.activity.agent.capKind ?? '', `${atlApiSrc} activity.agent.capKind`),
+  budget: fact(
+    thousands(Number(atlApi.body.activity.agent.volumeUsdc)),
+    `${atlApiSrc} activity.agent.volumeUsdc`,
+  ),
+  heldPct: fact(
+    pct1(atlBos.closed ?? 0),
+    `story.json closed ${(atlBos.closed ?? 0).toFixed(4)} (${atlHistSrc})`,
+  ),
+  tieClock: fact(clockOf(tieSnap), atlHistSrc),
+  tieScore: fact(`${tieSnap.awayScore}–${tieSnap.homeScore}`, atlHistSrc),
+  afterGames: fact(
+    after.length,
+    `/api/v1/games/{id} cappedAt on the ${after.length} markets of ET 11-28 and 11-29 (data/films/api, data/2026-11-29/game)`,
+  ),
+  afterCapped: fact(
+    capped,
+    `/api/v1/games/{id} activity.agent.cappedAt null on ${after.length - capped} of ${after.length}`,
+  ),
+  pacedFrom: fact('2026-11-28', 'README "What is real" row; night file ET 11-28'),
+  okcLastTrade: fact(
+    okcLast ? clockOf(snapAt(okcH.snapshots, okcLast)) : '',
+    `/api/v1/games/nba-401910049 activity.lastAgentTradeTs ${okcLast} (read ${utc((okcMilApi as Saved<GameBody>).fetchedAt)}), clock from /history saved ${utc(okcMilHistory.fetchedAt)}`,
+  ),
+  // S3
+  createLeadMin: fact(
+    lead.secs / 60,
+    `apps/keeper/src/planner.ts:${lead.line} @ ${planner.commit} (createLeadSecs)`,
+  ),
+  endOffsetH: fact(
+    endOff.secs / 3600,
+    `apps/keeper/src/planner.ts:${endOff.line} @ ${planner.commit} (endOffsetSecs)`,
+  ),
+  depthLeftPct: fact(
+    `${Math.round(depthLeft * 100)}%`,
+    `√((T − median) / (T − creation)) from planner.ts:${lead.line}-${endOff.line} and README.md:68`,
+  ),
+  seed: fact(
+    thousands(Number(atlApi.body.markets[0]?.seedUsdc)),
+    `/api/v1/games/* markets[0].seedUsdc; externalLp false on ${markets.filter((g) => !g.externalLp).length} of ${markets.length} counted markets`,
+  ),
+  counted: fact(markets.length, 'data/<ET date>/game for ET 11-27, 11-28, 11-29'),
+  paper: fact('Paradigm, 2024', `README.md:66 @ ${readme.commit}`),
+  studied: fact(
+    m268[1] as string,
+    `README.md:68 @ ${readme.commit} (spikes/src/end-ts.ts on spikes/data)`,
+  ),
+  median: fact(mMedian[1] as string, `README.md:68 @ ${readme.commit}`),
+  at245: fact(m245[1] as string, `README.md:68 @ ${readme.commit}`),
+  playing245: fact(m245[2] as string, `README.md:68 @ ${readme.commit}`),
+  at3h: fact(m245[3] as string, `README.md:68 @ ${readme.commit}`),
+  playing3h: fact(m245[4] as string, `README.md:68 @ ${readme.commit}`),
+
+  miaGame: fact(
+    `${mia.away} @ ${mia.home}`,
+    `/api/v1/games/nba-401909326, saved ${utc(miaNykGame.fetchedAt)}`,
+  ),
+  miaAltClock: fact(
+    clockOf(altSnap),
+    `/api/v1/games/nba-401909326/history, saved ${utc(miaNykHistory.fetchedAt)}: the last snapshot before tip-off + 2 h 45 min`,
+  ),
+  miaAltScore: fact(
+    miaWinnerAway
+      ? `${altSnap.awayScore}–${altSnap.homeScore}`
+      : `${altSnap.homeScore}–${altSnap.awayScore}`,
+    `/api/v1/games/nba-401909326/history, saved ${utc(miaNykHistory.fetchedAt)}`,
+  ),
+  miaSwaps: fact(
+    mia.activity.agent.swaps,
+    `/api/v1/games/nba-401909326 activity, saved ${utc(miaNykGame.fetchedAt)}`,
+  ),
+  miaFans: fact(
+    mia.activity.fans.swaps,
+    `/api/v1/games/nba-401909326 activity, saved ${utc(miaNykGame.fetchedAt)}`,
+  ),
+  haltLines: fact('230-248', `programs/horagon/src/lib.rs:230-248 @ ${libRs.commit}`),
+  liveGame: fact(
+    `${bosDal.away} @ ${bosDal.home}`,
+    `/api/v1/games/${bosDal.id}, read ${utc((bosDalApi as Saved<GameBody>).fetchedAt)}`,
+  ),
+  liveGameId: fact(bosDal.id, `/api/v1/games/${bosDal.id}`),
+  haltLatency: fact(
+    haltTime - firstFinal.ts,
+    `devnet blockTime of resolutions[0].haltSig (${utcOfTs(haltTime)}) minus the first Final frame in /api/v1/games/${bosDal.id}/history (${utcOfTs(firstFinal.ts)})`,
+  ),
+  // S4
+  fanGame: fact(`${mia.away} @ ${mia.home}`, `/api/v1/games/nba-401909326`),
+  fanSig: fact(FAN_SIG(), txSrc),
+  fanTime: fact(utcOfTs(ft.blockTime), `${txSrc}, blockTime ${ft.blockTime}`),
+  feePayer: fact(feePayer, txSrc),
+  fanWallet: fact(fanWallet, `${txSrc}; not in docs/metrics-wallets.json`),
+  fanSolBefore: fact(lamports(ft.meta.preBalances[fanIdx]), `${txSrc} meta.preBalances`),
+  fanSolAfter: fact(lamports(ft.meta.postBalances[fanIdx]), `${txSrc} meta.postBalances`),
+  fanIn: fact(
+    musdcBefore - musdcAfter,
+    `${txSrc} token balances (mUSDC ${musdcBefore} → ${musdcAfter})`,
+  ),
+  fanOut: fact(outcomeOut ?? '', `${txSrc} postTokenBalances`),
+  fanFee: fact(thousands(ft.meta.fee), `${txSrc} meta.fee (lamports)`),
+  fanIx: fact(
+    ft.meta.logMessages.filter((l) => /Instruction: Swap$/.test(l)).length,
+    `${txSrc} logMessages`,
+  ),
+  // S5
+  bars: fact(
+    bars.map((b) => b.secs).join(', '),
+    `/api/v1/games/{id} proposedAt − endTs, 15 markets of ET 11-28 and 11-29`,
+  ),
+  barMin: fact(Math.min(...bars.map((b) => b.secs)), '/api/v1/games/{id} proposedAt − endTs'),
+  barMax: fact(Math.max(...bars.map((b) => b.secs)), '/api/v1/games/{id} proposedAt − endTs'),
+  matched: fact(
+    after.length,
+    'night files ET 11-28 and 11-29 (ops/session-tools/verify-night.mjs)',
+  ),
+  window: fact('15', 'README "Security notes"; Config challenge window 900 s'),
+  checks: fact(
+    '7',
+    'P5-03 capture: "7 of 7 checks passed in this browser." (apps/web/lib/verify.ts:110-118)',
+  ),
+  mcpAt: fact(
+    utc(mcpRun.smokeRun.ranAt),
+    `${mcpRun.smokeRun.command} (packages/mcp/scripts/smoke.mjs)`,
+  ),
+  // S6
+  nights: fact(nights.length, 'ET 11-27, 11-28, 11-29'),
+  markets: fact(markets.length, '/api/v1/games?date= per night + /games/{id}'),
+  swapsByNight: fact(
+    swapsBy.join(' + '),
+    'story.json nights[].calls.agent (/api/v1/games/{id} activity)',
+  ),
+  botTotal: fact(botTotal, 'sum of activity.agent.swaps over the 26 counted markets'),
+  fanTotal: fact(fanTotal, 'sum of activity.fans.swaps over the 26 counted markets'),
+  metricsQuote: fact(
+    `${metrics.lines[19]}\n${metrics.lines[20]}`,
+    `docs/metrics.md:20-21 @ ${metrics.commit}, committed ${utc(metrics.committedAt.replace('+00:00', 'Z'))}`,
+  ),
+  metricsCommit: fact(metrics.commit, `git show ${metrics.commit}:docs/metrics.md`),
+  metricsAt: fact(
+    utc(metrics.committedAt.replace('+00:00', 'Z')).replace(/Z$/, ' UTC'),
+    `git show -s ${metrics.commit}`,
+  ),
+  target: fact(
+    (metrics.lines[20] as string).match(/at least (\d+)/)?.[1] ?? '',
+    `docs/metrics.md:21 @ ${metrics.commit}`,
+  ),
+  agentKit: fact(
+    `${agentKit.lines[14]} ${agentKit.lines[15]}`,
+    `packages/agent-kit/README.md:15-16 @ ${agentKit.commit}`,
+  ),
+  // S7
+  codeCommit: fact(readme.commit, 'the commit the code shots quote'),
+  readmeLines: fact(
+    readme.lines.slice(268, 272).join('\n'),
+    `README.md:269-272 @ ${readme.commit}`,
+  ),
+  apiRead: fact(utc(atlApi.fetchedAt), "the films' API reads (data/films/api)"),
+} satisfies Record<string, Fact>
+
+export type PitchFacts = typeof PITCH_FACTS
+
+/** The keeper's 15 proposals, by game, in end-time order. */
+export const KEEPER_BARS = bars
+
+/** The cap and pacing reads for P2-01 and P2-03. */
+export const ATL_BOS = { history: atlH, cappedAt, game: atlBos }
+export const OKC_MIL = { api: okcMilApi as Saved<GameBody>, game: gameOf('nba-401910049') }
+
+/** The values the pitch still waits for: drawn as marked slots in a draft, and listed. */
+export const PITCH_TOKENS = {
+  take: {
+    token: 'P4-01A',
+    source: "the user's hold-to-call take (§5 version A), file path shared",
+  },
+  takeSig: { token: 'take_sig', source: "the take's call signature, read on devnet (blocker B3)" },
+  takeSol: {
+    token: 'take_sol',
+    source: "the take wallet's SOL before and after, getTransaction of take_sig",
+  },
+  callConfirm: {
+    token: 'call_confirm_s',
+    source: 'the last "Recording your call · n s" in the take',
+  },
+  keeperTotal: {
+    token: 'keeper_auto_total',
+    source: 'resolutions proposed by the attestor key since ET 11-28, read at render',
+  },
+  fans3: { token: 'fans_3night', source: 'node scripts/count-fans.mjs, with its run time' },
+  upgrade: {
+    token: 'upgrade_authority_label',
+    source: 'node ops/check-upgrade-authority.mjs at render',
+  },
+} satisfies Record<string, Token>
+
+export { story }

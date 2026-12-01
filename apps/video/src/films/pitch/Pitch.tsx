@@ -1,0 +1,767 @@
+// The pitch film, 1920×1080 at 30 fps: the script as data (script.ts), cut to its recorded voice
+// (film/timeline.ts), drawn in the product's own look. Every number on screen is a PITCH_FACTS
+// value; captured clips are played from the render's public dir; a value or shot that cannot be
+// read yet is a marked slot (draft only).
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from 'remotion'
+import { timeLeftFraction } from '../../../../web/lib/chrono/geometry'
+import { DialMark } from '../../../../web/components/chrono/dial-mark'
+import { PLAY_MONEY_NOTICE } from '../../../../../packages/sdk/src/notice'
+import { AGENT_NAME, engraving } from '../../copy'
+import { Face } from '../../components/Face'
+import { HeroFace } from '../../components/HeroFace'
+import { enter } from '../../components/motion'
+import {
+  Card,
+  ChainCard,
+  ClipShot,
+  CodeShot,
+  type FilmAudio,
+  FilmCaptions,
+  FilmFrame,
+  QuoteCard,
+  ShotSpan,
+  Slate,
+  Slot,
+  Strip,
+  short,
+  TerminalShot,
+  WithSlots,
+} from '../../film/components'
+import type { FilmCut } from '../../film/timeline'
+import { pathOf, story } from '../../story'
+import { C, FONT, MACHINE } from '../../theme'
+import { toFrame } from '../../timeline'
+import mcpOut from '../../../data/films/mcp/P5-04-stdout.json'
+import readme from '../../../data/films/code/b70f44f-README_md.json'
+import { ATL_BOS, KEEPER_BARS, OKC_MIL, PITCH_FACTS as F, PITCH_TOKENS as T, utc } from './facts'
+import { pitchCut } from './cut'
+import { CORNER_TAG, PITCH, type PitchDraw, QUESTION } from './script'
+
+export type PitchProps = { audio?: FilmAudio }
+
+const big = { fontFamily: FONT.product, fontWeight: 500, letterSpacing: '-0.015em' } as const
+
+/** The span of a shot by id. */
+function spanOf(cut: FilmCut, id: string): readonly [number, number] {
+  for (const s of cut.scenes) for (const x of s.shots) if (x.id === id) return x.span
+  throw new Error(`no shot ${id}`)
+}
+
+function Question() {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const a = enter(frame, 6, fps, 720)
+  return (
+    <Card width={1500}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 56 }}>
+        {/* The brass index of the dial, alone. */}
+        <div style={{ width: 8, height: 64, background: C.brass, borderRadius: 2 }} />
+        <div
+          style={{
+            ...big,
+            fontSize: 104,
+            lineHeight: 1.06,
+            textAlign: 'center',
+            textWrap: 'balance',
+            opacity: a,
+          }}
+        >
+          {QUESTION}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/** ATL @ BOS from the open to the low (P1-02) and on to Final (P1-03): one face, real points. */
+function AtlBos(p: { cut: FilmCut }) {
+  const { fps } = useVideoConfig()
+  const fall = spanOf(p.cut, 'P1-02')
+  const fin = spanOf(p.cut, 'P1-03')
+  const s1 = p.cut.scenes[0]
+  const lowCap = s1?.captions[0]?.span[0] ?? fall[0] + 3000
+  const f = (ms: number) => toFrame(ms - fall[0])
+  const low = Math.max(f(lowCap), Math.round(fps * 1.6))
+  const final = Math.max(f(fin[0]) + Math.round(fps * 0.6), low + Math.round(fps * 1.6))
+  const timing = {
+    start: Math.round(fps * 0.3),
+    low,
+    leave: Math.max(low + Math.round(fps * 1.2), final - Math.round(fps * 1.4)),
+    final,
+    pin: final + Math.round(fps * 0.3),
+  }
+  const g = ATL_BOS.game
+  return (
+    <AbsoluteFill>
+      <Card width={1560}>
+        <HeroFace game={g} path={pathOf(g.id)} timing={timing} size={660} s={1} direction="row" />
+      </Card>
+      <Strip
+        text={`Redrawn from /api/v1/games/${g.id}/history · saved ${utc(g.sources.history.fetchedAt)}`}
+      />
+    </AbsoluteFill>
+  )
+}
+
+/** P2-01: the price frozen at the cap while the game and the model run on to Final. */
+function Capped() {
+  const frame = useCurrentFrame()
+  const { durationInFrames } = useVideoConfig()
+  const g = ATL_BOS.game
+  const snaps = ATL_BOS.history.snapshots.filter((s) => s.ts >= ATL_BOS.cappedAt)
+  const capSnap = [...ATL_BOS.history.snapshots].reverse().find((s) => s.ts <= ATL_BOS.cappedAt)
+  const run = capSnap ? [capSnap, ...snaps] : snaps
+  const k = Math.min(
+    run.length - 1,
+    Math.round(
+      interpolate(frame, [0, Math.max(1, durationInFrames - 20)], [0, run.length - 1], {
+        extrapolateRight: 'clamp',
+      }),
+    ),
+  )
+  const at = run[k] as (typeof run)[number]
+  const final = at.clockSecs === null && at.period >= 4
+  const held = g.closed ?? 0
+  // ATL is away: its model chance is 1 − the home-side modelProb.
+  const model = at.modelProb === null ? null : 1 - at.modelProb
+  const openTs = pathOf(g.id)[0]?.ts ?? at.ts
+  const ring = g.endTs ? timeLeftFraction(openTs, g.endTs, at.ts) : null
+  const clock = final
+    ? 'Final'
+    : `Q${at.period} ${Math.floor((at.clockSecs ?? 0) / 60)}:${String((at.clockSecs ?? 0) % 60).padStart(2, '0')}`
+  return (
+    <AbsoluteFill>
+      <Card width={1560}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 72 }}>
+          <Face
+            size={640}
+            prob={held}
+            model={model}
+            open={pathOf(g.id)[0]?.prob ?? null}
+            ring={ring}
+            number={F.heldPct.value.replace('%', '')}
+            caption={`${g.away} to win`}
+            engraving={engraving(g)}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 22, minWidth: 760 }}>
+            <div style={{ ...MACHINE, fontSize: 54, display: 'flex', gap: 28 }}>
+              <span>
+                {g.away} {at.awayScore}
+              </span>
+              <span style={{ color: C.muted }}>–</span>
+              <span>
+                {at.homeScore} {g.home}
+              </span>
+              <span style={{ color: C.muted, marginLeft: 12 }}>{clock}</span>
+            </div>
+            <div
+              style={{
+                ...MACHINE,
+                fontSize: 30,
+                border: `2px solid ${C.ink}`,
+                borderRadius: 999,
+                padding: '8px 22px',
+                alignSelf: 'flex-start',
+              }}
+            >
+              {`Price held · ${F.heldPct.value} since ${F.capClock.value}`}
+            </div>
+            <div style={{ ...MACHINE, fontSize: 26, color: C.muted }}>
+              {`capped: ${F.capKind.value}, ${F.capClock.value} · ${AGENT_NAME}`}
+            </div>
+            <div style={{ ...MACHINE, fontSize: 24, color: C.muted, display: 'flex', gap: 12 }}>
+              <svg width={22} height={22} viewBox="0 0 16 16" aria-hidden="true">
+                <polygon points="8,13 2.5,3.5 13.5,3.5" fill={C.ink} />
+              </svg>
+              <span>our model, still moving</span>
+            </div>
+          </div>
+        </div>
+      </Card>
+      <Strip
+        text={`Redrawn from /api/v1/games/${g.id}/history · saved ${utc(g.sources.history.fetchedAt)}`}
+      />
+    </AbsoluteFill>
+  )
+}
+
+/** P2-03: OKC @ MIL, the night after the fix: open, low, first lead, Final. */
+function OkcMil() {
+  const { durationInFrames, fps } = useVideoConfig()
+  const g = OKC_MIL.game
+  const n = durationInFrames
+  const timing = {
+    start: Math.round(fps * 0.3),
+    low: Math.round(n * 0.3),
+    leave: Math.round(n * 0.42),
+    final: Math.round(n * 0.8),
+    pin: Math.round(n * 0.8) + Math.round(fps * 0.3),
+  }
+  return (
+    <AbsoluteFill>
+      <Card width={1560}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center' }}>
+          <HeroFace game={g} path={pathOf(g.id)} timing={timing} size={600} s={1} direction="row" />
+          <div style={{ ...MACHINE, fontSize: 24, color: C.muted }}>
+            {`${g.date} · ET · first lead ${g.moments.firstLead?.clock ?? ''} · the bot still trading at ${F.okcLastTrade.value}`}
+          </div>
+        </div>
+      </Card>
+      <Strip
+        text={`Redrawn from /api/v1/games/${g.id}/history · saved ${utc(g.sources.history.fetchedAt)}`}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function TitleCard(p: { end?: boolean }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const a = enter(frame, 0, fps, 720)
+  const b = enter(frame, Math.round(fps * 0.35), fps, 720)
+  return (
+    <AbsoluteFill
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'column',
+        gap: 30,
+      }}
+    >
+      <div style={{ opacity: a }}>
+        <DialMark size={110} face={C.raised} ring={C.brass} needle={C.ink} hub={C.ink} />
+      </div>
+      <div style={{ ...MACHINE, fontSize: 40, letterSpacing: '0.42em', opacity: a }}>HORAGON</div>
+      <div style={{ ...big, fontSize: 112, lineHeight: 1.04, opacity: a }}>Game time, kept.</div>
+      <div
+        style={{
+          opacity: b,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <div style={{ ...MACHINE, fontSize: 42 }}>www.horagon.xyz</div>
+        {p.end ? (
+          <div style={{ ...MACHINE, fontSize: 30, color: C.muted }}>
+            github.com/horagon-labs/horagon
+          </div>
+        ) : (
+          <div style={{ ...MACHINE, fontSize: 30, color: C.muted }}>Solana devnet</div>
+        )}
+        <div style={{ fontSize: 32, color: C.ink, marginTop: 8 }}>{PLAY_MONEY_NOTICE}</div>
+        {p.end && (
+          <div
+            style={{
+              fontSize: 22,
+              color: C.muted,
+              marginTop: 14,
+              textAlign: 'center',
+              lineHeight: 1.5,
+            }}
+          >
+            Built with an AI coding agent · not audited · one key holder
+            <br />
+            Voice and music: ElevenLabs
+          </div>
+        )}
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+/** P3-01: one seed against an order book, then the depth L₀·√(T − t) as a ring that thins. */
+function Depth() {
+  const frame = useCurrentFrame()
+  const { fps, durationInFrames } = useVideoConfig()
+  const split = Math.round(durationInFrames * 0.33)
+  const lead = Number(F.createLeadMin.value)
+  const endH = Number(F.endOffsetH.value)
+  const total = lead + endH * 60
+  const medianM = (() => {
+    const m = F.median.value.match(/(\d+) h (\d+) min/)
+    return Number(m?.[1]) * 60 + Number(m?.[2])
+  })()
+  if (frame < split) {
+    const a = enter(frame, 0, fps, 420)
+    return (
+      <Card width={1500}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 120,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: a,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, opacity: 0.35 }}>
+            <div style={{ ...MACHINE, fontSize: 26, marginBottom: 8 }}>
+              Order book · a maker every game
+            </div>
+            {Array.from({ length: 9 }, (_, i) => (
+              <div key={i} style={{ display: 'flex', gap: 12 }}>
+                <div style={{ width: 140 + ((i * 37) % 90), height: 30, background: C.muted }} />
+                <div
+                  style={{
+                    width: 120 + ((i * 53) % 110),
+                    height: 30,
+                    border: `2px solid ${C.muted}`,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22 }}>
+            <div style={{ ...MACHINE, fontSize: 26 }}>pm-AMM pool · one deposit</div>
+            <div
+              style={{
+                width: 360,
+                height: 360,
+                borderRadius: '50%',
+                border: `3px solid ${C.ink}`,
+                background: C.raised,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'column',
+              }}
+            >
+              <div style={{ ...MACHINE, fontSize: 64, fontWeight: 500 }}>{F.seed.value}</div>
+              <div style={{ fontSize: 30, color: C.muted }}>mUSDC seed</div>
+            </div>
+          </div>
+        </div>
+      </Card>
+    )
+  }
+  // The ring: 270° from creation to the end; its width is the depth left, √(T − t) / √T.
+  const prog = interpolate(frame, [split, durationInFrames - fps], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  })
+  const R = 300
+  const cx = 960
+  const cy = 450
+  const ang = (m: number) => -135 + (270 * m) / total
+  const pt = (deg: number, r: number) => {
+    const t = ((deg - 90) * Math.PI) / 180
+    return [cx + r * Math.cos(t), cy + r * Math.sin(t)] as const
+  }
+  const width = (m: number) => 4 + 80 * Math.sqrt(Math.max(0, total - m) / total)
+  const steps = 120
+  const shown = Math.round(steps * prog)
+  const segs = Array.from({ length: shown }, (_, i) => {
+    const m0 = (total * i) / steps
+    const m1 = (total * (i + 1)) / steps
+    const [x0, y0] = pt(ang(m0), R)
+    const [x1, y1] = pt(ang(m1), R)
+    return (
+      <line
+        key={i}
+        x1={x0}
+        y1={y0}
+        x2={x1}
+        y2={y1}
+        stroke={C.ink}
+        strokeWidth={width(m0)}
+        strokeLinecap="butt"
+      />
+    )
+  })
+  const now = total * prog
+  const [tx, ty] = pt(ang(now), R + 70)
+  const [mx, my] = pt(ang(lead + medianM), R)
+  const [mlx, mly] = pt(ang(lead + medianM), R + 120)
+  const [tipx, tipy] = pt(ang(lead), R)
+  const [tiplx, tiply] = pt(ang(lead), R + 110)
+  const tick = Math.floor(frame / (fps / 2)) % 2 === 0
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke={C.ruleFaint} strokeWidth={2} />
+        {segs}
+        <circle cx={tx} cy={ty} r={tick ? 9 : 6} fill={C.brass} />
+        <line x1={tipx} y1={tipy} x2={tiplx} y2={tiply} stroke={C.muted} strokeWidth={2} />
+        {prog > (lead + medianM) / total && (
+          <line x1={mx} y1={my} x2={mlx} y2={mly} stroke={C.brass} strokeWidth={3} />
+        )}
+      </svg>
+      <div
+        style={{
+          position: 'absolute',
+          left: tiplx - 130,
+          top: tiply - 54,
+          width: 260,
+          textAlign: 'center',
+          ...MACHINE,
+          fontSize: 24,
+          color: C.muted,
+        }}
+      >
+        tip-off
+      </div>
+      {prog > (lead + medianM) / total && (
+        <div
+          style={{
+            position: 'absolute',
+            left: mlx + 10,
+            top: mly - 20,
+            width: 460,
+            ...MACHINE,
+            fontSize: 24,
+          }}
+        >
+          {`median final · ${F.median.value}`}
+          <br />
+          {`${F.depthLeftPct.value} of the depth left`}
+        </div>
+      )}
+      <div
+        style={{
+          position: 'absolute',
+          left: 160,
+          top: 170,
+          width: 440,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+        }}
+      >
+        <div style={{ ...MACHINE, fontSize: 30 }}>L₀·√(T − t)</div>
+        <div style={{ fontSize: 26, color: C.muted, lineHeight: 1.35 }}>
+          {`Created ${F.createLeadMin.value} min before tip-off · ends ${F.endOffsetH.value} h after it`}
+        </div>
+        <div style={{ fontSize: 26, color: C.muted, lineHeight: 1.35 }}>
+          The ring thins as time runs out; the brass dot is the even loss rate
+        </div>
+      </div>
+      <Strip text={`${F.paper.source} · ${F.createLeadMin.source} · ${F.endOffsetH.source}`} />
+    </AbsoluteFill>
+  )
+}
+
+/** P3-02: the end-time study, one row lit at a time, the 3 h row last. */
+function EndTimes() {
+  const frame = useCurrentFrame()
+  const { durationInFrames } = useVideoConfig()
+  const rows: Array<[string, string]> = [
+    [F.median.value, 'median final'],
+    [F.at245.value, `${F.playing245.value} still playing`],
+    [F.at3h.value, `${F.playing3h.value} still playing · our end`],
+  ]
+  const lit = Math.min(rows.length - 1, Math.floor((frame / durationInFrames) * rows.length * 1.15))
+  return (
+    <AbsoluteFill>
+      <Card width={1300}>
+        <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginBottom: 30 }}>
+          {`${F.studied.value} regular-season games, from the scheduled tip-off`}
+        </div>
+        {rows.map(([t, w], i) => (
+          <div
+            key={t}
+            style={{
+              display: 'flex',
+              gap: 50,
+              alignItems: 'baseline',
+              padding: '22px 30px',
+              borderTop: `1.5px solid ${C.ruleFaint}`,
+              background: i === lit ? C.raised : 'transparent',
+              borderLeft: `6px solid ${i === lit ? C.brass : 'transparent'}`,
+              opacity: i <= lit ? 1 : 0.35,
+            }}
+          >
+            <span style={{ ...MACHINE, fontSize: 60, width: 420 }}>{t}</span>
+            <span style={{ fontSize: 44 }}>{w}</span>
+          </div>
+        ))}
+      </Card>
+      <Strip text={F.studied.source} />
+    </AbsoluteFill>
+  )
+}
+
+function Counterfactual() {
+  const [winner] = F.miaGame.value.split(' ')
+  return (
+    <AbsoluteFill>
+      <Card width={1400}>
+        <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginBottom: 24 }}>
+          {`${F.miaGame.value} · ET 2026-11-27`}
+        </div>
+        <div style={{ ...big, fontSize: 64, lineHeight: 1.15, textWrap: 'balance' }}>
+          {`An end at ${F.at245.value} would have closed this market at ${F.miaAltClock.value}, ${winner} ${F.miaAltScore.value}`}
+        </div>
+        <div style={{ ...MACHINE, fontSize: 26, color: C.muted, marginTop: 30 }}>
+          {`${AGENT_NAME}, ${F.miaSwaps.value} swaps; fans ${F.miaFans.value}`}
+        </div>
+      </Card>
+      <Strip text={F.miaAltClock.source} />
+    </AbsoluteFill>
+  )
+}
+
+function FanCall() {
+  return (
+    <AbsoluteFill>
+      <ChainCard
+        head={`The first fan call on a counted market · ${F.fanGame.value} · ET 2026-11-27`}
+        sig={F.fanSig.value}
+        rows={[
+          ['Time', F.fanTime.value],
+          ['Fee payer', `sponsor ${short(F.feePayer.value)} · fee ${F.fanFee.value} lamports`],
+          [
+            'Fan wallet',
+            `${short(F.fanWallet.value)} · ${F.fanSolBefore.value} SOL before, ${F.fanSolAfter.value} SOL after`,
+          ],
+          ['The call', `${F.fanIn.value} mUSDC in · ${F.fanOut.value} outcome tokens out`],
+          ['Instructions', `${F.fanIx.value} Swap`],
+        ]}
+        foot={`https://explorer.solana.com/tx/${F.fanSig.value}?cluster=devnet`}
+      />
+      <Strip text={`Drawn from ${F.fanSig.source}`} />
+    </AbsoluteFill>
+  )
+}
+
+/** P5-01: seconds from the end time to the keeper's proposal, one bar per result. */
+function Keeper() {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const max = Math.max(...KEEPER_BARS.map((b) => b.secs))
+  return (
+    <AbsoluteFill>
+      <Card width={1500}>
+        <div style={{ ...MACHINE, fontSize: 26, color: C.muted, marginBottom: 18 }}>
+          Seconds from the end time to the keeper's proposal · ET 11-28 and 11-29
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {KEEPER_BARS.map((b, i) => {
+            const a = enter(frame, Math.round(i * fps * 0.12), fps, 420)
+            return (
+              <div
+                key={b.id}
+                style={{ display: 'flex', alignItems: 'center', gap: 18, height: 36 }}
+              >
+                <span style={{ ...MACHINE, fontSize: 22, width: 64, textAlign: 'right' }}>
+                  {b.secs}
+                </span>
+                <div
+                  style={{
+                    width: 760 * (b.secs / max) * a,
+                    height: 22,
+                    background: C.ink,
+                    borderRadius: 3,
+                  }}
+                />
+                <span style={{ ...MACHINE, fontSize: 20, color: C.muted, opacity: a }}>
+                  ✓ matches nba.com
+                </span>
+              </div>
+            )
+          })}
+        </div>
+        <div style={{ fontSize: 24, color: C.muted, marginTop: 18 }}>
+          so far: <Slot name={T.keeperTotal.token} size={28} />
+        </div>
+      </Card>
+      <Strip text={F.bars.source} />
+    </AbsoluteFill>
+  )
+}
+
+function Mcp() {
+  const lines = mcpOut.lines.filter((l, i, a) => i < a.length - 1 || l !== '')
+  return (
+    <AbsoluteFill>
+      <TerminalShot
+        command={`node packages/mcp/scripts/smoke.mjs verify_resolution '{"gameId":"nba-401910049"}'`}
+        lines={lines}
+        label={`Real session, recorded ${F.mcpAt.value} · public devnet RPC · waits shortened`}
+        perLineMs={140}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function Nights() {
+  const nights = story.nights.filter((n) =>
+    ['2026-11-27', '2026-11-28', '2026-11-29'].includes(n.date),
+  )
+  return (
+    <AbsoluteFill>
+      <Card width={1700}>
+        <div style={{ display: 'flex', gap: 40, justifyContent: 'center' }}>
+          {nights.map((n) => (
+            <div
+              key={n.date}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ ...MACHINE, fontSize: 28 }}>{`ET ${n.date.slice(5)}`}</div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  justifyContent: 'center',
+                  width: 520,
+                }}
+              >
+                {n.games.map((g) => (
+                  <Face key={g.id} size={92} prob={g.low?.prob ?? null} density="mini" />
+                ))}
+              </div>
+              <div style={{ ...MACHINE, fontSize: 24, color: C.muted }}>
+                {`${n.games.length} markets · bot ${n.calls.agent} · fans ${n.calls.fans}`}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ ...big, fontSize: 48, textAlign: 'center', marginTop: 40 }}>
+          {`${F.markets.value} markets · bot ${F.botTotal.value} swaps · fans ${F.fanTotal.value}`}
+        </div>
+        <div
+          style={{ ...MACHINE, fontSize: 24, color: C.muted, textAlign: 'center', marginTop: 12 }}
+        >
+          {`Price moves: ${AGENT_NAME}, ${F.botTotal.value} of ${Number(F.botTotal.value) + Number(F.fanTotal.value)} swaps · each face stops at its winner's low`}
+        </div>
+      </Card>
+      <Strip
+        text={`Redrawn from /api/v1/nights/<date> and /games/{id} · saved ${nights.map((n) => utc(n.source.fetchedAt)).join(', ')}`}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function Quote() {
+  return (
+    <AbsoluteFill>
+      <QuoteCard
+        header={`docs/metrics.md:20-21 @ ${F.metricsCommit.value} · committed ${F.metricsAt.value}, before the first counted market`}
+        text={F.metricsQuote.value.replace(/\*\*/g, '')}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function AgentKit() {
+  return (
+    <AbsoluteFill>
+      <Card width={1500}>
+        <div style={{ ...big, fontSize: 60, lineHeight: 1.15, textWrap: 'balance' }}>
+          Agent kit · every swap says horagon:bot + agent:&lt;name&gt; · dry run by default
+        </div>
+        <div style={{ ...MACHINE, fontSize: 24, color: C.muted, marginTop: 34, lineHeight: 1.5 }}>
+          {F.agentKit.value}
+        </div>
+      </Card>
+      <Strip text={F.agentKit.source} />
+    </AbsoluteFill>
+  )
+}
+
+function Code() {
+  return (
+    <AbsoluteFill>
+      <CodeShot
+        path="README.md"
+        commit={readme.commit}
+        first={269}
+        lines={readme.lines.slice(268, 272)}
+        lit={[271, 272]}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function Sources() {
+  return (
+    <AbsoluteFill>
+      <Card width={1500}>
+        <div style={{ ...big, fontSize: 54, lineHeight: 1.15 }}>
+          Sources for every number: the video description and pitch-sources.srt
+        </div>
+        <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginTop: 30, lineHeight: 1.6 }}>
+          {`API reads ${F.apiRead.value} · devnet getTransaction · code at ${F.codeCommit.value}`}
+          <br />
+          <WithSlots text={`Upgrade key: {{${T.upgrade.token}}}`} size={28} />
+        </div>
+      </Card>
+    </AbsoluteFill>
+  )
+}
+
+function Draw(p: { id: string; d: PitchDraw }) {
+  switch (p.d.draw) {
+    case 'question':
+      return <Question />
+    case 'hero':
+    case 'heroFinal':
+      return null // drawn once across both spans (AtlBos)
+    case 'title':
+      return <TitleCard />
+    case 'capped':
+      return <Capped />
+    case 'okc':
+      return <OkcMil />
+    case 'depth':
+      return <Depth />
+    case 'endTimes':
+      return <EndTimes />
+    case 'counterfactual':
+      return <Counterfactual />
+    case 'clip':
+      return <ClipShot id={p.id} clip={p.d.clip} />
+    case 'slate':
+      return <Slate title={p.d.title} lines={p.d.lines} tokens={p.d.tokens} />
+    case 'fanCall':
+      return <FanCall />
+    case 'keeper':
+      return <Keeper />
+    case 'mcp':
+      return <Mcp />
+    case 'nights':
+      return <Nights />
+    case 'quote':
+      return <Quote />
+    case 'agentKit':
+      return <AgentKit />
+    case 'code':
+      return <Code />
+    case 'sources':
+      return <Sources />
+    case 'end':
+      return <TitleCard end />
+  }
+}
+
+export function Pitch(p: PitchProps) {
+  const cut = pitchCut()
+  const shots = PITCH.scenes.flatMap((s) => s.shots)
+  const heroSpan = [spanOf(cut, 'P1-02')[0], spanOf(cut, 'P1-03')[1]] as const
+  return (
+    <FilmFrame audio={p.audio} cut={cut} cornerTag={CORNER_TAG}>
+      {shots.map((s) => (
+        <ShotSpan key={s.id} span={spanOf(cut, s.id)}>
+          <Draw id={s.id} d={s.props} />
+        </ShotSpan>
+      ))}
+      <Sequence
+        from={toFrame(heroSpan[0])}
+        durationInFrames={toFrame(heroSpan[1]) - toFrame(heroSpan[0])}
+        layout="none"
+      >
+        <AtlBos cut={cut} />
+      </Sequence>
+      <FilmCaptions cut={cut} />
+    </FilmFrame>
+  )
+}
