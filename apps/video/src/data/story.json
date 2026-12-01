@@ -2238,7 +2238,7 @@
       "date": "2026-11-29",
       "source": {
         "url": "https://www.horagon.xyz/api/v1/nights/2026-11-29",
-        "fetchedAt": "2026-11-30T00:43:48.059Z"
+        "fetchedAt": "2026-12-01T02:03:40.273Z"
       },
       "games": [
         {
@@ -2367,21 +2367,21 @@
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910054/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
-              "fetchedAt": "2026-11-30T00:43:53.828Z"
+              "fetchedAt": "2026-12-01T02:03:45.927Z"
             }
           },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910054",
-              "fetchedAt": "2026-11-30T00:43:50.972Z"
+              "fetchedAt": "2026-12-01T02:03:43.117Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910054/history",
-              "fetchedAt": "2026-11-30T00:43:52.618Z"
+              "fetchedAt": "2026-12-01T02:03:44.743Z"
             },
             "evidence": {
               "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910054/winner",
-              "fetchedAt": "2026-11-30T00:43:53.426Z"
+              "fetchedAt": "2026-12-01T02:03:45.537Z"
             }
           }
         },
@@ -2493,21 +2493,21 @@
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
-              "fetchedAt": "2026-11-30T00:43:58.611Z"
+              "fetchedAt": "2026-12-01T02:03:50.543Z"
             }
           },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910051",
-              "fetchedAt": "2026-11-30T00:43:55.603Z"
+              "fetchedAt": "2026-12-01T02:03:47.777Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910051/history",
-              "fetchedAt": "2026-11-30T00:43:57.409Z"
+              "fetchedAt": "2026-12-01T02:03:49.404Z"
             },
             "evidence": {
               "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910051/winner",
-              "fetchedAt": "2026-11-30T00:43:58.214Z"
+              "fetchedAt": "2026-12-01T02:03:50.186Z"
             }
           }
         },
@@ -2637,21 +2637,21 @@
             "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910052/winner",
             "rpc": {
               "url": "https://api.devnet.solana.com",
-              "fetchedAt": "2026-11-30T00:44:02.903Z"
+              "fetchedAt": "2026-12-01T02:03:54.878Z"
             }
           },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910052",
-              "fetchedAt": "2026-11-30T00:44:00.212Z"
+              "fetchedAt": "2026-12-01T02:03:52.248Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910052/history",
-              "fetchedAt": "2026-11-30T00:44:02.065Z"
+              "fetchedAt": "2026-12-01T02:03:53.876Z"
             },
             "evidence": {
               "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910052/winner",
-              "fetchedAt": "2026-11-30T00:44:02.675Z"
+              "fetchedAt": "2026-12-01T02:03:54.669Z"
             }
           }
         },
@@ -2729,17 +2729,74 @@
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "AEV2RLBFXVen7DPGPHaYQM5GhwDgtRDZbsHczKkL5TG7",
+            "gameMarket": "Eqchf5y96boBDznbKCUCwMQAuEPY542wjmr2Y6zw2Xaw",
+            "status": "recycled",
+            "onChainHash": "aaa4b4e790617494b51f1b3a4e2f1d54a297e2b716ece052d477e636a87a8896",
+            "computedHash": "aaa4b4e790617494b51f1b3a4e2f1d54a297e2b716ece052d477e636a87a8896",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "2ZXFyRKrwaDA31FqDyAAGyPmY1fzCDHSxsUuPhWD5kD6VpTpRpWmL3cjao91ZnZWczbekTJ1r2CrEQoEsAFQgmKy",
+            "finalizeSig": "2oghTtZBzZWz3xpmiCkQo5wYq4Asuaf3EnxdHjfwp1gYSuJaxbbBPqD9sqpid9qy6hRUd33h6BWT5LoQNUHnmCer",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910053/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:03:59.482Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910053",
-              "fetchedAt": "2026-11-30T00:44:04.609Z"
+              "fetchedAt": "2026-12-01T02:03:56.731Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910053/history",
-              "fetchedAt": "2026-11-30T00:44:06.285Z"
+              "fetchedAt": "2026-12-01T02:03:58.351Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910053/winner",
+              "fetchedAt": "2026-12-01T02:03:59.133Z"
+            }
           }
         },
         {
@@ -2747,41 +2804,125 @@
           "date": "2026-11-29",
           "away": "ORL",
           "home": "DET",
-          "awayScore": 68,
-          "homeScore": 70,
-          "status": "live",
-          "clock": "Q3 2:45",
-          "homePrice": 0.772601570076469,
+          "awayScore": 108,
+          "homeScore": 101,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.0961135454535585,
           "endTs": 1796004000,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
+          "winner": "ORL",
+          "loser": "DET",
+          "winnerOpenedBps": 2127,
+          "upset": true,
+          "low": {
+            "ts": 1795989620,
+            "prob": 0.2127,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "21%"
+          },
           "moments": {
-            "open": null,
+            "open": {
+              "ts": 1795989620,
+              "prob": 0.2127,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "21%"
+            },
             "low": null,
             "firstLead": null,
-            "final": null
+            "final": {
+              "ts": 1796002487,
+              "prob": 0.9038864545464415,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 108,
+              "loserScore": 101,
+              "clock": "Final",
+              "pct": "90%"
+            }
           },
-          "closed": null,
+          "closed": 0.9038864545464415,
           "calls": {
-            "agent": 19,
+            "agent": 51,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "XauVD8QoYN57XTkDPREpbcxLHp1UciNSEu624PkLdnX",
+            "gameMarket": "A8Rh9YC63e5jnqTXCLhRnGiNYJJd5XZkwegTrNtRY4vu",
+            "status": "recycled",
+            "onChainHash": "891a7b181c20e6b85985f3a341809ee889345941a7a973a40de3e77ae6c45d8f",
+            "computedHash": "891a7b181c20e6b85985f3a341809ee889345941a7a973a40de3e77ae6c45d8f",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "5bmRodgqwJ4NSFHxV2PwZnJr2SCnZJ87d6LR1bTcfq4r46BVD7iXy1XfCbHUrSfALydPDjrrKfPuMoVNfDPsxx4g",
+            "finalizeSig": "3wY42tjGy5SxCDcfZuCCpnf62EbrPqJNJK3et7Ju9WqtV5x5ubfpvwkT69FfLU22pmiovCfBSb3CAYAJYTtzT4Y",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910055/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:04.113Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910055",
-              "fetchedAt": "2026-11-30T00:44:07.943Z"
+              "fetchedAt": "2026-12-01T02:04:01.320Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910055/history",
-              "fetchedAt": "2026-11-30T00:44:09.590Z"
+              "fetchedAt": "2026-12-01T02:04:02.946Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910055/winner",
+              "fetchedAt": "2026-12-01T02:04:03.754Z"
+            }
           }
         },
         {
@@ -2789,41 +2930,125 @@
           "date": "2026-11-29",
           "away": "ATL",
           "home": "NYK",
-          "awayScore": 93,
-          "homeScore": 74,
-          "status": "live",
-          "clock": "Q3 3:23",
-          "homePrice": 0.124970049420064,
+          "awayScore": 132,
+          "homeScore": 108,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.0800504868976627,
           "endTs": 1796004000,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
+          "winner": "ATL",
+          "loser": "NYK",
+          "winnerOpenedBps": 2692,
+          "upset": true,
+          "low": {
+            "ts": 1795989625,
+            "prob": 0.2692,
+            "period": 0,
+            "clockSecs": null,
+            "winnerScore": 0,
+            "loserScore": 0,
+            "clock": "Pre-game",
+            "pct": "27%"
+          },
           "moments": {
-            "open": null,
+            "open": {
+              "ts": 1795989625,
+              "prob": 0.2692,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "27%"
+            },
             "low": null,
             "firstLead": null,
-            "final": null
+            "final": {
+              "ts": 1796001886,
+              "prob": 0.9199495131023373,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 132,
+              "loserScore": 108,
+              "clock": "Final",
+              "pct": "92%"
+            }
           },
-          "closed": null,
+          "closed": 0.9199495131023373,
           "calls": {
-            "agent": 29,
+            "agent": 34,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "576NzXptnhMpWfBDa49gHF91qPrWjWDDYnfVYBz7hsLi",
+            "gameMarket": "D7HW6tELTfqWriZ77ySGD5fmhS4kx7SiTzNizzrNpuap",
+            "status": "recycled",
+            "onChainHash": "83de51ff22e1aa0e7295b701ae895a89b21c1a12a2c39820a384ed0281bc2bb7",
+            "computedHash": "83de51ff22e1aa0e7295b701ae895a89b21c1a12a2c39820a384ed0281bc2bb7",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "3VdSgKsUsRiwGbQBUGeyJhwgCvekUe3wKeiNUPEBvQhh11MWUFtaSrxKHK2gJ2qJvtNrRNLpJnubySDWVqcwoT54",
+            "finalizeSig": "3LRNAr1GfUyDjNqU5LHu3btTpirCeo8mBUUnxVKUPv3C2PExYESo939tDwpx5N6PMqs6KsvWgSBLbbwh668Y8eCt",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910056/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:08.494Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910056",
-              "fetchedAt": "2026-11-30T00:44:11.101Z"
+              "fetchedAt": "2026-12-01T02:04:05.818Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910056/history",
-              "fetchedAt": "2026-11-30T00:44:12.734Z"
+              "fetchedAt": "2026-12-01T02:04:07.434Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910056/winner",
+              "fetchedAt": "2026-12-01T02:04:08.258Z"
+            }
           }
         },
         {
@@ -2831,41 +3056,143 @@
           "date": "2026-11-29",
           "away": "DEN",
           "home": "TOR",
-          "awayScore": 87,
-          "homeScore": 75,
-          "status": "live",
-          "clock": "Q3 3:57",
-          "homePrice": 0.423050975561659,
+          "awayScore": 105,
+          "homeScore": 118,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.704892058898876,
           "endTs": 1796004000,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
-          "moments": {
-            "open": null,
-            "low": null,
-            "firstLead": null,
-            "final": null
+          "winner": "TOR",
+          "loser": "DEN",
+          "winnerOpenedBps": 5026,
+          "upset": false,
+          "low": {
+            "ts": 1795999776,
+            "prob": 0.376702761456377,
+            "period": 3,
+            "clockSecs": 84,
+            "winnerScore": 82,
+            "loserScore": 87,
+            "clock": "Q3 1:24",
+            "pct": "38%"
           },
-          "closed": null,
+          "moments": {
+            "open": {
+              "ts": 1795989631,
+              "prob": 0.5026,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "50%"
+            },
+            "low": {
+              "ts": 1795999776,
+              "prob": 0.376702761456377,
+              "period": 3,
+              "clockSecs": 84,
+              "winnerScore": 82,
+              "loserScore": 87,
+              "clock": "Q3 1:24",
+              "pct": "38%"
+            },
+            "firstLead": {
+              "ts": 1796000359,
+              "prob": 0.449253587448169,
+              "period": 4,
+              "clockSecs": 638,
+              "winnerScore": 91,
+              "loserScore": 89,
+              "clock": "Q4 10:38",
+              "pct": "45%"
+            },
+            "final": {
+              "ts": 1796002167,
+              "prob": 0.704892058898876,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 118,
+              "loserScore": 105,
+              "clock": "Final",
+              "pct": "70%"
+            }
+          },
+          "closed": 0.704892058898876,
           "calls": {
-            "agent": 28,
+            "agent": 49,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+            "gameMarket": "VHeC97LrPhZYzN4aUviJaiXG54syvKvhxRdF6pG8kKK",
+            "status": "recycled",
+            "onChainHash": "18454ec9537e140c0d4cb6e9f45b16a4d03846eab4bcb173d06dc775731541c5",
+            "computedHash": "18454ec9537e140c0d4cb6e9f45b16a4d03846eab4bcb173d06dc775731541c5",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "4dajrYHUsKA8pv89MusFBWhULXNyUdSMzVRt51r6oqe28pHxCLZBmmJHXg3KoXjbcfuJqFDndsxB31UpEjyYoi61",
+            "finalizeSig": "zbtDpkAq9mNwG1trFVBrPUHNYCgRovByARcCf6cqrLkkMTNfuVnpecqWJT5TyCgfvhYENz36BcnB7VZcqFm9A3K",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910057/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:13.318Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910057",
-              "fetchedAt": "2026-11-30T00:44:14.238Z"
+              "fetchedAt": "2026-12-01T02:04:10.413Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910057/history",
-              "fetchedAt": "2026-11-30T00:44:16.258Z"
+              "fetchedAt": "2026-12-01T02:04:12.046Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910057/winner",
+              "fetchedAt": "2026-12-01T02:04:12.990Z"
+            }
           }
         },
         {
@@ -2873,41 +3200,143 @@
           "date": "2026-11-29",
           "away": "NOP",
           "home": "POR",
-          "awayScore": 59,
-          "homeScore": 56,
-          "status": "live",
-          "clock": "Q3 8:09",
-          "homePrice": 0.662160828635573,
+          "awayScore": 109,
+          "homeScore": 112,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.561797264197248,
           "endTs": 1796004000,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
-          "moments": {
-            "open": null,
-            "low": null,
-            "firstLead": null,
-            "final": null
+          "winner": "POR",
+          "loser": "NOP",
+          "winnerOpenedBps": 8413,
+          "upset": false,
+          "low": {
+            "ts": 1796001235,
+            "prob": 0.0833535640738555,
+            "period": 4,
+            "clockSecs": 584,
+            "winnerScore": 77,
+            "loserScore": 90,
+            "clock": "Q4 9:44",
+            "pct": "8%"
           },
-          "closed": null,
+          "moments": {
+            "open": {
+              "ts": 1795989640,
+              "prob": 0.8413,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "84%"
+            },
+            "low": {
+              "ts": 1796001235,
+              "prob": 0.0833535640738555,
+              "period": 4,
+              "clockSecs": 584,
+              "winnerScore": 77,
+              "loserScore": 90,
+              "clock": "Q4 9:44",
+              "pct": "8%"
+            },
+            "firstLead": {
+              "ts": 1796002723,
+              "prob": 0.856600205130952,
+              "period": 4,
+              "clockSecs": 39,
+              "winnerScore": 108,
+              "loserScore": 106,
+              "clock": "Q4 0:39",
+              "pct": "86%"
+            },
+            "final": {
+              "ts": 1796003594,
+              "prob": 0.561797264197248,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 112,
+              "loserScore": 109,
+              "clock": "Final",
+              "pct": "56%"
+            }
+          },
+          "closed": 0.561797264197248,
           "calls": {
-            "agent": 12,
+            "agent": 49,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
+            "gameMarket": "7CxaE7mBhDD4rboB4FdNoibXtMMZ18ykkBVEayUTrks5",
+            "status": "recycled",
+            "onChainHash": "48792bd56f554bb99fb64d8a4b873d8168ee22ea3426fac537f0b9efa4d231b6",
+            "computedHash": "48792bd56f554bb99fb64d8a4b873d8168ee22ea3426fac537f0b9efa4d231b6",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "3EVK1CyG6oNm8D8dRqy6jbAiYmKRM93avU17KGnyFR4u582do6GCWVT3cP7xtY6hdnnfRJfTBR9JAucaU2vrxFsx",
+            "finalizeSig": "2nGJZQUGLvZvi4YQXkso5JNwpfQpFe92miJwRU2tu31ur3pqwL8w5jAhr9sbaH97iuBjmpQLHP7ky6PTtksCs6nc",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910058/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:17.992Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910058",
-              "fetchedAt": "2026-11-30T00:44:18.224Z"
+              "fetchedAt": "2026-12-01T02:04:15.211Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910058/history",
-              "fetchedAt": "2026-11-30T00:44:20.023Z"
+              "fetchedAt": "2026-12-01T02:04:16.830Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910058/winner",
+              "fetchedAt": "2026-12-01T02:04:17.645Z"
+            }
           }
         },
         {
@@ -2915,41 +3344,143 @@
           "date": "2026-11-29",
           "away": "LAC",
           "home": "GSW",
-          "awayScore": 0,
-          "homeScore": 0,
-          "status": "scheduled",
-          "clock": "8:30 PM ET",
-          "homePrice": 0.661000042620505,
+          "awayScore": 103,
+          "homeScore": 105,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.492763760179357,
           "endTs": 1796013000,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
-          "moments": {
-            "open": null,
-            "low": null,
-            "firstLead": null,
-            "final": null
+          "winner": "GSW",
+          "loser": "LAC",
+          "winnerOpenedBps": 6610,
+          "upset": false,
+          "low": {
+            "ts": 1796008630,
+            "prob": 0.218553363727146,
+            "period": 4,
+            "clockSecs": 522,
+            "winnerScore": 84,
+            "loserScore": 92,
+            "clock": "Q4 8:42",
+            "pct": "22%"
           },
-          "closed": null,
+          "moments": {
+            "open": {
+              "ts": 1795998615,
+              "prob": 0.661,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "66%"
+            },
+            "low": {
+              "ts": 1796008630,
+              "prob": 0.218553363727146,
+              "period": 4,
+              "clockSecs": 522,
+              "winnerScore": 84,
+              "loserScore": 92,
+              "clock": "Q4 8:42",
+              "pct": "22%"
+            },
+            "firstLead": {
+              "ts": 1796009443,
+              "prob": 0.467520338216509,
+              "period": 4,
+              "clockSecs": 227,
+              "winnerScore": 99,
+              "loserScore": 97,
+              "clock": "Q4 3:47",
+              "pct": "47%"
+            },
+            "final": {
+              "ts": 1796010330,
+              "prob": 0.492763760179357,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 105,
+              "loserScore": 103,
+              "clock": "Final",
+              "pct": "49%"
+            }
+          },
+          "closed": 0.492763760179357,
           "calls": {
-            "agent": 0,
+            "agent": 46,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
+            "gameMarket": "2D5wRtpLzNPg4AneDnvrixSeUKGNiW9DyZyjkGNKPyUH",
+            "status": "recycled",
+            "onChainHash": "82085aeb8d4a0aa989403298b6e25400ab4f26ccdc5d316259a37ae8071ac6ba",
+            "computedHash": "82085aeb8d4a0aa989403298b6e25400ab4f26ccdc5d316259a37ae8071ac6ba",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "25PJhPycCot8ueNzN9b7ueyGPa4syQCAGee6qgYwcSFnyD65gsygZzVqXQiREgaNrJuQjhmTpWu5RKwTTeFvZKn6",
+            "finalizeSig": "5u8Tt9b5J77N3gCWy3LUh7LRbR4LbhTusAosTZ6cD7dxh7VMrMJsPEMF2UbsruTRGTzx77oLFXC1rmGhjZ5AAUtv",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910059/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:22.872Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910059",
-              "fetchedAt": "2026-11-30T00:44:21.477Z"
+              "fetchedAt": "2026-12-01T02:04:19.842Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910059/history",
-              "fetchedAt": "2026-11-30T00:44:22.901Z"
+              "fetchedAt": "2026-12-01T02:04:21.471Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910059/winner",
+              "fetchedAt": "2026-12-01T02:04:22.542Z"
+            }
           }
         },
         {
@@ -2957,51 +3488,153 @@
           "date": "2026-11-29",
           "away": "MIN",
           "home": "SAC",
-          "awayScore": 0,
-          "homeScore": 0,
-          "status": "scheduled",
-          "clock": "9:00 PM ET",
-          "homePrice": null,
-          "endTs": null,
-          "winner": null,
-          "loser": null,
-          "winnerOpenedBps": null,
-          "upset": null,
-          "low": null,
-          "moments": {
-            "open": null,
-            "low": null,
-            "firstLead": null,
-            "final": null
+          "awayScore": 116,
+          "homeScore": 98,
+          "status": "final",
+          "clock": "Final",
+          "homePrice": 0.039775010340853,
+          "endTs": 1796014800,
+          "winner": "MIN",
+          "loser": "SAC",
+          "winnerOpenedBps": 7303,
+          "upset": false,
+          "low": {
+            "ts": 1796005103,
+            "prob": 0.6779783841064251,
+            "period": 1,
+            "clockSecs": 426,
+            "winnerScore": 7,
+            "loserScore": 13,
+            "clock": "Q1 7:06",
+            "pct": "68%"
           },
-          "closed": null,
+          "moments": {
+            "open": {
+              "ts": 1796000437,
+              "prob": 0.7303,
+              "period": 0,
+              "clockSecs": null,
+              "winnerScore": 0,
+              "loserScore": 0,
+              "clock": "Pre-game",
+              "pct": "73%"
+            },
+            "low": {
+              "ts": 1796005103,
+              "prob": 0.6779783841064251,
+              "period": 1,
+              "clockSecs": 426,
+              "winnerScore": 7,
+              "loserScore": 13,
+              "clock": "Q1 7:06",
+              "pct": "68%"
+            },
+            "firstLead": {
+              "ts": 1796005423,
+              "prob": 0.6779783841064251,
+              "period": 1,
+              "clockSecs": 342,
+              "winnerScore": 14,
+              "loserScore": 13,
+              "clock": "Q1 5:42",
+              "pct": "68%"
+            },
+            "final": {
+              "ts": 1796012754,
+              "prob": 0.960224989659147,
+              "period": 4,
+              "clockSecs": null,
+              "winnerScore": 116,
+              "loserScore": 98,
+              "clock": "Final",
+              "pct": "96%"
+            }
+          },
+          "closed": 0.960224989659147,
           "calls": {
-            "agent": 0,
+            "agent": 35,
             "fans": 0,
             "others": 0,
             "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
           },
-          "result": null,
+          "result": {
+            "market": "6wNnEkTmgMW5yvavEypBn1cH9ommt2RiSZr5DHJQQCju",
+            "gameMarket": "G42xxnxEK8HwaarHdvjekyxHaM24vFvzY3fUPazg4QVA",
+            "status": "recycled",
+            "onChainHash": "89a5d695ea44ce0a7659f8831f9cf4b61afda4af5729bf78ac7181cbb15a0d4f",
+            "computedHash": "89a5d695ea44ce0a7659f8831f9cf4b61afda4af5729bf78ac7181cbb15a0d4f",
+            "match": true,
+            "verdict": "Match: the published evidence is the one on chain",
+            "checks": [
+              {
+                "id": "owner",
+                "label": "The account belongs to the Horagon program",
+                "state": "pass"
+              },
+              {
+                "id": "address",
+                "label": "Its address comes from the market id",
+                "state": "pass"
+              },
+              {
+                "id": "market",
+                "label": "It is the account of this market",
+                "state": "pass"
+              },
+              {
+                "id": "hash",
+                "label": "The evidence hashes to the hash on chain",
+                "state": "pass"
+              },
+              {
+                "id": "canonical",
+                "label": "The evidence is in canonical form",
+                "state": "pass"
+              },
+              {
+                "id": "evidence",
+                "label": "The evidence passes the rules and names the result on chain",
+                "state": "pass"
+              },
+              {
+                "id": "proposer",
+                "label": "The attestor or a guardian proposed it",
+                "state": "pass"
+              }
+            ],
+            "proposeSig": "2MxMorPcq34hxwCZ3YvYArETkNc3dzcBYCozFRYsUgMp8fKckEYiDRL6UMfT3bvqQKEggacDVLAXDH1D8nMBMj1R",
+            "finalizeSig": "1AX5eweEjquDa4fem7hQ5rChV36ysmQF9ASEhqjhZvQpRAxJ3uc7wnKkF2s59jZZvq6dXz2dfQRcHLvqMyUyDkh",
+            "sigStatus": ["finalized", "finalized"],
+            "sigOnMarket": [true, true],
+            "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910060/winner",
+            "rpc": {
+              "url": "https://api.devnet.solana.com",
+              "fetchedAt": "2026-12-01T02:04:27.682Z"
+            }
+          },
           "sources": {
             "game": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910060",
-              "fetchedAt": "2026-11-30T00:44:23.944Z"
+              "fetchedAt": "2026-12-01T02:04:24.580Z"
             },
             "history": {
               "url": "https://www.horagon.xyz/api/v1/games/nba-401910060/history",
-              "fetchedAt": "2026-11-30T00:44:25.153Z"
+              "fetchedAt": "2026-12-01T02:04:26.365Z"
             },
-            "evidence": null
+            "evidence": {
+              "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910060/winner",
+              "fetchedAt": "2026-12-01T02:04:27.187Z"
+            }
           }
         }
       ],
-      "finals": 4,
-      "upsets": 0,
-      "unfinished": 6,
-      "checked": 3,
-      "hero": "nba-401910054",
+      "finals": 10,
+      "upsets": 2,
+      "unfinished": 0,
+      "checked": 10,
+      "hero": "nba-401910058",
       "calls": {
-        "agent": 272,
+        "agent": 448,
         "fans": 0,
         "others": 0
       }
@@ -6547,1786 +7180,1775 @@
         "model": 1
       }
     ],
-    "nba-401910054": [
+    "nba-401910058": [
       {
-        "ts": 1795980613,
-        "prob": 0.36189993555512,
+        "ts": 1795989640,
+        "prob": 0.841300009829411,
         "period": 0,
         "clockSecs": null,
         "winnerScore": 0,
         "loserScore": 0,
         "clock": "Pre-game",
-        "pct": "36%",
+        "pct": "84%",
         "model": null
       },
       {
-        "ts": 1795980678,
-        "prob": 0.36189993555512,
+        "ts": 1795989767,
+        "prob": 0.841300009829411,
         "period": 0,
         "clockSecs": null,
         "winnerScore": 0,
         "loserScore": 0,
         "clock": "Pre-game",
-        "pct": "36%",
+        "pct": "84%",
         "model": null
       },
       {
-        "ts": 1795980743,
-        "prob": 0.36189993555512,
+        "ts": 1795989874,
+        "prob": 0.841300009829411,
         "period": 0,
         "clockSecs": null,
         "winnerScore": 0,
         "loserScore": 0,
         "clock": "Pre-game",
-        "pct": "36%",
+        "pct": "84%",
         "model": null
-      },
-      {
-        "ts": 1795980808,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795980873,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795980943,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981008,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981073,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981138,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981203,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981268,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981333,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981399,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981464,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981534,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981599,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981664,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981729,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981794,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981859,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981924,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795981990,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982055,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982120,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982190,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982255,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982320,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982385,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982453,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982519,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982585,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982650,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982718,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982789,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982857,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982922,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795982991,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983058,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983124,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983190,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983257,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983327,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983398,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983469,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983534,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983601,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983671,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983736,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983803,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983868,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795983938,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984009,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984074,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984141,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984210,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984279,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984348,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984415,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984481,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984550,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984618,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984690,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984757,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984826,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984895,
-        "prob": 0.36189993555512,
-        "period": 0,
-        "clockSecs": null,
-        "winnerScore": 0,
-        "loserScore": 0,
-        "clock": "Pre-game",
-        "pct": "36%",
-        "model": null
-      },
-      {
-        "ts": 1795984961,
-        "prob": 0.36189993555512,
-        "period": 1,
-        "clockSecs": 701,
-        "winnerScore": 0,
-        "loserScore": 2,
-        "clock": "Q1 11:41",
-        "pct": "36%",
-        "model": 0.31785697717681605
-      },
-      {
-        "ts": 1795985028,
-        "prob": 0.337853505890947,
-        "period": 1,
-        "clockSecs": 649,
-        "winnerScore": 2,
-        "loserScore": 4,
-        "clock": "Q1 10:49",
-        "pct": "34%",
-        "model": 0.31860401594599097
-      },
-      {
-        "ts": 1795985093,
-        "prob": 0.337853505890947,
-        "period": 1,
-        "clockSecs": 636,
-        "winnerScore": 4,
-        "loserScore": 4,
-        "clock": "Q1 10:36",
-        "pct": "34%",
-        "model": 0.36389630030783104
-      },
-      {
-        "ts": 1795985170,
-        "prob": 0.38538272684431696,
-        "period": 1,
-        "clockSecs": 589,
-        "winnerScore": 9,
-        "loserScore": 5,
-        "clock": "Q1 9:49",
-        "pct": "39%",
-        "model": 0.46136625047113
-      },
-      {
-        "ts": 1795985238,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 556,
-        "winnerScore": 9,
-        "loserScore": 5,
-        "clock": "Q1 9:16",
-        "pct": "41%",
-        "model": 0.462788262151012
-      },
-      {
-        "ts": 1795985309,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 527,
-        "winnerScore": 11,
-        "loserScore": 7,
-        "clock": "Q1 8:47",
-        "pct": "41%",
-        "model": 0.46405150758663205
-      },
-      {
-        "ts": 1795985376,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 527,
-        "winnerScore": 11,
-        "loserScore": 7,
-        "clock": "Q1 8:47",
-        "pct": "41%",
-        "model": 0.46405150758663205
-      },
-      {
-        "ts": 1795985445,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 527,
-        "winnerScore": 11,
-        "loserScore": 7,
-        "clock": "Q1 8:47",
-        "pct": "41%",
-        "model": 0.46405150758663205
-      },
-      {
-        "ts": 1795985510,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 506,
-        "winnerScore": 11,
-        "loserScore": 9,
-        "clock": "Q1 8:26",
-        "pct": "41%",
-        "model": 0.415315494946082
-      },
-      {
-        "ts": 1795985576,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 465,
-        "winnerScore": 11,
-        "loserScore": 11,
-        "clock": "Q1 7:45",
-        "pct": "41%",
-        "model": 0.36796351586380605
-      },
-      {
-        "ts": 1795985642,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 419,
-        "winnerScore": 13,
-        "loserScore": 11,
-        "clock": "Q1 6:59",
-        "pct": "41%",
-        "model": 0.418319906902323
-      },
-      {
-        "ts": 1795985710,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 359,
-        "winnerScore": 15,
-        "loserScore": 14,
-        "clock": "Q1 5:59",
-        "pct": "41%",
-        "model": 0.395285591204654
-      },
-      {
-        "ts": 1795985778,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 339,
-        "winnerScore": 18,
-        "loserScore": 14,
-        "clock": "Q1 5:39",
-        "pct": "41%",
-        "model": 0.472570729140972
-      },
-      {
-        "ts": 1795985845,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 316,
-        "winnerScore": 18,
-        "loserScore": 18,
-        "clock": "Q1 5:16",
-        "pct": "41%",
-        "model": 0.37162954756379196
-      },
-      {
-        "ts": 1795985916,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 293,
-        "winnerScore": 20,
-        "loserScore": 18,
-        "clock": "Q1 4:53",
-        "pct": "41%",
-        "model": 0.422823009874155
-      },
-      {
-        "ts": 1795985982,
-        "prob": 0.40751001681044496,
-        "period": 1,
-        "clockSecs": 288,
-        "winnerScore": 22,
-        "loserScore": 18,
-        "clock": "Q1 4:48",
-        "pct": "41%",
-        "model": 0.474987868727906
-      },
-      {
-        "ts": 1795986061,
-        "prob": 0.44103148284416005,
-        "period": 1,
-        "clockSecs": 221,
-        "winnerScore": 24,
-        "loserScore": 20,
-        "clock": "Q1 3:41",
-        "pct": "44%",
-        "model": 0.47823830578887305
-      },
-      {
-        "ts": 1795986133,
-        "prob": 0.44103148284416005,
-        "period": 1,
-        "clockSecs": 205,
-        "winnerScore": 24,
-        "loserScore": 20,
-        "clock": "Q1 3:25",
-        "pct": "44%",
-        "model": 0.47902762776253205
-      },
-      {
-        "ts": 1795986209,
-        "prob": 0.47587390831156495,
-        "period": 1,
-        "clockSecs": 161,
-        "winnerScore": 27,
-        "loserScore": 24,
-        "clock": "Q1 2:41",
-        "pct": "48%",
-        "model": 0.45438521728021397
-      },
-      {
-        "ts": 1795986278,
-        "prob": 0.47587390831156495,
-        "period": 1,
-        "clockSecs": 161,
-        "winnerScore": 27,
-        "loserScore": 24,
-        "clock": "Q1 2:41",
-        "pct": "48%",
-        "model": 0.45438521728021397
-      },
-      {
-        "ts": 1795986353,
-        "prob": 0.47587390831156495,
-        "period": 1,
-        "clockSecs": 161,
-        "winnerScore": 27,
-        "loserScore": 24,
-        "clock": "Q1 2:41",
-        "pct": "48%",
-        "model": 0.45438521728021397
-      },
-      {
-        "ts": 1795986424,
-        "prob": 0.47587390831156495,
-        "period": 1,
-        "clockSecs": 129,
-        "winnerScore": 30,
-        "loserScore": 25,
-        "clock": "Q1 2:09",
-        "pct": "48%",
-        "model": 0.5099635351367791
-      },
-      {
-        "ts": 1795986493,
-        "prob": 0.47587390831156495,
-        "period": 1,
-        "clockSecs": 124,
-        "winnerScore": 31,
-        "loserScore": 25,
-        "clock": "Q1 2:04",
-        "pct": "48%",
-        "model": 0.537345779487142
-      },
-      {
-        "ts": 1795986574,
-        "prob": 0.520147039394384,
-        "period": 1,
-        "clockSecs": 60,
-        "winnerScore": 36,
-        "loserScore": 27,
-        "clock": "Q1 1:00",
-        "pct": "52%",
-        "model": 0.622145693721275
-      },
-      {
-        "ts": 1795986653,
-        "prob": 0.5409162513886361,
-        "period": 1,
-        "clockSecs": 0,
-        "winnerScore": 36,
-        "loserScore": 29,
-        "clock": "End Q1",
-        "pct": "54%",
-        "model": 0.572972407557736
-      },
-      {
-        "ts": 1795986725,
-        "prob": 0.5409162513886361,
-        "period": 1,
-        "clockSecs": 0,
-        "winnerScore": 36,
-        "loserScore": 29,
-        "clock": "End Q1",
-        "pct": "54%",
-        "model": 0.572972407557736
-      },
-      {
-        "ts": 1795986798,
-        "prob": 0.5409162513886361,
-        "period": 1,
-        "clockSecs": 0,
-        "winnerScore": 36,
-        "loserScore": 29,
-        "clock": "End Q1",
-        "pct": "54%",
-        "model": 0.572972407557736
-      },
-      {
-        "ts": 1795986870,
-        "prob": 0.5409162513886361,
-        "period": 2,
-        "clockSecs": 674,
-        "winnerScore": 36,
-        "loserScore": 29,
-        "clock": "Q2 11:14",
-        "pct": "54%",
-        "model": 0.576333701948997
-      },
-      {
-        "ts": 1795986943,
-        "prob": 0.5632955241265301,
-        "period": 2,
-        "clockSecs": 626,
-        "winnerScore": 38,
-        "loserScore": 29,
-        "clock": "Q2 10:26",
-        "pct": "56%",
-        "model": 0.634881479129201
-      },
-      {
-        "ts": 1795987019,
-        "prob": 0.601140721965234,
-        "period": 2,
-        "clockSecs": 604,
-        "winnerScore": 40,
-        "loserScore": 29,
-        "clock": "Q2 10:04",
-        "pct": "60%",
-        "model": 0.689256675232597
-      },
-      {
-        "ts": 1795987094,
-        "prob": 0.603764194961059,
-        "period": 2,
-        "clockSecs": 602,
-        "winnerScore": 40,
-        "loserScore": 30,
-        "clock": "Q2 10:02",
-        "pct": "60%",
-        "model": 0.6635977336590471
-      },
-      {
-        "ts": 1795987167,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 538,
-        "winnerScore": 42,
-        "loserScore": 32,
-        "clock": "Q2 8:58",
-        "pct": "62%",
-        "model": 0.669506912595493
-      },
-      {
-        "ts": 1795987250,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 498,
-        "winnerScore": 42,
-        "loserScore": 35,
-        "clock": "Q2 8:18",
-        "pct": "62%",
-        "model": 0.589940278186768
-      },
-      {
-        "ts": 1795987324,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 464,
-        "winnerScore": 44,
-        "loserScore": 36,
-        "clock": "Q2 7:44",
-        "pct": "62%",
-        "model": 0.621369612644627
-      },
-      {
-        "ts": 1795987397,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 400,
-        "winnerScore": 46,
-        "loserScore": 40,
-        "clock": "Q2 6:40",
-        "pct": "62%",
-        "model": 0.5685105847930381
-      },
-      {
-        "ts": 1795987465,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 393,
-        "winnerScore": 46,
-        "loserScore": 42,
-        "clock": "Q2 6:33",
-        "pct": "62%",
-        "model": 0.5087970876025281
-      },
-      {
-        "ts": 1795987546,
-        "prob": 0.616131184400159,
-        "period": 2,
-        "clockSecs": 393,
-        "winnerScore": 46,
-        "loserScore": 42,
-        "clock": "Q2 6:33",
-        "pct": "62%",
-        "model": 0.5087970876025281
-      },
-      {
-        "ts": 1795987629,
-        "prob": 0.590370710679593,
-        "period": 2,
-        "clockSecs": 366,
-        "winnerScore": 46,
-        "loserScore": 42,
-        "clock": "Q2 6:06",
-        "pct": "59%",
-        "model": 0.51053051509325
-      },
-      {
-        "ts": 1795987705,
-        "prob": 0.558850105593629,
-        "period": 2,
-        "clockSecs": 309,
-        "winnerScore": 48,
-        "loserScore": 44,
-        "clock": "Q2 5:09",
-        "pct": "56%",
-        "model": 0.5142780764599719
-      },
-      {
-        "ts": 1795987789,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 275,
-        "winnerScore": 49,
-        "loserScore": 44,
-        "clock": "Q2 4:35",
-        "pct": "55%",
-        "model": 0.547795226846989
-      },
-      {
-        "ts": 1795987870,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 233,
-        "winnerScore": 50,
-        "loserScore": 44,
-        "clock": "Q2 3:53",
-        "pct": "55%",
-        "model": 0.582333958877258
-      },
-      {
-        "ts": 1795987946,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 227,
-        "winnerScore": 52,
-        "loserScore": 44,
-        "clock": "Q2 3:47",
-        "pct": "55%",
-        "model": 0.643761168178957
-      },
-      {
-        "ts": 1795988021,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 227,
-        "winnerScore": 52,
-        "loserScore": 44,
-        "clock": "Q2 3:47",
-        "pct": "55%",
-        "model": 0.643761168178957
-      },
-      {
-        "ts": 1795988092,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 193,
-        "winnerScore": 52,
-        "loserScore": 47,
-        "clock": "Q2 3:13",
-        "pct": "55%",
-        "model": 0.5542586184774401
-      },
-      {
-        "ts": 1795988161,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 177,
-        "winnerScore": 53,
-        "loserScore": 47,
-        "clock": "Q2 2:57",
-        "pct": "55%",
-        "model": 0.587299472425601
-      },
-      {
-        "ts": 1795988235,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 156,
-        "winnerScore": 53,
-        "loserScore": 49,
-        "clock": "Q2 2:36",
-        "pct": "55%",
-        "model": 0.5249907700213989
-      },
-      {
-        "ts": 1795988306,
-        "prob": 0.545132221250374,
-        "period": 2,
-        "clockSecs": 134,
-        "winnerScore": 54,
-        "loserScore": 51,
-        "clock": "Q2 2:14",
-        "pct": "55%",
-        "model": 0.493932284871074
-      },
-      {
-        "ts": 1795988381,
-        "prob": 0.49327839740411406,
-        "period": 2,
-        "clockSecs": 79,
-        "winnerScore": 54,
-        "loserScore": 56,
-        "clock": "Q2 1:19",
-        "pct": "49%",
-        "model": 0.335983228654407
-      },
-      {
-        "ts": 1795988462,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 21,
-        "winnerScore": 54,
-        "loserScore": 58,
-        "clock": "Q2 0:21",
-        "pct": "47%",
-        "model": 0.27693559866238304
-      },
-      {
-        "ts": 1795988536,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988614,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988689,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988767,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988841,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988915,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795988996,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989084,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989158,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989229,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989301,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989378,
-        "prob": 0.47463355849364897,
-        "period": 2,
-        "clockSecs": 0,
-        "winnerScore": 56,
-        "loserScore": 58,
-        "clock": "Half",
-        "pct": "47%",
-        "model": 0.336801791233875
-      },
-      {
-        "ts": 1795989448,
-        "prob": 0.44646925549238303,
-        "period": 3,
-        "clockSecs": 669,
-        "winnerScore": 60,
-        "loserScore": 60,
-        "clock": "Q3 11:09",
-        "pct": "45%",
-        "model": 0.40310260793948005
-      },
-      {
-        "ts": 1795989520,
-        "prob": 0.42778641551318897,
-        "period": 3,
-        "clockSecs": 626,
-        "winnerScore": 63,
-        "loserScore": 63,
-        "clock": "Q3 10:26",
-        "pct": "43%",
-        "model": 0.40458485988316895
-      },
-      {
-        "ts": 1795989592,
-        "prob": 0.42778641551318897,
-        "period": 3,
-        "clockSecs": 570,
-        "winnerScore": 68,
-        "loserScore": 63,
-        "clock": "Q3 9:30",
-        "pct": "43%",
-        "model": 0.5856464374890831
-      },
-      {
-        "ts": 1795989711,
-        "prob": 0.42778641551318897,
-        "period": 3,
-        "clockSecs": 570,
-        "winnerScore": 68,
-        "loserScore": 63,
-        "clock": "Q3 9:30",
-        "pct": "43%",
-        "model": 0.5856464374890831
-      },
-      {
-        "ts": 1795989855,
-        "prob": 0.460423152100638,
-        "period": 3,
-        "clockSecs": 521,
-        "winnerScore": 71,
-        "loserScore": 65,
-        "clock": "Q3 8:41",
-        "pct": "46%",
-        "model": 0.62630110198391
       },
       {
         "ts": 1795990000,
-        "prob": 0.51360191616355,
-        "period": 3,
-        "clockSecs": 403,
-        "winnerScore": 77,
-        "loserScore": 67,
-        "clock": "Q3 6:43",
-        "pct": "51%",
-        "model": 0.773364586670781
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795990140,
-        "prob": 0.5382518153004929,
-        "period": 3,
-        "clockSecs": 307,
-        "winnerScore": 77,
-        "loserScore": 69,
-        "clock": "Q3 5:07",
-        "pct": "54%",
-        "model": 0.726073139165477
+        "ts": 1795990109,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795990299,
-        "prob": 0.5603637778448469,
-        "period": 3,
-        "clockSecs": 241,
-        "winnerScore": 82,
-        "loserScore": 71,
-        "clock": "Q3 4:01",
-        "pct": "56%",
-        "model": 0.828954706181202
+        "ts": 1795990238,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795990448,
-        "prob": 0.5603637778448469,
-        "period": 3,
-        "clockSecs": 223,
-        "winnerScore": 82,
-        "loserScore": 72,
-        "clock": "Q3 3:43",
-        "pct": "56%",
-        "model": 0.804280495951071
+        "ts": 1795990363,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795990472,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
         "ts": 1795990599,
-        "prob": 0.611998608333047,
-        "period": 3,
-        "clockSecs": 152,
-        "winnerScore": 82,
-        "loserScore": 72,
-        "clock": "Q3 2:32",
-        "pct": "61%",
-        "model": 0.817808341676616
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795990736,
-        "prob": 0.611998608333047,
-        "period": 3,
-        "clockSecs": 128,
-        "winnerScore": 85,
-        "loserScore": 72,
-        "clock": "Q3 2:08",
-        "pct": "61%",
-        "model": 0.896216803321196
+        "ts": 1795990702,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795990881,
-        "prob": 0.629562491269568,
-        "period": 3,
-        "clockSecs": 56,
-        "winnerScore": 85,
-        "loserScore": 72,
-        "clock": "Q3 0:56",
-        "pct": "63%",
-        "model": 0.9089749080695924
+        "ts": 1795990828,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991016,
-        "prob": 0.652880198598492,
-        "period": 3,
-        "clockSecs": 28,
-        "winnerScore": 88,
-        "loserScore": 75,
-        "clock": "Q3 0:28",
-        "pct": "65%",
-        "model": 0.9140235032924294
+        "ts": 1795990949,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991166,
-        "prob": 0.670408728187613,
-        "period": 3,
-        "clockSecs": 0,
-        "winnerScore": 88,
-        "loserScore": 78,
-        "clock": "End Q3",
-        "pct": "67%",
-        "model": 0.849781022281574
+        "ts": 1795991049,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991302,
-        "prob": 0.693244351246452,
-        "period": 4,
-        "clockSecs": 644,
-        "winnerScore": 93,
-        "loserScore": 84,
-        "clock": "Q4 10:44",
-        "pct": "69%",
-        "model": 0.83804140591022
+        "ts": 1795991179,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991404,
-        "prob": 0.720595211778476,
-        "period": 4,
-        "clockSecs": 581,
-        "winnerScore": 93,
-        "loserScore": 89,
-        "clock": "Q4 9:41",
-        "pct": "72%",
-        "model": 0.6484264795696499
+        "ts": 1795991280,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991437,
-        "prob": 0.720595211778476,
-        "period": 4,
-        "clockSecs": 581,
-        "winnerScore": 93,
-        "loserScore": 89,
-        "clock": "Q4 9:41",
-        "pct": "72%",
-        "model": 0.6484264795696499
+        "ts": 1795991391,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991588,
-        "prob": 0.720595211778476,
-        "period": 4,
-        "clockSecs": 581,
-        "winnerScore": 93,
-        "loserScore": 89,
-        "clock": "Q4 9:41",
-        "pct": "72%",
-        "model": 0.6484264795696499
+        "ts": 1795991511,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991733,
-        "prob": 0.694966647039835,
-        "period": 4,
-        "clockSecs": 564,
-        "winnerScore": 94,
-        "loserScore": 90,
-        "clock": "Q4 9:24",
-        "pct": "69%",
-        "model": 0.652281798630281
+        "ts": 1795991626,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795991872,
-        "prob": 0.694966647039835,
-        "period": 4,
-        "clockSecs": 510,
-        "winnerScore": 94,
-        "loserScore": 95,
-        "clock": "Q4 8:30",
-        "pct": "69%",
-        "model": 0.384885348038678
+        "ts": 1795991750,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992014,
-        "prob": 0.606055290131866,
-        "period": 4,
-        "clockSecs": 418,
-        "winnerScore": 99,
-        "loserScore": 100,
-        "clock": "Q4 6:58",
-        "pct": "61%",
-        "model": 0.384507975724527
+        "ts": 1795991857,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992149,
-        "prob": 0.525544616318077,
-        "period": 4,
-        "clockSecs": 389,
-        "winnerScore": 101,
-        "loserScore": 103,
-        "clock": "Q4 6:29",
-        "pct": "53%",
-        "model": 0.322887449777546
+        "ts": 1795991969,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992308,
-        "prob": 0.525544616318077,
-        "period": 4,
-        "clockSecs": 376,
-        "winnerScore": 101,
-        "loserScore": 103,
-        "clock": "Q4 6:16",
-        "pct": "53%",
-        "model": 0.32164456444158596
+        "ts": 1795992078,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992450,
-        "prob": 0.47503307019292995,
-        "period": 4,
-        "clockSecs": 303,
-        "winnerScore": 105,
-        "loserScore": 103,
-        "clock": "Q4 5:03",
-        "pct": "48%",
-        "model": 0.602227744378981
+        "ts": 1795992191,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992589,
-        "prob": 0.40818780003550903,
-        "period": 4,
-        "clockSecs": 261,
-        "winnerScore": 105,
-        "loserScore": 109,
-        "clock": "Q4 4:21",
-        "pct": "41%",
-        "model": 0.18098103452543302
+        "ts": 1795992331,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992734,
-        "prob": 0.34762532961512904,
-        "period": 4,
-        "clockSecs": 206,
-        "winnerScore": 108,
-        "loserScore": 111,
-        "clock": "Q4 3:26",
-        "pct": "35%",
-        "model": 0.21937498649041598
+        "ts": 1795992437,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795992883,
-        "prob": 0.34762532961512904,
-        "period": 4,
-        "clockSecs": 184,
-        "winnerScore": 111,
-        "loserScore": 111,
-        "clock": "Q4 3:04",
-        "pct": "35%",
-        "model": 0.464426062651928
+        "ts": 1795992556,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795992674,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795992787,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795992914,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
         "ts": 1795993014,
-        "prob": 0.296180130247763,
-        "period": 4,
-        "clockSecs": 124,
-        "winnerScore": 114,
-        "loserScore": 116,
-        "clock": "Q4 2:04",
-        "pct": "30%",
-        "model": 0.25544293308646404
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795993044,
-        "prob": 0.27523475180773904,
-        "period": 4,
-        "clockSecs": 92,
-        "winnerScore": 116,
-        "loserScore": 116,
-        "clock": "Q4 1:32",
-        "pct": "28%",
-        "model": 0.474828723269034
+        "ts": 1795993117,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795993152,
-        "prob": 0.27523475180773904,
-        "period": 4,
-        "clockSecs": 63,
-        "winnerScore": 118,
-        "loserScore": 118,
-        "clock": "Q4 1:03",
-        "pct": "28%",
-        "model": 0.479166006887521
+        "ts": 1795993258,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795993336,
-        "prob": 0.56056347220417,
-        "period": 4,
-        "clockSecs": 37,
-        "winnerScore": 121,
-        "loserScore": 118,
-        "clock": "Q4 0:37",
-        "pct": "56%",
-        "model": 0.9410988420472522
+        "ts": 1795993387,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795993480,
-        "prob": 0.56056347220417,
-        "period": 4,
-        "clockSecs": 37,
-        "winnerScore": 122,
-        "loserScore": 118,
-        "clock": "Q4 0:37",
-        "pct": "56%",
-        "model": 0.9820812551107676
+        "ts": 1795993524,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
         "ts": 1795993653,
-        "prob": 0.56056347220417,
-        "period": 4,
-        "clockSecs": 6,
-        "winnerScore": 124,
-        "loserScore": 118,
-        "clock": "Q4 0:06",
-        "pct": "56%",
-        "model": 0.9999999999999991
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
       },
       {
-        "ts": 1795993800,
-        "prob": 0.56056347220417,
+        "ts": 1795993772,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795993895,
+        "prob": 0.841300009829411,
+        "period": 0,
+        "clockSecs": null,
+        "winnerScore": 0,
+        "loserScore": 0,
+        "clock": "Pre-game",
+        "pct": "84%",
+        "model": null
+      },
+      {
+        "ts": 1795993995,
+        "prob": 0.841300009829411,
+        "period": 1,
+        "clockSecs": 696,
+        "winnerScore": 2,
+        "loserScore": 0,
+        "clock": "Q1 11:36",
+        "pct": "84%",
+        "model": 0.868121590581517
+      },
+      {
+        "ts": 1795994093,
+        "prob": 0.841300009829411,
+        "period": 1,
+        "clockSecs": 608,
+        "winnerScore": 4,
+        "loserScore": 5,
+        "clock": "Q1 10:08",
+        "pct": "84%",
+        "model": 0.820835346765428
+      },
+      {
+        "ts": 1795994188,
+        "prob": 0.841300009829411,
+        "period": 1,
+        "clockSecs": 563,
+        "winnerScore": 8,
+        "loserScore": 5,
+        "clock": "Q1 9:23",
+        "pct": "84%",
+        "model": 0.876844816816169
+      },
+      {
+        "ts": 1795994286,
+        "prob": 0.841300009829411,
+        "period": 1,
+        "clockSecs": 505,
+        "winnerScore": 11,
+        "loserScore": 5,
+        "clock": "Q1 8:25",
+        "pct": "84%",
+        "model": 0.909874102951949
+      },
+      {
+        "ts": 1795994385,
+        "prob": 0.841300009829411,
+        "period": 1,
+        "clockSecs": 505,
+        "winnerScore": 11,
+        "loserScore": 5,
+        "clock": "Q1 8:25",
+        "pct": "84%",
+        "model": 0.909874102951949
+      },
+      {
+        "ts": 1795994469,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 484,
+        "winnerScore": 11,
+        "loserScore": 6,
+        "clock": "Q1 8:04",
+        "pct": "86%",
+        "model": 0.898744070606901
+      },
+      {
+        "ts": 1795994487,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 484,
+        "winnerScore": 11,
+        "loserScore": 7,
+        "clock": "Q1 8:04",
+        "pct": "86%",
+        "model": 0.887085770900123
+      },
+      {
+        "ts": 1795994567,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 423,
+        "winnerScore": 15,
+        "loserScore": 9,
+        "clock": "Q1 7:03",
+        "pct": "86%",
+        "model": 0.908408553037432
+      },
+      {
+        "ts": 1795994646,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 369,
+        "winnerScore": 15,
+        "loserScore": 9,
+        "clock": "Q1 6:09",
+        "pct": "86%",
+        "model": 0.907438400099019
+      },
+      {
+        "ts": 1795994736,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 356,
+        "winnerScore": 15,
+        "loserScore": 11,
+        "clock": "Q1 5:56",
+        "pct": "86%",
+        "model": 0.883770801571285
+      },
+      {
+        "ts": 1795994811,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 356,
+        "winnerScore": 15,
+        "loserScore": 11,
+        "clock": "Q1 5:56",
+        "pct": "86%",
+        "model": 0.883770801571285
+      },
+      {
+        "ts": 1795994889,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 291,
+        "winnerScore": 17,
+        "loserScore": 14,
+        "clock": "Q1 4:51",
+        "pct": "86%",
+        "model": 0.868561681962507
+      },
+      {
+        "ts": 1795994962,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 235,
+        "winnerScore": 17,
+        "loserScore": 14,
+        "clock": "Q1 3:55",
+        "pct": "86%",
+        "model": 0.866782304729013
+      },
+      {
+        "ts": 1795995045,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 185,
+        "winnerScore": 17,
+        "loserScore": 14,
+        "clock": "Q1 3:05",
+        "pct": "86%",
+        "model": 0.865171764973074
+      },
+      {
+        "ts": 1795995132,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 162,
+        "winnerScore": 20,
+        "loserScore": 15,
+        "clock": "Q1 2:42",
+        "pct": "86%",
+        "model": 0.891660342043294
+      },
+      {
+        "ts": 1795995199,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 115,
+        "winnerScore": 20,
+        "loserScore": 15,
+        "clock": "Q1 1:55",
+        "pct": "86%",
+        "model": 0.890602875558174
+      },
+      {
+        "ts": 1795995273,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 85,
+        "winnerScore": 23,
+        "loserScore": 15,
+        "clock": "Q1 1:25",
+        "pct": "86%",
+        "model": 0.923937284603871
+      },
+      {
+        "ts": 1795995341,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 79,
+        "winnerScore": 23,
+        "loserScore": 17,
+        "clock": "Q1 1:19",
+        "pct": "86%",
+        "model": 0.902192611721803
+      },
+      {
+        "ts": 1795995425,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 50,
+        "winnerScore": 23,
+        "loserScore": 20,
+        "clock": "Q1 0:50",
+        "pct": "86%",
+        "model": 0.860719570633682
+      },
+      {
+        "ts": 1795995503,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 34,
+        "winnerScore": 24,
+        "loserScore": 20,
+        "clock": "Q1 0:34",
+        "pct": "86%",
+        "model": 0.875046240922124
+      },
+      {
+        "ts": 1795995574,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 13,
+        "winnerScore": 25,
+        "loserScore": 21,
+        "clock": "Q1 0:13",
+        "pct": "86%",
+        "model": 0.874459095315965
+      },
+      {
+        "ts": 1795995663,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 0,
+        "winnerScore": 25,
+        "loserScore": 23,
+        "clock": "End Q1",
+        "pct": "86%",
+        "model": 0.842791829439218
+      },
+      {
+        "ts": 1795995734,
+        "prob": 0.863229220261175,
+        "period": 1,
+        "clockSecs": 0,
+        "winnerScore": 25,
+        "loserScore": 23,
+        "clock": "End Q1",
+        "pct": "86%",
+        "model": 0.842791829439218
+      },
+      {
+        "ts": 1795995815,
+        "prob": 0.863229220261175,
+        "period": 2,
+        "clockSecs": 693,
+        "winnerScore": 25,
+        "loserScore": 25,
+        "clock": "Q2 11:33",
+        "pct": "86%",
+        "model": 0.805272172652232
+      },
+      {
+        "ts": 1795995896,
+        "prob": 0.834620066791636,
+        "period": 2,
+        "clockSecs": 639,
+        "winnerScore": 25,
+        "loserScore": 27,
+        "clock": "Q2 10:39",
+        "pct": "83%",
+        "model": 0.760209668657764
+      },
+      {
+        "ts": 1795995971,
+        "prob": 0.812232602862662,
+        "period": 2,
+        "clockSecs": 580,
+        "winnerScore": 30,
+        "loserScore": 29,
+        "clock": "Q2 9:40",
+        "pct": "81%",
+        "model": 0.818553134941755
+      },
+      {
+        "ts": 1795996043,
+        "prob": 0.812232602862662,
+        "period": 2,
+        "clockSecs": 545,
+        "winnerScore": 32,
+        "loserScore": 31,
+        "clock": "Q2 9:05",
+        "pct": "81%",
+        "model": 0.816793544435488
+      },
+      {
+        "ts": 1795996110,
+        "prob": 0.812232602862662,
+        "period": 2,
+        "clockSecs": 514,
+        "winnerScore": 34,
+        "loserScore": 31,
+        "clock": "Q2 8:34",
+        "pct": "81%",
+        "model": 0.851858634488172
+      },
+      {
+        "ts": 1795996184,
+        "prob": 0.812232602862662,
+        "period": 2,
+        "clockSecs": 487,
+        "winnerScore": 36,
+        "loserScore": 31,
+        "clock": "Q2 8:07",
+        "pct": "81%",
+        "model": 0.88267241124375
+      },
+      {
+        "ts": 1795996275,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 474,
+        "winnerScore": 37,
+        "loserScore": 31,
+        "clock": "Q2 7:54",
+        "pct": "84%",
+        "model": 0.896397419245506
+      },
+      {
+        "ts": 1795996354,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 474,
+        "winnerScore": 37,
+        "loserScore": 31,
+        "clock": "Q2 7:54",
+        "pct": "84%",
+        "model": 0.896397419245506
+      },
+      {
+        "ts": 1795996427,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 474,
+        "winnerScore": 37,
+        "loserScore": 31,
+        "clock": "Q2 7:54",
+        "pct": "84%",
+        "model": 0.896397419245506
+      },
+      {
+        "ts": 1795996501,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 474,
+        "winnerScore": 37,
+        "loserScore": 33,
+        "clock": "Q2 7:54",
+        "pct": "84%",
+        "model": 0.867060172606565
+      },
+      {
+        "ts": 1795996578,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 418,
+        "winnerScore": 37,
+        "loserScore": 34,
+        "clock": "Q2 6:58",
+        "pct": "84%",
+        "model": 0.848396335655439
+      },
+      {
+        "ts": 1795996649,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 418,
+        "winnerScore": 37,
+        "loserScore": 34,
+        "clock": "Q2 6:58",
+        "pct": "84%",
+        "model": 0.848396335655439
+      },
+      {
+        "ts": 1795996729,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 418,
+        "winnerScore": 37,
+        "loserScore": 34,
+        "clock": "Q2 6:58",
+        "pct": "84%",
+        "model": 0.848396335655439
+      },
+      {
+        "ts": 1795996824,
+        "prob": 0.841366681191622,
+        "period": 2,
+        "clockSecs": 392,
+        "winnerScore": 39,
+        "loserScore": 34,
+        "clock": "Q2 6:32",
+        "pct": "84%",
+        "model": 0.880505647043076
+      },
+      {
+        "ts": 1795996920,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 357,
+        "winnerScore": 41,
+        "loserScore": 36,
+        "clock": "Q2 5:57",
+        "pct": "86%",
+        "model": 0.879711341357567
+      },
+      {
+        "ts": 1795997009,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 344,
+        "winnerScore": 41,
+        "loserScore": 37,
+        "clock": "Q2 5:44",
+        "pct": "86%",
+        "model": 0.86325778173288
+      },
+      {
+        "ts": 1795997074,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 306,
+        "winnerScore": 42,
+        "loserScore": 39,
+        "clock": "Q2 5:06",
+        "pct": "86%",
+        "model": 0.844264949154699
+      },
+      {
+        "ts": 1795997159,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 280,
+        "winnerScore": 43,
+        "loserScore": 39,
+        "clock": "Q2 4:40",
+        "pct": "86%",
+        "model": 0.861372223243508
+      },
+      {
+        "ts": 1795997253,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 223,
+        "winnerScore": 44,
+        "loserScore": 41,
+        "clock": "Q2 3:43",
+        "pct": "86%",
+        "model": 0.841142910757668
+      },
+      {
+        "ts": 1795997332,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 182,
+        "winnerScore": 46,
+        "loserScore": 42,
+        "clock": "Q2 3:02",
+        "pct": "86%",
+        "model": 0.858477444715107
+      },
+      {
+        "ts": 1795997422,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 121,
+        "winnerScore": 48,
+        "loserScore": 44,
+        "clock": "Q2 2:01",
+        "pct": "86%",
+        "model": 0.856676942768886
+      },
+      {
+        "ts": 1795997501,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 121,
+        "winnerScore": 48,
+        "loserScore": 44,
+        "clock": "Q2 2:01",
+        "pct": "86%",
+        "model": 0.856676942768886
+      },
+      {
+        "ts": 1795997593,
+        "prob": 0.862154970898414,
+        "period": 2,
+        "clockSecs": 118,
+        "winnerScore": 48,
+        "loserScore": 44,
+        "clock": "Q2 1:58",
+        "pct": "86%",
+        "model": 0.856588520724591
+      },
+      {
+        "ts": 1795997666,
+        "prob": 0.836862892834117,
+        "period": 2,
+        "clockSecs": 88,
+        "winnerScore": 48,
+        "loserScore": 49,
+        "clock": "Q2 1:28",
+        "pct": "84%",
+        "model": 0.740599597270574
+      },
+      {
+        "ts": 1795997745,
+        "prob": 0.836862892834117,
+        "period": 2,
+        "clockSecs": 88,
+        "winnerScore": 48,
+        "loserScore": 49,
+        "clock": "Q2 1:28",
+        "pct": "84%",
+        "model": 0.740599597270574
+      },
+      {
+        "ts": 1795997823,
+        "prob": 0.805956125602872,
+        "period": 2,
+        "clockSecs": 58,
+        "winnerScore": 48,
+        "loserScore": 49,
+        "clock": "Q2 0:58",
+        "pct": "81%",
+        "model": 0.737996206761409
+      },
+      {
+        "ts": 1795997909,
+        "prob": 0.805956125602872,
+        "period": 2,
+        "clockSecs": 12,
+        "winnerScore": 50,
+        "loserScore": 52,
+        "clock": "Q2 0:12",
+        "pct": "81%",
+        "model": 0.705175434643721
+      },
+      {
+        "ts": 1795997986,
+        "prob": 0.780598336392458,
+        "period": 2,
+        "clockSecs": 12,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Q2 0:12",
+        "pct": "78%",
+        "model": 0.643799928649207
+      },
+      {
+        "ts": 1795998078,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998153,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998224,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998284,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998364,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998427,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998496,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998567,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998639,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998737,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998814,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998893,
+        "prob": 0.739856367432806,
+        "period": 2,
+        "clockSecs": 0,
+        "winnerScore": 50,
+        "loserScore": 54,
+        "clock": "Half",
+        "pct": "74%",
+        "model": 0.642173560900712
+      },
+      {
+        "ts": 1795998984,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 657,
+        "winnerScore": 52,
+        "loserScore": 56,
+        "clock": "Q3 10:57",
+        "pct": "66%",
+        "model": 0.633402502278201
+      },
+      {
+        "ts": 1795999060,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 635,
+        "winnerScore": 53,
+        "loserScore": 56,
+        "clock": "Q3 10:35",
+        "pct": "66%",
+        "model": 0.663069600258898
+      },
+      {
+        "ts": 1795999140,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 594,
+        "winnerScore": 54,
+        "loserScore": 56,
+        "clock": "Q3 9:54",
+        "pct": "66%",
+        "model": 0.690059700346763
+      },
+      {
+        "ts": 1795999206,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 594,
+        "winnerScore": 54,
+        "loserScore": 56,
+        "clock": "Q3 9:54",
+        "pct": "66%",
+        "model": 0.690059700346763
+      },
+      {
+        "ts": 1795999294,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 594,
+        "winnerScore": 54,
+        "loserScore": 56,
+        "clock": "Q3 9:54",
+        "pct": "66%",
+        "model": 0.690059700346763
+      },
+      {
+        "ts": 1795999374,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 568,
+        "winnerScore": 54,
+        "loserScore": 56,
+        "clock": "Q3 9:28",
+        "pct": "66%",
+        "model": 0.687048432168105
+      },
+      {
+        "ts": 1795999441,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 510,
+        "winnerScore": 56,
+        "loserScore": 59,
+        "clock": "Q3 8:30",
+        "pct": "66%",
+        "model": 0.646284235493415
+      },
+      {
+        "ts": 1795999522,
+        "prob": 0.662160828635573,
+        "period": 3,
+        "clockSecs": 472,
+        "winnerScore": 56,
+        "loserScore": 62,
+        "clock": "Q3 7:52",
+        "pct": "66%",
+        "model": 0.531133139173061
+      },
+      {
+        "ts": 1795999598,
+        "prob": 0.539427848284869,
+        "period": 3,
+        "clockSecs": 463,
+        "winnerScore": 56,
+        "loserScore": 65,
+        "clock": "Q3 7:43",
+        "pct": "54%",
+        "model": 0.416775728541853
+      },
+      {
+        "ts": 1795999684,
+        "prob": 0.501626250002576,
+        "period": 3,
+        "clockSecs": 428,
+        "winnerScore": 58,
+        "loserScore": 67,
+        "clock": "Q3 7:08",
+        "pct": "50%",
+        "model": 0.4080448571472
+      },
+      {
+        "ts": 1795999771,
+        "prob": 0.501626250002576,
+        "period": 3,
+        "clockSecs": 428,
+        "winnerScore": 58,
+        "loserScore": 67,
+        "clock": "Q3 7:08",
+        "pct": "50%",
+        "model": 0.4080448571472
+      },
+      {
+        "ts": 1795999847,
+        "prob": 0.501626250002576,
+        "period": 3,
+        "clockSecs": 428,
+        "winnerScore": 58,
+        "loserScore": 68,
+        "clock": "Q3 7:08",
+        "pct": "50%",
+        "model": 0.371240128703959
+      },
+      {
+        "ts": 1795999933,
+        "prob": 0.431438641408832,
+        "period": 3,
+        "clockSecs": 409,
+        "winnerScore": 58,
+        "loserScore": 70,
+        "clock": "Q3 6:49",
+        "pct": "43%",
+        "model": 0.296167172222002
+      },
+      {
+        "ts": 1796000008,
+        "prob": 0.410011344288742,
+        "period": 3,
+        "clockSecs": 359,
+        "winnerScore": 60,
+        "loserScore": 70,
+        "clock": "Q3 5:59",
+        "pct": "41%",
+        "model": 0.352694532684326
+      },
+      {
+        "ts": 1796000087,
+        "prob": 0.410011344288742,
+        "period": 3,
+        "clockSecs": 336,
+        "winnerScore": 63,
+        "loserScore": 70,
+        "clock": "Q3 5:36",
+        "pct": "41%",
+        "model": 0.462126937589132
+      },
+      {
+        "ts": 1796000176,
+        "prob": 0.410011344288742,
+        "period": 3,
+        "clockSecs": 336,
+        "winnerScore": 63,
+        "loserScore": 70,
+        "clock": "Q3 5:36",
+        "pct": "41%",
+        "model": 0.462126937589132
+      },
+      {
+        "ts": 1796000248,
+        "prob": 0.410011344288742,
+        "period": 3,
+        "clockSecs": 296,
+        "winnerScore": 63,
+        "loserScore": 72,
+        "clock": "Q3 4:56",
+        "pct": "41%",
+        "model": 0.372820616579188
+      },
+      {
+        "ts": 1796000339,
+        "prob": 0.410011344288742,
+        "period": 3,
+        "clockSecs": 224,
+        "winnerScore": 66,
+        "loserScore": 72,
+        "clock": "Q3 3:44",
+        "pct": "41%",
+        "model": 0.475031810173489
+      },
+      {
+        "ts": 1796000418,
+        "prob": 0.455696050555026,
+        "period": 3,
+        "clockSecs": 196,
+        "winnerScore": 68,
+        "loserScore": 74,
+        "clock": "Q3 3:16",
+        "pct": "46%",
+        "model": 0.467794092850086
+      },
+      {
+        "ts": 1796000519,
+        "prob": 0.477028726498415,
+        "period": 3,
+        "clockSecs": 179,
+        "winnerScore": 70,
+        "loserScore": 75,
+        "clock": "Q3 2:59",
+        "pct": "48%",
+        "model": 0.506515972392165
+      },
+      {
+        "ts": 1796000600,
+        "prob": 0.477028726498415,
+        "period": 3,
+        "clockSecs": 104,
+        "winnerScore": 73,
+        "loserScore": 79,
+        "clock": "Q3 1:44",
+        "pct": "48%",
+        "model": 0.442383025360444
+      },
+      {
+        "ts": 1796000694,
+        "prob": 0.477028726498415,
+        "period": 3,
+        "clockSecs": 100,
+        "winnerScore": 73,
+        "loserScore": 79,
+        "clock": "Q3 1:40",
+        "pct": "48%",
+        "model": 0.441216331067585
+      },
+      {
+        "ts": 1796000802,
+        "prob": 0.390335307746841,
+        "period": 3,
+        "clockSecs": 16,
+        "winnerScore": 75,
+        "loserScore": 82,
+        "clock": "Q3 0:16",
+        "pct": "39%",
+        "model": 0.369310122274013
+      },
+      {
+        "ts": 1796000897,
+        "prob": 0.390335307746841,
+        "period": 3,
+        "clockSecs": 0,
+        "winnerScore": 75,
+        "loserScore": 82,
+        "clock": "End Q3",
+        "pct": "39%",
+        "model": 0.363740059430577
+      },
+      {
+        "ts": 1796000996,
+        "prob": 0.390335307746841,
+        "period": 3,
+        "clockSecs": 0,
+        "winnerScore": 75,
+        "loserScore": 82,
+        "clock": "End Q3",
+        "pct": "39%",
+        "model": 0.363740059430577
+      },
+      {
+        "ts": 1796001084,
+        "prob": 0.265177315376866,
+        "period": 4,
+        "clockSecs": 669,
+        "winnerScore": 75,
+        "loserScore": 85,
+        "clock": "Q4 11:09",
+        "pct": "27%",
+        "model": 0.219021238753946
+      },
+      {
+        "ts": 1796001170,
+        "prob": 0.239012626788108,
+        "period": 4,
+        "clockSecs": 626,
+        "winnerScore": 75,
+        "loserScore": 89,
+        "clock": "Q4 10:26",
+        "pct": "24%",
+        "model": 0.0879162737182492
+      },
+      {
+        "ts": 1796001235,
+        "prob": 0.0833535640738555,
+        "period": 4,
+        "clockSecs": 584,
+        "winnerScore": 77,
+        "loserScore": 90,
+        "clock": "Q4 9:44",
+        "pct": "8%",
+        "model": 0.0969155632766425
+      },
+      {
+        "ts": 1796001271,
+        "prob": 0.0833535640738555,
+        "period": 4,
+        "clockSecs": 565,
+        "winnerScore": 80,
+        "loserScore": 90,
+        "clock": "Q4 9:25",
+        "pct": "8%",
+        "model": 0.177380559468858
+      },
+      {
+        "ts": 1796001355,
+        "prob": 0.0833535640738555,
+        "period": 4,
+        "clockSecs": 547,
+        "winnerScore": 83,
+        "loserScore": 90,
+        "clock": "Q4 9:07",
+        "pct": "8%",
+        "model": 0.295412155499324
+      },
+      {
+        "ts": 1796001454,
+        "prob": 0.0833535640738555,
+        "period": 4,
+        "clockSecs": 547,
+        "winnerScore": 83,
+        "loserScore": 90,
+        "clock": "Q4 9:07",
+        "pct": "8%",
+        "model": 0.295412155499324
+      },
+      {
+        "ts": 1796001557,
+        "prob": 0.315534949266651,
+        "period": 4,
+        "clockSecs": 524,
+        "winnerScore": 85,
+        "loserScore": 90,
+        "clock": "Q4 8:44",
+        "pct": "32%",
+        "model": 0.388255623335191
+      },
+      {
+        "ts": 1796001676,
+        "prob": 0.396333526510126,
+        "period": 4,
+        "clockSecs": 446,
+        "winnerScore": 88,
+        "loserScore": 92,
+        "clock": "Q4 7:26",
+        "pct": "40%",
+        "model": 0.411959975385627
+      },
+      {
+        "ts": 1796001771,
+        "prob": 0.396333526510125,
+        "period": 4,
+        "clockSecs": 406,
+        "winnerScore": 90,
+        "loserScore": 97,
+        "clock": "Q4 6:46",
+        "pct": "40%",
+        "model": 0.225288831556802
+      },
+      {
+        "ts": 1796001869,
+        "prob": 0.157200275533804,
+        "period": 4,
+        "clockSecs": 375,
+        "winnerScore": 92,
+        "loserScore": 99,
+        "clock": "Q4 6:15",
+        "pct": "16%",
+        "model": 0.207579859985637
+      },
+      {
+        "ts": 1796001954,
+        "prob": 0.157200275533804,
+        "period": 4,
+        "clockSecs": 338,
+        "winnerScore": 93,
+        "loserScore": 99,
+        "clock": "Q4 5:38",
+        "pct": "16%",
+        "model": 0.236107407207123
+      },
+      {
+        "ts": 1796002035,
+        "prob": 0.197642554550148,
+        "period": 4,
+        "clockSecs": 310,
+        "winnerScore": 93,
+        "loserScore": 99,
+        "clock": "Q4 5:10",
+        "pct": "20%",
+        "model": 0.217613758164262
+      },
+      {
+        "ts": 1796002122,
+        "prob": 0.197642554550148,
+        "period": 4,
+        "clockSecs": 310,
+        "winnerScore": 93,
+        "loserScore": 99,
+        "clock": "Q4 5:10",
+        "pct": "20%",
+        "model": 0.217613758164262
+      },
+      {
+        "ts": 1796002199,
+        "prob": 0.197642554550148,
+        "period": 4,
+        "clockSecs": 285,
+        "winnerScore": 96,
+        "loserScore": 99,
+        "clock": "Q4 4:45",
+        "pct": "20%",
+        "model": 0.396121936837593
+      },
+      {
+        "ts": 1796002273,
+        "prob": 0.376248909580685,
+        "period": 4,
+        "clockSecs": 274,
+        "winnerScore": 96,
+        "loserScore": 99,
+        "clock": "Q4 4:34",
+        "pct": "38%",
+        "model": 0.389349024159148
+      },
+      {
+        "ts": 1796002345,
+        "prob": 0.336478691753735,
+        "period": 4,
+        "clockSecs": 274,
+        "winnerScore": 96,
+        "loserScore": 101,
+        "clock": "Q4 4:34",
+        "pct": "34%",
+        "model": 0.250157883258482
+      },
+      {
+        "ts": 1796002416,
+        "prob": 0.270121230568223,
+        "period": 4,
+        "clockSecs": 216,
+        "winnerScore": 100,
+        "loserScore": 103,
+        "clock": "Q4 3:36",
+        "pct": "27%",
+        "model": 0.348252777095539
+      },
+      {
+        "ts": 1796002487,
+        "prob": 0.270121230568223,
+        "period": 4,
+        "clockSecs": 203,
+        "winnerScore": 100,
+        "loserScore": 104,
+        "clock": "Q4 3:23",
+        "pct": "27%",
+        "model": 0.258616216178931
+      },
+      {
+        "ts": 1796002550,
+        "prob": 0.270121230568223,
+        "period": 4,
+        "clockSecs": 174,
+        "winnerScore": 100,
+        "loserScore": 104,
+        "clock": "Q4 2:54",
+        "pct": "27%",
+        "model": 0.229506358463086
+      },
+      {
+        "ts": 1796002616,
+        "prob": 0.137176132043485,
+        "period": 4,
+        "clockSecs": 118,
+        "winnerScore": 103,
+        "loserScore": 106,
+        "clock": "Q4 1:58",
+        "pct": "14%",
+        "model": 0.243270093745478
+      },
+      {
+        "ts": 1796002680,
+        "prob": 0.137176132043485,
+        "period": 4,
+        "clockSecs": 86,
+        "winnerScore": 105,
+        "loserScore": 106,
+        "clock": "Q4 1:26",
+        "pct": "14%",
+        "model": 0.42939426817391
+      },
+      {
+        "ts": 1796002745,
+        "prob": 0.649689608893214,
+        "period": 4,
+        "clockSecs": 39,
+        "winnerScore": 108,
+        "loserScore": 106,
+        "clock": "Q4 0:39",
+        "pct": "65%",
+        "model": 0.876566257722574
+      },
+      {
+        "ts": 1796002822,
+        "prob": 0.856600205130952,
+        "period": 4,
+        "clockSecs": 39,
+        "winnerScore": 108,
+        "loserScore": 106,
+        "clock": "Q4 0:39",
+        "pct": "86%",
+        "model": 0.876566257722574
+      },
+      {
+        "ts": 1796002890,
+        "prob": 0.856600205130952,
+        "period": 4,
+        "clockSecs": 39,
+        "winnerScore": 108,
+        "loserScore": 106,
+        "clock": "Q4 0:39",
+        "pct": "86%",
+        "model": 0.876566257722574
+      },
+      {
+        "ts": 1796002953,
+        "prob": 0.856600205130952,
+        "period": 4,
+        "clockSecs": 32,
+        "winnerScore": 108,
+        "loserScore": 106,
+        "clock": "Q4 0:32",
+        "pct": "86%",
+        "model": 0.895320421237871
+      },
+      {
+        "ts": 1796003020,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 32,
+        "winnerScore": 108,
+        "loserScore": 108,
+        "clock": "Q4 0:32",
+        "pct": "56%",
+        "model": 0.541974912542473
+      },
+      {
+        "ts": 1796003086,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 32,
+        "winnerScore": 108,
+        "loserScore": 108,
+        "clock": "Q4 0:32",
+        "pct": "56%",
+        "model": 0.541974912542473
+      },
+      {
+        "ts": 1796003155,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 3,
+        "winnerScore": 110,
+        "loserScore": 108,
+        "clock": "Q4 0:03",
+        "pct": "56%",
+        "model": 0.999924035615492
+      },
+      {
+        "ts": 1796003214,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 3,
+        "winnerScore": 110,
+        "loserScore": 108,
+        "clock": "Q4 0:03",
+        "pct": "56%",
+        "model": 0.999924035615492
+      },
+      {
+        "ts": 1796003273,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 2,
+        "winnerScore": 111,
+        "loserScore": 108,
+        "clock": "Q4 0:02",
+        "pct": "56%",
+        "model": 0.999999999997833
+      },
+      {
+        "ts": 1796003339,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 2,
+        "winnerScore": 111,
+        "loserScore": 108,
+        "clock": "Q4 0:02",
+        "pct": "56%",
+        "model": 0.999999999997833
+      },
+      {
+        "ts": 1796003400,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 2,
+        "winnerScore": 111,
+        "loserScore": 108,
+        "clock": "Q4 0:02",
+        "pct": "56%",
+        "model": 0.999999999997833
+      },
+      {
+        "ts": 1796003469,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 2,
+        "winnerScore": 111,
+        "loserScore": 109,
+        "clock": "Q4 0:02",
+        "pct": "56%",
+        "model": 0.999998136286082
+      },
+      {
+        "ts": 1796003530,
+        "prob": 0.561797264197248,
+        "period": 4,
+        "clockSecs": 2,
+        "winnerScore": 111,
+        "loserScore": 109,
+        "clock": "Q4 0:02",
+        "pct": "56%",
+        "model": 0.999998136286082
+      },
+      {
+        "ts": 1796003594,
+        "prob": 0.561797264197248,
         "period": 4,
         "clockSecs": 0,
-        "winnerScore": 124,
-        "loserScore": 119,
+        "winnerScore": 112,
+        "loserScore": 109,
         "clock": "End Q4",
-        "pct": "56%",
-        "model": 1
-      },
-      {
-        "ts": 1795993811,
-        "prob": 0.56056347220417,
-        "period": 4,
-        "clockSecs": null,
-        "winnerScore": 124,
-        "loserScore": 119,
-        "clock": "Final",
         "pct": "56%",
         "model": 1
       }
     ]
   },
   "record": {
-    "markets": 37,
-    "final": 31,
+    "markets": 45,
+    "final": 38,
     "source": {
       "url": "https://www.horagon.xyz/api/v1/record",
-      "fetchedAt": "2026-11-30T00:44:26.303Z"
+      "fetchedAt": "2026-12-01T02:04:28.592Z"
     }
   },
   "agentWallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"

@@ -1,6 +1,6 @@
 {
   "url": "https://www.horagon.xyz/api/v1/games/nba-401910053",
-  "fetchedAt": "2026-11-30T00:44:04.609Z",
+  "fetchedAt": "2026-12-01T02:03:56.731Z",
   "status": 200,
   "body": {
     "id": "nba-401910053",
@@ -19,16 +19,16 @@
       {
         "pubkey": "AEV2RLBFXVen7DPGPHaYQM5GhwDgtRDZbsHczKkL5TG7",
         "kind": "winner",
-        "status": "halted",
+        "status": "recycled",
         "endTs": 1796000400,
         "initialPriceBps": 4048,
         "seedUsdc": "1000",
         "price": 0.549309463468134,
         "priceTs": 1795998193,
-        "outcome": null
+        "outcome": "yes"
       }
     ],
-    "updatedAt": "2026-11-30T00:23:12.857Z",
+    "updatedAt": "2026-11-30T12:36:06.800Z",
     "rules": [
       "Winner market: YES if UTA (home) wins, overtime included. Buy PHX = buy NO.",
       "This market closed with a halt, before its latest close 3 hours after the scheduled tip-off. The keeper also halts a market if it has not started 24 hours after the scheduled tip-off, if it is postponed or canceled, or if every score feed goes silent for more than 10 minutes in Q4 or overtime.",
@@ -40,18 +40,18 @@
       {
         "market": "AEV2RLBFXVen7DPGPHaYQM5GhwDgtRDZbsHczKkL5TG7",
         "kind": "winner",
-        "status": "halted",
-        "outcome": null,
-        "evidenceHash": null,
-        "evidenceUrl": null,
+        "status": "recycled",
+        "outcome": "yes",
+        "evidenceHash": "aaa4b4e790617494b51f1b3a4e2f1d54a297e2b716ece052d477e636a87a8896",
+        "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910053/winner",
         "createSig": "vMELcT4KkSxGbLsAyppZw2niQmboayKscXz5vBiPmyeqWDj3PKU4QnSpPHHMYCU7EMWP1pdYP4k7yrwsTrA26R7",
         "haltSig": "AfY3NbLGS1H3ZYdEZh9hSrhzCH2qxUxq7yGcgTuBC3o9h17sFf2MJACD952wHgkXzP9cZqREqv12KNUaP2RLp6s",
-        "proposeSig": null,
-        "finalizeSig": null,
-        "recycleSig": null,
+        "proposeSig": "2ZXFyRKrwaDA31FqDyAAGyPmY1fzCDHSxsUuPhWD5kD6VpTpRpWmL3cjao91ZnZWczbekTJ1r2CrEQoEsAFQgmKy",
+        "finalizeSig": "2oghTtZBzZWz3xpmiCkQo5wYq4Asuaf3EnxdHjfwp1gYSuJaxbbBPqD9sqpid9qy6hRUd33h6BWT5LoQNUHnmCer",
+        "recycleSig": "4VNR64f2F4GAsqZMf2gqMPVTdMepnnWguNrJ4MXbcX6UY4ts3sMDvNR36ymtSyoaHF34kKjiuj71sGik5gn1vyzQ",
         "externalLp": false,
         "gameMarket": "Eqchf5y96boBDznbKCUCwMQAuEPY542wjmr2Y6zw2Xaw",
-        "proposedAt": null,
+        "proposedAt": 1796000423,
         "challengeEndsAt": null
       }
     ],
@@ -60,7 +60,9 @@
         "swaps": 49,
         "wallets": 1,
         "volumeUsdc": "1717.378344",
-        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+        "cappedAt": null,
+        "capKind": null
       },
       "fans": {
         "swaps": 0,
@@ -73,7 +75,205 @@
         "volumeUsdc": "0"
       },
       "lastFanTradeTs": null,
-      "lastAgentTradeTs": 1795997752
+      "lastAgentTradeTs": 1795997752,
+      "moves": [
+        {
+          "ts": 1795990495,
+          "by": "agent"
+        },
+        {
+          "ts": 1795990515,
+          "by": "agent"
+        },
+        {
+          "ts": 1795990535,
+          "by": "agent"
+        },
+        {
+          "ts": 1795990575,
+          "by": "agent"
+        },
+        {
+          "ts": 1795990655,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991416,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991435,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991455,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991475,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991676,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991695,
+          "by": "agent"
+        },
+        {
+          "ts": 1795991715,
+          "by": "agent"
+        },
+        {
+          "ts": 1795992115,
+          "by": "agent"
+        },
+        {
+          "ts": 1795992136,
+          "by": "agent"
+        },
+        {
+          "ts": 1795992195,
+          "by": "agent"
+        },
+        {
+          "ts": 1795992536,
+          "by": "agent"
+        },
+        {
+          "ts": 1795992716,
+          "by": "agent"
+        },
+        {
+          "ts": 1795993178,
+          "by": "agent"
+        },
+        {
+          "ts": 1795993198,
+          "by": "agent"
+        },
+        {
+          "ts": 1795993380,
+          "by": "agent"
+        },
+        {
+          "ts": 1795993438,
+          "by": "agent"
+        },
+        {
+          "ts": 1795994503,
+          "by": "agent"
+        },
+        {
+          "ts": 1795994524,
+          "by": "agent"
+        },
+        {
+          "ts": 1795994743,
+          "by": "agent"
+        },
+        {
+          "ts": 1795995244,
+          "by": "agent"
+        },
+        {
+          "ts": 1795995384,
+          "by": "agent"
+        },
+        {
+          "ts": 1795995403,
+          "by": "agent"
+        },
+        {
+          "ts": 1795995584,
+          "by": "agent"
+        },
+        {
+          "ts": 1795995784,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996311,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996331,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996471,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996611,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996816,
+          "by": "agent"
+        },
+        {
+          "ts": 1795996853,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997072,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997113,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997152,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997174,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997192,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997212,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997232,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997272,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997452,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997552,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997573,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997713,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997733,
+          "by": "agent"
+        },
+        {
+          "ts": 1795997752,
+          "by": "agent"
+        }
+      ]
     }
   }
 }
