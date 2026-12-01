@@ -91,6 +91,23 @@ The burned-in captions show the same lines in the product voice. A line that is 
 
 Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume? }`. Each is a path inside the public dir or a URL, and `render` fills it in. The music bed rises over 420 ms and fades out over the last 1.2 s, so it never stops on a cut. To hear the voice in Studio, run `pnpm --filter @horagon/video exec remotion studio src/index.ts --public-dir=<audio dir>`, then pass the prop.
 
+## Site capture
+
+The films also show the live site itself. `capture` records it with headless Edge over the Chrome DevTools Protocol, using only Node's own `fetch` and `WebSocket`, so nothing is installed. Each run starts a fresh profile with no extensions and deletes it at the end, so no cookie is kept. Frames go straight to ffmpeg as H.264 at a constant 30 fps (BT.709, yuv420p). If the page does not repaint, its last frame is held, as a screen would hold it.
+
+```
+pnpm --filter @horagon/video run capture -- --shots <shots json> [--only P1-04,T6-02] [--out <dir>]
+pnpm --filter @horagon/video run capture -- --live nba-401910067 --from-clock "Q4 5:00" --until final \
+  [--tail 180] [--shot P3-04 --shots <shots json>] [--scroll-to "Resolution block"]
+pnpm --filter @horagon/video run capture -- --live nba-401910067 --from-time 2026-12-01T05:59:50Z \
+  --until 2026-12-01T06:01:30Z --scroll-to "Resolution block" --shot P5-02 --shots <shots json>
+```
+
+- **Shots.** Each `site-clip` shot runs at its own viewport and device scale. The tool waits for the load, the fonts and 1.5 s with no request in flight, then runs the shot's actions: `load`, `waitForText`, `scrollTo`, `hover`, `emulateMedia` and `holdFrameSec`. It writes `<id>.mp4` for the shot's length, `<id>.png` at the midpoint, and `<id>.json` with what was loaded, the site version and the capture time. A shot with `recordFrom: navigate` starts recording at the page's first painted frame. In every other shot, the actions set the frame first and the clip holds it. Targets the shot list describes in words map to the site's own elements in `TARGETS` (`scripts/capture-rules.ts`). Scrolling never leaves a line of text cut off at the sticky header or at the play-money banner.
+- **Live.** The tool polls `/api/v1/games/<id>` every 5 s. It records the game page from the given game clock to the final plus the tail, then writes a 15 s timelapse built from 1 frame every 10 s over the whole run. To record from tip-off, start it before tip-off. Run against a game that is already final, it captures nothing and exits 2 with a message saying so. `--from-time` and `--until <UTC time>` record a fixed window instead, for example the result's proposal at `end_ts`.
+- **Never.** The tool clicks nothing. It refuses any action whose selector or text names a wallet, signing, 18 or age. Before a request leaves the browser, the tool fails any non-GET to the site, any `/api/v1/tx` or `/api/v1/faucet` call, and any `sendTransaction`, `simulateTransaction` or `requestAirdrop` RPC body. Before it closes, it checks that the 18+ and wallet keys never reached the page's storage.
+- Clips go to `<repo>/../media/video/clips` (or `HORAGON_MEDIA_DIR/clips`) and are never committed. Everything on screen is play money on Solana devnet. Any clip where a price moves must carry the Reference agent (horagon:bot) disclosure, either the site's own activity line or a caption.
+
 ## Snapshot notes
 
 - ET 2026-11-27 and 2026-11-28 are complete: every game is final and every result is checked.

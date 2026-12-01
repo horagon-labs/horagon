@@ -15,6 +15,7 @@ export default defineConfig({
         'src/timeline.ts',
         'src/spoken.ts',
         'src/voice.ts',
+        'scripts/capture-rules.ts',
       ],
     },
   },
