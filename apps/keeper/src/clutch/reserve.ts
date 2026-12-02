@@ -22,6 +22,7 @@ import {
   decodeMarketAccount,
   depthOf,
   errorSummary,
+  HEAVY_IX_COMPUTE_UNITS,
   type HoragonProgram,
   liveMarket,
   lpPositionAddress,
@@ -54,10 +55,20 @@ import type { PushJob } from './push'
 import { clutchPushText } from './text'
 
 export const USDC = 1_000_000n
-/** Until measured on Surfpool (section 16). */
-export const DEPOSIT_COMPUTE_UNITS = 400_000
-export const WITHDRAW_COMPUTE_UNITS = 400_000
-/** pm-AMM MarketExpired: refused at or after end_ts. */
+/**
+ * The whole transaction maximum. Measured on a local chain (docs/clutch-window.md 4.3): the
+ * deposit with its guard swap consumes 1.07M CU at YES 0.5 and runs out of 1.4M at 0.10/0.90;
+ * 400,000 ran out inside the guard swap at every price.
+ */
+export const DEPOSIT_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS
+/**
+ * The whole transaction maximum. Measured (5.1): a standalone withdraw consumes 339k-356k CU at
+ * YES 0.5 and 563k-575k at 0.02/0.98, so 400,000 left a reserve in a halted pool.
+ */
+export const WITHDRAW_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS
+/** pm-AMM MarketAlreadyResolved: a withdraw after `finalize` (measured, 4.3 and 6.2). */
+const MARKET_ALREADY_RESOLVED = 6000
+/** pm-AMM MarketExpired: a swap at or after end_ts. */
 const MARKET_EXPIRED = 6002
 /** pm-AMM: InsufficientLiquidity (empty pool) and MarketExpired (at or after end_ts). */
 const TRADING_STOPPED = new Set([6004, MARKET_EXPIRED])
@@ -594,8 +605,10 @@ export async function withdrawReserve(
 }
 
 /**
- * A withdraw refusal that proves the pool is past end_ts, where no swap can trade it any more:
- * pm-AMM's MarketExpired, or any program failure with a fresh Clock read at or past end_ts. The
+ * A withdraw refusal that proves no swap can trade the reserve any more: pm-AMM's
+ * MarketAlreadyResolved (the code a withdraw gets after `finalize`, measured) or MarketExpired,
+ * or another program error with a fresh Clock read at or past end_ts. A runtime failure (the
+ * compute limit) is never a refusal, whatever the Clock says: it is retried and pages. The
  * keeper's wall clock is not evidence (devnet's Clock can lag it); anything else is retried.
  */
 export async function refusedAsExpired(
@@ -603,7 +616,12 @@ export async function refusedAsExpired(
   err: ProgramFailure,
   endTs: number,
 ): Promise<boolean> {
-  if (err.program === 'pm-amm' && err.code === MARKET_EXPIRED) return true
+  if (
+    err.program === 'pm-amm' &&
+    (err.code === MARKET_ALREADY_RESOLVED || err.code === MARKET_EXPIRED)
+  )
+    return true
+  if (err.program === 'runtime' || err.code === null) return false
   try {
     const clock = await conn(d).getAccountInfo(SYSVAR_CLOCK_PUBKEY, 'confirmed')
     return clock !== null && decodeClockSysvar(clock.data).unixTimestamp >= endTs

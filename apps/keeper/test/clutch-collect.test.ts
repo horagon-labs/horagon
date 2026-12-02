@@ -1,7 +1,7 @@
 import { type DbHandle, getClutch, reserveClutch, updateClutch } from '@horagon/db'
 import { createTestDb } from '@horagon/db/testing'
 import { PM_AMM_PROGRAM_ID, pmAmmInstructionName } from '@horagon/sdk'
-import type { TransactionInstruction } from '@solana/web3.js'
+import { PublicKey, type TransactionInstruction, TransactionMessage } from '@solana/web3.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { collectInstructions, collectPlan, collectReserve } from '../src/clutch/collect'
 import { ProgramFailure } from '../src/executor'
@@ -60,14 +60,7 @@ async function row() {
 
 describe('collectInstructions', () => {
   const d = { program, attestor: { publicKey: program.authority } as never }
-  it('never puts claim_lp_residuals in the same transaction as the withdraw', () => {
-    expect(names(collectInstructions(d, 1n, { lpShares: 5n }, 'withdraw'))).toEqual([
-      'ata',
-      'ata',
-      'ata',
-      'withdrawLiquidity',
-      'claimWinnings',
-    ])
+  it('claims residuals then winnings, never a withdraw (6000 after finalize)', () => {
     expect(names(collectInstructions(d, 1n, { lpShares: 5n }, 'residuals'))).toEqual([
       'ata',
       'ata',
@@ -93,8 +86,8 @@ describe('collectInstructions', () => {
 })
 
 describe('collectPlan', () => {
-  it('withdraws first with shares, claims residuals with an LpPosition, else winnings', () => {
-    expect(collectPlan({ lpShares: 5n })).toEqual(['withdraw', 'residuals', 'winnings'])
+  it('claims residuals with an LpPosition, shares or not, else winnings alone', () => {
+    expect(collectPlan({ lpShares: 5n })).toEqual(['residuals', 'winnings'])
     expect(collectPlan({ lpShares: 0n })).toEqual(['residuals', 'winnings'])
     expect(collectPlan({ lpShares: null })).toEqual(['winnings'])
   })
@@ -128,35 +121,86 @@ describe('collectReserve', () => {
     expect(r.settledAt).not.toBeNull()
   })
 
-  it('a withdraw left in the pool goes out alone, with no claim_lp_residuals beside it', async () => {
+  it('shares left after resolution go out through claim_lp_residuals, never a withdraw', async () => {
     chain.setPool(chain.pool, { resolved: true })
     chain.setReserve(5n)
     holdTokens(0n, 0n)
     expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
     expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
-      ['ata', 'ata', 'ata', 'withdrawLiquidity', 'claimWinnings'],
+      ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
     ])
+    expect(chain.sent[0]?.spec.computeUnits).toBe(1_400_000)
   })
 
-  it('claims residuals when the withdraw is refused again, then winnings alone on 6011', async () => {
+  it('claims winnings alone on 6011 while YES or NO is held', async () => {
     chain.setPool(chain.pool, { resolved: true })
     chain.setReserve(5n)
-    holdTokens(0n, 0n)
-    chain.fail = (spec) => {
-      const n = spec.instructions.map((ix) => pmAmmInstructionName(ix.data))
-      if (n.includes('withdrawLiquidity'))
-        return new ProgramFailure(spec.label, 'pm-amm', 6002, 'MarketExpired', [])
-      if (n.includes('claimLpResiduals'))
-        return new ProgramFailure(spec.label, 'pm-amm', 6011, 'NoResidualsToClaim', [])
-      return undefined
-    }
+    holdTokens(0n, 40n * MUSDC)
+    chain.txMeta.set('sig2', { pre: 3_999n * MUSDC, post: 4_039n * MUSDC })
+    chain.fail = (spec) =>
+      spec.instructions.some((ix) => pmAmmInstructionName(ix.data) === 'claimLpResiduals')
+        ? new ProgramFailure(spec.label, 'pm-amm', 6011, 'NoResidualsToClaim', [])
+        : undefined
     expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
     expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
-      ['ata', 'ata', 'ata', 'withdrawLiquidity', 'claimWinnings'],
       ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
       ['ata', 'ata', 'ata', 'claimWinnings'],
     ])
-    expect((await row()).state).toBe('collected')
+    expect(await row()).toMatchObject({
+      state: 'collected',
+      collectSig: 'sig2',
+      collectedUsdc: 40n * MUSDC,
+    })
+  })
+
+  // An earlier collect landed but was never recorded: claim_lp_residuals then gives 6011 and
+  // claim_winnings would give 6006 on every pass (measured), so the row settles instead.
+  it('settles with nothing pending and no token held after 6011, without claim_winnings', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('nothing')
+    expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
+      ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
+    ])
+    expect(await row()).toMatchObject({ state: 'collected', collectSig: null, collectedUsdc: 0n })
+  })
+
+  it('counts the unrecorded earlier collect from its meta when the chain has it', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    const deps = clutchDeps(chain, h.db)
+    const me = chain.attestor.publicKey
+    const message = new TransactionMessage({
+      payerKey: me,
+      recentBlockhash: PublicKey.default.toBase58(),
+      instructions: collectInstructions(deps, marketId, { lpShares: 5n }, 'residuals'),
+    }).compileToV0Message()
+    const owner = me.toBase58()
+    const mint = program.collateralMint.toBase58()
+    const bal = (n: bigint) => [{ owner, mint, uiTokenAmount: { amount: n.toString() } }]
+    const conn = chain.connection as unknown as Record<string, unknown>
+    conn.getSignaturesForAddress = async () => [{ signature: 'earlier', err: null, slot: 90 }]
+    conn.getTransaction = async (sig: string) =>
+      sig === 'earlier'
+        ? {
+            transaction: { message },
+            meta: {
+              err: null,
+              preTokenBalances: bal(3_999n * MUSDC),
+              postTokenBalances: bal(4_949n * MUSDC),
+            },
+          }
+        : null
+    expect(await collectReserve(deps, await row(), marketId)).toBe('nothing')
+    expect(await row()).toMatchObject({
+      state: 'collected',
+      collectSig: 'earlier',
+      collectedUsdc: 950n * MUSDC,
+    })
   })
 
   it('claims residuals on an LpPosition with no shares left', async () => {
