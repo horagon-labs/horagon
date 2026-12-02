@@ -10,9 +10,13 @@ export type FleetWalletsCheck =
   | { ok: true; agents: FleetWallet[]; teamWallets: number }
   | { ok: false; errors: string[] }
 
+/** The reference agent's wallet (horagon:bot): never a fleet wallet. */
+export const REFERENCE_AGENT_WALLET: string
+
 /**
  * Checks a parsed docs/fleet-wallets.json against a parsed docs/metrics-wallets.json: every fleet
- * pubkey must be a `teamWallets` pubkey (any role); names and pubkeys are unique.
+ * pubkey must be a `teamWallets` pubkey (any role) and not the reference agent's wallet; names and
+ * pubkeys are unique.
  */
 export function checkFleetWallets(fleet: unknown, wallets: unknown): FleetWalletsCheck
 

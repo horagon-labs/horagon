@@ -2,9 +2,10 @@
 // Checks docs/fleet-wallets.json, the file that names which team wallet is which fleet agent
 // (docs/fleet-and-proof.md). The rule: every fleet pubkey is also a `teamWallets` pubkey of
 // docs/metrics-wallets.json (any pre-registered role), so the official count
-// (scripts/count-fans.mjs) treats every fleet swap as team, never as a fan. The fleet runs the same
-// check before it starts, and ops/push-fleet-listing.sh before it ships the two files. Read-only,
-// node built-ins only, Node 22 or later.
+// (scripts/count-fans.mjs) treats every fleet swap as team, never as a fan; and none is the
+// reference agent's wallet (horagon:bot), a team-burner entry too but no fleet agent. The fleet runs
+// the same check before it starts, and ops/push-fleet-listing.sh before it ships the two files.
+// Read-only, node built-ins only, Node 22 or later.
 //
 //   node scripts/check-fleet-wallets.mjs [--fleet <path>] [--wallets <path>]
 //
@@ -18,6 +19,11 @@ import { parseArgs } from 'node:util'
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 const BASE58_PUBKEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 const AGENT_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/
+/**
+ * The reference agent's wallet (horagon:bot): REFERENCE_AGENT_WALLET of packages/sdk/src/agent.ts,
+ * copied here so the script needs node built-ins only (a test keeps the two equal).
+ */
+export const REFERENCE_AGENT_WALLET = '7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z'
 
 /**
  * Checks a parsed fleet file against a parsed wallets file. Returns the fleet's agents, in file
@@ -66,7 +72,10 @@ export function checkFleetWallets(fleet, wallets) {
       good = false
     } else {
       pubkeys.add(pubkey)
-      if (!team.has(pubkey)) {
+      if (pubkey === REFERENCE_AGENT_WALLET) {
+        errors.push(`${path}.pubkey: ${pubkey} is the reference agent wallet, not a fleet wallet`)
+        good = false
+      } else if (!team.has(pubkey)) {
         errors.push(`${path}.pubkey: ${pubkey} is not a team wallet of docs/metrics-wallets.json`)
         good = false
       }

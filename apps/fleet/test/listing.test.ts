@@ -3,10 +3,14 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { FLEET_AGENTS } from '@horagon/sdk'
+import { FLEET_AGENTS, REFERENCE_AGENT_WALLET as SDK_REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import { describe, expect, it } from 'vitest'
-import { checkFleetWallets, main as checkMain } from '../../../scripts/check-fleet-wallets.mjs'
+import {
+  checkFleetWallets,
+  main as checkMain,
+  REFERENCE_AGENT_WALLET,
+} from '../../../scripts/check-fleet-wallets.mjs'
 import { attestorOf, FLEET_FILE, fleetListing, WALLETS_FILE } from '../src/listing'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
@@ -192,6 +196,43 @@ describe('docs/fleet-wallets.json and its check', () => {
     expect(checkFleetWallets({ version: 1, agents: [] }, {})).toEqual({
       ok: false,
       errors: ['the wallets file has no teamWallets list'],
+    })
+  })
+
+  it('refuses the reference agent wallet as a fleet wallet, team-burner though it is', () => {
+    expect(REFERENCE_AGENT_WALLET).toBe(SDK_REFERENCE_AGENT_WALLET)
+    const pk = key()
+    const team = {
+      teamWallets: [
+        { pubkey: REFERENCE_AGENT_WALLET, role: 'team-burner' },
+        { pubkey: pk, role: 'team-burner' },
+      ],
+    }
+    expect(
+      checkFleetWallets(
+        {
+          version: 1,
+          agents: [
+            { name: 'fleet-steady', pubkey: pk },
+            { name: 'fleet-fade', pubkey: REFERENCE_AGENT_WALLET },
+          ],
+        },
+        team,
+      ),
+    ).toEqual({
+      ok: false,
+      errors: [
+        `agents[1].pubkey: ${REFERENCE_AGENT_WALLET} is the reference agent wallet, not a fleet wallet`,
+      ],
+    })
+    // The repo's wallets file lists it as team-burner; the fleet listing still names nobody then.
+    const f = {
+      wallets: WALLETS_FILE,
+      fleet: fleetFile([{ name: 'fleet-steady', pubkey: REFERENCE_AGENT_WALLET }]),
+    }
+    expect(fleetListing('fleet-steady', REFERENCE_AGENT_WALLET, f)).toEqual({
+      listed: false,
+      reason: `docs/fleet-wallets.json fails its check: agents[0].pubkey: ${REFERENCE_AGENT_WALLET} is the reference agent wallet, not a fleet wallet`,
     })
   })
 
