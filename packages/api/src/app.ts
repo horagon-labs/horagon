@@ -16,6 +16,7 @@ import {
   walletsWithBotMemo,
 } from '@horagon/db'
 import {
+  AgentsBoardSchema,
   BuiltTxWireSchema,
   ClaimBuildRequestSchema,
   ClaimBuildResponseSchema,
@@ -42,6 +43,7 @@ import {
   NightSchema,
   PositionsResponseSchema,
   PracticeResponseSchema,
+  ProofSchema,
   PubkeySchema,
   QuoteRequestSchema,
   QuoteSchema,
@@ -59,6 +61,7 @@ import { etag, RETAINED_304_HEADERS } from 'hono/etag'
 import { HTTPException } from 'hono/http-exception'
 import { requestId } from 'hono/request-id'
 import { counterpartyOf, gameActivity } from './activity'
+import { agentsBoardFor } from './agents-board'
 import { ChainReader } from './chain'
 import type { ApiDeps } from './deps'
 import { disputeWindowReader } from './dispute-window'
@@ -70,6 +73,7 @@ import { MeQuerySchema, meFor, positionsAndNights } from './me'
 import { haltPending, nightFor } from './nights'
 import { practiceFor } from './practice'
 import { ApiError, problemResponse } from './problem'
+import { fleetTally, proofFor } from './proof'
 import { pushRoutes } from './push'
 import {
   buildClaims,
@@ -298,6 +302,10 @@ export function createApp(deps: ApiDeps) {
         },
         names,
       )
+      // Horagon's fleet agents, a part of `others` (docs/fleet-and-proof.md 4.8): absent when none
+      // traded the game.
+      const fleet = fleetTally(trades)
+      if (fleet) activity.fleet = fleet
       c.header('cache-control', cacheShort)
       return c.json(
         toGameDetail(g, prices, deps.publicUrl, activity, windowSecs, { row: clutchRow, haltTs }),
@@ -596,6 +604,35 @@ export function createApp(deps: ApiDeps) {
       // The first screen's proof rail: a count that moves a few times a night.
       c.header('cache-control', 's-maxage=60, stale-while-revalidate=60')
       return c.json(await countMarkets(deps.db, 'NBA'), 200)
+    },
+  )
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/proof',
+      description:
+        "What Horagon has put on chain on NBA markets: markets created and final, nights run, transactions, swaps split by who sent them (the reference agent, Horagon's fleet agents, other team wallets, outside agents, other bots, fans), mUSDC volume, agents trading, and the newest transactions. A live display: scripts/count-fans.mjs is the official count.",
+      responses: { 200: json(ProofSchema, 'On-chain counts and the newest transactions') },
+    }),
+    async (c) => {
+      // The home page's proof strip: counts that move a few times a minute on a game night.
+      c.header('cache-control', 's-maxage=60, stale-while-revalidate=60')
+      return c.json(await proofFor(deps.db, deps.now()), 200)
+    },
+  )
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/agents',
+      description:
+        "Every agent that trades Horagon's NBA markets, in a fixed order (the reference agent, the fleet, then outside agents by first swap), with its swaps and a calibration measurement: the Brier score of the market price just before and just after its swaps, against the final result. Never a ranking and never a profit board.",
+      responses: { 200: json(AgentsBoardSchema, 'The agents board') },
+    }),
+    async (c) => {
+      c.header('cache-control', 's-maxage=300, stale-while-revalidate=300')
+      return c.json(await agentsBoardFor(deps.db, deps.now()), 200)
     },
   )
 
