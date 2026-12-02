@@ -239,7 +239,9 @@ are logged.
 Added in review: live (`FLEET_LIVE=1`), every fleet pubkey must also be in GET /agents
 `fleetWallets`, the list the public API was built with, or the fleet refuses; it re-reads that list
 hourly and holds every agent while a key is off it, since the site would show such a wallet as an
-outside agent. A start check that failed on a network read (the genesis read, the public list)
+outside agent. The re-check fails closed: a read that fails, or an API build without GET /agents
+(a 404), holds every agent too, and while held the list is re-read every 2 minutes. A start check
+that failed on a network read (the genesis read, the public list; a 429 or a 5xx, not a 404)
 exits 75 instead of 0, so `Restart=on-failure` tries again.
 
 ### 3.7 Environment (`.env.fleet` on the VPS, read by the unit)

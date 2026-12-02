@@ -20,6 +20,7 @@ import {
   Runner,
   type RunnerConnection,
 } from '@horagon/agent-kit'
+import { HoragonError } from '@horagon/sdk'
 import type { Connection, Keypair } from '@solana/web3.js'
 import type { CachedApi } from './api-cache'
 import { FLEET_RUN, type FleetConfig } from './config'
@@ -71,6 +72,15 @@ export type PrepareResult =
 export type PublicFleetList = () => Promise<readonly string[] | null>
 
 /**
+ * Whether a failed read may pass by itself: a network failure, a 429 or a 5xx may; any other API
+ * answer (a 404 from a build without GET /agents, a 400) is definitive.
+ */
+function mayPass(err: unknown): boolean {
+  if (!(err instanceof HoragonError)) return true
+  return err.code === 'NETWORK' || err.code === 'RATE_LIMITED'
+}
+
+/**
  * Whether the public API lists every one of `pubkeys` as a fleet wallet. The site classes swaps by
  * the wallets file built into the API, not the VPS copy: a wallet it lacks would be shown as an
  * outside agent, so the fleet never sends until the API knows it.
@@ -86,7 +96,7 @@ export async function publicListing(
     return {
       listed: false,
       reason: `the public fleet list could not be read: ${(err as Error).message}`,
-      retry: true,
+      retry: mayPass(err),
     }
   }
   if (listed === null) {
@@ -214,6 +224,9 @@ export interface FleetDeps {
 /** How often a live fleet re-reads the public fleet list. */
 export const LISTING_EVERY_SECS = 3_600
 
+/** While every agent is held by the list check (a wallet off it, or a failed read): re-read this often. */
+export const LISTING_RETRY_SECS = 120
+
 interface Agent {
   name: string
   strategy: FleetStrategy
@@ -237,7 +250,7 @@ export class Fleet {
   private lastSummaryAt: number | null = null
   private wasStopped = false
   private wasIdle: boolean | null = null
-  private listingAt: number | null = null
+  private listingDue: number | null = null
   private unlisted: string | null = null
   private readonly stopped: () => boolean
 
@@ -327,15 +340,15 @@ export class Fleet {
   }
 
   /**
-   * Live, once an hour: whether the public API still lists every fleet wallet. A wallet off the
-   * list holds every agent (its swaps would show as an outside agent's) until it is back; a read
-   * that fails keeps the last answer.
+   * Live, once an hour: whether the public API still lists every fleet wallet. It fails closed: a
+   * wallet off the list, a definitive answer such as a 404, or a read that failed holds every agent
+   * (a swap the site cannot class would show as an outside agent's); while held, the list is
+   * re-read every LISTING_RETRY_SECS until it answers with every wallet.
    */
   private async offPublicList(now: number): Promise<boolean> {
     const list = this.d.publicList
     if (!this.d.config.live || !list) return false
-    if (this.listingAt === null || now - this.listingAt >= LISTING_EVERY_SECS) {
-      this.listingAt = now
+    if (this.listingDue === null || now >= this.listingDue) {
       const pub = await publicListing(
         list,
         [...this.d.keys.values()].map((k) => k.publicKey.toBase58()),
@@ -343,11 +356,11 @@ export class Fleet {
       if (pub.listed) {
         if (this.unlisted !== null) this.d.log(`${utc(now)} public fleet list ok: trading again`)
         this.unlisted = null
-      } else if (!pub.retry) {
-        if (this.unlisted === null) this.d.log(`${utc(now)} every agent held: ${pub.reason}`)
-        this.unlisted = pub.reason
+        this.listingDue = now + LISTING_EVERY_SECS
       } else {
-        this.d.log(`${utc(now)} ${pub.reason}; keeping the last answer`)
+        if (this.unlisted !== pub.reason) this.d.log(`${utc(now)} every agent held: ${pub.reason}`)
+        this.unlisted = pub.reason
+        this.listingDue = now + LISTING_RETRY_SECS
       }
     }
     return this.unlisted !== null

@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Ledger, memoryLedger } from '@horagon/agent-kit'
-import { BOT_MEMO, FLEET_AGENTS, MEMO_PROGRAM_ID } from '@horagon/sdk'
+import { BOT_MEMO, FLEET_AGENTS, HoragonError, MEMO_PROGRAM_ID } from '@horagon/sdk'
 import { type Keypair, VersionedTransaction } from '@solana/web3.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cachedApi } from '../src/api-cache'
@@ -11,6 +11,7 @@ import {
   Fleet,
   isRoutine,
   LISTING_EVERY_SECS,
+  LISTING_RETRY_SECS,
   type Prepared,
   type PublicFleetList,
   prepare,
@@ -154,6 +155,19 @@ describe('start checks', () => {
       ok: false,
       retry: true,
     })
+    // A 404 (an API build without GET /agents) is definitive; a 429 or a 5xx may pass.
+    const answering = (code: 'NOT_FOUND' | 'RATE_LIMITED' | 'NETWORK') => async () => {
+      throw new HoragonError(code, 'GET /agents answered')
+    }
+    expect(
+      await prepare(live, new FakeConnection(), h.wallets, answering('NOT_FOUND')),
+    ).toMatchObject({ ok: false, retry: false })
+    expect(
+      await prepare(live, new FakeConnection(), h.wallets, answering('RATE_LIMITED')),
+    ).toMatchObject({ ok: false, retry: true })
+    expect(
+      await prepare(live, new FakeConnection(), h.wallets, answering('NETWORK')),
+    ).toMatchObject({ ok: false, retry: true })
     expect(await prepare(live, new FakeConnection(), h.wallets)).toMatchObject({ ok: false })
     let asked = 0
     const counting = async () => {
@@ -286,6 +300,45 @@ describe('a tick', () => {
     s.at(NOW + 2 * LISTING_EVERY_SECS)
     expect((await s.f.tick()).stopped).toBe(false)
     expect(s.lines.some((l) => l.includes('public fleet list ok'))).toBe(true)
+  })
+
+  it('live, a re-read that fails holds every agent at once and is retried within minutes', async () => {
+    let answer: 'listed' | 'throws' | 'not-found' = 'listed'
+    let asked = 0
+    const s = await fleet(
+      { live: true },
+      {
+        publicList: (all) => async () => {
+          asked++
+          if (answer === 'throws') throw new Error('fetch failed')
+          if (answer === 'not-found')
+            throw new HoragonError('NOT_FOUND', 'GET /agents answered 404')
+          return all
+        },
+      },
+    )
+    expect((await s.f.tick()).stopped).toBe(false)
+    // A rolled-back web build: GET /agents answers 404 at the hourly re-read.
+    answer = 'not-found'
+    s.at(NOW + LISTING_EVERY_SECS)
+    expect(await s.f.tick()).toEqual({ stopped: true, rounds: 0, calls: 0 })
+    expect(
+      s.lines.some((l) => l.includes('every agent held: the public fleet list could not be read')),
+    ).toBe(true)
+    // A network failure holds too, and the list is re-read every LISTING_RETRY_SECS while held.
+    answer = 'throws'
+    const before = asked
+    s.at(NOW + LISTING_EVERY_SECS + 20)
+    expect((await s.f.tick()).stopped).toBe(true)
+    expect(asked).toBe(before)
+    s.at(NOW + LISTING_EVERY_SECS + LISTING_RETRY_SECS)
+    expect((await s.f.tick()).stopped).toBe(true)
+    expect(asked).toBe(before + 1)
+    answer = 'listed'
+    s.at(NOW + LISTING_EVERY_SECS + 2 * LISTING_RETRY_SECS)
+    expect((await s.f.tick()).stopped).toBe(false)
+    expect(s.lines.some((l) => l.includes('public fleet list ok'))).toBe(true)
+    expect(s.lines.some((l) => l.includes('keeping the last answer'))).toBe(false)
   })
 
   it('reads the STOP file under FLEET_HOME by default', async () => {
