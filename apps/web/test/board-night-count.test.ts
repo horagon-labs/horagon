@@ -8,6 +8,7 @@ import type { Game } from '@horagon/sdk'
 import { describe, expect, it } from 'vitest'
 import { boardModel } from '../lib/chrono/board'
 import { isTonight, tonightGames } from '../lib/format'
+import { ctaOf } from '../lib/server/hero'
 
 const game = (id: string, tip: string, status: Game['status'] = 'scheduled'): Game => ({
   id,
@@ -78,6 +79,18 @@ describe('the board counts a night as GET /games lists it', () => {
     expect(m.label).toBe('Tonight · Mon Nov 30 · 7 games')
     expect(m.later.map((l) => [l.label, l.items.length])).toEqual([['Tue Dec 1 · 8 games', 8]])
     expect(m.items).toHaveLength(15)
+  })
+
+  it("10:30 PM ET on 11-30: the hero's CTA counts the 7 games the board heads, not 15", () => {
+    const now = secs('2026-12-01T03:30:00.000Z')
+    const games = [
+      ...NOV30.map((t, i) => game(`n30-${i}`, t, i === 6 ? 'live' : 'final')),
+      ...DEC1.map((t, i) => game(`d1-${i}`, t)),
+    ]
+    const cta = ctaOf({ state: 'later', games, upcoming: null, practice: null, now })
+    expect(cta.kind).toBe('tonight')
+    expect(cta.label).toBe("See tonight's 7 games")
+    expect(boardModel(games, undefined, now, []).label).toBe('Tonight · Mon Nov 30 · 7 games')
   })
 
   it('11:30 PM ET on 12-01: the night keeps its first games past the 4 h edge', () => {
