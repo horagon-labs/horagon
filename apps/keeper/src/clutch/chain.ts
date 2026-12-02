@@ -165,7 +165,7 @@ export async function findLpSignature(
   p: {
     lpPosition: PublicKey
     lp: PublicKey
-    name: 'deposit_liquidity' | 'withdraw_liquidity'
+    name: 'deposit_liquidity' | 'withdraw_liquidity' | 'claim_lp_residuals'
     tried?: readonly string[]
   },
 ): Promise<{ signature: string; slot: number } | null> {

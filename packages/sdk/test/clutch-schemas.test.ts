@@ -173,8 +173,8 @@ describe('CLUTCH_DEFAULTS', () => {
       maxClockSecs: 300,
       minClockSecs: 60,
       maxMargin: 6,
-      minPrice: 0.1,
-      maxPrice: 0.9,
+      minPrice: 0.4,
+      maxPrice: 0.6,
       endGuardSecs: 180,
       depthProbeUsdc: 10,
     })

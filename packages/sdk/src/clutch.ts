@@ -13,9 +13,13 @@ export const CLUTCH_DEFAULTS = {
   minClockSecs: 60,
   /** The largest score margin that counts as close. */
   maxMargin: 6,
-  /** The YES price band; outside it a deposit buys little depth. */
-  minPrice: 0.1,
-  maxPrice: 0.9,
+  /**
+   * The YES price band. The deposit transaction with its guard swap needs 1.07M CU at 0.5 and
+   * 1.27M at 0.40/0.60 of the 1.4M maximum (measured, docs/clutch-window.md 2.1); at 0.10/0.90
+   * it does not fit at all.
+   */
+  minPrice: 0.4,
+  maxPrice: 0.6,
   /** Not within 3 minutes of the market's end_ts (chain time). */
   endGuardSecs: 180,
   /** The feed read must be at most this old. */

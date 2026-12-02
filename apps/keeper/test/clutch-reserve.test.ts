@@ -331,6 +331,57 @@ describe('withdrawReserve', () => {
     ).toBe('refused')
   })
 
+  it('records a refusal on 6000 MarketAlreadyResolved, the code a withdraw gets after finalize', async () => {
+    await depositReserve(deps, job)
+    chain.clock = END - 30
+    chain.fail = () => new ProgramFailure('w', 'pm-amm', 6000, 'MarketAlreadyResolved', [])
+    expect(
+      await withdrawReserve(deps, {
+        gameId: ID,
+        marketId: job.marketId,
+        endTs: END,
+        path: 'watcher',
+        halted: false,
+      }),
+    ).toBe('refused')
+    expect(await getClutch(h.db, market)).toMatchObject({
+      state: 'withdrawn',
+      withdrawRefused: true,
+    })
+  })
+
+  it('never takes a compute failure for a refusal, even past end_ts: it pages and retries', async () => {
+    await depositReserve(deps, job)
+    chain.clock = END + 10
+    chain.fail = () => new ProgramFailure('w', 'runtime', null, undefined, [])
+    await expect(
+      withdrawReserve(deps, {
+        gameId: ID,
+        marketId: job.marketId,
+        endTs: END,
+        path: 'watcher',
+        halted: true,
+      }),
+    ).rejects.toThrow(ProgramFailure)
+    expect(await getClutch(h.db, market)).toMatchObject({ state: 'active', withdrawRefused: false })
+    expect(deps.paged.map(([k]) => k)).toContain(`clutch-stuck:${ID}`)
+  })
+
+  it('sends the deposit and the withdraw at the whole-transaction compute maximum', async () => {
+    await depositReserve(deps, job)
+    await withdrawReserve(deps, {
+      gameId: ID,
+      marketId: job.marketId,
+      endTs: END,
+      path: 'watcher',
+      halted: true,
+    })
+    expect(chain.sent.map((x) => [x.spec.label.split(' ')[0], x.spec.computeUnits])).toEqual([
+      ['clutch-deposit', 1_400_000],
+      ['clutch-withdraw', 1_400_000],
+    ])
+  })
+
   it('retries, never refuses, when only the wall clock is past end_ts', async () => {
     await depositReserve(deps, job)
     chain.clock = END - 30
