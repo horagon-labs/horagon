@@ -35,14 +35,14 @@ Horagon agent. If a fan count is 1, the page says 1.
 
 Small shared changes both lanes build on. Committed with tests in the foundation commit.
 
-| File                                                 | Change                                                                                                                                                                                                                                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/count-fans.mjs`, `scripts/count-fans.d.mts` | `team-agent` joins `TEAM_ROLES` and the `TeamRole` type. Classification is unchanged: any listed pubkey is team, whatever its role; the role only has to be known for the file to validate.                                                                                    |
-| `packages/sdk/test/metrics/core.test.ts`             | `accepts every team role` lists `team-agent`.                                                                                                                                                                                                                                   |
-| `packages/sdk/src/fleet.ts` (new), `src/index.ts`    | `TEAM_AGENT_ROLE = 'team-agent'`, `FLEET_AGENTS` (name, title, one-liner per agent, section 3.2), `fleetAgent(name)`. The names pass `isValidAgentName`. Test: `packages/sdk/test/fleet.test.ts`.                                                                             |
-| `packages/api/src/team-wallets.ts` (new)             | `TEAM_WALLETS`, `TEAM_WALLET_ROLES` and `TEAM_AGENT_WALLETS`, built from `docs/metrics-wallets.json` imported at build time (as `packages/mcp` and `packages/agent-kit` already do). Appending a wallet to the file is now the only step: no hand copy to keep in step.       |
-| `packages/api/src/activity.ts`                       | Re-exports `TEAM_WALLETS` from `team-wallets.ts` (the hand-copied list is gone). `counterpartyOf` gives a `team-agent` wallet `{ kind: 'team', name: <its agent:<name> memo> }`, so `/games/{id}/swaps` names fleet swaps without a schema change. Other team wallets keep `name: null`. |
-| `packages/api/test/activity.test.ts`                 | Tests for both.                                                                                                                                                                                                                                                                 |
+| File                                                              | Change                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/count-fans.mjs`, `scripts/count-fans.d.mts`              | `team-agent` joins `TEAM_ROLES` and the `TeamRole` type. Classification is unchanged: any listed pubkey is team, whatever its role; the role only has to be known for the file to validate.                                                                                              |
+| `packages/sdk/test/metrics/core.test.ts`                          | `accepts every team role` lists `team-agent`; a `team-agent` wallet with the bot memo over three nights stays team and adds no 3-Night Fan.                                                                                                                                              |
+| `packages/sdk/src/fleet.ts` (new), `src/index.ts`                 | `TEAM_AGENT_ROLE = 'team-agent'`, `FLEET_AGENTS` (name, title, one-liner per agent, section 3.2), `fleetAgent(name)`. The names pass `isValidAgentName`. Test: `packages/sdk/test/fleet.test.ts`.                                                                                        |
+| `packages/api/src/team-wallets.ts` (new)                          | `TEAM_WALLETS`, `TEAM_WALLET_ROLES` and `TEAM_AGENT_WALLETS`, built from `docs/metrics-wallets.json` imported at build time (as `packages/mcp` and `packages/agent-kit` already do). Appending a wallet to the file is now the only step: no hand copy to keep in step.                  |
+| `packages/api/src/activity.ts`                                    | Re-exports `TEAM_WALLETS` from `team-wallets.ts` (the hand-copied list is gone). `counterpartyOf` gives a `team-agent` wallet `{ kind: 'team', name: <its agent:<name> memo> }`, so `/games/{id}/swaps` names fleet swaps without a schema change. Other team wallets keep `name: null`. |
+| `packages/api/test/activity.test.ts`, `team-agents.test.ts` (new) | The team list equals the file, roles included; a mocked `team-agent` wallet is team, named, never a fan or an outside agent even at a bot rate.                                                                                                                                          |
 
 Every other reader of team wallets already treats any listed pubkey as team, whatever its role
 (checked): `scripts/count-fans.mjs` (`countFans`: set of pubkeys), `packages/mcp/src/classify.ts`
@@ -113,13 +113,13 @@ last 20 minutes, dropped when the market leaves the live list). A restart forget
 needs a few minutes of readings before it acts again, which is the safe side. "Side price" is the
 price of the side it buys; "side model" is the model's chance for that side.
 
-| Name             | Title             | One-liner (shown on the board, exact)                                                                  |
-| ---------------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| `fleet-steady`   | Slow model        | Follows our win model, but its 5-minute average, so one basket does not move it.                       |
-| `fleet-momentum` | Scoring runs      | Buys the team on a 7-point run when the price has not caught up yet.                                   |
-| `fleet-fade`     | Fade the swing    | Buys the other side when the price jumps much further than the model in 5 minutes, periods 1 to 3.     |
-| `fleet-closer`   | Late game         | Trades only the last 6 minutes and overtime, toward the model, which knows most then.                  |
-| `fleet-anchor`   | Pregame anchor    | In the first half, holds the price halfway between our model and the price it first saw after tip-off. |
+| Name             | Title          | One-liner (shown on the board, exact)                                                                  |
+| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
+| `fleet-steady`   | Slow model     | Follows our win model, but its 5-minute average, so one basket does not move it.                       |
+| `fleet-momentum` | Scoring runs   | Buys the team on a 7-point run when the price has not caught up yet.                                   |
+| `fleet-fade`     | Fade the swing | Buys the other side when the price jumps much further than the model in 5 minutes, periods 1 to 3.     |
+| `fleet-closer`   | Late game      | Trades only the last 6 minutes and overtime, toward the model, which knows most then.                  |
+| `fleet-anchor`   | Pregame anchor | In the first half, holds the price halfway between our model and the price it first saw after tip-off. |
 
 Parameters (each a constant in its strategy file, each covered by a test):
 
@@ -225,15 +225,15 @@ are logged.
 
 ### 3.7 Environment (`.env.fleet` on the VPS, read by the unit)
 
-| Var                     | Default                         | Meaning                                                     |
-| ----------------------- | ------------------------------- | ----------------------------------------------------------- |
-| `FLEET_ENABLED`         | unset                           | `1` to run at all                                           |
-| `FLEET_LIVE`            | unset                           | `1` to send; otherwise every agent is dry run               |
-| `FLEET_HOME`            | `~/.horagon-fleet`              | keys/, ledgers, locks, STOP                                 |
-| `FLEET_RPC_URL`         | `https://api.devnet.solana.com` | the fleet's RPC (the lead may point it at the keeper's RPC) |
-| `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` |                                                            |
-| `FLEET_AGENTS`          | all five                        | comma list, to run a subset                                 |
-| `FLEET_MARKET_GAP_SECS` | 180                             | gate 2                                                      |
+| Var                     | Default                          | Meaning                                                     |
+| ----------------------- | -------------------------------- | ----------------------------------------------------------- |
+| `FLEET_ENABLED`         | unset                            | `1` to run at all                                           |
+| `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is dry run               |
+| `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks, STOP                                 |
+| `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's RPC (the lead may point it at the keeper's RPC) |
+| `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` |                                                             |
+| `FLEET_AGENTS`          | all five                         | comma list, to run a subset                                 |
+| `FLEET_MARKET_GAP_SECS` | 180                              | gate 2                                                      |
 
 ### 3.8 Lane A tests
 
@@ -479,14 +479,14 @@ under `apps/fleet`, `apps/keeper`, `ops/`, `docs/runbook.md`, `docs/deploy.md` o
 
 ## 5. Fan count protection, checked end to end
 
-| Reader                                | How a fleet wallet is treated                                   |
-| ------------------------------------- | --------------------------------------------------------------- |
-| `scripts/count-fans.mjs` (official)   | Team (listed pubkey); file validates with role `team-agent`     |
-| `packages/api` game activity, swaps   | Team (others); named via its memo; never in `fans`              |
-| `packages/api` `/proof`, `/agents`    | Fleet agent; never fan                                          |
-| `packages/mcp` classify               | Team (bundled JSON)                                             |
-| `packages/agent-kit` CLI              | Refused as a key: the kit is for outside agents                 |
-| Bot memo on every fleet swap          | Bot rule (a) as well, should a listing ever be missed           |
+| Reader                              | How a fleet wallet is treated                               |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `scripts/count-fans.mjs` (official) | Team (listed pubkey); file validates with role `team-agent` |
+| `packages/api` game activity, swaps | Team (others); named via its memo; never in `fans`          |
+| `packages/api` `/proof`, `/agents`  | Fleet agent; never fan                                      |
+| `packages/mcp` classify             | Team (bundled JSON)                                         |
+| `packages/agent-kit` CLI            | Refused as a key: the kit is for outside agents             |
+| Bot memo on every fleet swap        | Bot rule (a) as well, should a listing ever be missed       |
 
 ## 6. Timeline
 
@@ -524,21 +524,21 @@ then live once the dry-run log looks right.
 
 ## 8. Risks
 
-| Risk                                                       | Mitigation                                                                                          |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A fleet wallet trades before it is listed                  | Start check refuses an unlisted key, dry run included; deploy step 5 before step 8                  |
-| Fleet swaps read as fans                                   | Team listing + bot memo + classification tests in api, db, web; copy says "Horagon agent"           |
-| `horagon:bot` is crowded out                               | 180 s fleet spacing per market leaves 90 s gaps; watch its swap count; raise the gap, not its lag   |
-| Agents trade against each other in loops                   | Spacing, 600 s no ping-pong, fleet per-game cap 30 swaps / 900 mUSDC, per-agent night cap          |
-| Thin pools late in games                                   | 3% of `L_eff` and 3-point price clamp per swap; kit's 120 s end buffer                              |
-| Fans' own moves get faded at once                          | 90 s fan courtesy, as the bot                                                                       |
-| Faucet or airdrop refused                                  | Hourly retries within limits; operator SOL transfer step; agents with no balance just skip         |
-| VPS memory (about 2 GB free)                               | One process, shared client and cache, `MemoryMax=256M`, RSS logged                                  |
-| `/proof` query cost as swaps grow                          | Grouped in SQL, cached 60 s at the edge and peeked in-process; `/agents` cached 300 s              |
-| Home page weight                                           | Server components only; size gate                                                                   |
-| A metric reads better than the truth                       | Numbers only from the API; fans shown even when 1; the count script named under the strip          |
-| JSON import of the wallets file in the web bundle          | Verified by `pnpm build` in the foundation commit                                                   |
-| Calibration read as a ranking                              | Fixed order, "a measurement, not a ranking" under the table, `docs/agents.md` wording               |
+| Risk                                              | Mitigation                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A fleet wallet trades before it is listed         | Start check refuses an unlisted key, dry run included; deploy step 5 before step 8                |
+| Fleet swaps read as fans                          | Team listing + bot memo + classification tests in api, db, web; copy says "Horagon agent"         |
+| `horagon:bot` is crowded out                      | 180 s fleet spacing per market leaves 90 s gaps; watch its swap count; raise the gap, not its lag |
+| Agents trade against each other in loops          | Spacing, 600 s no ping-pong, fleet per-game cap 30 swaps / 900 mUSDC, per-agent night cap         |
+| Thin pools late in games                          | 3% of `L_eff` and 3-point price clamp per swap; kit's 120 s end buffer                            |
+| Fans' own moves get faded at once                 | 90 s fan courtesy, as the bot                                                                     |
+| Faucet or airdrop refused                         | Hourly retries within limits; operator SOL transfer step; agents with no balance just skip        |
+| VPS memory (about 2 GB free)                      | One process, shared client and cache, `MemoryMax=256M`, RSS logged                                |
+| `/proof` query cost as swaps grow                 | Grouped in SQL, cached 60 s at the edge and peeked in-process; `/agents` cached 300 s             |
+| Home page weight                                  | Server components only; size gate                                                                 |
+| A metric reads better than the truth              | Numbers only from the API; fans shown even when 1; the count script named under the strip         |
+| JSON import of the wallets file in the web bundle | Verified by `pnpm build` in the foundation commit                                                 |
+| Calibration read as a ranking                     | Fixed order, "a measurement, not a ranking" under the table, `docs/agents.md` wording             |
 
 ## 9. Cut from scope
 
