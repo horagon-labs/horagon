@@ -72,6 +72,8 @@ interface Ctx {
   market: MarketRow
   collateralMint: string
   authority: string
+  /** The Clutch Window reserve's wallet (the attestor): its deposits are not outside LP. */
+  reserveLp?: string
   /** The sponsor's pubkey; without it no ATA is recorded. */
   sponsor?: string
   /** Where a row skipped for unreadable token flows is reported. */
@@ -299,7 +301,9 @@ export function decodeTransaction(
     if (!ix.accountKeyIndexes.some((i) => keys[i] === m.pubkey)) return
     const name = pmAmmInstructionName(ix.data)
     if (name === 'depositLiquidity') {
-      if (user !== ctx.authority) out.externalLp = true
+      // The depositor is the instruction's own signer (accounts[0]), whoever pays the fee.
+      const depositor = keys[ix.accountKeyIndexes[0] ?? -1] ?? user
+      if (depositor !== ctx.authority && depositor !== ctx.reserveLp) out.externalLp = true
       return
     }
     if (name !== 'swap' && name !== 'redeemPair' && name !== 'claimWinnings') return
@@ -406,6 +410,8 @@ export interface IndexerDeps {
   now: () => number
   /** The sponsor; when set, the ATAs it paid for are recorded. */
   sponsor?: PublicKey
+  /** The Clutch Window reserve's wallet: its deposits do not page `external-lp`. */
+  reserveLp?: PublicKey
   /** Stop counters per market; defaults to a module-level map. */
   stops?: Map<string, StopState>
   /**
@@ -789,6 +795,7 @@ async function indexMarket(
         log: deps.log,
         onSkip: (skippedSig, ixIndex) => skipped.push({ sig: skippedSig, ixIndex }),
         ...(deps.sponsor ? { sponsor: deps.sponsor.toBase58() } : {}),
+        ...(deps.reserveLp ? { reserveLp: deps.reserveLp.toBase58() } : {}),
       })
       await insertTrades(deps.db, d.trades)
       await insertClaims(deps.db, d.claims)

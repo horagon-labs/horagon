@@ -13,6 +13,7 @@ import {
 import { Connection, Keypair, PublicKey } from '@solana/web3.js'
 import pino, { type DestinationStream, type LogFn, type Logger } from 'pino'
 import { type ZodError, z } from 'zod'
+import { type ClutchConfig, clutchConfigFrom, type VapidConfig, vapidFrom } from './clutch/config'
 import {
   type AutoProposeMode,
   DEFAULT_SEEDS,
@@ -71,6 +72,17 @@ const EnvSchema = z.object({
   HORAGON_CLUSTER: z.enum(['devnet', 'localnet']).default('devnet'),
   DATABASE_URL: z.string().min(1),
   ATTESTOR_KEYPAIR: z.string().min(1).default('.keys/attestor.json'),
+  /**
+   * The Clutch Window (docs/clutch-window.md 10): off | dry | on, and KEEPER_CLUTCH's JSON over the
+   * defaults. Checked by `clutchConfigFrom`, not here: a bad value turns detection off with a
+   * page, never stops the keeper (the watcher runs whatever they say).
+   */
+  CLUTCH_MODE: z.preprocess(blank, z.string().optional()),
+  KEEPER_CLUTCH: z.preprocess(blank, z.string().optional()),
+  /** Web push keys; all three or push is off (`vapidFrom`). The private key is never logged. */
+  VAPID_PUBLIC_KEY: z.preprocess(blank, z.string().optional()),
+  VAPID_PRIVATE_KEY: z.preprocess(blank, z.string().optional()),
+  VAPID_SUBJECT: z.preprocess(blank, z.string().optional()),
   HORAGON_COLLATERAL_MINT: z.string().default(DEVNET_MUSDC_MINT.toBase58()),
   TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
   TELEGRAM_CHAT_ID: z.string().min(1).optional(),
@@ -228,6 +240,11 @@ export interface KeeperConfig {
   autoPropose: AutoProposeConfig
   /** BALLDONTLIE_API_KEY, or null: no second source. Never log it. */
   balldontlieKey: string | null
+  /** CLUTCH_MODE and KEEPER_CLUTCH; `broken` says why detection is off. */
+  clutch: ClutchConfig
+  /** The VAPID keys, or null with the reason push is off. Never log the private key. */
+  vapid: VapidConfig | null
+  pushOff: string | null
 }
 
 /** A path from the environment or the command line: relative ones resolve from the repo root. */
@@ -572,7 +589,14 @@ export function loadConfig(
     logLevel: e.LOG_LEVEL,
     autoPropose: autoProposeFrom(e, e.HORAGON_CLUSTER),
     balldontlieKey: e.BALLDONTLIE_API_KEY ?? null,
+    clutch: clutchConfigFrom(e),
+    ...vapidSettings(e),
   }
+}
+
+function vapidSettings(e: Parameters<typeof vapidFrom>[0]) {
+  const { vapid, off } = vapidFrom(e)
+  return { vapid, pushOff: off }
 }
 
 /**

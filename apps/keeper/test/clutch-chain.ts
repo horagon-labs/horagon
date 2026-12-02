@@ -18,7 +18,7 @@ import {
   type AccountInfo,
   type Connection,
   Keypair,
-  type PublicKey,
+  PublicKey,
   SYSVAR_CLOCK_PUBKEY,
   SystemProgram,
 } from '@solana/web3.js'
@@ -159,6 +159,14 @@ export class ClutchChain {
     this.setUsdcAt(ataOf(program.collateralMint, owner), owner, amount)
   }
 
+  /** Any token account of `owner` for `mint`, at its ATA. */
+  setToken(mint: PublicKey, owner: PublicKey, amount: bigint): void {
+    this.accounts.set(
+      ataOf(mint, owner).toBase58(),
+      info(tokenBytes(mint, owner, amount), TOKEN_PROGRAM_ID),
+    )
+  }
+
   setUsdcAt(ata: PublicKey, owner: PublicKey, amount: bigint): void {
     this.accounts.set(
       ata.toBase58(),
@@ -202,6 +210,24 @@ export class ClutchChain {
       return { context: { slot: this.slot }, value: ks.map((k) => this.read(k)) }
     },
     getBlockHeight: async () => this.height,
+    getProgramAccounts: async (
+      programId: PublicKey,
+      cfg: { filters: Array<{ dataSize?: number; memcmp?: { offset: number; bytes: string } }> },
+    ) => {
+      this.guard()
+      const out: Array<{ pubkey: PublicKey; account: AccountInfo<Buffer> }> = []
+      for (const [key, account] of this.accounts) {
+        if (!account.owner.equals(programId)) continue
+        const ok = cfg.filters.every((f) => {
+          if (f.dataSize !== undefined) return account.data.length === f.dataSize
+          if (!f.memcmp) return true
+          const want = new PublicKey(f.memcmp.bytes).toBuffer()
+          return account.data.subarray(f.memcmp.offset, f.memcmp.offset + want.length).equals(want)
+        })
+        if (ok) out.push({ pubkey: new PublicKey(key), account })
+      }
+      return out
+    },
     getSignatureStatuses: async (sigs: string[]) => ({
       context: { slot: this.slot },
       value: sigs.map((s) => this.statuses.get(s) ?? null),
@@ -268,7 +294,6 @@ export function clutchDeps(
   over: Partial<ClutchDeps> = {},
 ): ClutchDeps & {
   pushed: PushJob[]
-  alerts: { send: (k: string, t: string) => Promise<void> }
   paged: Array<[string, string]>
 } {
   const pushed: PushJob[] = []

@@ -14,6 +14,9 @@ import type { Connection } from '@solana/web3.js'
 import { type Alerter, logAlerter, personAlertWindow, telegramAlerter } from './alerts'
 import { pruneArchive } from './archive-retention'
 import { watchSponsoredAtas } from './ata-watch'
+import { PushQueue, webPushSend } from './clutch/push'
+import { ClutchRunner } from './clutch/runner'
+import { ClutchService } from './clutch/service'
 import {
   BACKUP_RPC_TRIES,
   createLogger,
@@ -51,7 +54,7 @@ import { Balldontlie } from './second-source/balldontlie'
 import { pageSponsorMarks } from './sponsor-marks'
 import { StallGuard, watchStall } from './stall'
 import { type AutoProposeDeps, autoProposeNotices, Keeper } from './tick'
-import { treasuryTick } from './treasury'
+import { KEEPER_MIN_LAMPORTS, topUpTarget, treasuryTick, upcomingSeeds } from './treasury'
 
 const TICK_MS = 5_000
 const INDEX_MS = 5_000
@@ -136,7 +139,53 @@ async function main(): Promise<void> {
   const notices = autoProposeNotices(cfg.autoPropose, cfg.telegram !== null)
   if (notices.warn) log.warn(notices.warn)
   if (notices.alert) await alerts.send('auto-propose-off', notices.alert)
+  // The Clutch Window (docs/clutch-window.md): its own sender (the attestor pays; 3 attempts), the
+  // runner its sends go to, the push fan-out. The watcher runs whatever the mode says.
+  const clutchLog = log.child({ part: 'clutch' })
+  if (cfg.clutch.broken) {
+    log.warn({ reason: cfg.clutch.broken }, 'clutch detection off')
+    await alerts.send(
+      'clutch-config',
+      `Clutch Window detection and pings are off: ${cfg.clutch.broken}. The watcher still runs.`,
+    )
+  }
+  if (!cfg.vapid) {
+    log.warn(`push off: ${cfg.pushOff ?? 'VAPID not set'}`)
+    await alerts.send(
+      'push-off',
+      `Pings are off (${cfg.pushOff ?? 'VAPID not set'}); the team liquidity still works.`,
+    )
+  }
+  const clutch = new ClutchService({
+    db,
+    sender: new TxSender({
+      connections,
+      payer: cfg.attestor,
+      log: clutchLog,
+      alerts,
+      maxAttempts: 3,
+    }),
+    program,
+    attestor: cfg.attestor,
+    alerts,
+    log: clutchLog,
+    now,
+    priority: cfg.priority,
+    settings: cfg.clutch.settings,
+    mode: cfg.clutch.mode,
+    runner: new ClutchRunner(clutchLog),
+    push: new PushQueue({
+      db,
+      log: clutchLog,
+      alerts,
+      send: cfg.vapid ? webPushSend(cfg.vapid) : null,
+    }),
+    upcomingSeeds: () => upcomingSeeds({ db, seeds: cfg.seeds, now }),
+    topUpTarget,
+    minLamports: KEEPER_MIN_LAMPORTS,
+  })
   const keeper = new Keeper({
+    clutch,
     db,
     sender,
     program,
@@ -312,6 +361,7 @@ async function main(): Promise<void> {
                 log: indexLog,
                 now,
                 ...(sponsor ? { sponsor } : {}),
+                reserveLp: cfg.attestor.publicKey,
               }),
             )
             const alert = indexStreak.record(index)
@@ -342,6 +392,8 @@ async function main(): Promise<void> {
   })()
 
   await Promise.all([tickLoop.run(), indexing])
+  // A withdraw in flight finishes (10 s at most), queued pings get 5 s; then the DB closes.
+  await clutch.stop()
   await close()
   log.info({ round, indexRounds: indexLoop?.rounds ?? 0 }, 'keeper stopped')
 

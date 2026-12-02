@@ -5,12 +5,16 @@
 // the repo root. Every command that connects to an RPC checks its cluster first (never
 // mainnet). A send that ends unresolved is reported as unknown (exit 3) and never retried
 // here: run `status` first. A `propose` re-run sends the evidence the earlier one stored, or
-// refuses (propose-evidence.ts).
+// refuses (propose-evidence.ts). `halt` takes the Clutch Window's team liquidity out in the same
+// transaction when ATTESTOR_KEYPAIR loads; `clutch-withdraw` signs with that key
+// (docs/clutch-window.md 5.3).
 import { parseArgs } from 'node:util'
 import {
+  type ClutchRow,
   connectPostgres,
   type Db,
   FLAG_NAMES,
+  getClutch,
   getDraft,
   getHeartbeat,
   listGames,
@@ -25,12 +29,22 @@ import {
 import {
   DEVNET_MUSDC_MINT,
   GameIdSchema,
-  HEAVY_IX_COMPUTE_UNITS,
   HoragonProgram,
   LIGHT_IX_COMPUTE_UNITS,
 } from '@horagon/sdk'
-import { type Connection, PublicKey, SystemProgram } from '@solana/web3.js'
+import { type Connection, type Keypair, PublicKey, SystemProgram } from '@solana/web3.js'
 import { type Alerter, logAlerter, personAlertWindow, telegramAlerter } from '../alerts'
+import { readSnapshot } from '../clutch/chain'
+import { clutchConfigFrom } from '../clutch/config'
+import { readReserve } from '../clutch/halt-bundle'
+import {
+  cliHalt,
+  clutchDryRunLines,
+  marketIdOnChain,
+  type OpsDeps,
+  opsWithdraw,
+  reserveStatusLine,
+} from '../clutch/ops'
 import {
   assertCluster,
   type Cluster,
@@ -73,7 +87,7 @@ import {
   proposeStatusLine,
   readProposeRecord,
 } from './propose-evidence'
-import { watchdogRun } from './watchdog'
+import { clutchInvariant, watchdogRun } from './watchdog'
 
 const USAGE = `usage: horagon-ops <command>
   status [--date 2026-11-24]
@@ -81,6 +95,8 @@ const USAGE = `usage: horagon-ops <command>
   propose <gameId> --postponed --notice <url> [--replace-evidence]
   challenge <gameId>
   halt <gameId>
+  clutch-withdraw <gameId> [--market <pubkey>]
+  clutch-check <gameId>
   featured <gameDate> <gameId>...
   init-config --guardian <pubkey> [--guardian2 <pubkey>] [--window 900]
   pause | resume
@@ -93,6 +109,7 @@ const USAGE = `usage: horagon-ops <command>
   help | --help | -h
 options:
   --keypair <path>    sign with another key file (a relative path starts at the repo root)
+  --market <pubkey>   clutch-withdraw: the pm-AMM market, read from the chain (no DB needed)
   --replace-evidence  let propose overwrite the evidence an earlier propose stored from other
                       inputs. Only for after the earlier propose's signature has expired: it is
                       refused while anything sent earlier may still land.`
@@ -108,6 +125,7 @@ const OPTIONS = {
   guardian2: { type: 'string' },
   window: { type: 'string' },
   keypair: { type: 'string' },
+  market: { type: 'string' },
   'replace-evidence': { type: 'boolean' },
 } as const
 
@@ -146,7 +164,8 @@ function alerter(): Alerter {
 
 const db = () => connectPostgres(need('DATABASE_URL'), { max: 2 })
 
-async function setup(defaultKey: string, keypair: string | undefined) {
+/** The RPC and the signer, cluster checked; no DB. */
+async function chainSetup(defaultKey: string, keypair: string | undefined) {
   const backup = env.HORAGON_RPC_BACKUP_URL
   // Checks every configured URL (mainnet, RPC_WS_URLS); ops sends through the primary only.
   const [rpc] = rpcEndpoints(
@@ -166,8 +185,37 @@ async function setup(defaultKey: string, keypair: string | undefined) {
     ),
   })
   const sender = new TxSender({ connections: [connection], payer: signer, log, alerts })
-  return { connection, signer, program, sender, ...db() }
+  return { connection, signer, program, sender }
 }
+
+async function setup(defaultKey: string, keypair: string | undefined) {
+  return { ...(await chainSetup(defaultKey, keypair)), ...db() }
+}
+
+const attestorKeyPath = () => env.ATTESTOR_KEYPAIR ?? '.keys/attestor.json'
+
+/** The attestor key when it loads here, else null (`halt` then halts without the reserve). */
+function attestorOrNull(): Keypair | null {
+  try {
+    return loadKeypair(resolveKeyPath(attestorKeyPath()))
+  } catch {
+    return null
+  }
+}
+
+/** ATTESTOR_PUBKEY, else the loaded attestor key's; null when neither is here. */
+function attestorPubkey(key: Keypair | null): PublicKey | null {
+  if (env.ATTESTOR_PUBKEY) return publicKeyArg('ATTESTOR_PUBKEY', env.ATTESTOR_PUBKEY)
+  return key?.publicKey ?? null
+}
+
+const opsDeps = (c: Awaited<ReturnType<typeof chainSetup>>, d: Db | null): OpsDeps => ({
+  connection: c.connection,
+  program: c.program,
+  sender: c.sender,
+  db: d,
+  print: (line) => console.log(line),
+})
 
 type Ctx = Awaited<ReturnType<typeof setup>>
 
@@ -280,18 +328,18 @@ async function halt(c: Ctx, gameId: string): Promise<void> {
     console.log(`${gameId} is already ${gm.status}; nothing to halt`)
     return
   }
-  const res = await c.sender.send({
-    label: `halt ${gameId} (guardian)`,
-    instructions: c.program.ix.halt({ signer: c.signer.publicKey, marketId }, c.signer.publicKey),
-    computeUnits: HEAVY_IX_COMPUTE_UNITS,
-    priorityMicroLamports: 200_000,
-    // A null read (a lagging RPC) proves nothing: only a GameMarket seen not open is halted.
-    isDone: async () => {
-      const after = await c.program.fetchGameMarket(c.connection, marketId)
-      return after !== null && after.status !== 'open'
-    },
+  // The team liquidity goes out in the same transaction when the attestor key is here; the halt
+  // is never refused for it (clutch/ops.ts).
+  const attestor = attestorOrNull()
+  const { result: res, bundled } = await cliHalt(opsDeps(c, c.db), {
+    gameId,
+    marketId,
+    guardian: c.signer,
+    attestor,
+    attestorPubkey: attestorPubkey(attestor),
   })
-  console.log(`halted ${gameId} (${res.signature ?? 'already on chain'})`)
+  const how = bundled ? ' with the team liquidity withdrawn' : ''
+  console.log(`halted ${gameId} (${res.signature ?? 'already on chain'})${how}`)
   await updateMarket(c.db, market.pubkey, {
     status: 'halted',
     ...(res.signature ? { haltSig: res.signature } : {}),
@@ -302,7 +350,65 @@ async function halt(c: Ctx, gameId: string): Promise<void> {
     gameId,
     market: market.pubkey,
     sig: res.signature,
-    detail: {},
+    detail: bundled ? { reserve: 'withdrawn' } : {},
+  })
+}
+
+/** `clutch-withdraw`: signs with the attestor key; the market from --market works with no DB. */
+async function clutchWithdraw(gameId: string, v: Values): Promise<void> {
+  if (!GameIdSchema.safeParse(gameId).success) throw new Error(`"${gameId}" is not a game id`)
+  const marketArg = v.market ? publicKeyArg('--market', v.market) : null
+  const c = await chainSetup(attestorKeyPath(), v.keypair)
+  const h = env.DATABASE_URL ? db() : null
+  try {
+    let marketId: bigint
+    if (marketArg) marketId = await marketIdOnChain(c, marketArg)
+    else if (h) marketId = (await marketOf(h.db, gameId)).marketId
+    else throw new Error('DATABASE_URL is not set: pass --market <pubkey>')
+    await opsWithdraw(opsDeps(c, h?.db ?? null), { gameId, marketId, attestor: c.signer })
+  } finally {
+    await h?.close()
+  }
+}
+
+/** `clutch-check`: the detector's answer and the halt's bundle decision now; sends nothing. */
+async function clutchCheckRun(d: Db, gameId: string): Promise<void> {
+  const { game, market, marketId } = await marketOf(d, gameId)
+  const [rpc] = rpcEndpoints([need('HORAGON_RPC_URL')], env.RPC_WS_URLS)
+  if (!rpc) throw new Error('HORAGON_RPC_URL is not set')
+  const connection = makeConnection(rpc.url, rpc.wsUrl)
+  await assertCluster(connection, cluster())
+  const row = await getClutch(d, market.pubkey)
+  const owner = row ? new PublicKey(row.lpWallet) : attestorPubkey(attestorOrNull())
+  if (!owner) throw new Error('set ATTESTOR_PUBKEY (the attestor public key)')
+  const snap = await readSnapshot(connection, collateralProgram(), owner, [marketId], {
+    withGameMarket: true,
+  })
+  const view = snap.markets.get(market.pubkey)
+  if (!view) throw new Error(`${gameId}: market not read`)
+  const cfg = clutchConfigFrom(env)
+  const flag = (await readFlags(d)).FLAG_CLUTCH
+  const broken = cfg.broken ? ` (${cfg.broken})` : ''
+  console.log(`CLUTCH_MODE ${cfg.mode}${broken}, FLAG_CLUTCH ${flag ? 'on' : 'off'}`)
+  const lines = clutchDryRunLines({
+    game,
+    view,
+    chainTime: snap.chainTime,
+    now: Math.floor(Date.now() / 1000),
+    settings: cfg.settings,
+    enabled: cfg.mode !== 'off' && !cfg.broken && flag,
+    row,
+    owner,
+  })
+  for (const line of lines) console.log(line)
+}
+
+function collateralProgram(): HoragonProgram {
+  return new HoragonProgram({
+    collateralMint: publicKeyArg(
+      'HORAGON_COLLATERAL_MINT',
+      env.HORAGON_COLLATERAL_MINT ?? DEVNET_MUSDC_MINT.toBase58(),
+    ),
   })
 }
 
@@ -441,6 +547,10 @@ async function status(db: Db, date: string | undefined): Promise<void> {
         .filter(Boolean)
         .join('  '),
     )
+    if (m) {
+      const line = await chain.reserve(m.pubkey, await getClutch(db, m.pubkey))
+      if (line) console.log(`  ${line}`)
+    }
     const record = await readProposeRecord(db, g.id)
     if (record === null) continue
     // The same check `propose --replace-evidence` makes. The chain is read for the signature,
@@ -464,6 +574,7 @@ async function status(db: Db, date: string | undefined): Promise<void> {
 function statusChain(): {
   lookups: AttemptLookups
   round(marketId: string, dbRound: number): Promise<number>
+  reserve(market: string, row: ClutchRow | null): Promise<string | null>
 } {
   let connection: Promise<Connection> | undefined
   const connect = (): Promise<Connection> => {
@@ -481,6 +592,17 @@ function statusChain(): {
       status: async (sig) => attemptLookups(await connect()).status(sig),
       blockHeight: async () => attemptLookups(await connect()).blockHeight(),
     },
+    // The Clutch Window reserve on chain (and its row); nothing without a row or ATTESTOR_PUBKEY.
+    reserve: async (market, row) => {
+      const owner = row ? new PublicKey(row.lpWallet) : attestorPubkey(null)
+      if (!owner) return null
+      try {
+        const read = await readReserve(await connect(), new PublicKey(market), owner)
+        return reserveStatusLine(read, row)
+      } catch {
+        return reserveStatusLine(null, row)
+      }
+    },
     // The challenge round on chain; the indexed one when the chain cannot be read.
     round: async (marketId, dbRound) => {
       try {
@@ -496,6 +618,25 @@ function statusChain(): {
         return dbRound
       }
     },
+  }
+}
+
+/** `watchdog`'s chain-only Clutch Window check; skipped (with a line) when not configured. */
+async function clutchWatchdog(alerts: Alerter): Promise<void> {
+  const owner = attestorPubkey(null)
+  if (!env.HORAGON_RPC_URL || !owner) {
+    console.log('clutch-invariant skipped: HORAGON_RPC_URL or ATTESTOR_PUBKEY not set')
+    return
+  }
+  try {
+    const [rpc] = rpcEndpoints([env.HORAGON_RPC_URL], env.RPC_WS_URLS)
+    if (!rpc) return
+    const connection = makeConnection(rpc.url, rpc.wsUrl)
+    await assertCluster(connection, cluster())
+    const paged = await clutchInvariant(connection, collateralProgram(), owner, alerts)
+    if (paged.length > 0) console.log(`clutch-invariant: ${paged.length} market(s) paged`)
+  } catch (err) {
+    console.error(`clutch-invariant could not run: ${err instanceof Error ? err.message : err}`)
   }
 }
 
@@ -575,9 +716,16 @@ async function run(argv: string[]): Promise<void> {
     case 'watchdog': {
       // Exit 2 while the keeper heartbeat is stale during a game window (watchdog.ts).
       const alerts = alerter()
-      return withDb(async (db) => {
-        process.exitCode = await watchdogRun(db, alerts, Math.floor(Date.now() / 1000), log)
-      })
+      // Then the Clutch Window check, chain only (clutch-invariant); it runs even when the DB
+      // part throws.
+      try {
+        await withDb(async (db) => {
+          process.exitCode = await watchdogRun(db, alerts, Math.floor(Date.now() / 1000), log)
+        })
+      } finally {
+        await clutchWatchdog(alerts)
+      }
+      return
     }
     case 'deploy-check': {
       // ops/deploy-keeper.sh runs it on the VPS before a deploy restarts the keeper (exit 2:
@@ -594,6 +742,16 @@ async function run(argv: string[]): Promise<void> {
         for (const line of deployCheckLines(blockers, now)) console.log(line)
         process.exitCode = blockers.length > 0 ? 2 : 0
       })
+    }
+    case 'clutch-withdraw': {
+      const gameId = args[0]
+      if (!gameId) throw new Error('usage: clutch-withdraw <gameId> [--market <pubkey>]')
+      return clutchWithdraw(gameId, values)
+    }
+    case 'clutch-check': {
+      const gameId = args[0]
+      if (!gameId) throw new Error('usage: clutch-check <gameId>')
+      return withDb((d) => clutchCheckRun(d, gameId))
     }
     case 'help':
       console.log(USAGE)
