@@ -383,7 +383,9 @@ describe('topUpNeed', () => {
     for (const treasury of [0n, 100n * MUSDC, target - 1n, target, target + 1n]) {
       for (const keeper of [0n, 1n, 10_000n * MUSDC]) {
         const need = topUpNeed(treasury, target)
-        expect(transferAmount(treasury, keeper, target)).toBe(need < keeper ? need : keeper)
+        const moved = transferAmount(treasury, keeper, target)
+        expect(moved <= need && moved <= keeper).toBe(true)
+        expect(moved === need || moved === keeper).toBe(true)
       }
     }
   })
