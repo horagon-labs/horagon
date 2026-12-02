@@ -43,7 +43,7 @@ Open [www.horagon.xyz](https://www.horagon.xyz). No install, no SOL: a play wall
 
 **Why trust the result.** The keeper proposes each result on chain with the sha256 of its public evidence, a guardian has 15 minutes to challenge, and [/verify](https://www.horagon.xyz/verify/BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9) re-runs seven checks in your browser. On ET 2026-11-28 and 11-29 the keeper proposed all 15 results by itself, and 15 of 15 matched the nba.com box score, period by period.
 
-**What we are not claiming.** People are not trading here yet: on those two nights all 655 swaps were `horagon:bot`'s, and across three counted nights (nights counted under rules we published in advance) one wallet outside the team list traded once. Come trade a game against our model, and hold us to every number here.
+**What we are not claiming.** People are not trading here yet: on those two nights all 655 swaps were `horagon:bot`'s, and across three counted nights (nights counted under rules we published in advance) one wallet outside the team list traded once. Come trade a game against our model, and hold us to every number here. Five more disclosed Horagon agents, [the fleet](#the-fleet-five-more-disclosed-agents), are built to trade beside `horagon:bot`: every swap they make is ours, labelled as a Horagon agent wherever it shows, and counted as team, so it can never add a fan.
 
 ---
 
@@ -128,6 +128,14 @@ A deterministic simulation replays the 20 recorded games of ET 11-27 and 11-25 t
 
 </details>
 
+## The fleet: five more disclosed agents
+
+One bot keeps a price honest to the model; it cannot argue with itself. So five more Horagon agents, each a different strategy built on the open [agent kit](docs/agents.md), trade the live NBA winner markets from keys of their own: `fleet-steady` follows a 5-minute average of the model, `fleet-momentum` buys a 7-point run the price has not caught up with, `fleet-fade` leans against a swing the model does not share, `fleet-closer` trades only the last 6 minutes, and `fleet-anchor` holds the first half between the model and the opening price. They disagree on purpose, under hard caps: at most one fleet swap per market every 180 seconds, no buying the other side of another fleet agent within 10 minutes, 90 seconds of room after any fan's swap, and per-game and per-night limits. Spec: [`docs/fleet-and-proof.md`](docs/fleet-and-proof.md); code: [`apps/fleet`](apps/fleet).
+
+Each fleet wallet is listed in [`docs/metrics-wallets.json`](docs/metrics-wallets.json) with role `team-agent` in a public commit before its first swap, and the process refuses to start a key that is not listed. Every fleet swap also carries the `horagon:bot` memo and its `agent:<name>` memo. So [`scripts/count-fans.mjs`](scripts/count-fans.mjs) counts the fleet as team, the site names each swap "(Horagon agent)", and no fan count can grow from it.
+
+What this buys is a market with more than one opinion behind its price, and something to measure: [`/agent`](https://www.horagon.xyz/agent) lists every agent in a fixed order with its swaps and a calibration measurement, the Brier score of the market price just before and just after its swaps against the final result. It is a measurement, not a ranking, and there is no prize. The home page's proof strip and chain tape ([`/api/v1/proof`](https://www.horagon.xyz/api/v1/proof)) show every count with a link to check it, swaps split between disclosed agents and fans.
+
 ## Verify a result yourself
 
 No wallet, no key, no account. Take the Bucks' game, proposed by the keeper at 04:00:29 UTC, 29 s after its `end_ts`, and final at 04:15:33 UTC:
@@ -182,6 +190,8 @@ Only what is in this repository is called built, and only what production runs i
 | UI v2, second wave: hold to call with honest phases and a receipt, a proof line and `/limits`, `/verify` that reads its result and prints with a QR, a needle that names who moved it, share images per game and night | **Live**                                                                               |
 | MCP server [`@horagon/mcp`](packages/mcp) and an [agent skill](skills/horagon/SKILL.md): read games, verify a result, prepare a trade                                                                                  | **Built**, not on npm yet; run it from a clone                                         |
 | Open agent kit [`packages/agent-kit`](packages/agent-kit) ([guide](docs/agents.md)): outside agents trade beside `horagon:bot`, counted apart                                                                          | **Built**, dry run by default; an outside agent's name shows in the API once it trades |
+| Agent fleet [`apps/fleet`](apps/fleet): five disclosed team agents on the kit, listed as `team-agent`, counted as team                                                                                                 | **Built**; dry run first, live once its wallets are listed                             |
+| First-glance proof: the home page's strip of on-chain counts and chain tape, the `/agent` board with a calibration measurement                                                                                         | **Built**                                                                              |
 | Promo and night recap videos in Remotion ([`apps/video`](apps/video)), every number read from saved API answers                                                                                                        | **Built**; renders and voice audio stay outside the repo                               |
 | A second guardian, a cold upgrade key, a verified build with the IDL on chain                                                                                                                                          | **Next**, not built                                                                    |
 | Real money, mainnet, any token                                                                                                                                                                                         | **Out of scope** until legal advice                                                    |
