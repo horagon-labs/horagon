@@ -456,10 +456,11 @@ export function Dial(p: DialProps) {
           </span>
         )}
         {p.caption && (
-          // One line, clear of 0 and 100 (review §4.2, §8 risk 3): the longest caption, "Final ·
-          // CLE lost · result pending", fits 80 % of a face from 336 px; a narrower face (a 320 px
-          // phone, the crown) drops the tracking, a size of number and a little height instead of
-          // wrapping onto the scale's numbers.
+          // Clear of 0 and 100 (review §4.2, §8 risk 3). A resolved caption goes on two lines
+          // ("Resolved:" over "ATL won", captionWords), clear of a needle on 0 or 100; every other
+          // caption stays on one: the longest, "Final · CLE lost · result pending", fits 80 % of
+          // a face from 336 px; a narrower face (a 320 px phone, the crown) drops the tracking, a
+          // size of number and a little height instead of wrapping onto the scale's numbers.
           <span
             className="flex max-w-[80%] items-center justify-center gap-1.5 bg-surface-raised text-12 uppercase tracking-[0.16em] text-brass-500 @max-[21rem]:tracking-normal"
             data-caption
