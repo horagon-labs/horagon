@@ -1,6 +1,6 @@
 {
   "url": "https://www.horagon.xyz/api/v1/games/nba-401910051/history",
-  "fetchedAt": "2026-11-30T00:43:57.409Z",
+  "fetchedAt": "2026-12-01T02:03:49.404Z",
   "status": 200,
   "body": {
     "gameId": "nba-401910051",
@@ -1823,6 +1823,22 @@
       },
       {
         "ts": 1795994547,
+        "homeScore": 95,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": null,
+        "modelProb": 0
+      },
+      {
+        "ts": 1796016020,
+        "homeScore": 95,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": null,
+        "modelProb": 0
+      },
+      {
+        "ts": 1796042163,
         "homeScore": 95,
         "awayScore": 103,
         "period": 4,

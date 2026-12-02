@@ -141,16 +141,28 @@ const RECAP_MOTION = motionOf(RECAP_FIXED, RECAP.hero)
 
 /**
  * Where `phrase` starts inside a recorded line, in ms from the line's start. The voice pauses at
- * the line's punctuation: the phrase after the k-th mark starts where the k-th pause ends. With
- * fewer pauses than marks, the place is read in proportion to the characters before it.
+ * the line's punctuation: the phrase after the k-th mark starts where the k-th pause ends. After
+ * a sentence end, the voice takes its longest breath, so the phrase starts where the longest pause
+ * that begins before its place in proportion ends: a voice that also pauses inside a clause
+ * ("Then … the comeback.") would otherwise shift the count. With no pause to go by, the place is
+ * read in proportion to the characters before it.
  */
 export function phraseAt(line: LineVoice, phrase: string): number {
   const k = line.text.indexOf(phrase)
   if (k <= 0) return 0
-  const marks = line.text.slice(0, k).match(/[.,:;?](?=\s)/g)?.length ?? 0
-  const pause = marks > 0 ? line.pausesMs?.[marks - 1] : undefined
+  const marks = line.text.slice(0, k).match(/[.,:;?](?=\s)/g) ?? []
+  const guess = Math.round((line.speechMs * k) / line.text.length)
+  const pauses = line.pausesMs ?? []
+  if (marks.at(-1) === '.' || marks.at(-1) === '?') {
+    let breath: Span | undefined
+    for (const p of pauses) {
+      if (p[0] < guess && (!breath || p[1] - p[0] > breath[1] - breath[0])) breath = p
+    }
+    if (breath) return breath[1]
+  }
+  const pause = marks.length > 0 ? pauses[marks.length - 1] : undefined
   if (pause) return pause[1]
-  return Math.round((line.speechMs * k) / line.text.length)
+  return guess
 }
 
 /** Lays lines one after another on a recorded voice. */

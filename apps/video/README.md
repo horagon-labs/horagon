@@ -29,7 +29,7 @@ Use `run fetch`, not the bare `pnpm --filter @horagon/video fetch`. Without `run
    - the upset rule is `isUpset` in `packages/sdk`;
    - clocks and percents use `gameClock` and `percent` in `apps/web/lib/format.ts`;
    - the result check replays `verifyMarket` over the recorded reads, offline.
-3. **voice** (`scripts/voice.ts`) reads every line of the script aloud with ElevenLabs (voice `onwK4e9ZLuTAKqWW03F9`, model `eleven_multilingual_v2`, speed 1.08) into `audio/<composition>/<lineId>.mp3`, with the words it said beside it in `<lineId>.txt`. The key comes from `ELEVENLABS_API_KEY` in the environment only, and is never printed. A file that already exists is kept, so no credit is spent twice; `-- --force [--only <composition>]` makes them again. The voice reads `spoken(text)` (`src/spoken.ts`): plain spaces for the no-break ones, "horagon bot" for horagon:bot, and "E T" for the zone.
+3. **voice** (`scripts/voice.ts`) reads every line of the script aloud with ElevenLabs (the voice Eric, `cjVigY5qzO86Huf0OWal`, on model `eleven_v3` at natural stability 0.5 and speed 1, with no audio tags) into `audio/<composition>/<lineId>.mp3`, with the words it said beside it in `<lineId>.txt`. The key comes from `ELEVENLABS_API_KEY` in the environment only, and is never printed. A file that already exists is kept, so no credit is spent twice; `-- --force [--only <composition>]` makes them again. The voice reads `spoken(text)` (`src/spoken.ts`): plain spaces for the no-break ones, "horagon bot" for horagon:bot, and "E T" for the zone.
 4. **voice:measure** (`scripts/voice-measure.ts`) measures each file with ffprobe and ffmpeg's `silencedetect` at -40 dB: the speech ends where the trailing silence starts, and the silences inside it are its pauses. It writes `data/voice.json`, which is committed. A composition is measured only when every line has a file. A line whose recorded words differ from what the script reads now is stale: the run lists it and exits 1, the test fails, and that composition falls back to the fixed timeline until the line is made and measured again.
 5. **captions** writes `captions/<composition>.json`, one timed track per composition, in the shape `@remotion/captions` uses.
 6. **voice:track** (`scripts/voice-track.ts`) lays each line file at its line's start (`adelay`), mixes them with `amix` (`normalize=0`), brings the mix to about -16 LUFS with a two-pass `loudnorm`, and pads it to the composition's length, as `audio/<composition>/voice.wav`.
@@ -94,7 +94,8 @@ Both compositions take an optional `audio` prop, `{ voice?, music?, musicVolume?
 ## Snapshot notes
 
 - ET 2026-11-27 and 2026-11-28 are complete: every game is final and every result is checked.
-- ET 2026-11-29 was saved as-is early on Nov 30 (UTC), while its games were still running. The fetch times are in its files. One final game was still halted, with no result on chain yet. The recap says "final when read", and its unfinished games are drawn without a needle. To snapshot the night again once it is over, run `fetch -- 2026-11-29`, then `derive` and `captions`.
+- ET 2026-11-29 was first saved early on Nov 30 (UTC), while its games were still running, and saved again at 02:03 UTC on Dec 1, once the night was over: all 10 games are final and all 10 results are checked. The fetch times are in its files.
+- A night saved while games still run says "final when read", and its unfinished games are drawn without a needle. To snapshot it again once it is over, run `fetch -- <date>`, then `derive` and `captions`.
 - No agent cap is drawn. Per-swap times are not served by the public API, so `cappedAt` is passed as null.
 
 ## Fonts
