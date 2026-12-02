@@ -102,7 +102,7 @@ function AtlBos(p: { cut: FilmCut }) {
 }
 
 /** P2-01: the price frozen at the cap while the game and the model run on to Final. */
-function Capped() {
+export function Capped() {
   const frame = useCurrentFrame()
   const { durationInFrames } = useVideoConfig()
   const g = ATL_BOS.game
@@ -449,7 +449,7 @@ function Depth() {
 }
 
 /** P3-02: the end-time study, one row lit at a time, the 3 h row last. */
-function EndTimes() {
+export function EndTimes() {
   const frame = useCurrentFrame()
   const { durationInFrames } = useVideoConfig()
   const rows: Array<[string, string]> = [
@@ -488,7 +488,7 @@ function EndTimes() {
   )
 }
 
-function Counterfactual() {
+export function Counterfactual() {
   const [winner] = F.miaGame.value.split(' ')
   return (
     <AbsoluteFill>
@@ -532,7 +532,7 @@ function FanCall() {
 }
 
 /** P5-01: seconds from the end time to the keeper's proposal, one bar per result. */
-function Keeper() {
+export function Keeper() {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const max = Math.max(...KEEPER_BARS.map((b) => b.secs))

@@ -1,4 +1,4 @@
-// Renders a film (the pitch now; the technical film reuses this) into <media>/films, outside the
+// Renders a film (the pitch or the technical film) into <media>/films, outside the
 // repo, as <film>-draft-<n>.mp4 (1920×1080, 30 fps, H.264, AAC), with its two sidecars:
 //   pnpm --filter @horagon/video run render:film -- --film pitch [--stills <dir>] [--no-video]
 // It first stages the film's public dir (<media>/films/public-<film>): each captured clip the
@@ -15,6 +15,8 @@ import type { FilmCut } from '../src/film/timeline'
 import type { Film } from '../src/film/types'
 import { pitchCut } from '../src/films/pitch/cut'
 import { PITCH } from '../src/films/pitch/script'
+import { techCut } from '../src/films/technical/cut'
+import { TECHNICAL } from '../src/films/technical/script'
 import { toFrame } from '../src/timeline'
 import { audioDir, clipsDir, filmsDir, flagOf, pkg } from './media'
 
@@ -25,6 +27,11 @@ const noVideo = args.includes('--no-video')
 
 const FILMS: Record<string, { film: Film; cut: () => FilmCut; composition: string }> = {
   pitch: { film: PITCH as Film, cut: () => pitchCut(), composition: 'Pitch-1920x1080' },
+  technical: {
+    film: TECHNICAL as Film,
+    cut: () => techCut(),
+    composition: 'Technical-1920x1080',
+  },
 }
 const entry = FILMS[which]
 if (!entry) throw new Error(`no film ${which}`)

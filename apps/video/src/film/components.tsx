@@ -393,12 +393,129 @@ export function CodeShot(p: {
   )
 }
 
+/** One file's excerpt for CodePanels: its saved lines at a commit, the ranges shown, the lit lines. */
+export interface CodePanel {
+  path: string
+  commit: string
+  /** Every line of the file at `commit` (git show), 1-based by index + 1. */
+  lines: readonly string[]
+  /** The ranges shown, inclusive; a gap between two is drawn as ⋮. */
+  ranges: ReadonlyArray<readonly [number, number]>
+  /** The cited lines, lit. */
+  lit: readonly number[]
+}
+
+/** The header a panel prints: `path:a-b, c-d @ commit`. */
+export const panelHeader = (p: Pick<CodePanel, 'path' | 'commit' | 'ranges'>) =>
+  `${p.path}:${p.ranges.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(', ')} @ ${p.commit}`
+
+/**
+ * Excerpts of real files at named commits, one panel per file, stacked: each line is the saved
+ * line at its number (never typed), the cited lines lit. The type size follows the line count.
+ */
+export function CodePanels(p: { panels: readonly CodePanel[]; size?: number }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const rows = p.panels.reduce(
+    (a, x) => a + x.ranges.reduce((b, [s, e]) => b + e - s + 1, 0) + x.ranges.length + 1,
+    0,
+  )
+  const size = p.size ?? Math.max(17, Math.min(26, Math.floor(760 / Math.max(1, rows) / 1.5)))
+  let k = 0
+  return (
+    <Card width={1700}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {p.panels.map((x) => (
+          <div
+            key={`${x.path}@${x.commit}`}
+            style={{
+              border: `1.5px solid ${C.ink}`,
+              borderRadius: 14,
+              background: C.raised,
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                ...MACHINE,
+                fontSize: Math.min(22, size),
+                padding: '12px 24px',
+                borderBottom: `1.5px solid ${C.ruleFaint}`,
+                color: C.muted,
+              }}
+            >
+              {panelHeader(x)}
+            </div>
+            <div style={{ padding: '10px 0' }}>
+              {x.ranges.map(([s, e], r) => (
+                <div key={`${s}-${e}`}>
+                  {r > 0 && (
+                    <div style={{ ...MACHINE, fontSize: size, color: C.muted, paddingLeft: 40 }}>
+                      ⋮
+                    </div>
+                  )}
+                  {Array.from({ length: e - s + 1 }, (_, i) => s + i).map((n) => {
+                    const on = x.lit.includes(n)
+                    k += 1
+                    const a = on ? enter(frame, Math.round(fps * 0.5) + k * 2, fps, 420) : 0
+                    const text = x.lines[n - 1]
+                    if (text === undefined) throw new Error(`${x.path}@${x.commit}: no line ${n}`)
+                    return (
+                      <div
+                        key={n}
+                        style={{
+                          display: 'flex',
+                          gap: 22,
+                          padding: '2px 24px',
+                          background: on ? `rgba(140, 118, 80, ${0.16 * a})` : 'transparent',
+                          borderLeft: `4px solid ${on && a > 0.5 ? C.brass : 'transparent'}`,
+                        }}
+                      >
+                        <span
+                          style={{
+                            ...MACHINE,
+                            fontSize: size * 0.9,
+                            color: C.muted,
+                            minWidth: size * 2.6,
+                            textAlign: 'right',
+                            lineHeight: 1.45,
+                          }}
+                        >
+                          {n}
+                        </span>
+                        <span
+                          style={{
+                            ...MACHINE,
+                            fontSize: size,
+                            lineHeight: 1.45,
+                            color: on ? C.ink : C.muted,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {text || ' '}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
 /** A real terminal session's printed text, revealed line by line, its waits shortened. */
 export function TerminalShot(p: {
   command: string
   lines: string[]
   label: string
   perLineMs?: number
+  /** The type size (default 21). */
+  size?: number
 }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
@@ -413,7 +530,7 @@ export function TerminalShot(p: {
           borderRadius: 14,
           padding: '26px 32px',
           ...MACHINE,
-          fontSize: 21,
+          fontSize: p.size ?? 21,
           lineHeight: 1.42,
           height: 780,
           overflow: 'hidden',

@@ -1,0 +1,279 @@
+{
+  "fetchedAt": "2026-12-02T18:31:06.044Z",
+  "workflow": "ci.yml",
+  "commit": "afc48a6",
+  "run": {
+    "conclusion": "failure",
+    "createdAt": "2026-12-02T15:34:53Z",
+    "headSha": "afc48a675fafbeacfcaf8e0396c3cc8ef1255ca6",
+    "jobs": [
+      {
+        "completedAt": "2026-12-02T15:35:20Z",
+        "conclusion": "success",
+        "databaseId": 143585221306,
+        "name": "osv-scanner, pnpm audit",
+        "startedAt": "2026-12-02T15:34:55Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-02T15:34:57Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-02T15:34:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:03Z",
+            "conclusion": "success",
+            "name": "Pull ghcr.io/google/osv-scanner-action:v2.7.1",
+            "number": 2,
+            "startedAt": "2026-12-02T15:34:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:05Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 3,
+            "startedAt": "2026-12-02T15:35:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:11Z",
+            "conclusion": "success",
+            "name": "Run google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932",
+            "number": 4,
+            "startedAt": "2026-12-02T15:35:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:12Z",
+            "conclusion": "success",
+            "name": "Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 5,
+            "startedAt": "2026-12-02T15:35:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:15Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 6,
+            "startedAt": "2026-12-02T15:35:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:17Z",
+            "conclusion": "success",
+            "name": "Run pnpm audit --prod --audit-level high",
+            "number": 7,
+            "startedAt": "2026-12-02T15:35:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:17Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 12,
+            "startedAt": "2026-12-02T15:35:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:17Z",
+            "conclusion": "success",
+            "name": "Post Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 13,
+            "startedAt": "2026-12-02T15:35:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:17Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 14,
+            "startedAt": "2026-12-02T15:35:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:17Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-12-02T15:35:17Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330569/job/143585221306"
+      },
+      {
+        "completedAt": "2026-12-02T15:35:02Z",
+        "conclusion": "success",
+        "databaseId": 143585221836,
+        "name": "gitleaks",
+        "startedAt": "2026-12-02T15:34:55Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-02T15:34:56Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-02T15:34:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:34:58Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-02T15:34:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:00Z",
+            "conclusion": "success",
+            "name": "gitleaks",
+            "number": 3,
+            "startedAt": "2026-12-02T15:34:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:00Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 6,
+            "startedAt": "2026-12-02T15:35:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:00Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "startedAt": "2026-12-02T15:35:00Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330569/job/143585221836"
+      },
+      {
+        "completedAt": "2026-12-02T15:37:49Z",
+        "conclusion": "failure",
+        "databaseId": 143585221947,
+        "name": "lint, typecheck, test, build (Node 22)",
+        "startedAt": "2026-12-02T15:34:55Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-02T15:34:58Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-02T15:34:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:00Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-02T15:34:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:01Z",
+            "conclusion": "success",
+            "name": "Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 3,
+            "startedAt": "2026-12-02T15:35:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:09Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 4,
+            "startedAt": "2026-12-02T15:35:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:12Z",
+            "conclusion": "success",
+            "name": "Run pnpm install --frozen-lockfile",
+            "number": 5,
+            "startedAt": "2026-12-02T15:35:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:14Z",
+            "conclusion": "success",
+            "name": "Run pnpm lint",
+            "number": 6,
+            "startedAt": "2026-12-02T15:35:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:10Z",
+            "conclusion": "success",
+            "name": "Run pnpm typecheck",
+            "number": 7,
+            "startedAt": "2026-12-02T15:35:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "failure",
+            "name": "Run pnpm test",
+            "number": 8,
+            "startedAt": "2026-12-02T15:36:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "skipped",
+            "name": "Run pnpm build",
+            "number": 9,
+            "startedAt": "2026-12-02T15:37:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "skipped",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 16,
+            "startedAt": "2026-12-02T15:37:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "success",
+            "name": "Post Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 17,
+            "startedAt": "2026-12-02T15:37:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 18,
+            "startedAt": "2026-12-02T15:37:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:45Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-02T15:37:45Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330569/job/143585221947"
+      }
+    ],
+    "updatedAt": "2026-12-02T15:37:49Z",
+    "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330569"
+  }
+}

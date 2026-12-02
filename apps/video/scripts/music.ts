@@ -10,6 +10,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pitchCut } from '../src/films/pitch/cut'
 import { PITCH } from '../src/films/pitch/script'
+import { techCut } from '../src/films/technical/cut'
+import { TECHNICAL } from '../src/films/technical/script'
 import { audioDir, flagOf } from './media'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
@@ -25,6 +27,14 @@ const FILMS = {
     // pitch-script-v3.md §1.2, "Scorer's Table v3".
     prompt:
       'Instrumental, 80 BPM, 4/4, calm and precise late-night basketball broadcast underscore. Felt piano repeating a simple four-note figure, round low synth bass, a quiet wooden clock tick on each beat, very soft brushed snare from bar 5. Even dynamics, no build, no ending, loopable on a bar line, leaves room for a voice. No vocals, no crowd, no horns, no risers.',
+  },
+  technical: {
+    id: TECHNICAL.id,
+    durationMs: () => techCut().durationMs,
+    lengthMs: 48_000,
+    // technical-script-v3.md §1.
+    prompt:
+      'Instrumental, 80 BPM, 4/4, calm focused technical explainer bed with a quiet arena-at-night feel. Muted felt piano chords every bar, warm analog pad, soft pulsing sub bass, a quiet wooden clock tick on each beat, light brushed hi-hat from bar 5. Even dynamics, no build, no ending, loopable on a bar line, sits under a voice. No vocals, no crowd, no horns, no risers, no drops.',
   },
 } as const
 const f = FILMS[which as keyof typeof FILMS]

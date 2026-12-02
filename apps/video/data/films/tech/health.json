@@ -1,0 +1,43 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/health",
+  "fetchedAt": "2026-12-02T18:31:12.794Z",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "db": {
+      "ok": true,
+      "ms": 317
+    },
+    "rpc": {
+      "ok": true,
+      "ms": 66,
+      "slot": 528755077
+    },
+    "keeper": {
+      "ok": true,
+      "heartbeatAgeSecs": 1
+    },
+    "version": "afc48a6",
+    "ops": {
+      "asOf": 1796236273,
+      "sponsor": {
+        "lamports": 11994006240
+      },
+      "treasury": {
+        "musdc": 19551.943298
+      },
+      "backlog": {
+        "count": 0,
+        "oldestAgeSecs": null
+      },
+      "index": {
+        "lagSecs": 1
+      }
+    },
+    "agent": {
+      "dryRun": false,
+      "stopped": false,
+      "heartbeatAgeSecs": 14
+    }
+  }
+}

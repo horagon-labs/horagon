@@ -1,0 +1,210 @@
+[
+  {
+    "id": "nba-401909326",
+    "game": "MIA @ NYK",
+    "seed": 1000,
+    "back": 412.889097,
+    "sig": "RJBwV7w1BsJquW3WJ5qrctSxtQYJvHrDt9NFnWwQ1GBRCcmNpKmjcAQ2ZaLVpksxdycP56QvSAeXhHUbyPQEd4M",
+    "readAt": "2026-12-02T18:31:18.518Z"
+  },
+  {
+    "id": "nba-401909327",
+    "game": "MIL @ DET",
+    "seed": 1000,
+    "back": 1001.716905,
+    "sig": "4JNzDXHE9UaviqWo7iS2zYu3VeX3g8EAoCByYWsp4BCGxR1heTZPQ2jN8gmP1wsF7fHXvThAgAsGfYNDFetEABwH",
+    "readAt": "2026-12-02T18:31:19.025Z"
+  },
+  {
+    "id": "nba-401909328",
+    "game": "PHI @ IND",
+    "seed": 1000,
+    "back": 836.81868,
+    "sig": "4zkGSay34hD2W77nu47knnNqTYEmNQVT8oS8F9AkwpXXJTUYnY7eGBRQzLC5eZB2ECbXXX3BEjkNzi8kysSBGkkY",
+    "readAt": "2026-12-02T18:31:19.548Z"
+  },
+  {
+    "id": "nba-401909329",
+    "game": "BKN @ TOR",
+    "seed": 1000,
+    "back": 919.813646,
+    "sig": "3TsTN8knv1imLZbxHucZtnvg3dbM47MfgS4FEUDUkWMfHhmSZVXgZjWtU7drZDkMPVfZh7gfeo6QkHNkGWYDPHVY",
+    "readAt": "2026-12-02T18:31:20.132Z"
+  },
+  {
+    "id": "nba-401909330",
+    "game": "ATL @ BOS",
+    "seed": 1000,
+    "back": 787.554339,
+    "sig": "3mdKVxGvhyCMrRSWzijru61RbtpQa9FGow96V6xquYKhWD6LWeS6h3zgfuL4Es2jL9v5nfHJhd6v1o5ykCxD9sVB",
+    "readAt": "2026-12-02T18:31:20.629Z"
+  },
+  {
+    "id": "nba-401909331",
+    "game": "MEM @ MIN",
+    "seed": 1000,
+    "back": 866.263117,
+    "sig": "49kPyhXnHpueVmyHBs8c8oPQUTtwgw8BLrKWMTPT8qqFPbTWBeUb7pFofF6FMuXRNj2KAu3njUtoSCPzHVMuDq3t",
+    "readAt": "2026-12-02T18:31:21.143Z"
+  },
+  {
+    "id": "nba-401909332",
+    "game": "DAL @ PHX",
+    "seed": 1000,
+    "back": 1420.36439,
+    "sig": "36dpCUsJapJCjcXNhto2bwe1Rgh8LQGK68Q277SHTRLAHhn4bxPMnAqEt1um4e61KjVWdeFZEdH29d1K9vxzCs5m",
+    "readAt": "2026-12-02T18:31:21.660Z"
+  },
+  {
+    "id": "nba-401909333",
+    "game": "LAL @ SAS",
+    "seed": 1000,
+    "back": 1425.65135,
+    "sig": "5QB3A8T8dHqnL4UQGpAkyVV1SBdzmRsM9NbVBFJZy94JDxg9CuY8ZPsQSioH99CxBJWXoo4oMLxqARWgT9cyBmDq",
+    "readAt": "2026-12-02T18:31:22.153Z"
+  },
+  {
+    "id": "nba-401909334",
+    "game": "DEN @ UTA",
+    "seed": 1000,
+    "back": 1090.072359,
+    "sig": "ZCSozEbtvr57gE2iAN8QkNNbVHG9id6Uc3PSzxLw7FJHnK2yzfr3rMY3yavPWsaEWaamq3XzhZKnzoCKpduW4jJ",
+    "readAt": "2026-12-02T18:31:22.679Z"
+  },
+  {
+    "id": "nba-401909335",
+    "game": "NOP @ LAC",
+    "seed": 1000,
+    "back": 687.360499,
+    "sig": "2tyaB9F8iNdxAEnBx5r5F9vSL9SoN4nXN2a4hKkWe4i1JxgYj8pUMxiktLr9HYL3NF4ts12YrgchFu4wmFQutUYP",
+    "readAt": "2026-12-02T18:31:23.210Z"
+  },
+  {
+    "id": "nba-401909336",
+    "game": "GSW @ POR",
+    "seed": 1000,
+    "back": 885.480617,
+    "sig": "31dAvuGg9DoBCVPGQ2C1zjMYkSGF6r6y2QoBBpL8Bff3VkKq323ZTWMaoXCtoe8yDgTCUwHCa3hNUHGKgeFtEnTH",
+    "readAt": "2026-12-02T18:31:33.521Z"
+  },
+  {
+    "id": "nba-401910046",
+    "game": "ORL @ WAS",
+    "seed": 1000,
+    "back": 684.792845,
+    "sig": "4utT2kvhMzEXvbP8eHDnoo463mn5MCcaGjuJqWCKjXEdPmqFNBkp52vogJQ7cd5XiVbcDM9vcr4cZZUNV5d7vqTw",
+    "readAt": "2026-12-02T18:31:34.060Z"
+  },
+  {
+    "id": "nba-401910047",
+    "game": "BKN @ CHA",
+    "seed": 1000,
+    "back": 257.332552,
+    "sig": "5vfcfuhWNrc63EE5BzakUrxRA1Jp21AhK6HViHBVxditTWpXDidkpPQPco9mt3HPivcxPLC7D9ApSkXkdy1kYeK",
+    "readAt": "2026-12-02T18:31:34.577Z"
+  },
+  {
+    "id": "nba-401910048",
+    "game": "IND @ CHI",
+    "seed": 1000,
+    "back": 1397.38301,
+    "sig": "67LNr99w1VU8FTEKJPSFTyYCpZhkWnbdTdsEz3x1C3ygjT5VdFdnbBBsaxPNoBYc9yY4wkEYwiYYzoWuH8pQfnKc",
+    "readAt": "2026-12-02T18:31:35.059Z"
+  },
+  {
+    "id": "nba-401910049",
+    "game": "OKC @ MIL",
+    "seed": 1000,
+    "back": 486.386165,
+    "sig": "5uQfKDeqq2kC477CXrbaBD3T4yBtmGCzojQwW3u2BxPkPH1RgBxvWmhn5QTZMynPzM6S4cUc5wcLKzFhhME9Vho4",
+    "readAt": "2026-12-02T18:31:36.031Z"
+  },
+  {
+    "id": "nba-401910050",
+    "game": "PHI @ HOU",
+    "seed": 1000,
+    "back": 773.506159,
+    "sig": "2NBERo1DVfvwDCxkF93FEcUmZTd2n9wSfhJZbo67NXrVgPGVFtQw4WQVKyG8GXiBgyVsoVyRck7zg3mxhtEbYq7F",
+    "readAt": "2026-12-02T18:31:36.547Z"
+  },
+  {
+    "id": "nba-401910051",
+    "game": "LAL @ MEM",
+    "seed": 1000,
+    "back": 672.681282,
+    "sig": "247C3exYWY3ftr9xpBZ8JPqQh7AxjP8qvjZGJEqNKVaeKSjMYJ2rZoctVtsgX2oX3Har2XRX8scseR5PeXQ3a3To",
+    "readAt": "2026-12-02T18:31:36.618Z"
+  },
+  {
+    "id": "nba-401910052",
+    "game": "BOS @ SAS",
+    "seed": 1000,
+    "back": 905.74512,
+    "sig": "2Ur883hRrM6irY62upWu1cXAovhibmSozBbk6JFLM78BKVsBLhs8uR7NcyRe2FPC8bk4TcxLxJJnCES5C6DGVreq",
+    "readAt": "2026-12-02T18:31:38.397Z"
+  },
+  {
+    "id": "nba-401910053",
+    "game": "PHX @ UTA",
+    "seed": 1000,
+    "back": 738.809597,
+    "sig": "4VNR64f2F4GAsqZMf2gqMPVTdMepnnWguNrJ4MXbcX6UY4ts3sMDvNR36ymtSyoaHF34kKjiuj71sGik5gn1vyzQ",
+    "readAt": "2026-12-02T18:31:40.190Z"
+  },
+  {
+    "id": "nba-401910054",
+    "game": "MIA @ CLE",
+    "seed": 1000,
+    "back": 675.157434,
+    "sig": "4aFJbpVS3ZoD6n82hWKnLrb54hpjcvf4bV9kGUCHsMPPgAqcecbEas6pjc5CsXkvxrYTkLEmf1CEerWTzc6GBxQt",
+    "readAt": "2026-12-02T18:31:45.693Z"
+  },
+  {
+    "id": "nba-401910055",
+    "game": "ORL @ DET",
+    "seed": 1000,
+    "back": 429.367253,
+    "sig": "vz7k65cgJDVXMpsJBmCbRpVzNypmSGRgY5AbKoWmiYX7TeYK3vN1BHMbPgAzPRR5paQ2bVo31xTBRT5uG9Kf1vu",
+    "readAt": "2026-12-02T18:31:45.772Z"
+  },
+  {
+    "id": "nba-401910056",
+    "game": "ATL @ NYK",
+    "seed": 1000,
+    "back": 271.726463,
+    "sig": "UY2uhzi16k2EeK61pDeQhCxvBx3Gx3nTiqnw9S88hQrrUsAccQ9Go3ZNADzLxe5frkYSJgQFXWvZ9ZFBD9c6smE",
+    "readAt": "2026-12-02T18:31:45.851Z"
+  },
+  {
+    "id": "nba-401910057",
+    "game": "DEN @ TOR",
+    "seed": 1000,
+    "back": 802.463895,
+    "sig": "x1mLgYQFvXhjwuHabvDAzmMUKsKHZiyjtEyY93Z2rfjtonwUX6BtkBZ6XvSDQTqbKUhfTGX7ZfqndjJsVNXxQ1o",
+    "readAt": "2026-12-02T18:31:47.632Z"
+  },
+  {
+    "id": "nba-401910058",
+    "game": "NOP @ POR",
+    "seed": 1000,
+    "back": 1226.408597,
+    "sig": "eXZDMzZxp8C78euLy4FMuGZrxNeUJw71pYtyxBufGzsZvyQkBPW1jmUV3hNRt27ryxYQLwYLpkM8FHPtfoFDjWJ",
+    "readAt": "2026-12-02T18:31:49.415Z"
+  },
+  {
+    "id": "nba-401910059",
+    "game": "LAC @ GSW",
+    "seed": 1000,
+    "back": 1362.742002,
+    "sig": "5GPGsF1oEd6csuYcEMjXqYJSzzFxWvpfPjCxNarfjwSiARGoVssne18B3omAnwuDH3NTW5UY2Rz6o3XsDv7G5omE",
+    "readAt": "2026-12-02T18:31:51.192Z"
+  },
+  {
+    "id": "nba-401910060",
+    "game": "MIN @ SAC",
+    "seed": 1000,
+    "back": 877.310718,
+    "sig": "5BzS22yLvKwbdEBY9D6Jjc5V4ba8wiepf7YDGKb3PkcuapUNv52dZTnWeYm87qntsj4zN41S4J779PWWvVB3kkZb",
+    "readAt": "2026-12-02T18:31:52.992Z"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/flags",
+  "fetchedAt": "2026-12-02T18:31:16.924Z",
+  "status": 200,
+  "body": {
+    "flags": {
+      "FLAG_ME": true,
+      "FLAG_METRICS": false,
+      "FLAG_METRICS_COHORT": false,
+      "FLAG_SHARE": false,
+      "FLAG_RANK": false,
+      "FLAG_CREWS": false,
+      "FLAG_TELEGRAM": false,
+      "FLAG_CLUTCH": false,
+      "FLAG_PRACTICE": true,
+      "FLAG_VERIFY": false
+    }
+  }
+}

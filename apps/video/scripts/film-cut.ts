@@ -1,10 +1,13 @@
 // Prints a film's cut: each scene's span, its shots, captions and subtitles, and the voice pieces.
-//   pnpm --filter @horagon/video exec tsx scripts/film-cut.ts [--film pitch]
+//   pnpm --filter @horagon/video exec tsx scripts/film-cut.ts [--film pitch|technical]
 import { pitchCut } from '../src/films/pitch/cut'
+import { techCut } from '../src/films/technical/cut'
+import { flagOf } from './media'
 
 const s = (ms: number) => (ms / 1000).toFixed(1)
 const span = (x: readonly [number, number]) => `${s(x[0])}-${s(x[1])}`
-const cut = pitchCut()
+const args = process.argv.slice(2).filter((a) => a !== '--')
+const cut = flagOf(args, '--film') === 'technical' ? techCut() : pitchCut()
 console.log(
   `total ${s(cut.durationMs)} s · voiced ${cut.voiced.join(',')} · silent ${cut.silent.join(',')}`,
 )

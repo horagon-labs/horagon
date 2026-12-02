@@ -1,0 +1,252 @@
+{
+  "fetchedAt": "2026-12-02T18:31:00.392Z",
+  "workflow": "program.yml",
+  "commit": "afc48a6",
+  "run": {
+    "conclusion": "success",
+    "createdAt": "2026-12-02T15:34:53Z",
+    "headSha": "afc48a675fafbeacfcaf8e0396c3cc8ef1255ca6",
+    "jobs": [
+      {
+        "completedAt": "2026-12-02T15:37:02Z",
+        "conclusion": "success",
+        "databaseId": 143585219324,
+        "name": "build",
+        "startedAt": "2026-12-02T15:34:56Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-02T15:34:57Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-02T15:34:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:34:59Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-02T15:34:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:00Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca",
+            "number": 3,
+            "startedAt": "2026-12-02T15:34:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:11Z",
+            "conclusion": "success",
+            "name": "Run actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "number": 4,
+            "startedAt": "2026-12-02T15:35:00Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:35:12Z",
+            "conclusion": "success",
+            "name": "Install Agave and Anchor",
+            "number": 5,
+            "startedAt": "2026-12-02T15:35:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:54Z",
+            "conclusion": "success",
+            "name": "Run anchor build",
+            "number": 6,
+            "startedAt": "2026-12-02T15:35:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:54Z",
+            "conclusion": "success",
+            "name": "IDL matches the committed copy",
+            "number": 7,
+            "startedAt": "2026-12-02T15:36:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:57Z",
+            "conclusion": "success",
+            "name": "cargo audit",
+            "number": 8,
+            "startedAt": "2026-12-02T15:36:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:57Z",
+            "conclusion": "success",
+            "name": "Post Run actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "number": 15,
+            "startedAt": "2026-12-02T15:36:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:58Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 16,
+            "startedAt": "2026-12-02T15:36:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:36:58Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 17,
+            "startedAt": "2026-12-02T15:36:58Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330568/job/143585219324"
+      },
+      {
+        "completedAt": "2026-12-02T15:40:40Z",
+        "conclusion": "success",
+        "databaseId": 143586811366,
+        "name": "integration",
+        "startedAt": "2026-12-02T15:37:05Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-02T15:37:08Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-02T15:37:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:10Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-02T15:37:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:19Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca",
+            "number": 3,
+            "startedAt": "2026-12-02T15:37:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:33Z",
+            "conclusion": "success",
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "number": 4,
+            "startedAt": "2026-12-02T15:37:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:37:34Z",
+            "conclusion": "success",
+            "name": "Install Agave and Anchor",
+            "number": 5,
+            "startedAt": "2026-12-02T15:37:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:39:15Z",
+            "conclusion": "success",
+            "name": "Run anchor build",
+            "number": 6,
+            "startedAt": "2026-12-02T15:37:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:39:16Z",
+            "conclusion": "success",
+            "name": "Install Surfpool",
+            "number": 7,
+            "startedAt": "2026-12-02T15:39:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:39:18Z",
+            "conclusion": "success",
+            "name": "Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 8,
+            "startedAt": "2026-12-02T15:39:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:39:27Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 9,
+            "startedAt": "2026-12-02T15:39:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:39:30Z",
+            "conclusion": "success",
+            "name": "Run pnpm install --frozen-lockfile",
+            "number": 10,
+            "startedAt": "2026-12-02T15:39:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "success",
+            "name": "Program suite on Surfpool",
+            "number": 11,
+            "startedAt": "2026-12-02T15:39:30Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "skipped",
+            "name": "Keep the chain logs",
+            "number": 12,
+            "startedAt": "2026-12-02T15:40:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 22,
+            "startedAt": "2026-12-02T15:40:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "success",
+            "name": "Post Run pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320",
+            "number": 23,
+            "startedAt": "2026-12-02T15:40:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 24,
+            "startedAt": "2026-12-02T15:40:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-02T15:40:36Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 25,
+            "startedAt": "2026-12-02T15:40:36Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330568/job/143586811366"
+      }
+    ],
+    "updatedAt": "2026-12-02T15:40:41Z",
+    "url": "https://github.com/horagon-labs/horagon/actions/runs/46916330568"
+  }
+}

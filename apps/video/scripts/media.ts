@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url'
 import { filmWords } from '../src/film/voice'
 import { pitchCut } from '../src/films/pitch/cut'
 import { PITCH } from '../src/films/pitch/script'
+import { techCut } from '../src/films/technical/cut'
+import { TECHNICAL } from '../src/films/technical/script'
 import {
   PROMO_ID,
   promoScript,
@@ -57,6 +59,7 @@ const whole = (s: Script): Voiced['track'] => ({
 /** Every composition with a voice-over: the promo, each night, and the films. */
 export function voicedCompositions(): Voiced[] {
   const pitch = pitchCut()
+  const tech = techCut()
   return [
     { id: PROMO_ID, words: promoWords(), partial: false, track: whole(promoScript()) },
     ...recapDates().map((d) => ({
@@ -73,6 +76,21 @@ export function voicedCompositions(): Voiced[] {
         durationMs: pitch.durationMs,
         voiced: pitch.voiced.length > 0,
         pieces: pitch.segments.map((s) => ({
+          line: s.scene,
+          fromMs: s.fromMs,
+          toMs: s.toMs,
+          atMs: s.atMs,
+        })),
+      },
+    },
+    {
+      id: TECHNICAL.id,
+      words: filmWords(TECHNICAL).map((w) => ({ ...w, voice: 'product' as const })),
+      partial: true,
+      track: {
+        durationMs: tech.durationMs,
+        voiced: tech.voiced.length > 0,
+        pieces: tech.segments.map((s) => ({
           line: s.scene,
           fromMs: s.fromMs,
           toMs: s.toMs,

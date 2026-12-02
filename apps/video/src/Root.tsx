@@ -7,6 +7,8 @@ import { NightRecap, type NightRecapProps } from './compositions/NightRecap'
 import { Promo } from './compositions/Promo'
 import { pitchCut } from './films/pitch/cut'
 import { Pitch } from './films/pitch/Pitch'
+import { techCut } from './films/technical/cut'
+import { Technical } from './films/technical/Technical'
 import { promoScript, recapDates, recapScript } from './script'
 import { FPS, toFrame } from './timeline'
 
@@ -39,6 +41,15 @@ export function Root() {
         id="Pitch-1920x1080"
         component={Pitch}
         durationInFrames={toFrame(pitchCut().durationMs)}
+        fps={FPS}
+        width={1920}
+        height={1080}
+        defaultProps={{}}
+      />
+      <Composition
+        id="Technical-1920x1080"
+        component={Technical}
+        durationInFrames={toFrame(techCut().durationMs)}
         fps={FPS}
         width={1920}
         height={1080}

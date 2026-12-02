@@ -125,8 +125,45 @@ const CODE: Array<[string, string]> = [
   ['b70f44f', 'apps/keeper/src/planner.ts'],
   ['b70f44f', 'apps/web/lib/chrono/hold.ts'],
 ]
-if (!only || only === 'code') {
-  for (const [commit, path] of CODE) {
+// The technical film's code shots: every file at the code commit (main, the deployed version),
+// the wallets file as the fleet listing committed it, and the fan count's role list as the
+// pre-registration commit froze it.
+const TECH_CODE: Array<[string, string]> = [
+  ...[
+    'README.md',
+    'programs/horagon/src/lib.rs',
+    'packages/sdk/src/math/rescale.ts',
+    'packages/sdk/src/math/quote.ts',
+    'packages/sdk/test/math/quote-s1.test.ts',
+    'apps/keeper/src/tick.ts',
+    'apps/keeper/src/planner.ts',
+    'apps/web/lib/verify.ts',
+    'skills/horagon/SKILL.md',
+    'packages/mcp/README.md',
+    'packages/mcp/src/tools/trade.ts',
+    'packages/api/src/sponsor/validate.ts',
+    'apps/web/lib/chrono/call-words.ts',
+    'apps/keeper/src/agent/decide.ts',
+    'apps/keeper/src/agent/pace.ts',
+    'packages/agent-kit/README.md',
+    '.github/workflows/program.yml',
+    'docs/metrics-wallets.json',
+    'docs/clutch-window.md',
+    'packages/sdk/src/clutch.ts',
+    'apps/keeper/src/clutch/detector.ts',
+    'apps/keeper/src/clutch/halt-bundle.ts',
+    'apps/keeper/src/clutch/service.ts',
+    'apps/keeper/src/main.ts',
+    'apps/keeper/src/agent/config.ts',
+    'packages/sdk/src/pm-amm/constants.ts',
+    'scripts/count-fans.mjs',
+  ].map((p): [string, string] => ['afc48a6', p]),
+  ['829d22d', 'docs/metrics-wallets.json'],
+  ['d09f50b', 'scripts/count-fans.mjs'],
+]
+const codeList = only === 'techcode' ? TECH_CODE : CODE
+if (!only || only === 'code' || only === 'techcode') {
+  for (const [commit, path] of codeList) {
     const git = (a: string[]) => spawnSync('git', a, { cwd: repo, encoding: 'utf8' }).stdout
     const full = git(['rev-parse', commit]).trim()
     const committedAt = git(['show', '-s', '--format=%cI', commit]).trim()
@@ -143,6 +180,117 @@ if (!only || only === 'code') {
 if (!only || only === 'scripts') {
   await save('count-fans.json', script(['scripts/count-fans.mjs', '--json']))
   await save('upgrade-authority.json', script(['ops/check-upgrade-authority.mjs']))
+}
+
+// The technical film's reads (technical-script-v3.md revision 3.2), kept apart from the pitch's so
+// a re-read never moves a rendered pitch: production's proof, agents, flags and version now; the
+// fleet wallets' SOL; the OKC @ MIL halt and recycle; every counted market's recycle (the seeds'
+// return, T4-05); and the evidence of OKC @ MIL with the sha256 of its bytes.
+if (only === 'tech') {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const { createHash } = await import('node:crypto')
+  await save('tech/health.json', await api('/health'))
+  await save('tech/proof.json', await api('/proof'))
+  const agents = await api('/agents')
+  await save('tech/agents.json', agents)
+  await save('tech/flags.json', await api('/flags'))
+  const wallets = (agents.body as { fleetWallets?: string[] }).fleetWallets ?? []
+  const balances = []
+  for (const w of wallets) {
+    const r = (await rpc('getBalance', [w])).result as { context: { slot: number }; value: number }
+    balances.push({ wallet: w, lamports: r.value, slot: r.context.slot })
+  }
+  await save('tech/fleet-balances.json', { fetchedAt: new Date().toISOString(), balances })
+  const evidenceUrl = `${API_BASE}/evidence/nba-401910049/winner`
+  const res = await fetch(evidenceUrl, { headers: HEADERS })
+  const bytes = Buffer.from(await res.arrayBuffer())
+  await save('tech/evidence-nba-401910049.json', {
+    url: evidenceUrl,
+    fetchedAt: new Date().toISOString(),
+    status: res.status,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    text: bytes.toString('utf8'),
+  })
+  const sigs: string[] = []
+  for (const date of ['2026-11-27', '2026-11-28', '2026-11-29']) {
+    const dir = join(pkg, 'data', date, 'game')
+    for (const f of readdirSync(dir).sort()) {
+      const b = JSON.parse(readFileSync(join(dir, f), 'utf8')).body
+      const r = b.resolutions?.[0] ?? {}
+      if (b.id === 'nba-401910049' && r.haltSig) sigs.push(r.haltSig)
+      if (r.recycleSig) sigs.push(r.recycleSig)
+    }
+  }
+  for (const sig of sigs) await save(`chain/${sig}.json`, await tx(sig))
+}
+
+// The seeds' return (T4-05), derived from the saved recycle reads above: per counted market, the
+// Authority's mUSDC delta in its recycle transaction. test/technical.test.ts recomputes it from
+// the raw reads.
+if (only === 'tech' || only === 'seeds') {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const { seedReturns } = await import('../src/films/technical/seed-math')
+  const markets = []
+  for (const date of ['2026-11-27', '2026-11-28', '2026-11-29']) {
+    const dir = join(pkg, 'data', date, 'game')
+    for (const f of readdirSync(dir).sort())
+      markets.push(JSON.parse(readFileSync(join(dir, f), 'utf8')).body)
+  }
+  const txOf = (sig: string) => JSON.parse(readFileSync(join(out, 'chain', `${sig}.json`), 'utf8'))
+  await save('tech/seed-returns.json', seedReturns(markets, txOf))
+}
+
+// The first counted night's markets as the API serves them now (with the cap fields the night
+// snapshot predates): the technical film's "capped in 7 of 11".
+if (only === 'capnight') {
+  const { readdirSync } = await import('node:fs')
+  for (const f of readdirSync(join(pkg, 'data', '2026-11-27', 'game')).sort()) {
+    await save(`tech/games/${f}`, await api(`/games/${f.replace(/\.json$/, '')}`))
+  }
+}
+
+// The CI runs the technical film quotes, read with the GitHub CLI (read-only): the program
+// suite (program.yml) and the main gate (ci.yml) at the code commit.
+if (only === 'ci') {
+  const commit = flagOf(args, '--commit') ?? 'afc48a6'
+  const gh = (a: string[]) => {
+    const r = spawnSync('gh', a, { cwd: repo, encoding: 'utf8' })
+    if (r.status !== 0) throw new Error(`gh ${a.join(' ')} failed: ${r.stderr.slice(0, 300)}`)
+    return JSON.parse(r.stdout)
+  }
+  const full = spawnSync('git', ['rev-parse', commit], {
+    cwd: repo,
+    encoding: 'utf8',
+  }).stdout.trim()
+  for (const wf of ['program.yml', 'ci.yml']) {
+    const runs = gh([
+      'run',
+      'list',
+      '--workflow',
+      wf,
+      '--branch',
+      'main',
+      '--limit',
+      '20',
+      '--json',
+      'databaseId,headSha,conclusion,status,createdAt,updatedAt,event',
+    ]) as Array<{ databaseId: number; headSha: string }>
+    const run = runs.find((r) => r.headSha === full)
+    if (!run) throw new Error(`${wf}: no run on main at ${commit}`)
+    const jobs = gh([
+      'run',
+      'view',
+      String(run.databaseId),
+      '--json',
+      'jobs,conclusion,url,createdAt,updatedAt,headSha',
+    ])
+    await save(`tech/ci-${wf.replace('.yml', '')}-${commit}.json`, {
+      fetchedAt: new Date().toISOString(),
+      workflow: wf,
+      commit,
+      run: jobs,
+    })
+  }
 }
 
 // The counted markets of the three nights, in one file the films read: each one's end, its
