@@ -1,6 +1,6 @@
 import { type Call, type Ledger, memoryLedger } from '@horagon/agent-kit'
 import { describe, expect, it } from 'vitest'
-import { Coordinator, GATES } from '../src/coordinator'
+import { Coordinator, GATES, HOLD_LOG_SECS } from '../src/coordinator'
 import { input } from './helpers'
 
 const T = 1_000_000
@@ -208,6 +208,30 @@ describe('wrap', () => {
       /\[fleet-steady\] MIA@NYK held fan-courtesy \(a fan swapped 10 s ago\)/,
     )
     expect(s.c.holds).toBe(1)
+  })
+
+  it('logs a repeated hold on the same agent and market once per 5 minutes', async () => {
+    const s = setup({ fanAt: T - 10 })
+    const wrapped = s.c.wrap('fleet-steady', { name: 'x', decide: () => CALL })
+    await wrapped.decide(at())
+    await wrapped.decide(at({ now: T + 20 }))
+    expect(s.lines).toHaveLength(1)
+    await wrapped.decide(at({ market: 'market-2' }))
+    expect(s.lines).toHaveLength(2)
+    s.stop(true)
+    await wrapped.decide(at({ now: T + 40 }))
+    expect(s.lines.at(-1)).toMatch(/held stop-file/)
+    s.stop(false)
+    // Another reason logs; the same one again 5 minutes on logs too.
+    await wrapped.decide(at({ now: T + 60 }))
+    expect(s.lines).toHaveLength(4)
+    s.stop(true)
+    await wrapped.decide(at({ now: T + 70 }))
+    await wrapped.decide(at({ now: T + 70 + HOLD_LOG_SECS - 1 }))
+    expect(s.lines).toHaveLength(5)
+    await wrapped.decide(at({ now: T + 70 + HOLD_LOG_SECS }))
+    expect(s.lines).toHaveLength(6)
+    expect(s.c.holds).toBe(8)
   })
 
   it('passes a null from the strategy without reading anything', async () => {

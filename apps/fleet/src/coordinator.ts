@@ -195,11 +195,27 @@ export class Coordinator {
         const gated = await this.gate(agent, input, call)
         if ('call' in gated) return gated.call
         this.holds++
-        this.d.log(
-          `${utc(input.now)} [${agent}] ${input.game.away}@${input.game.home} held ${gated.hold}${gated.detail ? ` (${gated.detail})` : ''}: ${call.side} ${call.usdc} mUSDC, ${call.reason}`,
-        )
+        if (this.shouldLog(agent, input.market.pubkey, gated.hold, input.now)) {
+          this.d.log(
+            `${utc(input.now)} [${agent}] ${input.game.away}@${input.game.home} held ${gated.hold}${gated.detail ? ` (${gated.detail})` : ''}: ${call.side} ${call.usdc} mUSDC, ${call.reason}`,
+          )
+        }
         return null
       },
     }
   }
+
+  /** The last hold logged per agent and market: a repeat of it is logged once per 5 min. */
+  private readonly logged = new Map<string, { hold: HoldReason; at: number }>()
+
+  private shouldLog(agent: string, market: string, hold: HoldReason, now: number): boolean {
+    for (const [k, v] of this.logged) if (now - v.at >= HOLD_LOG_SECS) this.logged.delete(k)
+    const key = `${agent} ${market}`
+    if (this.logged.get(key)?.hold === hold) return false
+    this.logged.set(key, { hold, at: now })
+    return true
+  }
 }
+
+/** A hold repeated on the same agent and market is logged again after this many seconds. */
+export const HOLD_LOG_SECS = 300
