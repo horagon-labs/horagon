@@ -13,6 +13,8 @@ import {
   lpInstructionName,
   lpPositionAddress,
   type MarketAccount,
+  PM_AMM_PROGRAM_ID,
+  pmAmmInstructionName,
 } from '@horagon/sdk'
 import { getAssociatedTokenAddressSync } from '@solana/spl-token'
 import {
@@ -189,6 +191,45 @@ export async function findLpSignature(
       return { signature: s.signature, slot: s.slot }
   }
   return null
+}
+
+/**
+ * Every landed transaction among the newest 50 on `yesAta` (the user's YES ATA of `market`, which
+ * every `claim_winnings` writes) with a top-level pm-AMM `claim_winnings` signed by `user` on
+ * `market`, newest first. Throws on an RPC failure, and when a listed transaction cannot be read:
+ * an unanswered lookup is never taken for "none".
+ */
+export async function findClaimSignatures(
+  conn: Pick<Connection, 'getSignaturesForAddress' | 'getTransaction'>,
+  p: { market: PublicKey; user: PublicKey; yesAta: PublicKey },
+): Promise<string[]> {
+  const list = await conn.getSignaturesForAddress(p.yesAta, { limit: 50 }, 'confirmed')
+  const out: string[] = []
+  for (const s of list) {
+    if (s.err !== null) continue
+    const tx = await conn.getTransaction(s.signature, {
+      commitment: 'confirmed',
+      maxSupportedTransactionVersion: 0,
+    })
+    if (!tx) throw new Error(`transaction ${s.signature} is listed but unread`)
+    if (hasClaimWinnings(tx, p.user.toBase58(), p.market.toBase58())) out.push(s.signature)
+  }
+  return out
+}
+
+function hasClaimWinnings(tx: VersionedTransactionResponse, user: string, market: string) {
+  if (tx.meta?.err) return false
+  const msg = tx.transaction.message
+  const keys = msg.staticAccountKeys
+  return msg.compiledInstructions.some((ix) => {
+    const programId = keys[ix.programIdIndex]
+    if (!programId?.equals(PM_AMM_PROGRAM_ID)) return false
+    if (pmAmmInstructionName(ix.data) !== 'claimWinnings') return false
+    // payoutKeys: [user (signer), market, ...].
+    const signer = keys[ix.accountKeyIndexes[0] ?? -1]
+    const on = keys[ix.accountKeyIndexes[1] ?? -1]
+    return signer?.toBase58() === user && on?.toBase58() === market
+  })
 }
 
 function hasLpInstruction(tx: VersionedTransactionResponse, lp: string, name: string): boolean {

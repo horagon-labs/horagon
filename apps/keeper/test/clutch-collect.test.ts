@@ -3,6 +3,7 @@ import { createTestDb } from '@horagon/db/testing'
 import { PM_AMM_PROGRAM_ID, pmAmmInstructionName } from '@horagon/sdk'
 import { PublicKey, type TransactionInstruction, TransactionMessage } from '@solana/web3.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { ataOf } from '../src/clutch/chain'
 import { collectInstructions, collectPlan, collectReserve } from '../src/clutch/collect'
 import { ProgramFailure } from '../src/executor'
 import { ID, seedGame, seedMarket } from './chain-fixtures'
@@ -125,11 +126,13 @@ describe('collectReserve', () => {
     chain.setPool(chain.pool, { resolved: true })
     chain.setReserve(5n)
     holdTokens(0n, 0n)
+    chain.txMeta.set('sig1', { pre: 3_999n * MUSDC, post: 4_949n * MUSDC })
     expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
     expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
       ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
     ])
     expect(chain.sent[0]?.spec.computeUnits).toBe(1_400_000)
+    expect(await row()).toMatchObject({ collectSig: 'sig1', collectedUsdc: 950n * MUSDC })
   })
 
   it('claims winnings alone on 6011 while YES or NO is held', async () => {
@@ -167,35 +170,53 @@ describe('collectReserve', () => {
     expect(await row()).toMatchObject({ state: 'collected', collectSig: null, collectedUsdc: 0n })
   })
 
-  it('counts the unrecorded earlier collect from its meta when the chain has it', async () => {
-    chain.setPool(chain.pool, { resolved: true })
-    chain.setReserve(5n)
-    holdTokens(0n, 0n)
-    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
-    const deps = clutchDeps(chain, h.db)
+  /**
+   * The chain lists one earlier collect on the wallet's YES ATA (residuals or winnings alone), and
+   * answers `getTransaction` with it; `meta: null` when `paid` is null.
+   */
+  function landedEarlier(step: 'residuals' | 'winnings', paid: bigint | null) {
     const me = chain.attestor.publicKey
     const message = new TransactionMessage({
       payerKey: me,
       recentBlockhash: PublicKey.default.toBase58(),
-      instructions: collectInstructions(deps, marketId, { lpShares: 5n }, 'residuals'),
+      instructions: collectInstructions(
+        { program, attestor: chain.attestor },
+        marketId,
+        { lpShares: 5n },
+        step,
+      ),
     }).compileToV0Message()
     const owner = me.toBase58()
     const mint = program.collateralMint.toBase58()
     const bal = (n: bigint) => [{ owner, mint, uiTokenAmount: { amount: n.toString() } }]
     const conn = chain.connection as unknown as Record<string, unknown>
-    conn.getSignaturesForAddress = async () => [{ signature: 'earlier', err: null, slot: 90 }]
+    const yesAta = ataOf(chain.a.yesMint, me).toBase58()
+    conn.getSignaturesForAddress = async (k: PublicKey) =>
+      k.toBase58() === yesAta ? [{ signature: 'earlier', err: null, slot: 90 }] : []
     conn.getTransaction = async (sig: string) =>
       sig === 'earlier'
         ? {
             transaction: { message },
-            meta: {
-              err: null,
-              preTokenBalances: bal(3_999n * MUSDC),
-              postTokenBalances: bal(4_949n * MUSDC),
-            },
+            meta:
+              paid === null
+                ? null
+                : {
+                    err: null,
+                    preTokenBalances: bal(3_999n * MUSDC),
+                    postTokenBalances: bal(3_999n * MUSDC + paid),
+                  },
           }
         : null
-    expect(await collectReserve(deps, await row(), marketId)).toBe('nothing')
+    return conn
+  }
+
+  it('counts the unrecorded earlier collect from its meta when the chain has it', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    landedEarlier('residuals', 950n * MUSDC)
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('nothing')
     expect(await row()).toMatchObject({
       state: 'collected',
       collectSig: 'earlier',
@@ -203,10 +224,97 @@ describe('collectReserve', () => {
     })
   })
 
+  it('counts an unrecorded winnings-only collect after 6011 on the residuals', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    landedEarlier('winnings', 40n * MUSDC)
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('nothing')
+    expect(await row()).toMatchObject({ collectSig: 'earlier', collectedUsdc: 40n * MUSDC })
+  })
+
+  // After a normal withdraw the LpPosition is closed: the collect is winnings alone, and a lost
+  // confirmation left no token behind.
+  it('counts an unrecorded winnings collect when the LpPosition is closed and no token is left', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    holdTokens(0n, 0n)
+    landedEarlier('winnings', 300n * MUSDC)
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('nothing')
+    expect(chain.sent).toEqual([])
+    expect(await row()).toMatchObject({
+      state: 'collected',
+      collectSig: 'earlier',
+      collectedUsdc: 300n * MUSDC,
+    })
+  })
+
+  it('leaves the row withdrawn when the signature lookup fails, on either nothing path', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    holdTokens(0n, 0n)
+    const conn = chain.connection as unknown as Record<string, unknown>
+    conn.getSignaturesForAddress = async () => {
+      throw new Error('429 Too Many Requests')
+    }
+    const deps = clutchDeps(chain, h.db)
+    await expect(collectReserve(deps, await row(), marketId)).rejects.toThrow('429')
+    expect(await row()).toMatchObject({ state: 'withdrawn', collectSig: null })
+    chain.setReserve(5n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    await expect(collectReserve(deps, await row(), marketId)).rejects.toThrow('429')
+    expect(await row()).toMatchObject({ state: 'withdrawn', collectSig: null })
+  })
+
+  it('leaves the row withdrawn when a found collect has no readable meta', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'pm-amm', 6011, 'NoResidualsToClaim', [])
+    landedEarlier('residuals', null)
+    await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
+      'meta of earlier',
+    )
+    expect(await row()).toMatchObject({ state: 'withdrawn', collectSig: null })
+  })
+
+  it('leaves the row withdrawn when a listed transaction cannot be read', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    holdTokens(0n, 0n)
+    const conn = landedEarlier('winnings', 1n)
+    conn.getTransaction = async () => null
+    await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
+      'listed but unread',
+    )
+    expect((await row()).state).toBe('withdrawn')
+  })
+
+  it('leaves the row withdrawn when its own collect landed but the meta is unread', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    holdTokens(0n, 300n * MUSDC)
+    await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
+      'meta of sig1',
+    )
+    expect(chain.sent).toHaveLength(1)
+    expect(await row()).toMatchObject({ state: 'withdrawn', collectSig: null })
+  })
+
+  it('never takes a 6011 from another program for nothing pending', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = () => new ProgramFailure('c', 'horagon', 6011, undefined, [])
+    await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
+      ProgramFailure,
+    )
+    expect(chain.sent).toHaveLength(1)
+    expect((await row()).state).toBe('withdrawn')
+  })
+
   it('claims residuals on an LpPosition with no shares left', async () => {
     chain.setPool(chain.pool, { resolved: true })
     chain.setReserve(0n)
     holdTokens(0n, 0n)
+    chain.txMeta.set('sig1', { pre: 3_999n * MUSDC, post: 3_999n * MUSDC })
     expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
     expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
       ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],

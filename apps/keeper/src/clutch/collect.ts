@@ -18,7 +18,7 @@ import {
 import { createAssociatedTokenAccountIdempotentInstruction } from '@solana/spl-token'
 import type { TransactionInstruction } from '@solana/web3.js'
 import { ProgramFailure, type SendResult } from '../executor'
-import { ataOf, findLpSignature, tokenAmount, tokenDelta } from './chain'
+import { ataOf, findClaimSignatures, tokenAmount, tokenDelta } from './chain'
 import type { ClutchDeps } from './reserve'
 
 /** pm-AMM NoResidualsToClaim: `claim_lp_residuals` with nothing pending (measured). */
@@ -115,31 +115,25 @@ export async function collectReserve(
     })
     return 'redeemed'
   }
-  if (h.lpShares === null && h.yes === 0n && h.no === 0n) {
-    await settle(d, row, null, 0n)
-    return 'nothing'
-  }
-  const res = await sendPlan(d, row, marketId, h)
-  if (res === 'nothing') {
-    // Nothing pending and no token held: an earlier collect landed without being recorded (a
-    // lost confirmation, a crash). Its mUSDC is counted from its meta when the chain has it.
-    const earlier = await findLpSignature(d.sender.connection, {
-      lpPosition: lpPositionAddress(a.market, me),
-      lp: me,
-      name: 'claim_lp_residuals',
-    }).catch(() => null)
-    const got = earlier
-      ? await tokenDelta(d.sender.connection, earlier.signature, me, mint).catch(() => null)
-      : null
+  // Nothing pending and no token held (no LpPosition, or 6011 on its residuals): an earlier
+  // collect may have landed without being recorded (a lost confirmation, a crash).
+  const nothing = async (): Promise<'nothing'> => {
+    const earlier = await unrecorded(d, marketId)
     d.log.warn(
-      { gameId: row.gameId, earlier: earlier?.signature ?? null },
+      { gameId: row.gameId, earlier: earlier.sigs },
       'clutch collect: nothing left to claim',
     )
-    await settle(d, row, earlier?.signature ?? null, got ?? 0n)
+    await settle(d, row, earlier.sigs[0] ?? null, earlier.got)
     return 'nothing'
   }
+  if (h.lpShares === null && h.yes === 0n && h.no === 0n) return nothing()
+  const res = await sendPlan(d, row, marketId, h)
+  if (res === 'nothing') return nothing()
   const got = res.signature ? await tokenDelta(d.sender.connection, res.signature, me, mint) : null
-  await settle(d, row, res.signature, got ?? 0n)
+  // Landed but its meta unread: the row stays `withdrawn`, and the next pass finds no token
+  // left and counts this transaction through `unrecorded`, instead of settling it at 0.
+  if (got === null) throw new Error(`clutch collect: the meta of ${res.signature} is unread`)
+  await settle(d, row, res.signature, got)
   return 'collected'
 }
 
@@ -177,6 +171,35 @@ async function sendPlan(
     }
   }
   throw new Error('clutch collect: no step to send')
+}
+
+/**
+ * The mUSDC of collects that landed without being recorded: every landed `claim_winnings` by the
+ * wallet on this market (every collect transaction carries one, the residuals step too), counted
+ * from its meta, newest signature first. A recorded collect settles its row, so none of these was
+ * counted before. Throws when the chain does not answer, or a found transaction's meta is
+ * unread: the row stays `withdrawn`, the next pass retries, and `clutch-collect-stuck` pages if
+ * it keeps failing. Settling on a failed lookup would lose that mUSDC from the books for good.
+ */
+async function unrecorded(
+  d: ClutchDeps,
+  marketId: bigint,
+): Promise<{ sigs: string[]; got: bigint }> {
+  const a = d.program.addresses(marketId)
+  const me = d.attestor.publicKey
+  const conn = d.sender.connection
+  const sigs = await findClaimSignatures(conn, {
+    market: a.market,
+    user: me,
+    yesAta: ataOf(a.yesMint, me),
+  })
+  let got = 0n
+  for (const sig of sigs) {
+    const delta = await tokenDelta(conn, sig, me, d.program.collateralMint)
+    if (delta === null) throw new Error(`clutch collect: the meta of ${sig} is unread`)
+    got += delta
+  }
+  return { sigs, got }
 }
 
 async function settle(
