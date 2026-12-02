@@ -214,6 +214,8 @@ export interface TapeProps {
   away: string
   /** The winner market's swaps and who sent each (M4); none where the page names no trader. */
   moves?: readonly GameMove[]
+  /** How many older swaps `moves` leaves out (the API lists the newest GAME_MOVES_MAX). */
+  movesOmitted?: number
   /** When team liquidity entered the pool (docs/clutch-window.md 11.3): one brass diamond. */
   clutchAt?: number | null
 }

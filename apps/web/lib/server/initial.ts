@@ -272,6 +272,15 @@ export const HERO_STORY_MS = 6_000
 export const STORY_READ_CAP_MS = 15_000
 
 /**
+ * How long a share image waits for its game or night. Not a first frame's 1.5 s: GET /nights takes
+ * 2-5 s on a cold production instance (HERO_STORY_MS), and the first request for a card's URL is
+ * the unfurler's, which keeps what it gets. At 1.5 s that first answer was the brand card, kept
+ * under the URL the page names while a later request got the night. Under STORY_READ_CAP_MS, so
+ * the shared read still ends first.
+ */
+export const OG_READ_MS = 8_000
+
+/**
  * One ET night for the story card (first-screen W1): GET /nights/{date} under the first frame's
  * cap. Null when the API failed or was late; the card then shows its compact form. Never throws.
  */

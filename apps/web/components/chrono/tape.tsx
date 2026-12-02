@@ -242,6 +242,12 @@ export function Tape(props: TapeProps) {
             <Glyph name="clutch" /> Team liquidity
           </span>
         )}
+        {props.moves && props.movesOmitted ? (
+          // The API lists the newest moves only: the ticks say so, never a quiet early game.
+          <span data-tape-omitted>
+            Ticks: the newest {props.moves.length.toLocaleString('en-US')} moves
+          </span>
+        ) : null}
         <span>Times in ET</span>
       </figcaption>
     </figure>

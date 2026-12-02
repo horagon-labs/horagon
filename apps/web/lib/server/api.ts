@@ -121,14 +121,17 @@ export function initialBoard(): Promise<InitialBoard> {
   )
 }
 
-/** A game page's first frame. Never throws. */
-export function initialGame(id: string): Promise<InitialGame> {
+/**
+ * A game page's first frame. A share image waits longer (OG_READ_MS) under a key of its own, so
+ * it never shares a page's shorter wait. Never throws.
+ */
+export function initialGame(id: string, timeoutMs = INITIAL_TIMEOUT_MS): Promise<InitialGame> {
   const now = Math.floor(Date.now() / 1000)
   return games(
-    `game:${id}`,
+    timeoutMs === INITIAL_TIMEOUT_MS ? `game:${id}` : `game:${id}@${timeoutMs}`,
     async () => {
       try {
-        return await loadGame(serverClient(), id, now)
+        return await loadGame(serverClient(), id, now, timeoutMs)
       } catch {
         return { game: undefined, missing: false, now }
       }

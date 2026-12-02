@@ -146,7 +146,16 @@ test('the metric-adjusted fallback faces are served beside the fonts (§8.2)', a
   expect(faces.some((f) => /size-adjust: 110\.84%/.test(f) && /local\("Arial"\)/.test(f))).toBe(
     true,
   )
-  expect(faces.some((f) => /size-adjust: 131\.49%/.test(f))).toBe(true)
+  // JetBrains Mono's stand-in is a monospace face of the font's width (test/fonts.test.ts).
+  expect(
+    faces.some(
+      (f) =>
+        /Horagon Mono Fallback/.test(f) &&
+        /size-adjust: 99\.98%/.test(f) &&
+        /local\("Courier New"\)/.test(f),
+    ),
+  ).toBe(true)
+  expect(faces.some((f) => /size-adjust: 131\.49%/.test(f))).toBe(false)
 })
 
 test('the glyphs draw from the same-origin sprite, under the CSP (§8.3)', async ({ page }) => {

@@ -72,10 +72,23 @@ describe('Dial (spec 3.2, 4.3)', () => {
     const html = dial({ state: 'resolved', price: 0, caption: 'Resolved: MEM won' })
     expect(html).not.toContain('data-value')
     expect(html).not.toContain('<span class="text-19">%</span>')
-    expect(html).toMatch(/data-caption="true">Resolved: MEM won<\/span>/)
+    // On two lines, so the needle on 0 or 100 clears both ends (r-polish).
+    expect(html).toMatch(
+      /data-caption="true"><span class="[^"]*flex-col[^"]*" data-caption-lines="true"><span>Resolved:<\/span><span>MEM won<\/span><\/span><\/span>/,
+    )
     expect(needle(html)).toBe('rotate(-135 100 100)')
     // The number's room stays, before the caption: the caption sits under the hub, never on it.
     expect(html).toMatch(/data-number-room="true"><\/span><span[^>]*data-caption/)
+  })
+
+  it('keeps every other caption on one line, and a resolved one with no colon as it is', () => {
+    expect(dial({ caption: 'CLE to win' })).toMatch(/data-caption="true">CLE to win<\/span>/)
+    expect(dial({ state: 'closed', price: 0.03, caption: 'Final · CLE won' })).not.toContain(
+      'data-caption-lines',
+    )
+    expect(dial({ state: 'resolved', price: 1, caption: 'CLE won' })).toMatch(
+      /data-caption="true">CLE won<\/span>/,
+    )
   })
 
   it('draws no needle and an em dash for a null price, never NaN (Review Focus 1)', () => {

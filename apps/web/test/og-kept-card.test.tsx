@@ -22,7 +22,14 @@ import {
   lowLine,
   nightCard,
   nightOverAt,
+  UNREAD_CACHE_CONTROL,
 } from '../lib/og-card'
+import {
+  HERO_STORY_MS,
+  INITIAL_TIMEOUT_MS,
+  OG_READ_MS,
+  STORY_READ_CAP_MS,
+} from '../lib/server/initial'
 import { OG_FONT_FILES, ogFonts } from '../lib/server/og-fonts'
 import { pickStory } from '../lib/server/story'
 
@@ -191,7 +198,7 @@ describe('a capped night (ET 11-27): its story game at the Final frame', () => {
     const res = (await nightImage({
       params: Promise.resolve({ date: '2026-11-27' }),
     })) as Response
-    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27')
+    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27', OG_READ_MS)
     await png(res, 'night-2026-11-27-capped')
     expect(res.headers.get('cache-control')).toContain('immutable')
   })
@@ -269,9 +276,13 @@ describe('an uncapped final game (MIL @ DET, ET 11-27)', () => {
     server.initialGame.mockResolvedValue({ game: g, missing: false, now: MORNING })
     server.initialStory.mockResolvedValue({ night: NIGHT, game: pickStory(NIGHT) })
     const res = (await gameImage({ params: Promise.resolve({ id: MIL_DET }) })) as Response
-    // The night is the ET date of tip-off.
-    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27')
+    // The night is the ET date of tip-off; both reads wait as long as a share image may.
+    expect(server.initialGame).toHaveBeenCalledWith(MIL_DET, OG_READ_MS)
+    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27', OG_READ_MS)
     await png(res, 'game-mil-det-final-uncapped')
+    expect(res.headers.get('cache-control')).toBe(
+      'public, immutable, no-transform, max-age=31536000',
+    )
   })
 })
 
@@ -338,20 +349,42 @@ describe('games that are not final: never a result', () => {
 })
 
 describe('no data: the brand card, never a guessed face', () => {
-  it('a game the API did not answer for', async () => {
+  it('a game the API did not answer for: kept by nobody', async () => {
     server.initialGame.mockResolvedValue({ game: undefined, missing: false, now: MORNING })
     const res = (await gameImage({ params: Promise.resolve({ id: ATL_BOS }) })) as Response
     await png(res, 'game-no-data')
+    expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
   })
 
-  it('a night with no story, and a date that is no date', async () => {
+  it('a final game whose night did not answer: its game face, kept by nobody', async () => {
+    server.initialGame.mockResolvedValue({
+      game: finalDetail(MIL_DET),
+      missing: false,
+      now: MORNING,
+    })
     server.initialStory.mockResolvedValue(null)
-    await png(
-      (await nightImage({ params: Promise.resolve({ date: '2026-11-29' }) })) as Response,
-      'night-empty',
-    )
-    await nightImage({ params: Promise.resolve({ date: 'not-a-date' }) })
+    const res = (await gameImage({ params: Promise.resolve({ id: MIL_DET }) })) as Response
+    await png(res, 'game-mil-det-night-unread')
+    expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
+  })
+
+  it('a night with no story, and a date that is no date: kept by nobody', async () => {
+    server.initialStory.mockResolvedValue(null)
+    const res = (await nightImage({ params: Promise.resolve({ date: '2026-11-29' }) })) as Response
+    await png(res, 'night-empty')
+    // The production finding (12-01): the URL the page names (with its ?<hash>) had been asked
+    // first, while the read was cold, and its brand card was kept; the bare path, asked later,
+    // drew the night. A brand card standing in for a read is never kept.
+    expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
+    const bad = (await nightImage({ params: Promise.resolve({ date: 'not-a-date' }) })) as Response
+    expect(bad.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
     expect(server.initialStory).toHaveBeenCalledTimes(1)
+  })
+
+  it("waits past a cold read (2-5 s), not a first frame's 1.5 s, and under the shared read cap", () => {
+    expect(OG_READ_MS).toBeGreaterThan(INITIAL_TIMEOUT_MS)
+    expect(OG_READ_MS).toBeGreaterThanOrEqual(HERO_STORY_MS)
+    expect(OG_READ_MS).toBeLessThan(STORY_READ_CAP_MS)
   })
 })
 

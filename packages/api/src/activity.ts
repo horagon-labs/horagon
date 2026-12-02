@@ -10,6 +10,7 @@ import {
   agentCapKind,
   type CounterpartyKind,
   formatAmount,
+  GAME_MOVES_MAX,
   type GameActivity,
   type GameMove,
   type OutsideAgents,
@@ -226,7 +227,12 @@ export function gameActivity(
     lastFanTradeTs: sums.fans.last,
     lastAgentTradeTs: sums.agent.last,
   }
-  if (cap) activity.moves = gameMoves(rows, cap.market, classOf)
+  if (cap) {
+    const all = gameMoves(rows, cap.market, classOf)
+    const omitted = all.length - GAME_MOVES_MAX
+    activity.moves = omitted > 0 ? all.slice(omitted) : all
+    if (omitted > 0) activity.movesOmitted = omitted
+  }
   return activity
 }
 
@@ -234,7 +240,8 @@ const MOVE_BY = { agent: 'agent', fans: 'fan', others: 'other' } as const
 
 /**
  * The game page's ticks (M4): every swap on the winner market, oldest first, with who sent it in
- * the class its wallet took for the tallies. Read from the rows, never from a price change.
+ * the class its wallet took for the tallies. Read from the rows, never from a price change. The
+ * answer keeps the newest GAME_MOVES_MAX of them (gameActivity).
  */
 function gameMoves(
   rows: readonly TradeRow[],

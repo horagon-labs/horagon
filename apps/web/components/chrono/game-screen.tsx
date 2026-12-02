@@ -220,6 +220,7 @@ export function GameScreen(p: GameScreenProps) {
               away={game.away}
               // Who moved the price, one tick per swap (M4), only where the words say who trades.
               moves={disclosed ? game.activity.moves : undefined}
+              movesOmitted={disclosed ? game.activity.movesOmitted : undefined}
               clutchAt={reserve?.mark ?? null}
             />
           )}

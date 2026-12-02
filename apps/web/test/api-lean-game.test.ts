@@ -273,6 +273,15 @@ describe('the game screen’s guards give zod’s verdict and value (S5)', () =>
     // Who moved the price (M4): the guard keeps every move, so the Tape keeps its ticks.
     expect(same(GameDetailSchema, parseGameDetail, withMoves)).toBe(true)
     expect(parseGameDetail(withMoves, '').activity.moves).toEqual(withMoves.activity.moves)
+    // A capped list (GAME_MOVES_MAX) names how many older moves it left out, the same both ways.
+    const omitted = { ...withMoves, activity: { ...withMoves.activity, movesOmitted: 25 } }
+    expect(same(GameDetailSchema, parseGameDetail, omitted)).toBe(true)
+    expect(parseGameDetail(omitted, '').activity.movesOmitted).toBe(25)
+    for (const bad of [0, -1, 2.5]) {
+      const wrong = { ...withMoves, activity: { ...withMoves.activity, movesOmitted: bad } }
+      // Both reject it alike (same() checks they agree).
+      expect(same(GameDetailSchema, parseGameDetail, wrong), String(bad)).toBe(false)
+    }
     // Team liquidity (docs/clutch-window.md 11.3): absent on older builds, null, and each state.
     expect(same(GameDetailSchema, parseGameDetail, { ...detail, clutch: null })).toBe(true)
     expect(parseGameDetail({ ...detail, clutch: null }, '').clutch).toBeNull()

@@ -11,7 +11,7 @@ import { faceFromNight, NIGHT_FRAMES, type NightFrame } from '../chrono/face-dat
 import { PRACTICE_MINUTES, PRACTICE_RECORDINGS, PRACTICE_SPEED } from '../chrono/practice'
 import { etClock, etDay, etDayLabel, etWeekday, inMinutes } from '../chrono/time'
 import { PRE_OPEN_SECS } from '../chrono/tracks'
-import { gameClock, isTonight, percent } from '../format'
+import { gameClock, isTonight, percent, tonightGames } from '../format'
 import type { ScreenState } from './first-screen'
 
 const NB = ' '
@@ -184,7 +184,8 @@ export function ctaOf(d: CtaData): Cta {
       sub: `${inMinutes(next - d.now)} · ${REPLAYED} · about ${PRACTICE_MINUTES}${NB}min of play`,
     }
   }
-  const tonight = games.filter((g) => isTonight(g, d.now * 1000) && g.league !== 'PRACTICE')
+  // The board's own list (tonightGames), so the CTA's count is the one the board heads.
+  const tonight = tonightGames(games, d.now * 1000).filter((g) => g.league !== 'PRACTICE')
   const opens = firstOpening(games, d.now)
   if (tonight.length > 0 && d.state === 'later' && opens !== null) {
     const n = tonight.length

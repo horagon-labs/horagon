@@ -93,6 +93,20 @@
   --color-error: var(--color-red-400);
 }
 
+/* JetBrains Mono's stand-in until its file loads (app/layout.tsx): a system monospace face whose
+   glyphs are all 1229/2048 em wide (Courier New, and the faces metric-compatible with it), scaled
+   to the font's 600/1000 em and given its vertical metrics (ascent 1020, descent 300, no line
+   gap, per 1000), so a mono line keeps its width and height at the swap. Pinned against the
+   committed file by test/fonts.test.ts. With none of these installed, ui-monospace follows. */
+@font-face {
+  font-family: "Horagon Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("Cousine");
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* next/font sets --font-grotesk and --font-jetbrains on <html> (app/layout.tsx). */
 @theme inline {
   --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;

@@ -191,7 +191,8 @@ export const GameActivitySchema = z.object({
    * page draws one tick per move on its Tape. Absent when the API had no winner market to read.
    * `fleet` is true on an `other` move sent by one of Horagon's fleet agents (docs/fleet-wallets.json),
    * so the Tape names it as ours; absent otherwise. A key, not a new `by`, so older readers of
-   * this enum keep parsing.
+   * this enum keep parsing. At most GAME_MOVES_MAX, the newest: older ones are counted in
+   * `movesOmitted`. No `.max()` here, so a reader still parses an older API's longer list.
    */
   moves: z
     .array(
@@ -202,7 +203,19 @@ export const GameActivitySchema = z.object({
       }),
     )
     .optional(),
+  /**
+   * How many older winner-market swaps `moves` leaves out (the list keeps the newest
+   * GAME_MOVES_MAX). Present only when some were left out; the tallies still count every swap.
+   */
+  movesOmitted: z.number().int().positive().optional(),
 })
+
+/**
+ * The most moves `GameActivity.moves` lists, the newest: about 24 times the reference agent's
+ * swaps on a game (40 and 42 on the ET 11-30 and 12-01 story games, their share cards), and 29
+ * to 44 bytes of JSON a move, so a game a bot floods keeps its answer under about 44 kB of moves.
+ */
+export const GAME_MOVES_MAX = 1_000
 
 /**
  * Who sent one swap, in this order: the reference agent (its wallet exactly), another team

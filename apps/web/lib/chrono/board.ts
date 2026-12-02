@@ -4,7 +4,7 @@ import type { Game, MarketSummary, PositionsResponse } from '@horagon/sdk'
 import { formatAmount, parseAmount } from '@horagon/sdk/amount'
 import { etNight } from '@horagon/sdk/et'
 import { effectiveTime } from '@horagon/sdk/math'
-import { countdown, gameClock, isTonight, percent, usdc } from '../format'
+import { countdown, gameClock, isTonight, percent, tonightGames, usdc } from '../format'
 import type { ScreenState } from '../server/first-screen'
 import { rowSubject, started } from './copy'
 import { timeLeftFraction } from './geometry'
@@ -518,7 +518,7 @@ export function boardModel(
   // Every endTs comparison on the Night dial uses chain time (spec 5.4), like each row does.
   const newest = Math.max(0, ...games.map((g) => winnerOf(g)?.priceTs ?? 0))
   const chainNow = effectiveTime(now, newest)
-  const tonight = games.filter((g) => isTonight(g, now * 1000))
+  const tonight = tonightGames(games, now * 1000)
   const teams = [...new Set(tonight.flatMap((g) => [g.away, g.home]))].sort()
   const shown =
     follows.length === 0

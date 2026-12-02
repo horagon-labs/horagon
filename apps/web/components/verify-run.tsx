@@ -104,7 +104,7 @@ function statusLine(
 ): string {
   if (r.run === 'not-run') return 'Not checked in this browser yet.'
   if (r.run === 'running') return glue(`Checking ${Math.min(arrived + 1, total)} of ${total}`)
-  // Why it stopped is the H1's and the error box's: one short line, so the run's end moves nothing.
+  // Why it stopped is the error box's: one short line, so the run's end moves nothing.
   if (r.run === 'failed') return 'The check could not finish.'
   const checks = result?.checks ?? []
   const failed = checks.findIndex((c) => c.state === 'fail')
