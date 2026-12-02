@@ -5,12 +5,20 @@
 // lib/api-lean.ts with the header's wallet, does not carry these guards. The SDK's zod schemas
 // stay the contract: test/api-lean.test.ts holds each guard to zod's verdict and value on saved
 // captures and on every one-field break of them.
-import type { GameDetail, GameHistory, MarketState, Quote, QuoteRequest } from '@horagon/sdk'
+import type {
+  ClutchEvent,
+  GameDetail,
+  GameHistory,
+  MarketState,
+  Quote,
+  QuoteRequest,
+} from '@horagon/sdk'
 import { SWAP_DIRECTIONS } from '@horagon/sdk/math'
 import {
   amount,
   array,
   bool,
+  type Guard,
   gameId,
   gameShape,
   getBody,
@@ -90,12 +98,48 @@ const activity = object<Activity>({
   ),
 })
 
+/** The Clutch Window's team liquidity (ClutchEventSchema, docs/clutch-window.md 8.1, 11.3). */
+const nonNegInt = num(0, Infinity, true)
+const clutchEvent = object<ClutchEvent>({
+  state: oneOf(['active', 'withdrawn', 'collected', 'skipped', 'failed']),
+  skipReason: nullable(oneOf(['balance', 'sol', 'dry-run'])),
+  detectedAt: unixSeconds,
+  period: num(4, Infinity, true),
+  clockSecs: nonNegInt,
+  homeScore: int,
+  awayScore: int,
+  amountUsdc: amount,
+  spentUsdc: nullable(amount),
+  lpWallet: pubkey,
+  depositSig: nullableSig,
+  depositedAt: nullable(unixSeconds),
+  depth: nullable(
+    object<NonNullable<ClutchEvent['depth']>>({
+      probeUsdc: amount,
+      impactBeforeBps: nonNegInt,
+      impactAfterBps: nonNegInt,
+      clean: bool,
+      measuredAt: unixSeconds,
+    }),
+  ),
+  withdrawSig: nullableSig,
+  withdrawnAt: nullable(unixSeconds),
+  withdrawPath: nullable(oneOf(['halt', 'cli', 'ops', 'horn', 'watcher', 'split', 'late'])),
+  withdrawLagSecs: nullable(nonNegInt),
+  withdrawRefused: bool,
+  collectSig: nullableSig,
+  collectedUsdc: nullable(amount),
+})
+
 /** GET /games/{id} (GameDetailSchema). */
 export const parseGameDetail = object<GameDetail>({
   ...gameShape,
   rules: array(str),
   resolutions: array(resolution),
   activity,
+  // Absent on older builds, null when none fired. `Shape` types an optional key without its null,
+  // so the nullable guard is named as the plain one; it still returns null for null, as zod does.
+  clutch: optional(nullable(clutchEvent) as Guard<ClutchEvent>),
 })
 
 /** GET /games/{id}/history (HistorySchema). */

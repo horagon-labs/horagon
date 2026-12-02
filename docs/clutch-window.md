@@ -980,6 +980,47 @@ the existing `motion-safe` press scale.
 - `first-load-graph.test.ts` pins that `lib/push/client` is reachable only through `import()`,
   and that no `@horagon/sdk` value reaches `/` through the new files.
 
+### 11.5 As built by the web lane (deviations and additions)
+
+The web lane follows 11.1 to 11.4 with these changes, each for the reason given:
+
+- **The switch's state machine** is `PingControl` in `lib/push/state.ts`: a class with no React
+  and no DOM (mount, open, press, retry, setFollows, dispose). `ping-toggle.tsx` binds it with
+  `useSyncExternalStore`. The web tests run in node with no DOM, so every state of the 11.1
+  table is driven through the machine with a fake browser, client and timers
+  (`test/ping-toggle.test.tsx`); `test/push-client.test.ts` covers `client.ts` against a fake
+  service worker container and fetch.
+- **`tonight-board.tsx`** mounts the switch only once the follows are read from the browser, so
+  the empty first render is never taken for "the last follow is gone".
+- **429 on turning on** retries the same subscribe after `retry-after`, as the status line says
+  ("this retries in N min"); the permission is not asked again.
+- **404 on `/push/teams`** (the server no longer knows this browser) turns the switch off with
+  "Pings could not be turned on." and "Try again", which subscribes afresh. A 404 on `/push/rotate`
+  during the reconcile drops the browser's subscription and shows off.
+- **`components/glyph.tsx`** is touched (outside 13.3's list): `GlyphName` gains `clutch`, the
+  type of the new sprite symbol. The symbol is a hollow diamond, apart by shape from the filled ◆
+  of a fan's entry on the dial.
+- **The chart's mark** is not a `TapeMarker`: lightweight-charts series markers have no diamond
+  shape. The chart draws the diamond in the existing `MoveRug` primitive (the canvas layer of the
+  who-moved ticks), and the still Tape draws the same 8 px SVG diamond. Both stand 10 px above
+  the plot's foot (`CLUTCH_MARK.lift`), over the tick row, because the guard swap lands in the
+  deposit's own transaction and its tick stands on the same slot.
+- **The brief** starts with the same hollow diamond glyph, so the words point at the mark. The
+  glyph in the brief and in the Tape legend keeps the words' colour: brass stays on the drawing
+  itself (`CLUTCH_MARK`, from `ROLES`), because the brass ration (R36) and the old-name ratchet
+  in `test/chrono-tokens.test.ts` let no new file use a brass class or an old `COLORS` key. With
+  `depth: null` the brief is "Team liquidity +1,000 mUSDC at Q4 4:51" alone.
+- **Withdrawn by the watcher, split, ops or late path with no known lag** reads "Withdrawn after
+  the halt."; a `withdrawn` row with no path reads "Withdrawn.".
+- **`test/csp.test.ts`** allows `lib/push/client.ts` exactly two `fetch` calls, both on the fixed
+  same-origin base `/api/v1/push` (`'self'` in connect-src).
+- **Sizes** (`node apps/web/scripts/size.mjs`, gzip -9): before, measured on d95a618 plus the
+  `clutch` guard in `lib/api-lean-game.ts` (the foundation's `GameDetail.clutch` failed the web
+  typecheck without it): `/` 180,362 B, `/game/[id]` 202,733 B, whole site 556,128 B. After:
+  `/` 183,496 B (+3,134 B: the switch and its state machine; 16,504 B to spare), `/game/[id]`
+  205,094 B (+2,361 B; 34,906 B to spare), whole site 562,973 B over 42 files (the push client is
+  the new chunk). Every gate green, no zod on `/` or `/game/[id]`.
+
 ## 12. Indexer and metrics impact
 
 - **Reserve deposits are not swaps.** The indexer never makes trade rows from `deposit_liquidity`.

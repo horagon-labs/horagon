@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
+  type ClutchEvent,
   type Game,
   type GameActivity,
   type GameDetail,
@@ -183,6 +184,72 @@ const withMoves = (() => {
   return { ...detail, activity: { ...a, moves } }
 })()
 
+/** The Clutch Window's team liquidity (docs/clutch-window.md 8.1, 11.3), active at Q4 4:51. */
+const CLUTCH: ClutchEvent = {
+  state: 'active',
+  skipReason: null,
+  detectedAt: 1_764_300_000,
+  period: 4,
+  clockSecs: 291,
+  homeScore: 99,
+  awayScore: 101,
+  amountUsdc: '1000',
+  spentUsdc: '1001',
+  lpWallet: detail.activity.agent.wallet,
+  depositSig: '3'.repeat(88),
+  depositedAt: 1_764_300_004,
+  depth: {
+    probeUsdc: '10',
+    impactBeforeBps: 240,
+    impactAfterBps: 90,
+    clean: true,
+    measuredAt: 1_764_300_004,
+  },
+  withdrawSig: null,
+  withdrawnAt: null,
+  withdrawPath: null,
+  withdrawLagSecs: null,
+  withdrawRefused: false,
+  collectSig: null,
+  collectedUsdc: null,
+}
+
+/** One capture per state and per withdraw path, the way the API maps each row. */
+const CLUTCHES: ClutchEvent[] = [
+  CLUTCH,
+  { ...CLUTCH, depth: { ...(CLUTCH.depth as NonNullable<ClutchEvent['depth']>), clean: false } },
+  { ...CLUTCH, depth: null },
+  ...(['halt', 'cli', 'ops', 'horn', 'watcher', 'split', 'late'] as const).map((withdrawPath) => ({
+    ...CLUTCH,
+    state: 'withdrawn' as const,
+    withdrawSig: '4'.repeat(88),
+    withdrawnAt: 1_764_300_400,
+    withdrawPath,
+    withdrawLagSecs: withdrawPath === 'halt' ? null : 6,
+  })),
+  { ...CLUTCH, state: 'withdrawn', withdrawRefused: true },
+  {
+    ...CLUTCH,
+    state: 'collected',
+    withdrawSig: '4'.repeat(88),
+    withdrawnAt: 1_764_300_400,
+    withdrawPath: 'halt',
+    collectSig: '5'.repeat(88),
+    collectedUsdc: '812.4',
+  },
+  ...(['balance', 'sol', 'dry-run'] as const).map((skipReason) => ({
+    ...CLUTCH,
+    state: 'skipped' as const,
+    skipReason,
+    spentUsdc: null,
+    depositSig: null,
+    depositedAt: null,
+    depth: null,
+  })),
+  { ...CLUTCH, state: 'failed', spentUsdc: null, depositSig: null, depositedAt: null, depth: null },
+]
+const withClutch = { ...detail, clutch: CLUTCH }
+
 describe('the game screen’s guards give zod’s verdict and value (S5)', () => {
   it('accept the saved ET 11-27 and ET 11-25 games, results and who traded them', () => {
     expect(DETAILS.length).toBeGreaterThanOrEqual(11)
@@ -206,6 +273,13 @@ describe('the game screen’s guards give zod’s verdict and value (S5)', () =>
     // Who moved the price (M4): the guard keeps every move, so the Tape keeps its ticks.
     expect(same(GameDetailSchema, parseGameDetail, withMoves)).toBe(true)
     expect(parseGameDetail(withMoves, '').activity.moves).toEqual(withMoves.activity.moves)
+    // Team liquidity (docs/clutch-window.md 11.3): absent on older builds, null, and each state.
+    expect(same(GameDetailSchema, parseGameDetail, { ...detail, clutch: null })).toBe(true)
+    expect(parseGameDetail({ ...detail, clutch: null }, '').clutch).toBeNull()
+    expect('clutch' in parseGameDetail(detail, '')).toBe(false)
+    for (const clutch of CLUTCHES) {
+      expect(same(GameDetailSchema, parseGameDetail, { ...detail, clutch })).toBe(true)
+    }
   })
 
   it('accept the saved histories, every snapshot and price of both nights', () => {
@@ -248,6 +322,8 @@ describe('the game screen’s guards give zod’s verdict and value (S5)', () =>
     run(GameDetailSchema, parseGameDetail, { ...detail, rules: ['One rule.'] })
     run(GameDetailSchema, parseGameDetail, withOutsideAgent)
     run(GameDetailSchema, parseGameDetail, withMoves)
+    run(GameDetailSchema, parseGameDetail, withClutch)
+    run(GameDetailSchema, parseGameDetail, { ...withClutch, clutch: CLUTCHES.at(-2) })
     const h = HISTORIES[0] as GameHistory
     run(HistorySchema, parseHistory, {
       ...h,

@@ -126,6 +126,72 @@ describe('GameScreen (spec 4.2)', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
+  it('tells team liquidity in place: brief under who moved, detail after who trades, ◆ on the Tape, links on the card (docs/clutch-window.md 11.3)', () => {
+    const withdraw = '4'.repeat(88)
+    const clutch = {
+      state: 'withdrawn' as const,
+      skipReason: null,
+      detectedAt: NOW - 600,
+      period: 4,
+      clockSecs: 291,
+      homeScore: 99,
+      awayScore: 101,
+      amountUsdc: '1000',
+      spentUsdc: '1001',
+      lpWallet: activity().agent.wallet,
+      depositSig: SIG,
+      depositedAt: NOW - 596,
+      depth: {
+        probeUsdc: '10',
+        impactBeforeBps: 240,
+        impactAfterBps: 90,
+        clean: true,
+        measuredAt: NOW - 596,
+      },
+      withdrawSig: withdraw,
+      withdrawnAt: NOW - 200,
+      withdrawPath: 'halt' as const,
+      withdrawLagSecs: null,
+      withdrawRefused: false,
+      collectSig: null,
+      collectedUsdc: null,
+    }
+    const halted = { ...proposal, haltSig: SIG }
+    const html = renderToStaticMarkup(
+      <GameScreen
+        game={detail({ resolutions: [halted], clutch })}
+        history={history()}
+        dial={gameDial(game(), market(), NOW - 3_730, null, NOW)}
+        now={NOW}
+        stale={false}
+        crown={<p data-slot="crown">crown</p>}
+        positionCard={<p data-slot="card">card</p>}
+      />,
+    )
+    const order = [
+      'data-who-moved',
+      'data-clutch-brief',
+      'data-slot="crown"',
+      'data-agent-line',
+      'data-clutch-line',
+      'data-tape-clutch="',
+      'data-clutch-row',
+    ].map((s) => html.indexOf(s))
+    expect(order.every((i) => i >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(html).toContain('never counted as a fan')
+    expect(html).toContain('Withdrawn with the halt.')
+    // Without an event, none of it.
+    for (const mark of [
+      'data-clutch-brief',
+      'data-clutch-line',
+      'data-tape-clutch',
+      'data-clutch-row',
+    ]) {
+      expect(screen()).not.toContain(mark)
+    }
+  })
+
   it('reads the dial legend once, beside the agent line (culture review string 23)', () => {
     const html = screen()
     // The ● and ▲ are drawn glyphs (v2 §8.3), so the words are read around them.
