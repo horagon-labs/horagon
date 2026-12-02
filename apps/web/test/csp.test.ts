@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 import { API_BASE, connectSources, contentSecurityPolicy, isVerifyPage, newNonce } from '../lib/csp'
+import nextConfig, { SW_HEADERS } from '../next.config'
 import { config, proxy } from '../proxy'
 
 const WEB = resolve(import.meta.dirname, '..')
@@ -52,6 +53,11 @@ describe('contentSecurityPolicy', () => {
     // React writes style="" attributes in the server HTML (motion's first frame); they carry no
     // nonce. Script stays strict; images and fonts stay same-origin, so CSS cannot send data out.
     expect(d.get('style-src')).toEqual(["'self'", "'unsafe-inline'"])
+  })
+
+  it("runs workers from this origin only, decided apart from script-src's 'strict-dynamic'", () => {
+    // The ping worker (public/sw.js, docs/clutch-window.md 11.2); connect-src is not widened.
+    expect(d.get('worker-src')).toEqual(["'self'"])
   })
 
   it('connects to this origin only while the API is same-origin', () => {
@@ -306,10 +312,21 @@ describe('proxy', () => {
       '/icons/icon-192.png',
       '/icon.svg',
       '/glyphs.svg',
+      '/sw.js',
       '/manifest.webmanifest',
     ]) {
       expect(matches(file), file).toBe(false)
     }
+  })
+
+  it('serves /sw.js revalidated, as JavaScript, under a same-origin policy of its own (11.2)', async () => {
+    expect(SW_HEADERS).toEqual([
+      { key: 'Cache-Control', value: 'no-cache' },
+      { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+      { key: 'Content-Security-Policy', value: "default-src 'self'" },
+    ])
+    const rules = (await nextConfig.headers?.()) ?? []
+    expect(rules.find((r) => r.source === '/sw.js')?.headers).toBe(SW_HEADERS)
   })
 
   it('skips router prefetches, which carry no HTML', () => {
@@ -385,6 +402,12 @@ const ALLOWED_NETWORK = [
  */
 const LEAN_CLIENT = 'lib/api-lean.ts'
 
+/**
+ * The ping switch's network half (docs/clutch-window.md 11.1) calls fetch twice, both on the push
+ * routes of this origin (`'self'` in connect-src): the push routes take same-origin JSON only.
+ */
+const PUSH_CLIENT = 'lib/push/client.ts'
+
 describe('the browser reaches only the API base', () => {
   const browser = browserFiles
 
@@ -404,6 +427,15 @@ describe('the browser reaches only the API base', () => {
     expect(paths[2]).toBe("'/practice'")
   })
 
+  it('lets the push client reach /api/v1/push on this origin and nothing else', () => {
+    expect(browser).toContain(PUSH_CLIENT)
+    const src = code(PUSH_CLIENT)
+    const calls = [...src.matchAll(/(?<!typeof\s+)\bfetch\(([^,]+),/g)].map((m) => m[1]?.trim())
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the source text of two template literals
+    expect(calls).toEqual(['`${BASE}/key`', '`${BASE}/${route}`'])
+    expect(src).toMatch(/^const BASE = '\/api\/v1\/push'$/m)
+  })
+
   it('has no network call of its own (fetch, sockets, beacons, RPC connections)', () => {
     expect(browser.length).toBeGreaterThan(20)
     for (const f of browser) {
@@ -417,7 +449,12 @@ describe('the browser reaches only the API base', () => {
         /sendBeacon/g,
       ]) {
         const allowed = ALLOWED_NETWORK.find((a) => a.file === f && a.pattern === pattern)
-        const lean = f === LEAN_CLIENT && pattern === FETCH ? 1 : 0
+        const lean =
+          f === LEAN_CLIENT && pattern === FETCH
+            ? 1
+            : f === PUSH_CLIENT && pattern === FETCH
+              ? 2
+              : 0
         expect(src.match(pattern)?.length ?? 0, `${f} ${pattern}`).toBe(allowed?.count ?? lean)
       }
     }

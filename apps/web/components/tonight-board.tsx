@@ -13,6 +13,7 @@ import { faceGone, frameKey, frameStale } from '../lib/chrono/board'
 import { pollHealth } from '../lib/chrono/health'
 import { useNow } from '../lib/chrono/now'
 import { loadFollows, toggleFollow } from '../lib/follows'
+import { PINGS_ON_SUFFIX } from '../lib/push/copy'
 import type { ScreenState } from '../lib/server/first-screen'
 import type { InitialBoard } from '../lib/server/initial'
 import { useLatch } from '../lib/use-latch'
@@ -20,6 +21,7 @@ import { usePoll } from '../lib/use-poll'
 import { useRefresh } from '../lib/use-refresh'
 import type { BoardGlyphs } from './board-glyphs'
 import { BoardView } from './chrono/board-view'
+import { PingToggle } from './chrono/ping-toggle'
 import { useWallet } from './wallet'
 
 const storage = () => {
@@ -67,7 +69,14 @@ export function TonightBoard({
   const [showAll, setShowAll] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
-  useEffect(() => setFollows(loadFollows(storage())), [])
+  // The ping switch (docs/clutch-window.md 11.1) mounts once the follows are read, so it never
+  // takes the empty first render for "the last follow is gone".
+  const [followsRead, setFollowsRead] = useState(false)
+  const [pingsOn, setPingsOn] = useState(false)
+  useEffect(() => {
+    setFollows(loadFollows(storage()))
+    setFollowsRead(true)
+  }, [])
   const shown = games.data ?? initial.games
   // The server built this frame for the state, ET night and ET date it saw. Once the faces stop
   // fitting what the poll sees (a market open, or a night over that they do not tell), they go and
@@ -102,6 +111,8 @@ export function TonightBoard({
       idleFoot={gone ? undefined : idleFoot}
       openFoot={openFoot}
       glyphs={glyphs}
+      pingSlot={followsRead ? <PingToggle follows={follows} onChange={setPingsOn} /> : null}
+      pingSummary={pingsOn ? PINGS_ON_SUFFIX : undefined}
     />
   )
 }
