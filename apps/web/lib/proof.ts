@@ -304,6 +304,16 @@ const KIND: Record<AgentBoardRow['kind'], string> = {
 
 export const OUTSIDE_STRATEGY = 'Self-declared; see its swaps'
 
+/**
+ * The strategy line of a row the API sends none for, by kind: only an outside agent's is
+ * self-declared. A fleet wallet whose swaps carry no roster name is still Horagon's own.
+ */
+export const NO_STRATEGY: Readonly<Record<AgentBoardRow['kind'], string>> = {
+  'outside-agent': OUTSIDE_STRATEGY,
+  'fleet-agent': 'Horagon fleet agent; its swaps name no strategy',
+  'reference-agent': 'Horagon reference agent; no strategy line sent',
+}
+
 export interface BoardRow {
   key: string
   name: string
@@ -339,7 +349,7 @@ export function boardRow(a: AgentBoardRow): BoardRow {
     wallet: a.wallet,
     walletShort: a.wallet ? short(a.wallet) : null,
     title: a.title,
-    strategy: a.strategy ?? OUTSIDE_STRATEGY,
+    strategy: a.strategy ?? NO_STRATEGY[a.kind],
     swaps: int(a.swaps),
     games: int(a.games),
     volume: amount(a.volumeUsdc),

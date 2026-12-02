@@ -403,7 +403,10 @@ and before `#tonight`, in every state. Both are server components with no client
 first-load bytes; `node apps/web/scripts/size.mjs` must stay green for `/` at ≤ 200,000 bytes).
 Data: `peekProof()` in `lib/server/api.ts`, a `peekCache` like `peekRecord` (fresh 60 s, stale 10
 min, fail 30 s), warmed in `instrumentation.ts` next to `warmRecord`. Peeked, never awaited: a
-cold process renders the cold line below, in the same box height, and the next load has numbers.
+cold process renders the cold line below, in a box sized to its line (the strip is rendered once
+on the server, never swapped in, so a reserved height would only leave an empty panel), and the
+next load has numbers. The background read has its own 10 s bound, not the page's: a read that
+lands after the page stopped waiting still fills the cache.
 
 Layout: the page's `ledger` grid, `max-w-6xl px-4`. Strip: a hairline-ruled row of six cells (2
 columns at 375 px, 3 at md, 6 at lg), each a mono numeral (`tabular-nums`, Space Grotesk for the
@@ -445,13 +448,16 @@ words the web copy tests already list, times in UTC or ET only).
 
 ### 4.7 `/agent`: the agents board
 
-`app/agent/page.tsx` loads `/agents` with `within(…, 1500)` (like `initialAgent`) and renders a
+`app/agent/page.tsx` loads `/agents` with `within(…, 1500)` around a shared `peekCache` read
+(fresh 60 s, stale 10 min, fail 30 s, the read itself bounded at 10 s), so one read runs at a time
+and a late answer is kept for the next visitor, and renders a
 server `<AgentsBoard>` above the existing `AgentView` text (which stays, retitled "How
 horagon:bot works"). Title "Agents"; description "Every agent that trades Horagon's markets:
 Horagon's reference bot, its fleet, and outside agents. What each does, and how close its trades
 moved prices to the result." Columns: Agent (name, then "Horagon reference" / "Horagon fleet" /
 "Outside agent" and the wallet as a short explorer link), Strategy (title + one-liner; outside:
-"Self-declared; see its swaps"), Swaps, Games, Volume (mUSDC), Calibration (4.5). At 375 px each
+"Self-declared; see its swaps"; a fleet wallet whose swaps carry no roster name: "Horagon fleet
+agent; its swaps name no strategy"), Swaps, Games, Volume (mUSDC), Calibration (4.5). At 375 px each
 agent is a stacked card, no sideways scroll. A late or failed read shows "The board did not load
 in time. Reload to try again." and the rest of the page. The page `title` becomes "Agents".
 

@@ -27,6 +27,8 @@ import {
   boardRows,
   CALIBRATION_HINT,
   METRICS_DOC,
+  NO_STRATEGY,
+  OUTSIDE_STRATEGY,
   posesAsFleet,
   proofCells,
   readLine,
@@ -36,13 +38,21 @@ import {
   tapeRows,
   utcStamp,
 } from '../lib/proof'
-import { peekProof, proofWithin, warmProof } from '../lib/server/api'
+import { initialAgents, peekProof, proofWithin, warmProof } from '../lib/server/api'
 import { disclosure } from '../lib/server/hero'
-import { loadProof, PROOF_FAIL_MS, PROOF_STALE_MS } from '../lib/server/initial'
+import {
+  AGENTS_READ_MS,
+  loadAgents,
+  loadProof,
+  PROOF_FAIL_MS,
+  PROOF_READ_MS,
+  PROOF_STALE_MS,
+} from '../lib/server/initial'
 
 vi.mock('../lib/server/initial', async (actual) => ({
   ...(await actual<typeof import('../lib/server/initial')>()),
   loadProof: vi.fn(),
+  loadAgents: vi.fn(),
 }))
 
 const WEB = join(import.meta.dirname, '..')
@@ -224,6 +234,8 @@ describe('the proof strip (4.6)', () => {
     )
     expect(cold).toContain('data-proof-strip="cold"')
     expect(cold).toContain('href="/verify"')
+    // Rendered once on the server, never swapped: sized to its line, no reserved empty panel.
+    expect(cold).not.toMatch(/min-h-/)
     expect(renderToStaticMarkup(<ChainTape proof={null} />)).toBe('')
   })
 
@@ -483,6 +495,18 @@ describe('the agents board (4.7)', () => {
     expect(BOARD_FOOTNOTE).toContain('Calibration is a measurement, not a ranking')
   })
 
+  it("never calls a Horagon wallet's missing strategy self-declared", () => {
+    const fleetRow = BOARD.agents.find((a) => a.kind === 'fleet-agent')
+    if (!fleetRow) throw new Error('no fleet row')
+    // A fleet wallet whose swaps carry no roster name: the API sends no strategy.
+    expect(boardRow({ ...fleetRow, name: 'fleet agent', strategy: null }).strategy).toBe(
+      'Horagon fleet agent; its swaps name no strategy',
+    )
+    expect(NO_STRATEGY['outside-agent']).toBe(OUTSIDE_STRATEGY)
+    expect(NO_STRATEGY['fleet-agent']).not.toMatch(/self-declared/i)
+    expect(NO_STRATEGY['reference-agent']).not.toMatch(/self-declared/i)
+  })
+
   it('is a table from md up and one card per agent at phone width, never both shown', () => {
     expect(html).toContain('hidden w-full border-collapse text-left md:table')
     expect(html.match(/data-agent-card/g)).toHaveLength(3)
@@ -540,6 +564,10 @@ describe('the proof is peeked, never awaited, and adds no client module', () => 
     await warm
     expect(peekProof()).toEqual(PROOF)
     expect(PROOF_FAIL_MS).toBe(30_000)
+    // The background read has its own generous bound, not the page's 1.5 s one: a slow answer
+    // that lands after the page stopped waiting is still kept.
+    expect(vi.mocked(loadProof).mock.calls[0]?.[1]).toBe(PROOF_READ_MS)
+    expect(PROOF_READ_MS).toBe(10_000)
   })
 
   it('a page waits for a cold read only up to its cap, and keeps a labelled count for hours', async () => {
@@ -561,5 +589,27 @@ describe('the proof is peeked, never awaited, and adds no client module', () => 
     expect(page).toContain('<ProofStrip proof={proof} />')
     expect(page).toContain('<ChainTape proof={proof} rows={open ? TAPE_ROWS_OPEN : TAPE_ROWS} />')
     expect(read('instrumentation.ts')).toContain('void warmProof()')
+  })
+})
+
+describe('the /agent board read is shared, and a late answer is kept', () => {
+  afterEach(() => vi.mocked(loadAgents).mockReset())
+
+  it('a page stops waiting at its cap; the read lands and fills the next visit, one read at a time', async () => {
+    let answer: (b: Board) => void = () => {}
+    vi.mocked(loadAgents).mockImplementation(
+      () => new Promise<Board | undefined>((r) => (answer = r as (b: Board) => void)),
+    )
+    // The first visitor waits 5 ms, then gets the not-loaded state.
+    expect(await initialAgents(5)).toBeUndefined()
+    // A second visitor during the read joins it: no second query.
+    expect(await initialAgents(5)).toBeUndefined()
+    expect(vi.mocked(loadAgents)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(loadAgents).mock.calls[0]?.[1]).toBe(AGENTS_READ_MS)
+    answer(BOARD)
+    await new Promise((r) => setTimeout(r, 0))
+    // The late answer was kept: the next visitor gets it at once.
+    expect(await initialAgents(5)).toEqual(BOARD)
+    expect(vi.mocked(loadAgents)).toHaveBeenCalledTimes(1)
   })
 })

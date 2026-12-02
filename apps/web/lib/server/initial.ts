@@ -210,6 +210,12 @@ export const PROOF_STALE_MS = 6 * 3_600_000
 export const PROOF_CAP_MS = 600
 /** How long a failed /proof read is remembered before it is asked again. */
 export const PROOF_FAIL_MS = 30_000
+/**
+ * How long the background /proof read may run before it counts as failed: far past the page's own
+ * cap (PROOF_CAP_MS), so a slow read still fills the cache for the next visitor, yet bounded,
+ * since the transaction-mode pooler can leave a query unanswered.
+ */
+export const PROOF_READ_MS = 10_000
 
 /**
  * The proof strip's counts and the chain tape (docs/fleet-and-proof.md 4.6): GET /proof under the
@@ -224,6 +230,15 @@ export async function loadProof(
 
 /** How long /agent keeps the board per instance: GET /agents is cached 300 s at the edge. */
 export const AGENTS_TTL_MS = 60_000
+/** How long a held board is still served while a newer read is on its way. */
+export const AGENTS_STALE_MS = 600_000
+/** How long a failed /agents read is remembered before it is asked again. */
+export const AGENTS_FAIL_MS = 30_000
+/**
+ * How long the background /agents read may run before it counts as failed: past the page's own
+ * wait (INITIAL_TIMEOUT_MS), so a slow read still fills the cache for the next visitor.
+ */
+export const AGENTS_READ_MS = 10_000
 
 /**
  * The /agent board (4.7): GET /agents within the first frame's budget. Undefined when the API

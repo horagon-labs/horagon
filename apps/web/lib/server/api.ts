@@ -23,6 +23,9 @@ import type { AgentBeat } from '../agent'
 import { lookupTarget, type VerifyTarget } from '../verify-target'
 import { storyNight } from './first-screen'
 import {
+  AGENTS_FAIL_MS,
+  AGENTS_READ_MS,
+  AGENTS_STALE_MS,
   AGENTS_TTL_MS,
   INITIAL_TIMEOUT_MS,
   INITIAL_TTL_MS,
@@ -37,6 +40,7 @@ import {
   loadRecord,
   PROOF_CAP_MS,
   PROOF_FAIL_MS,
+  PROOF_READ_MS,
   PROOF_STALE_MS,
   PROOF_TTL_MS,
   type PracticeRead,
@@ -263,7 +267,9 @@ const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Pr
 sharedProof.__horagonProof ??= peekCache<Proof>(
   async () => {
     try {
-      return await loadProof(serverClient())
+      // Its own generous bound, not the page's: a read that lands after the page stopped
+      // waiting (proofWithin) is still kept for the next visitor.
+      return await loadProof(serverClient(), PROOF_READ_MS)
     } catch {
       // depsFromEnv throws without its environment (a local build): no counts.
       return null
@@ -299,23 +305,36 @@ export async function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof |
   )
 }
 
-const boardsOfAgents = ttlCache<AgentsBoard | undefined>(AGENTS_TTL_MS)
+/**
+ * GET /agents for /agent: one read at a time per instance, bounded by AGENTS_READ_MS, never by a
+ * page's wait, so a read that lands after a page stopped waiting fills the cache for the next
+ * visitor. A failed read is remembered for AGENTS_FAIL_MS.
+ */
+const boardsOfAgents = peekCache<AgentsBoard>(
+  async () => {
+    try {
+      return (await loadAgents(serverClient(), AGENTS_READ_MS)) ?? null
+    } catch {
+      return null
+    }
+  },
+  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS },
+)
 
 /**
- * The /agent board: GET /agents within the first frame's budget. Undefined when the API failed or
- * was late (the page says so); only an answer is kept. Never throws.
+ * The /agent board: the held board at once, else the read (or the one in flight) within the first
+ * frame's budget. Undefined when the read failed or was late (the page says so). Never throws.
  */
-export function initialAgents(): Promise<AgentsBoard | undefined> {
-  return boardsOfAgents(
-    'agents',
-    async () => {
-      try {
-        return await loadAgents(serverClient())
-      } catch {
-        return undefined
-      }
-    },
-    (b) => b !== undefined,
+export async function initialAgents(
+  capMs: number = INITIAL_TIMEOUT_MS,
+): Promise<AgentsBoard | undefined> {
+  const held = boardsOfAgents.peek()
+  if (held) return held
+  return (
+    (await within(
+      boardsOfAgents.warm().then(() => boardsOfAgents.peek()),
+      capMs,
+    )) ?? undefined
   )
 }
 

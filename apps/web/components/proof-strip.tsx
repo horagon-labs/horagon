@@ -58,7 +58,9 @@ export function ProofStrip({
     return (
       <section aria-labelledby="proof-title" className="mb-6" data-proof-strip="cold">
         <Head asOf={null} now={now} />
-        <p className="flex min-h-[19rem] items-center rounded-card border border-dashed border-rule-faint px-4 text-13 text-ink-muted md:min-h-[12.5rem] lg:min-h-[7.5rem]">
+        {/* Sized to its line: the strip is rendered once on the server, never swapped in, so a
+            reserved height would only leave an empty panel. */}
+        <p className="rounded-card border border-dashed border-rule-faint px-4 py-3 text-13 text-ink-muted">
           <span>
             {COLD_LEAD}
             <a href="/verify" className={LINK}>
