@@ -1,0 +1,35 @@
+# User unit: ~/.config/systemd/user/horagon-fleet.service on the VPS (user horagon).
+# Horagon's agent fleet (docs/fleet-and-proof.md): five disclosed team agents on the open agent
+# kit, one process, each with its own devnet key under ~/.horagon-fleet/keys. ops/deploy-keeper.sh
+# installs this unit but never enables, starts or restarts it: start and stop it by hand
+# (docs/runbook.md, procedure P). Without FLEET_ENABLED=1 in .env.fleet it logs "fleet disabled"
+# and exits 0, and stays down; so does any fleet key that docs/metrics-wallets.json does not list
+# as team-agent. Without FLEET_LIVE=1 every agent is a dry run.
+[Unit]
+Description=Horagon agent fleet (devnet, disclosed team-agent wallets)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/horagon/apps/fleet
+EnvironmentFile=%h/horagon/.env.fleet
+# Node 22 and pnpm live in ~/.local/bin, which must stay first in PATH: the VPS also has an
+# older system Node.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+# The fleet's budget is under 200 MB RSS: a smaller heap makes V8 collect sooner.
+Environment=NODE_OPTIONS=--max-old-space-size=160
+ExecStart=%h/horagon/apps/fleet/node_modules/.bin/tsx src/main.ts
+# A crash restarts it; a clean exit (disabled, a start check refused, or stopped by hand) does not.
+Restart=on-failure
+RestartSec=30
+# On SIGTERM the fleet ends after the round in flight: at most one send and its confirmation.
+KillSignal=SIGTERM
+TimeoutStopSec=120
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

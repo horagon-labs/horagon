@@ -7,6 +7,11 @@
 # Git Bash from anywhere in the repo (it moves to the root first): bash ops/deploy-keeper.sh
 # Keys and .env.keeper stay on the VPS; this script never copies or prints them.
 #
+# The agent fleet (apps/fleet, docs/fleet-and-proof.md): installed with its dependencies, the
+# agent kit built (the fleet imports its dist) and its unit (horagon-fleet) copied, but never
+# enabled, started or restarted here, like the reference agent. Its keys (~/.horagon-fleet/keys)
+# and .env.fleet stay on the VPS too.
+#
 # The live-game guard: before anything ships, it runs `horagon-ops deploy-check` on the VPS
 # (the deployed revision, with the keeper's own .env.keeper) and refuses while a game is between
 # tip-off - 60 min and its market's close (open, or halted on a live or final game with no
@@ -92,11 +97,16 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 cd ~/horagon
 echo "$1" > REVISION
-corepack pnpm install --frozen-lockfile --filter @horagon/keeper...
+corepack pnpm install --frozen-lockfile --filter @horagon/keeper... --filter @horagon/fleet...
 corepack pnpm --filter @horagon/sdk build
+# The fleet runs the agent kit from its dist: built after the SDK it imports. A failed kit build
+# never holds the keeper back: the fleet just cannot start until a deploy builds it.
+corepack pnpm --filter @horagon/agent-kit build ||
+  echo "WARNING: the agent kit did not build; horagon-fleet cannot start on $1 (the keeper deploys anyway)" >&2
 mkdir -p ~/.config/systemd/user
 cp ops/systemd/horagon-keeper.service ops/systemd/horagon-watchdog.service \
-  ops/systemd/horagon-watchdog.timer ops/systemd/horagon-agent.service   ops/systemd/horagon-practice.service ~/.config/systemd/user/
+  ops/systemd/horagon-watchdog.timer ops/systemd/horagon-agent.service   ops/systemd/horagon-practice.service \
+  ops/systemd/horagon-fleet.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now horagon-watchdog.timer
 # Enabled so the keeper comes back after a VPS reboot (lingering starts the user manager).
@@ -118,5 +128,11 @@ if systemctl --user --quiet is-active horagon-agent; then
   echo "horagon-agent: active, still running the previous revision; systemctl --user restart horagon-agent picks up $1 and clears its anomaly stops"
 else
   echo "horagon-agent: $(systemctl --user is-active horagon-agent || true) (started by hand only)"
+fi
+# The agent fleet: installed, never enabled, started or restarted here (runbook, procedure P).
+if systemctl --user --quiet is-active horagon-fleet; then
+  echo "horagon-fleet: active, still running the previous revision; systemctl --user restart horagon-fleet picks up $1"
+else
+  echo "horagon-fleet: $(systemctl --user is-active horagon-fleet || true) (started by hand only)"
 fi
 REMOTE

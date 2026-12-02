@@ -20,13 +20,14 @@ Linux host") gets a copy of the deployer only for the command that signs with it
 that command ends. The attestor and the agent key are the exceptions: they live on the VPS, and
 the agent key is generated there (below).
 
-| File            | Role                                                                                                                                   | Lives on                                           | Needs                                     |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
-| `deployer.json` | Admin: program upgrade authority, `initialize_config`, `update_config`, `withdraw_treasury`; `horagon-ops` admin commands sign with it | your machine                                       | ~3 SOL for the first deploy, then little  |
-| `attestor.json` | Keeper signer: `create_game_market`, `halt`, `propose_result`; also the keeper wallet that claims the faucet and fills the treasury    | the VPS (`~/horagon/.keys/`) and nowhere else      | ≥ 0.2 SOL (below it, `sol-keeper` alerts) |
-| `guardian.json` | Guardian 1: `challenge`, `propose_result`, `halt`; `horagon-ops` guardian commands sign with it                                        | your machine                                       | ~0.05 SOL                                 |
-| `sponsor.json`  | Pays fees and token-account rent of player transactions                                                                                | Vercel env `SPONSOR_SECRET_KEY` (local: see below) | 1–2 SOL, topped up by hand                |
-| `agent.json`    | The reference agent (procedure J of `docs/runbook.md`): signs and pays its own swaps and claims; never the sponsor                     | the VPS (`~/horagon/.keys/`) and nowhere else      | ≥ 0.1 SOL (below it, `agent-sol` alerts)  |
+| File                       | Role                                                                                                                                   | Lives on                                            | Needs                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| `deployer.json`            | Admin: program upgrade authority, `initialize_config`, `update_config`, `withdraw_treasury`; `horagon-ops` admin commands sign with it | your machine                                        | ~3 SOL for the first deploy, then little                     |
+| `attestor.json`            | Keeper signer: `create_game_market`, `halt`, `propose_result`; also the keeper wallet that claims the faucet and fills the treasury    | the VPS (`~/horagon/.keys/`) and nowhere else       | ≥ 0.2 SOL (below it, `sol-keeper` alerts)                    |
+| `guardian.json`            | Guardian 1: `challenge`, `propose_result`, `halt`; `horagon-ops` guardian commands sign with it                                        | your machine                                        | ~0.05 SOL                                                    |
+| `sponsor.json`             | Pays fees and token-account rent of player transactions                                                                                | Vercel env `SPONSOR_SECRET_KEY` (local: see below)  | 1–2 SOL, topped up by hand                                   |
+| `agent.json`               | The reference agent (procedure J of `docs/runbook.md`): signs and pays its own swaps and claims; never the sponsor                     | the VPS (`~/horagon/.keys/`) and nowhere else       | ≥ 0.1 SOL (below it, `agent-sol` alerts)                     |
+| `fleet-<name>.json` (five) | The agent fleet (procedure P of `docs/runbook.md`): each signs and pays its own swaps and claims; never the sponsor                    | the VPS (`~/.horagon-fleet/keys/`) and nowhere else | about 0.5 SOL each (devnet airdrop, or the operator by hand) |
 
 Local runs only: instead of `SPONSOR_SECRET_KEY`, set `SPONSOR_KEYPAIR` to the **absolute**
 path of the keypair file (for example `$PWD/.keys/sponsor.json` from the repo root). The web
@@ -161,14 +162,17 @@ create, so a database without that table stops every create, the Practice proces
 
 The script moves to the repo root, refuses a dirty tree, and ships `HEAD` as a tarball over
 ssh to `~/horagon` (it never copies keys or `.env.keeper`). Then, in a login shell on the VPS,
-it writes `~/horagon/REVISION`, runs `corepack pnpm install --frozen-lockfile` for the keeper
-and its dependencies, builds the SDK, copies the five units of `ops/systemd` to
-`~/.config/systemd/user`, enables and starts `horagon-watchdog.timer`, enables
+it writes `~/horagon/REVISION`, runs `corepack pnpm install --frozen-lockfile` for the keeper,
+the agent fleet and their dependencies, builds the SDK and then the agent kit (the fleet runs its
+`dist`; a failed kit build is a warning and the keeper deploys anyway), copies the six units of
+`ops/systemd` to `~/.config/systemd/user`, enables and starts `horagon-watchdog.timer`, enables
 `horagon-keeper` and restarts it, restarts `horagon-practice` only if it was enabled by hand
 ("Practice" below), then prints its status. It never enables, starts or restarts
-`horagon-agent`. A running agent keeps the previous revision, and the script says so: restart it
-by hand (`systemctl --user restart horagon-agent`, procedure J of `docs/runbook.md`) to run the
-new one, which also clears the markets its anomaly check stopped. A stopped agent stays stopped.
+`horagon-agent` or `horagon-fleet`. A running agent keeps the previous revision, and the script
+says so: restart it by hand (`systemctl --user restart horagon-agent`, procedure J of
+`docs/runbook.md`) to run the new one, which also clears the markets its anomaly check stopped. A
+stopped agent stays stopped. The fleet likewise (`systemctl --user restart horagon-fleet`,
+procedure P).
 Before it ships anything, the script runs `horagon-ops deploy-check` on the VPS and refuses
 while a game is between tip-off - 60 min and its market's close, listing those games (a restart
 there holds back buzzer halts); `--force` deploys anyway (`docs/runbook.md`, procedure G). Logs:
@@ -257,3 +261,59 @@ The Practice process (R8, `horagon-practice`) runs beside the keeper on the VPS 
    if more runs are wanted (about 8 SOL for 12-08..12-15). The attestor pays the fees and, when
    missing, the Authority's ATAs at the halt (at most 0.115 SOL a day): no run starts under
    PRACTICE_SOL_FLOOR (1.0 SOL); keep it 1 SOL over that from the devnet faucet.
+
+## Agent fleet (once, before its first swap)
+
+Five disclosed team agents on the agent kit (`docs/fleet-and-proof.md`; runbook, procedure P).
+Every step waits for the user's word; the order matters, because a fleet wallet must be listed as
+`team-agent` in a public commit before its first swap. No migration.
+
+1. **Deploy** the web and the keeper from the same commit (above). The keeper deploy installs the
+   fleet, builds the kit and copies `horagon-fleet.service`; it starts nothing new.
+2. **Keys**, on the VPS only, so no secret ever leaves it. In a login shell there:
+
+   ```bash
+   cd ~/horagon/apps/fleet && FLEET_HOME=~/.horagon-fleet corepack pnpm keygen
+   ```
+
+   It prints five `<name> <pubkey>` lines (public keys only) and writes the keys to
+   `~/.horagon-fleet/keys/<name>.json` (mode 0600). Run again, it never overwrites a key and prints
+   the same lines. Never copy a key off the VPS.
+3. **Disclosure**, on your machine: append five entries to the END of
+   `docs/metrics-wallets.json`, one per printed public key,
+   `{ "pubkey": "<pubkey>", "role": "team-agent", "addedAt": "<UTC date-time>" }`; never change
+   or remove an earlier entry. Check it is append-only against the previous file, then commit and
+   deploy the web and the keeper again, so the API names the fleet and the VPS repo lists it:
+
+   ```bash
+   git show HEAD:docs/metrics-wallets.json > /tmp/metrics-wallets.previous.json
+   node scripts/count-fans.mjs --check-wallets --previous /tmp/metrics-wallets.previous.json
+   ```
+
+   Commit message: "docs(metrics): list the five fleet agents as team-agent". This commit must be
+   public before step 6. Optionally mark them in the database too:
+   `horagon-ops team <pubkey> <pubkey> <pubkey> <pubkey> <pubkey>`.
+4. **Variables**: `~/horagon/.env.fleet` on the VPS (`chmod 600`), with `FLEET_ENABLED=1` and no
+   `FLEET_LIVE` line for the dry run:
+
+   | Variable                | Default                          | What it does                                                    |
+   | ----------------------- | -------------------------------- | --------------------------------------------------------------- |
+   | `FLEET_ENABLED`         | unset                            | `1` to run at all; otherwise it logs `fleet disabled` and exits |
+   | `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is a dry run                 |
+   | `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks and the STOP file                         |
+   | `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's RPC (devnet only; it may be the keeper's RPC)       |
+   | `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` | the public API                                                  |
+   | `FLEET_AGENTS`          | all five                         | a comma list, to run a subset                                   |
+   | `FLEET_MARKET_GAP_SECS` | `180`                            | one fleet swap per market per this many seconds (180 or more)   |
+   | `FLEET_VERBOSE`         | unset                            | `1` keeps the kit's routine skip lines in the log               |
+
+5. **Dry run** through at least one live game: `systemctl --user start horagon-fleet`, then
+   `journalctl --user -u horagon-fleet -f -o cat`. The start funds the wallets (devnet airdrop for
+   SOL, the app's faucet for mUSDC); if the airdrop refuses, the operator funds them by hand
+   (runbook, procedure P). Look for each agent's calls ending `[dry run: not sent]`, the `held`
+   lines, and the summary's RSS under 200 MB.
+6. **Live**: add `FLEET_LIVE=1` to `.env.fleet`, then `systemctl --user restart horagon-fleet`.
+   Watch the first swaps on `/agent` and on a game page, named as a Horagon agent, and compare
+   `horagon:bot`'s swap count with the night before (runbook, procedure P).
+7. **Kill switch**: `touch ~/.horagon-fleet/STOP` holds every agent at the next tick;
+   `systemctl --user stop horagon-fleet` ends the process.

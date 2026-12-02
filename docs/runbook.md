@@ -60,24 +60,26 @@ the alert table; the key itself is in the keeper's `alert` log line (the last co
 
 ## What lives where
 
-| What                                       | Where                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Keeper code                                | The VPS, `~/horagon` (a tarball of the deployed commit; `~/horagon/REVISION` names it)                                                                                                                                                                                                                                                                         |
-| Keeper variables                           | The VPS, `~/horagon/.env.keeper` (`chmod 600`), read by both units                                                                                                                                                                                                                                                                                             |
-| Agent key (the reference agent's wallet)   | The VPS, `~/horagon/.keys/agent.json` (`chmod 600`), and nowhere else; procedure J                                                                                                                                                                                                                                                                             |
-| Attestor key (the keeper's signer)         | The VPS, `~/horagon/.keys/attestor.json` (`chmod 600`), and nowhere else                                                                                                                                                                                                                                                                                       |
-| Elo ratings and model sigma                | The VPS, `~/horagon/apps/keeper/data/elo.json` (copied by hand, `docs/deploy.md`); the keeper does not start without it. Sigma, the in-game model's spread, is the measured standard deviation of the home margin over the 2025-26 season: 16.5                                                                                                                |
-| Raw ESPN archive                           | The VPS, `~/horagon/apps/keeper/data/archive/<ET date>.ndjson`; gzipped after 2 days, deleted after 30                                                                                                                                                                                                                                                         |
-| Units                                      | The VPS, `~/.config/systemd/user/`: `horagon-keeper.service`, `horagon-watchdog.service`, `horagon-watchdog.timer`, `horagon-agent.service` (copied from `ops/systemd` by every deploy)                                                                                                                                                                        |
-| Admin and guardian keys                    | Your machine, `.keys/deployer.json` and `.keys/guardian.json`                                                                                                                                                                                                                                                                                                  |
-| Upgrade authority                          | `.keys/deployer.json` until procedure M moves it to a cold key that stays offline with the operator; `node ops/check-upgrade-authority.mjs` prints the current one                                                                                                                                                                                             |
-| Web app and API v1                         | Vercel; the sponsor key is its `SPONSOR_SECRET_KEY`                                                                                                                                                                                                                                                                                                            |
-| Database                                   | Supabase Postgres (`DATABASE_URL`)                                                                                                                                                                                                                                                                                                                             |
-| `keeper_heartbeats` row `keeper`           | Written by the tick loop every round (5 s): `round`, `actions`, `feed`, the failure streaks `failing.tick` and `failing.index`, `index.rounds`, `index.busySecs` and `index.lastRoundAt` (L). `status` prints it; `/api/v1/health` reads its age and the index lag                                                                                             |
-| `keeper_heartbeats` row `agent`            | Written by the reference agent after every round (20 s), paused ones too: its round count, dry run or not, paused or not (and until when), the markets it read and the ones it decided, `cut` when the round ended early (`stale`, `stop` or `pause`; null when it decided them all), the swaps it sent, the markets it disabled; `stopped` after a clean stop |
-| `keeper_heartbeats` row `watchdog`         | The time of the watchdog's last `heartbeat` page (`pagedAt`), so a new watchdog run knows when it paged                                                                                                                                                                                                                                                        |
-| `keeper_heartbeats` row `sponsor-marks`    | The ops event ids of the sponsor budget marks the keeper has paged (`sponsor-cap:<mark>:<UTC date>`), so a restart does not page one twice                                                                                                                                                                                                                     |
-| `keeper_heartbeats` row `propose:<gameId>` | The `propose` attempts of one game: the evidence hash, the challenge round, and how each send ended. `status` prints the newest one                                                                                                                                                                                                                            |
+| What                                        | Where                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keeper code                                 | The VPS, `~/horagon` (a tarball of the deployed commit; `~/horagon/REVISION` names it)                                                                                                                                                                                                                                                                         |
+| Keeper variables                            | The VPS, `~/horagon/.env.keeper` (`chmod 600`), read by both units                                                                                                                                                                                                                                                                                             |
+| Agent key (the reference agent's wallet)    | The VPS, `~/horagon/.keys/agent.json` (`chmod 600`), and nowhere else; procedure J                                                                                                                                                                                                                                                                             |
+| Fleet keys (the five fleet agents' wallets) | The VPS, `~/.horagon-fleet/keys/<name>.json` (mode 0600), made there by the fleet keygen and nowhere else; their ledgers and locks beside them, and the STOP file; procedure P                                                                                                                                                                                 |
+| Fleet variables                             | The VPS, `~/horagon/.env.fleet` (`chmod 600`), read by `horagon-fleet.service`                                                                                                                                                                                                                                                                                 |
+| Attestor key (the keeper's signer)          | The VPS, `~/horagon/.keys/attestor.json` (`chmod 600`), and nowhere else                                                                                                                                                                                                                                                                                       |
+| Elo ratings and model sigma                 | The VPS, `~/horagon/apps/keeper/data/elo.json` (copied by hand, `docs/deploy.md`); the keeper does not start without it. Sigma, the in-game model's spread, is the measured standard deviation of the home margin over the 2025-26 season: 16.5                                                                                                                |
+| Raw ESPN archive                            | The VPS, `~/horagon/apps/keeper/data/archive/<ET date>.ndjson`; gzipped after 2 days, deleted after 30                                                                                                                                                                                                                                                         |
+| Units                                       | The VPS, `~/.config/systemd/user/`: `horagon-keeper.service`, `horagon-watchdog.service`, `horagon-watchdog.timer`, `horagon-agent.service`, `horagon-practice.service`, `horagon-fleet.service` (copied from `ops/systemd` by every deploy)                                                                                                                   |
+| Admin and guardian keys                     | Your machine, `.keys/deployer.json` and `.keys/guardian.json`                                                                                                                                                                                                                                                                                                  |
+| Upgrade authority                           | `.keys/deployer.json` until procedure M moves it to a cold key that stays offline with the operator; `node ops/check-upgrade-authority.mjs` prints the current one                                                                                                                                                                                             |
+| Web app and API v1                          | Vercel; the sponsor key is its `SPONSOR_SECRET_KEY`                                                                                                                                                                                                                                                                                                            |
+| Database                                    | Supabase Postgres (`DATABASE_URL`)                                                                                                                                                                                                                                                                                                                             |
+| `keeper_heartbeats` row `keeper`            | Written by the tick loop every round (5 s): `round`, `actions`, `feed`, the failure streaks `failing.tick` and `failing.index`, `index.rounds`, `index.busySecs` and `index.lastRoundAt` (L). `status` prints it; `/api/v1/health` reads its age and the index lag                                                                                             |
+| `keeper_heartbeats` row `agent`             | Written by the reference agent after every round (20 s), paused ones too: its round count, dry run or not, paused or not (and until when), the markets it read and the ones it decided, `cut` when the round ended early (`stale`, `stop` or `pause`; null when it decided them all), the swaps it sent, the markets it disabled; `stopped` after a clean stop |
+| `keeper_heartbeats` row `watchdog`          | The time of the watchdog's last `heartbeat` page (`pagedAt`), so a new watchdog run knows when it paged                                                                                                                                                                                                                                                        |
+| `keeper_heartbeats` row `sponsor-marks`     | The ops event ids of the sponsor budget marks the keeper has paged (`sponsor-cap:<mark>:<UTC date>`), so a restart does not page one twice                                                                                                                                                                                                                     |
+| `keeper_heartbeats` row `propose:<gameId>`  | The `propose` attempts of one game: the evidence hash, the challenge round, and how each send ended. `status` prints the newest one                                                                                                                                                                                                                            |
 
 ## The day before (by 05:00 UTC)
 
@@ -779,6 +781,98 @@ The watcher keeps running either way, so reserves already in a pool still come o
 To stop every ping for good: unset the VAPID keys in the keeper env and restart (G); truncate
 `push_subscriptions` (the follows on the site keep working); ship the kill-switch `sw.js` from the
 web lane so browsers drop their subscriptions. The team liquidity is not affected.
+
+### P. The agent fleet
+
+Five disclosed team agents trade the live NBA winner markets, each a different strategy on the
+open agent kit, each from its own devnet key (`docs/fleet-and-proof.md`): fleet-steady,
+fleet-momentum, fleet-fade, fleet-closer and fleet-anchor. They run in one process,
+`apps/fleet/src/main.ts` as the unit `horagon-fleet.service`, with their keys in
+`~/.horagon-fleet/keys` and their ledgers and locks in `~/.horagon-fleet`, and read
+`~/horagon/.env.fleet`. Every fleet wallet must be listed as team-agent in
+`docs/metrics-wallets.json`, in a public commit, before its first swap: the fan count then puts it
+in the team class, and no fan number can grow from fleet activity. The fleet checks that listing
+itself when it starts, in a dry run too: a key that the shipped file does not list as team-agent
+logs `fleet refused to start: <name> <pubkey> is not listed as team-agent in
+docs/metrics-wallets.json (...)` and the process exits 0. Every fleet swap carries the
+`horagon:bot` memo and an agent memo with its name (agent:fleet-steady, say); the site names it a Horagon agent.
+
+A deploy installs the unit, builds the kit and the fleet's dependencies, but never enables,
+starts or restarts it. A running fleet keeps the previous revision, and the deploy prints
+`horagon-fleet: active, still running the previous revision`. Start, watch, restart and stop it
+by hand:
+
+```bash
+ssh "$HORAGON_VPS" systemctl --user start horagon-fleet
+ssh "$HORAGON_VPS" journalctl --user -u horagon-fleet -f -o cat
+ssh "$HORAGON_VPS" systemctl --user restart horagon-fleet
+ssh "$HORAGON_VPS" systemctl --user stop horagon-fleet
+```
+
+- **Dry run first.** Without `FLEET_LIVE=1` in `.env.fleet` every agent is a dry run: it logs
+  each call with `[dry run: not sent]` and sends nothing (funding still runs, below). A dry run
+  plans against no balance, so its calls show before the wallets are funded. Read at least one
+  live game of dry-run lines, then add `FLEET_LIVE=1` and restart.
+- **Kill switch.** `touch ~/.horagon-fleet/STOP` holds every agent from the next tick (20 s): the
+  log says `STOP file present: every agent held until it is removed` once, and a round in flight
+  holds the agents it has not reached yet. `rm ~/.horagon-fleet/STOP` lets them trade again
+  (`STOP file removed`). `systemctl --user stop horagon-fleet` ends the process after the round in
+  flight (one send and its confirmation at most, 120 s). Set `FLEET_ENABLED=0` (or remove the line)
+  as well and any start logs `fleet disabled` and exits 0. The unit is not enabled, so a VPS
+  reboot does not start it.
+- **What each line means.** `[<name>] ... call <side> <n> mUSDC, <side> price a -> b: <reason>`
+  is a swap (or a would-be swap in a dry run) with its signature and status live. `held <reason>`
+  is a call the fleet's own gates stopped. The kit's routine skips (not live, cooldown, caps,
+  no call) are left out of the log; `FLEET_VERBOSE=1` keeps them. Every 10 min a summary line
+  gives the ticks, calls, holds, the fleet swaps in the ledgers and the RSS.
+- **The gates** (`apps/fleet/src/coordinator.ts`), each a held line with its reason:
+
+  | Reason                 | Holds a call when                                                                       |
+  | ---------------------- | --------------------------------------------------------------------------------------- |
+  | `held stop-file`       | `~/.horagon-fleet/STOP` exists                                                          |
+  | `held market-gap`      | another fleet swap on that market is under `FLEET_MARKET_GAP_SECS` old (180 s)          |
+  | `held ping-pong`       | another fleet agent bought the other side of that market in the last 600 s              |
+  | `held fan-courtesy`    | a fan swapped on that market in the last 90 s                                           |
+  | `held fan-read-failed` | the read of the game's newest swaps failed (the market waits for the next tick)         |
+  | `held fleet-game-cap`  | the fleet together sent 30 swaps or 900 mUSDC on that market                            |
+  | `held night-cap`       | that agent sent 40 swaps or 800 mUSDC in this ET night                                  |
+  | `held too-small`       | under 1 mUSDC is left after the clamp to 3% of the pool's depth and the caps            |
+  | `held max-price`       | the call's price limit is not above the price (the clamp allows a 3-point step at most) |
+  | `held no-depth`        | the pool's depth was not read                                                           |
+
+  The kit's own limits hold under them: 40 mUSDC a swap, 400 mUSDC and 15 swaps per game per
+  agent, 30 s between an agent's own swaps on a market, nothing before tip-off, at the horn or in
+  the last 120 s before `end_ts`, and nothing on a model over 120 s old. Never Practice.
+- **horagon:bot.** It steps back 90 s after any other wallet's swap (`AGENT_FAN_LAG_SECS`), fleet
+  swaps included, so on a market the fleet trades it trades in the gaps the 180 s market gap
+  leaves. Compare its swap count on the first fleet night with the night before: if it fell by
+  more than half, set `FLEET_MARKET_GAP_SECS=240` in `.env.fleet` and restart the fleet. Never
+  lower the bot's lag for this.
+- **Funding.** At start and every hour, an agent under 0.1 SOL asks the devnet airdrop for 1 SOL;
+  every 10 min, an agent under 400 mUSDC asks the app's faucet for 1,000 (once per 65 min per
+  agent, twice an hour for the fleet). Each is a line that starts with "funding:"; a refusal is logged and the
+  agent just skips while it cannot pay. The sponsor never pays for the fleet. When the airdrop
+  keeps refusing, the human operator funds each fleet wallet by hand from a team wallet that
+  holds devnet SOL, on their own machine (the AI lead never moves funds):
+
+  ```bash
+  solana transfer --url devnet --keypair <path to that team wallet's key> \
+    <fleet pubkey> 0.5 --allow-unfunded-recipient
+  solana balance --url devnet <fleet pubkey>
+  ```
+
+  0.5 SOL per agent lasts to the end of the window (about 0.05 SOL a night: rent for each market's
+  token accounts and the fees). A transfer between team wallets changes no count.
+- **Keys.** Made on the VPS only, by `corepack pnpm keygen` in `~/horagon/apps/fleet`
+  (`docs/deploy.md`, "Agent fleet"): it prints `<name> <pubkey>` lines and never overwrites a key.
+  Never copy a key off the VPS. A key with no team-agent entry never starts.
+- **A restart** forgets each strategy's memory (an agent needs a few minutes of readings before
+  it acts again) but not its live ledger: the caps and the gates count every swap sent before
+  it. A dry run's would-be calls live in memory only. One process per agent name: the kit's lock
+  in `~/.horagon-fleet/<name>.lock` refuses a second one, and a lock left by a process that is
+  gone is taken over.
+- **Memory.** The budget is under 200 MB RSS (the summary line), `MemoryMax=256M` in the unit.
+  A crash restarts it after 30 s, up to 5 starts in 10 min.
 
 ## Alerts
 
