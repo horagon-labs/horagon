@@ -71,6 +71,8 @@ export interface PushMirror {
   auth: string
   /** The VAPID public key the subscription was made with. */
   key: string
+  /** The teams the server confirmed last; absent when not known (they are sent again). */
+  teams?: string[]
 }
 
 export const PUSH_MIRROR_KEY = 'horagon.push.v1'
@@ -83,13 +85,17 @@ const isMirror = (v: unknown): v is PushMirror => {
   return typeof m.endpoint === 'string' && typeof m.auth === 'string' && typeof m.key === 'string'
 }
 
+const isTeamList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((t) => typeof t === 'string')
+
 export function loadMirror(store: Store | null): PushMirror | null {
   try {
     const raw = store?.getItem(PUSH_MIRROR_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : null
-    return isMirror(parsed)
-      ? { endpoint: parsed.endpoint, auth: parsed.auth, key: parsed.key }
-      : null
+    if (!isMirror(parsed)) return null
+    const m: PushMirror = { endpoint: parsed.endpoint, auth: parsed.auth, key: parsed.key }
+    if (isTeamList(parsed.teams)) m.teams = parsed.teams
+    return m
   } catch {
     return null
   }
@@ -206,6 +212,11 @@ export interface PingDeps {
   ask: () => Promise<Permission>
   permission: () => Permission
   client: () => Promise<PushClient>
+  /**
+   * Drops this browser's own subscription without the client chunk (turning off while it cannot
+   * load); true when none is left.
+   */
+  dropLocal: () => Promise<boolean>
   setTimer: (fn: () => void, ms: number) => Timer
   clearTimer: (t: Timer) => void
 }
@@ -234,8 +245,8 @@ export class PingControl {
   private run = 0
   private askTimer: Timer | null = null
   private laterTimer: Timer | null = null
-  /** The teams the server has, as text. */
-  private sent = ''
+  /** The teams the server confirmed, as text; null when not known. */
+  private sent: string | null = null
   onChange: ((on: boolean) => void) | undefined
 
   constructor(private readonly deps: PingDeps) {}
@@ -254,8 +265,35 @@ export class PingControl {
 
   private keep(m: PushMirror | null): void {
     this.mirror = m
-    saveMirror(this.deps.store(), m)
+    if (!m) this.sent = null
+    else if (m.teams) this.sent = m.teams.join(',')
+    this.save()
     this.onChange?.(m !== null)
+  }
+
+  /** The mirror in storage, with the teams the server confirmed (never mutating `this.mirror`). */
+  private save(): void {
+    const m = this.mirror
+    const teams = this.sent === null ? undefined : this.sent ? this.sent.split(',') : []
+    saveMirror(this.deps.store(), m && teams ? { ...m, teams } : m)
+  }
+
+  /** The server confirmed `teams`: remembered here and in the mirror, so a reload sees drift. */
+  private confirm(teams: readonly string[]): void {
+    this.sent = teams.join(',')
+    this.save()
+  }
+
+  /** While on: the follows differ from what the server confirmed, so they are sent (debounced). */
+  private syncTeams(): void {
+    if (this.view.phase !== 'on' || !this.mirror) return
+    const text = this.view.teams.join(',')
+    if (text === this.sent) return
+    if (text === '') {
+      void this.turnOff()
+      return
+    }
+    this.later(() => void this.sendTeams(), TEAMS_DEBOUNCE_MS)
   }
 
   private toOff(note: string | null, retry = false): void {
@@ -288,7 +326,7 @@ export class PingControl {
       return
     }
     this.mirror = m
-    this.sent = teams.join(',')
+    this.sent = m.teams ? m.teams.join(',') : null
     this.set({ phase: 'on', teams })
     this.onChange?.(true)
   }
@@ -309,7 +347,10 @@ export class PingControl {
         if (kept === null) {
           this.keep(null)
           this.toOff(null)
-        } else if (kept !== m) this.keep(kept)
+          return
+        }
+        if (kept !== m) this.keep(kept)
+        this.syncTeams()
       } else if (!m && k && this.view.phase === 'hidden') {
         this.toOff(this.deps.permission() === 'denied' ? PING_COPY.denied : null)
       }
@@ -363,9 +404,11 @@ export class PingControl {
       if (id !== this.run) return
       const a = r.answer
       if (a.kind === 'ok' && r.mirror) {
-        this.sent = a.teams.join(',')
         this.keep(r.mirror)
+        this.confirm(a.teams)
         this.set({ phase: 'on', note: null, retry: false })
+        // Follows changed while the browser asked: the server hears the list now shown.
+        this.syncTeams()
       } else if (a.kind === 'rate') {
         // Pings stay off, and the same request goes again once the server allows it.
         this.toOff(rateText(a.retryAfter))
@@ -384,14 +427,21 @@ export class PingControl {
     this.clearTimers()
     const m = this.mirror
     this.set({ phase: 'saving', note: PING_COPY.saving, retry: false })
+    let dropped = true
     try {
       const c = await this.deps.client()
       await c.turnOff(m)
     } catch {
-      // The browser's subscription goes first in turnOff; a lost client chunk still clears the
-      // mirror, and the next opening of the panel reconciles.
+      // The client chunk did not load: the browser's own subscription still goes, without it.
+      // The server row then answers 404/410 to the next push and the keeper deletes it.
+      dropped = await this.deps.dropLocal().catch(() => false)
     }
     if (id !== this.run) return
+    if (!dropped) {
+      // A live subscription is never shown as off.
+      this.set({ phase: 'on', note: PING_COPY.offError, retry: false })
+      return
+    }
     this.keep(null)
     this.toOff(null)
   }
@@ -418,8 +468,10 @@ export class PingControl {
       const a = await c.updateTeams(m, list)
       if (this.mirror !== m) return
       if (a.kind === 'ok') {
-        this.sent = a.teams.join(',')
+        this.confirm(a.teams)
         if (this.view.note !== null) this.set({ note: null })
+        // The follows moved again while this was in flight.
+        this.syncTeams()
       } else if (a.kind === 'rate') {
         // The pending teams stay, and go again once the server allows it.
         this.set({ note: rateText(a.retryAfter) })
@@ -442,6 +494,13 @@ export class PingControl {
   }
 }
 
+/** This browser's subscription, dropped with no chunk loaded; true when none is left. */
+export async function dropLocalSubscription(): Promise<boolean> {
+  const reg = await navigator.serviceWorker.getRegistration('/')
+  const sub = await reg?.pushManager.getSubscription()
+  return sub ? sub.unsubscribe() : true
+}
+
 /** The real browser's dependencies; `client` is the import() of lib/push/client.ts. */
 export function browserDeps(client: () => Promise<PushClient>): PingDeps {
   return {
@@ -450,6 +509,7 @@ export function browserDeps(client: () => Promise<PushClient>): PingDeps {
     ask: askPermission,
     permission,
     client,
+    dropLocal: dropLocalSubscription,
     setTimer: (fn, ms) => setTimeout(fn, ms),
     clearTimer: (t) => clearTimeout(t),
   }

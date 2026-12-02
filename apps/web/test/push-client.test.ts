@@ -90,21 +90,24 @@ describe('the VAPID key', () => {
     expect(f.seen.map((s) => s.url)).toEqual(['/api/v1/push/key'])
   })
 
-  it('is null when pings are not set up (404), and a 5xx is asked again next time', async () => {
+  it('is null when pings are not set up (404); a 5xx rejects and is asked again next time', async () => {
     const off = setup({ key: { status: 404, body: { code: 'NOT_FOUND' } } })
     expect(await pushKey()).toBeNull()
     expect(await pushKey()).toBeNull()
     expect(off.seen).toHaveLength(1)
     resetPushKey()
     const down = setup({ key: { status: 503 } })
-    expect(await pushKey()).toBeNull()
-    expect(await pushKey()).toBeNull()
+    await expect(pushKey()).rejects.toThrow()
+    await expect(pushKey()).rejects.toThrow()
     expect(down.seen).toHaveLength(2)
+    resetPushKey()
+    setup({ key: { status: -1 } })
+    await expect(pushKey()).rejects.toThrow()
   })
 
   it('refuses a key of the wrong shape', async () => {
     setup({ key: { status: 200, body: { publicKey: 'short' } } })
-    expect(await pushKey()).toBeNull()
+    await expect(pushKey()).rejects.toThrow()
   })
 
   it('decodes base64url to the 65 bytes of a P-256 point', () => {
@@ -139,12 +142,28 @@ describe('turning on', () => {
       },
     ])
     expect(r.answer).toEqual({ kind: 'ok', teams: ['MEM'] })
-    expect(r.mirror).toEqual({ endpoint: f.made.endpoint, auth: AUTH, key: KEY })
+    expect(r.mirror).toEqual({ endpoint: f.made.endpoint, auth: AUTH, key: KEY, teams: ['MEM'] })
     expect(f.reg.showNotification).toHaveBeenCalledWith('Horagon', {
       body: 'Pings on for MEM, PHI. This is what one looks like.',
       icon: '/icons/icon-192.png',
       tag: 'pings-on',
     })
+  })
+
+  it('drops a subscription made with another VAPID key before subscribing, keeps one with this key', async () => {
+    const stale = Object.assign(fakeSub(), {
+      options: { applicationServerKey: keyBytes(`B${'C'.repeat(85)}Q`).buffer },
+    })
+    const f = setup({}, stale)
+    expect((await turnOn(['MEM'], KEY, 's')).answer.kind).toBe('ok')
+    expect(stale.unsubscribe).toHaveBeenCalledTimes(1)
+    expect(f.pushManager.subscribe).toHaveBeenCalledTimes(1)
+    const same = Object.assign(fakeSub(), {
+      options: { applicationServerKey: keyBytes(KEY).buffer },
+    })
+    setup({}, same)
+    expect((await turnOn(['MEM'], KEY, 's')).answer.kind).toBe('ok')
+    expect(same.unsubscribe).not.toHaveBeenCalled()
   })
 
   it('maps 429, 503 PUSH_FULL and a failure, and leaves no browser subscription behind', async () => {
@@ -212,6 +231,7 @@ describe('the reconcile (11.1 step 5)', () => {
       endpoint: 'https://fcm.googleapis.com/fcm/send/moved',
       auth: AUTH,
       key: KEY,
+      teams: ['MEM'],
     })
     expect(f.seen[0]).toEqual({
       url: '/api/v1/push/rotate',
@@ -234,7 +254,7 @@ describe('the reconcile (11.1 step 5)', () => {
       userVisibleOnly: true,
       applicationServerKey: keyBytes(next),
     })
-    expect(kept).toEqual({ endpoint: f.made.endpoint, auth: AUTH, key: next })
+    expect(kept).toEqual({ endpoint: f.made.endpoint, auth: AUTH, key: next, teams: ['MEM'] })
     expect(f.seen[0]?.url).toBe('/api/v1/push/rotate')
   })
 

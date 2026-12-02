@@ -15,8 +15,9 @@ const TEAM_RE = /^[A-Z]{2,5}$/
 let keyRead: Promise<string | null> | null = null
 
 /**
- * GET /push/key once per page: the key, or null when pings are not set up here (404). A failure
- * other than 404 is not cached, so the next opening of the panel asks again.
+ * GET /push/key once per page: the key, or null when pings are not set up here (404). Any other
+ * failure (offline, 5xx, a bad body) rejects and is not cached, so the next opening of the panel
+ * asks again.
  */
 export function pushKey(): Promise<string | null> {
   keyRead ??= (async () => {
@@ -27,9 +28,9 @@ export function pushKey(): Promise<string | null> {
       const key = (body as { publicKey?: unknown } | null)?.publicKey
       if (typeof key === 'string' && KEY_RE.test(key)) return key
       throw new Error('push key')
-    } catch {
+    } catch (err) {
       keyRead = null
-      return null
+      throw err
     }
   })()
   return keyRead
@@ -102,15 +103,24 @@ async function existing(): Promise<ServiceWorkerRegistration | null> {
   }
 }
 
+/** Whether `held` (a subscription's applicationServerKey) is the key `want`. */
+export function sameKey(held: ArrayBuffer | null | undefined, want: Uint8Array): boolean {
+  if (!held || held.byteLength !== want.length) return false
+  const a = new Uint8Array(held)
+  return a.every((b, i) => b === want[i])
+}
+
 async function subscribe(
   reg: ServiceWorkerRegistration,
   key: string,
 ): Promise<PushSubscription | null> {
+  const bytes = keyBytes(key)
   try {
-    return await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: keyBytes(key),
-    })
+    // A subscription made with another key (a VAPID rotation, a mirror lost to blocked storage)
+    // makes subscribe() throw InvalidStateError: it goes first.
+    const old = await reg.pushManager.getSubscription()
+    if (old && !sameKey(old.options?.applicationServerKey, bytes)) await old.unsubscribe()
+    return await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes })
   } catch {
     return null
   }
@@ -154,7 +164,7 @@ export async function turnOn(teams: string[], key: string, sample: string): Prom
   } catch {
     // The proof is a courtesy: the subscription stands without it.
   }
-  return { answer, mirror: { endpoint: p.endpoint, auth: p.auth, key } }
+  return { answer, mirror: { endpoint: p.endpoint, auth: p.auth, key, teams: answer.teams } }
 }
 
 /** A follow change while on: POST /push/teams. */
@@ -202,7 +212,8 @@ export async function reconcile(mirror: PushMirror, key: string): Promise<PushMi
     keys: { p256dh: p.p256dh, auth: p.auth },
   })
   // A rotate the server refuses for now keeps the old pair, so the next opening tries again.
-  if (answer.kind === 'ok') return { endpoint: p.endpoint, auth: p.auth, key }
+  // The server answers 200 too when the worker already rotated to this subscription.
+  if (answer.kind === 'ok') return { endpoint: p.endpoint, auth: p.auth, key, teams: answer.teams }
   if (answer.kind === 'unknown') {
     await sub?.unsubscribe().catch(() => false)
     return null

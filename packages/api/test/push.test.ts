@@ -137,6 +137,27 @@ describe('the flow', () => {
     expect(row?.auth).toBe(OTHER_AUTH)
   })
 
+  it('a rotate the worker already made answers 200 again to the page, with the new auth only', async () => {
+    await subscribe(1, ['MEM'])
+    const rotate = (auth: string) =>
+      post('/rotate', {
+        old: { endpoint: endpoint(1), auth: AUTH },
+        endpoint: endpoint(2),
+        keys: { p256dh: P256, auth },
+      })
+    // The service worker's pushsubscriptionchange.
+    expect((await rotate(OTHER_AUTH)).status).toBe(200)
+    // The page's reconcile, from its stale mirror: the same rotate, not a 404.
+    const again = await rotate(OTHER_AUTH)
+    expect(again.status).toBe(200)
+    expect(await again.json()).toEqual({ teams: ['MEM'] })
+    // Someone without the new subscription's secret learns nothing.
+    expect((await rotate(AUTH)).status).toBe(404)
+    expect(await getPushSubscription(env.h.db, await endpointHash(endpoint(2)))).toMatchObject({
+      auth: OTHER_AUTH,
+    })
+  })
+
   it('a wrong auth gives 404 for teams and rotate, and removes nothing', async () => {
     await subscribe(1)
     let res = await post('/teams', { endpoint: endpoint(1), auth: OTHER_AUTH, teams: ['BOS'] })

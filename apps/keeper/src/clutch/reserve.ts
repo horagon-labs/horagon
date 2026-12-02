@@ -57,8 +57,21 @@ export const USDC = 1_000_000n
 /** Until measured on Surfpool (section 16). */
 export const DEPOSIT_COMPUTE_UNITS = 400_000
 export const WITHDRAW_COMPUTE_UNITS = 400_000
+/** pm-AMM MarketExpired: refused at or after end_ts. */
+const MARKET_EXPIRED = 6002
 /** pm-AMM: InsufficientLiquidity (empty pool) and MarketExpired (at or after end_ts). */
-const TRADING_STOPPED = new Set([6004, 6002])
+const TRADING_STOPPED = new Set([6004, MARKET_EXPIRED])
+/**
+ * Precondition reasons (`blocked`) that mean the market stopped trading, or is about to: no push
+ * then, because its text promises the market is open until the final.
+ */
+const STOPPED_REASONS: ReadonlySet<string> = new Set([
+  'market not open',
+  'Authority LpPosition absent',
+  'pool empty',
+  'market resolved',
+  'too close to end_ts',
+])
 
 export interface ClutchDeps {
   db: Db
@@ -113,7 +126,7 @@ export interface PreRead {
   lamports: bigint
 }
 
-const conn = (d: ClutchDeps): Connection => d.sender.connection
+const conn = (d: Pick<ClutchDeps, 'sender'>): Connection => d.sender.connection
 
 export async function preRead(d: ClutchDeps, marketId: bigint, minContextSlot?: number) {
   const a = d.program.addresses(marketId)
@@ -327,11 +340,18 @@ export async function depositReserve(d: ClutchDeps, j: DepositJob): Promise<Depo
       },
     })
   } catch (err) {
-    const out = await depositFailed(d, j, market, err)
-    d.push.enqueue(pushJob(j, market, false))
+    const { out, stopped } = await depositFailed(d, j, market, err)
+    // The push says the market is open until the final: never sent once trading has stopped.
+    if (!stopped) d.push.enqueue(pushJob(j, market, false))
     return out
   }
   return confirmed(d, j, market, res, before, guardMove)
+}
+
+interface FailedDeposit {
+  out: DepositOutcome
+  /** The failure shows the market had stopped trading (or was about to). */
+  stopped: boolean
 }
 
 async function depositFailed(
@@ -339,12 +359,12 @@ async function depositFailed(
   j: DepositJob,
   market: string,
   err: unknown,
-): Promise<DepositOutcome> {
+): Promise<FailedDeposit> {
   const fail = (error: string) => updateClutch(d.db, market, { state: 'failed', error })
   if (err instanceof PreconditionFailed && err.sent === 0) {
     await fail(`precondition: ${err.reason}`)
     d.log.info({ gameId: j.gameId, reason: err.reason }, 'clutch deposit stopped before sending')
-    return 'failed'
+    return { out: 'failed', stopped: STOPPED_REASONS.has(err.reason) }
   }
   if (err instanceof ProgramFailure) {
     if (err.program === 'pm-amm' && err.code !== null && TRADING_STOPPED.has(err.code)) {
@@ -353,7 +373,7 @@ async function depositFailed(
         { gameId: j.gameId, code: err.code },
         'clutch guard swap refused: trading had stopped',
       )
-      return 'failed'
+      return { out: 'failed', stopped: true }
     }
     const message = errorSummary(err).message
     await fail(message)
@@ -361,13 +381,13 @@ async function depositFailed(
       `clutch-failed:${j.gameId}`,
       `Team liquidity deposit for ${j.gameId} was rejected: ${message}`,
     )
-    return 'failed'
+    return { out: 'failed', stopped: false }
   }
   // UnresolvedAttempt, gave up, AttemptAborted, a precondition after a send: the row stays
   // pending with its attempts; the watcher decides by signature status and block height.
   const kind = err instanceof AttemptAborted ? 'attempt not recorded' : 'unresolved'
   d.log.warn({ gameId: j.gameId, kind, error: errorSummary(err).message }, 'clutch deposit pending')
-  return 'pending'
+  return { out: 'pending', stopped: false }
 }
 
 /** After the deposit landed (4.3 steps 5-7). */
@@ -434,6 +454,8 @@ async function confirmed(
   })
   const late = after.gmStatus !== 'open' || after.authorityShares === null
   if (late) {
+    // Trading had stopped: no push, its text would promise an open market.
+    d.log.warn({ gameId: j.gameId }, 'clutch deposit landed after the market stopped trading')
     await d.alerts.send(
       `clutch-late-deposit:${j.gameId}`,
       `Team liquidity landed in ${j.gameId} after its market stopped trading; withdrawing it now`,
@@ -445,7 +467,6 @@ async function confirmed(
       path: 'late',
       halted: true,
     })
-    d.push.enqueue(pushJob(j, market, false))
     return 'late'
   }
   await d.alerts.send(
@@ -534,7 +555,7 @@ export async function withdrawReserve(
       isDone: async () => absenceConfirmed(await readReserve(conn(d), marketKey, me), row),
     })
   } catch (err) {
-    if (err instanceof ProgramFailure && d.now() >= w.endTs) {
+    if (err instanceof ProgramFailure && (await refusedAsExpired(d, err, w.endTs))) {
       await updateClutch(d.db, market, { state: 'withdrawn', withdrawRefused: true })
       d.log.warn(
         { gameId: w.gameId, error: errorSummary(err).message },
@@ -570,4 +591,23 @@ export async function withdrawReserve(
     )
   }
   return 'withdrawn'
+}
+
+/**
+ * A withdraw refusal that proves the pool is past end_ts, where no swap can trade it any more:
+ * pm-AMM's MarketExpired, or any program failure with a fresh Clock read at or past end_ts. The
+ * keeper's wall clock is not evidence (devnet's Clock can lag it); anything else is retried.
+ */
+export async function refusedAsExpired(
+  d: Pick<ClutchDeps, 'sender'>,
+  err: ProgramFailure,
+  endTs: number,
+): Promise<boolean> {
+  if (err.program === 'pm-amm' && err.code === MARKET_EXPIRED) return true
+  try {
+    const clock = await conn(d).getAccountInfo(SYSVAR_CLOCK_PUBKEY, 'confirmed')
+    return clock !== null && decodeClockSysvar(clock.data).unixTimestamp >= endTs
+  } catch {
+    return false
+  }
 }

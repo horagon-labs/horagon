@@ -1,8 +1,9 @@
 // What the reserve collects, and when (docs/clutch-window.md 6.2). A withdraw pays YES and NO
 // tokens; `redeem_pair` turns matched pairs back into mUSDC at any time; after the market
-// resolves, `claim_lp_residuals` (when the LpPosition is still there) and `claim_winnings` pay the
-// rest. `collected_usdc` is read from the transactions' meta after they confirm: nothing is
-// predicted. Runs on the runner, never inside the tick.
+// resolves, a full withdraw (which auto-claims residuals) or else `claim_lp_residuals` (when the
+// LpPosition is still there), never both in one transaction, then `claim_winnings` pay the rest.
+// `collected_usdc` is read from the transactions' meta after they confirm: nothing is predicted.
+// Runs on the runner, never inside the tick.
 import { type ClutchRow, logOps, updateClutch } from '@horagon/db'
 import {
   buildClaimLpResidualsIx,
@@ -11,6 +12,7 @@ import {
   buildWithdrawLiquidityIx,
   decodeLpPosition,
   decodeMarketAccount,
+  errorSummary,
   HEAVY_IX_COMPUTE_UNITS,
   lpPositionAddress,
 } from '@horagon/sdk'
@@ -47,12 +49,22 @@ async function holdings(d: ClutchDeps, marketId: bigint): Promise<Holdings> {
   }
 }
 
-/** The collect transaction after resolution: ATAs, withdraw?, claim_lp_residuals?, claim_winnings. */
+/**
+ * What one collect transaction after resolution claims, besides `claim_winnings`:
+ * - `withdraw`: every reserve share; a full withdraw closes the LpPosition and auto-claims its
+ *   residuals (docs/spikes.md S1), so `claim_lp_residuals` never rides with it (3012 otherwise).
+ * - `residuals`: `claim_lp_residuals` on an LpPosition that is still there (a withdraw refused
+ *   after end_ts, or no shares left), as the Horagon program's own `recycle` does.
+ * - `winnings`: the winning tokens alone.
+ */
+export type CollectStep = 'withdraw' | 'residuals' | 'winnings'
+
+/** The collect transaction after resolution: ATAs, then the step's claim, then claim_winnings. */
 export function collectInstructions(
   d: Pick<ClutchDeps, 'program' | 'attestor'>,
   marketId: bigint,
   h: Pick<Holdings, 'lpShares'>,
-  residuals: boolean,
+  step: CollectStep,
 ): TransactionInstruction[] {
   const a = d.program.addresses(marketId)
   const me = d.attestor.publicKey
@@ -60,7 +72,7 @@ export function collectInstructions(
   const out: TransactionInstruction[] = [mint, a.yesMint, a.noMint].map((m) =>
     createAssociatedTokenAccountIdempotentInstruction(me, ataOf(m, me), me, m),
   )
-  if (h.lpShares !== null && h.lpShares > 0n)
+  if (step === 'withdraw' && h.lpShares !== null && h.lpShares > 0n)
     out.push(
       buildWithdrawLiquidityIx({
         signer: me,
@@ -69,10 +81,17 @@ export function collectInstructions(
         shares: h.lpShares,
       }),
     )
-  if (h.lpShares !== null && residuals)
+  if (step === 'residuals' && h.lpShares !== null)
     out.push(buildClaimLpResidualsIx({ signer: me, market: a.market }))
   out.push(buildClaimWinningsIx({ user: me, market: a.market, collateralMint: mint }))
   return out
+}
+
+/** The steps to try, in order: each one runs only when the one before it failed on chain. */
+export function collectPlan(h: Pick<Holdings, 'lpShares'>): CollectStep[] {
+  if (h.lpShares === null) return ['winnings']
+  if (h.lpShares > 0n) return ['withdraw', 'residuals', 'winnings']
+  return ['residuals', 'winnings']
 }
 
 /** One collect step for a withdrawn row: redeem pairs before resolution, claim after it. */
@@ -111,24 +130,38 @@ export async function collectReserve(
     await settle(d, row, null, 0n)
     return 'nothing'
   }
-  const send = (residuals: boolean) =>
-    d.sender.send({
-      label: `clutch-collect ${row.gameId}`,
-      instructions: collectInstructions(d, marketId, h, residuals),
-      computeUnits: HEAVY_IX_COMPUTE_UNITS,
-      priorityMicroLamports: d.priority.normal,
-    })
-  let res: Awaited<ReturnType<typeof send>>
-  try {
-    res = await send(true)
-  } catch (err) {
-    if (!(err instanceof ProgramFailure && err.code === NO_RESIDUALS && h.lpShares !== null))
-      throw err
-    res = await send(false)
-  }
+  const res = await sendPlan(d, row, marketId, h)
   const got = res.signature ? await tokenDelta(d.sender.connection, res.signature, me, mint) : null
   await settle(d, row, res.signature, got ?? 0n)
   return 'collected'
+}
+
+/**
+ * Sends the plan's steps one after the other until one lands. A step that fails on chain moves to
+ * the next one; `residuals` moves on only on NoResidualsToClaim (6011). The last failure throws.
+ */
+async function sendPlan(d: ClutchDeps, row: ClutchRow, marketId: bigint, h: Holdings) {
+  const steps = collectPlan(h)
+  for (const [i, step] of steps.entries()) {
+    try {
+      return await d.sender.send({
+        label: `clutch-collect ${row.gameId}`,
+        instructions: collectInstructions(d, marketId, h, step),
+        computeUnits: HEAVY_IX_COMPUTE_UNITS,
+        priorityMicroLamports: d.priority.normal,
+      })
+    } catch (err) {
+      const last = i === steps.length - 1
+      const next =
+        err instanceof ProgramFailure && (step !== 'residuals' || err.code === NO_RESIDUALS)
+      if (last || !next) throw err
+      d.log.info(
+        { gameId: row.gameId, step, error: errorSummary(err).message },
+        'clutch collect step refused; trying the next one',
+      )
+    }
+  }
+  throw new Error('clutch collect: no step to send')
 }
 
 async function settle(

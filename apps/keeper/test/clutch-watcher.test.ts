@@ -1,5 +1,14 @@
-import { type ClutchRow, type DbHandle, getClutch, reserveClutch, updateClutch } from '@horagon/db'
+import {
+  type ClutchRow,
+  type DbHandle,
+  getClutch,
+  reserveClutch,
+  updateClutch,
+  upsertMarket,
+  upsertScheduledGames,
+} from '@horagon/db'
 import { createTestDb } from '@horagon/db/testing'
+import { marketIdFor } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import pino from 'pino'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -8,6 +17,7 @@ import type { PushQueue } from '../src/clutch/push'
 import { ClutchRunner } from '../src/clutch/runner'
 import { ClutchService } from '../src/clutch/service'
 import { type WatchContext, watchStep } from '../src/clutch/watcher'
+import { ProgramFailure } from '../src/executor'
 import type { GameState } from '../src/planner'
 import { END, ID, STATUS, seedGame, seedMarket } from './chain-fixtures'
 import { ClutchChain, clutchDeps, MUSDC, program, RESERVE_SHARES } from './clutch-chain'
@@ -47,6 +57,8 @@ const row = (over: Partial<ClutchRow> = {}): ClutchRow =>
     withdrawRefused: false,
     ...over,
   }) as ClutchRow
+
+const ID2 = 'nba-401910008'
 
 const absent = (slot: number) => view({ reserve: { kind: 'absent', slot } })
 
@@ -271,6 +283,85 @@ describe('ClutchService.watch', () => {
     chain.clock = END + 10
     await service.watch(states, new Set())
     expect((await getClutch(h.db, market))?.settledAt).not.toBeNull()
+  })
+
+  it('one row that fails never stops the next row, and the pass still counts as failed', async () => {
+    // Row A (pending, first): its signature read fails. Row B (active, second game): its reserve
+    // is gone from chain and must still become withdrawn in the same pass.
+    await updateClutch(h.db, market, { attemptSigs: ['a1'], lastValidHeight: 900n })
+    await upsertScheduledGames(h.db, [
+      {
+        id: ID2,
+        league: 'NBA',
+        externalId: '401910008',
+        gameDate: '2026-11-18',
+        home: 'PHI',
+        away: 'TOR',
+        scheduledTipoff: new Date(),
+        status: 'scheduled',
+        p0: 0.5,
+      },
+    ])
+    const id2 = await marketIdFor('NBA', '401910008', 0)
+    const a2 = program.addresses(id2)
+    await upsertMarket(h.db, {
+      pubkey: a2.market.toBase58(),
+      gameId: ID2,
+      kind: 0,
+      marketId: id2.toString(),
+      gameMarketPda: a2.gameMarket.toBase58(),
+      yesMint: a2.yesMint.toBase58(),
+      noMint: a2.noMint.toBase58(),
+      initialPriceBps: 5_000,
+      endTs: new Date(END * 1000),
+      seedAmount: 300_000_000n,
+      status: 'open',
+    })
+    const m2 = a2.market.toBase58()
+    await reserveClutch(h.db, {
+      market: m2,
+      gameId: ID2,
+      state: 'pending',
+      lpWallet: chain.attestor.publicKey.toBase58(),
+      period: 4,
+      clockSecs: 100,
+      homeScore: 90,
+      awayScore: 91,
+      amount: 1_000n * MUSDC,
+    })
+    await updateClutch(h.db, m2, {
+      state: 'active',
+      shares: '5',
+      lpSeenSlot: 1n,
+      depositedAt: new Date(),
+    })
+    const conn = chain.connection as unknown as { getSignatureStatuses: () => Promise<never> }
+    conn.getSignatureStatuses = async () => {
+      throw new Error('fetch failed')
+    }
+    for (let i = 0; i < 12; i++) await service.watch(states, new Set())
+    expect((await getClutch(h.db, m2))?.state).toBe('withdrawn')
+    expect((await getClutch(h.db, market))?.state).toBe('pending')
+    expect(paged.map(([k]) => k)).toEqual(['clutch-watch-failing'])
+  })
+
+  it('pages clutch-collect-stuck after three failed collects in a row', async () => {
+    await updateClutch(h.db, market, {
+      state: 'withdrawn',
+      withdrawnAt: new Date(),
+      withdrawPath: 'watcher',
+    })
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setToken(chain.a.noMint, chain.attestor.publicKey, 10n)
+    chain.fail = (spec) => new ProgramFailure(spec.label, 'pm-amm', 6001, 'MarketNotResolved', [])
+    for (let i = 0; i < 3; i++) {
+      chain.clock += 601
+      await service.watch(states, new Set())
+      await service.runner.idle()
+    }
+    expect(chain.labels).toEqual(Array(3).fill(`clutch-collect ${ID}`))
+    expect(paged.map(([k]) => k)).toEqual([`clutch-collect-stuck:${ID}`])
+    expect((await getClutch(h.db, market))?.state).toBe('withdrawn')
   })
 
   it('pages clutch-watch-failing after 12 failed passes in a row', async () => {

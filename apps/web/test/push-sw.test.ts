@@ -6,6 +6,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
+// The keeper's push text (pure, no imports): the payload this worker really receives.
+import {
+  clutchPushText,
+  OPEN_UNTIL_FINAL as KEEPER_OPEN_UNTIL_FINAL,
+} from '../../keeper/src/clutch/text'
+import { OPEN_UNTIL_FINAL } from '../lib/chrono/copy'
 
 const SRC = readFileSync(join(import.meta.dirname, '..', 'public', 'sw.js'), 'utf8')
 const ORIGIN = 'https://www.horagon.xyz'
@@ -123,6 +129,42 @@ describe('push', () => {
       ])
     }
   })
+})
+
+describe('the keeper’s own payload', () => {
+  it('promises the same words as the web', () => {
+    expect(KEEPER_OPEN_UNTIL_FINAL).toBe(OPEN_UNTIL_FINAL)
+  })
+
+  for (const deposited of [true, false]) {
+    it(`is shown as sent, deposited: ${deposited}`, async () => {
+      const payload = clutchPushText({
+        gameId: 'nba-401910007',
+        away: 'MEM',
+        home: 'PHI',
+        awayScore: 101,
+        homeScore: 99,
+        period: 6,
+        clockSecs: 59,
+        deposited,
+      })
+      const w = worker()
+      await w.fire('push', { data: data(JSON.parse(JSON.stringify(payload))) })
+      expect(w.shown).toEqual([
+        {
+          title: 'MEM 101 · PHI 99 · 2OT 0:59',
+          options: {
+            body: payload.body,
+            tag: 'clutch:nba-401910007',
+            renotify: false,
+            icon: '/icons/icon-192.png',
+            data: { path: '/game/nba-401910007' },
+          },
+        },
+      ])
+      expect(payload.body).toContain(OPEN_UNTIL_FINAL)
+    })
+  }
 })
 
 describe('notificationclick', () => {

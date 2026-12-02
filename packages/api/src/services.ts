@@ -89,10 +89,17 @@ export function toQuoteWire(q: SwapQuote, now: number): Quote {
 }
 
 export async function quote(ctx: Ctx, req: QuoteRequest) {
-  const { row, account } = await horagonMarket(ctx, req.market)
+  const row = await getMarket(ctx.deps.db, req.market)
+  if (!row) throw new ApiError('NOT_FOUND', `${req.market} is not a Horagon market`)
+  // The market and the Authority's LpPosition in parallel: a Horagon market's pm-AMM authority
+  // is the program's Authority PDA, so the address is known before the market is read.
+  const market = new PublicKey(req.market)
+  const [account, shares] = await Promise.all([
+    ctx.chain.market(market),
+    ctx.chain.lpShares(market, ctx.deps.program.authority),
+  ])
   // The same effective time quoteSwap uses, so the answer's `now` and its numbers agree.
   const now = effectiveTime(ctx.deps.now(), account.lastAccrualTs)
-  const shares = await ctx.chain.lpShares(new PublicKey(req.market), account.authority)
   assertTradable(row, account, now, shares)
   const q = quoteSwap({
     pool: toPoolState(account),

@@ -63,6 +63,10 @@ interface Opts {
   on?: PushAnswer
   teams?: PushAnswer
   reconcile?: PushMirror | null
+  /** The client chunk fails to load this many times first. */
+  clientFails?: number
+  /** What dropping the browser's subscription without the chunk answers. */
+  dropLocal?: boolean
 }
 
 function harness(o: Opts = {}) {
@@ -93,6 +97,11 @@ function harness(o: Opts = {}) {
     log.push('ask')
     return o.ask ?? Promise.resolve<Permission>('granted')
   })
+  let clientFails = o.clientFails ?? 0
+  const dropLocal = vi.fn(async () => {
+    log.push('drop-local')
+    return o.dropLocal ?? true
+  })
   const deps: PingDeps = {
     env: () => o.env ?? DESKTOP,
     store: () => store,
@@ -100,8 +109,13 @@ function harness(o: Opts = {}) {
     permission: () => o.permission ?? 'default',
     client: async () => {
       log.push('client')
+      if (clientFails > 0) {
+        clientFails--
+        throw new Error('chunk')
+      }
       return client
     },
+    dropLocal,
     setTimer: (fn, ms) => {
       const t = { fn, ms, live: true }
       timers.push(t)
@@ -122,7 +136,7 @@ function harness(o: Opts = {}) {
     await flush()
   }
   const view = () => ctl.snapshot()
-  return { ctl, client, ask, log, data, timers, fire, view, changes }
+  return { ctl, client, ask, log, data, timers, fire, view, changes, dropLocal }
 }
 
 describe('what the browser can do, iOS first (11.1 steps 1 and 2)', () => {
@@ -214,7 +228,11 @@ describe('the switch’s states (11.1)', () => {
     expect(h.view().phase).toBe('on')
     expect(h.log).toEqual(['ask', 'client', 'on MEM,PHI'])
     expect(pingStatus(h.view())).toBe('Pings on · MEM, PHI')
-    expect(JSON.parse(h.data.get(PUSH_MIRROR_KEY) ?? 'null')).toEqual(MIRROR)
+    // The mirror keeps the teams the server confirmed, so a reload can tell a drift.
+    expect(JSON.parse(h.data.get(PUSH_MIRROR_KEY) ?? 'null')).toEqual({
+      ...MIRROR,
+      teams: ['MEM', 'PHI'],
+    })
     expect(h.changes).toEqual([true])
     // The sample notification's words reach the client.
     expect(h.client.turnOn).toHaveBeenCalledWith(
@@ -378,6 +396,72 @@ describe('on, off and the mirror (11.1 steps 3 and 5)', () => {
     await flush()
     expect(h.view().phase).toBe('off')
     expect(h.data.has(PUSH_MIRROR_KEY)).toBe(false)
+  })
+
+  it('a client chunk that cannot load still drops the browser subscription on turning off', async () => {
+    const h = harness({ mirror: MIRROR, clientFails: 2 })
+    h.ctl.mount(['MEM'])
+    await h.ctl.open()
+    h.ctl.press()
+    await flush()
+    expect(h.dropLocal).toHaveBeenCalledTimes(1)
+    expect(h.view().phase).toBe('off')
+    expect(h.data.has(PUSH_MIRROR_KEY)).toBe(false)
+  })
+
+  it('never shows off while the browser subscription could not be dropped', async () => {
+    const h = harness({ mirror: MIRROR, clientFails: 2, dropLocal: false })
+    h.ctl.mount(['MEM'])
+    await h.ctl.open()
+    h.ctl.press()
+    await flush()
+    expect(h.view().phase).toBe('on')
+    expect(pingStatus(h.view())).toBe(PING_COPY.offError)
+    expect(h.data.has(PUSH_MIRROR_KEY)).toBe(true)
+    // Pressing again tries again, and this time the chunk loads.
+    h.ctl.press()
+    await flush()
+    expect(h.client.turnOff).toHaveBeenCalledWith(MIRROR)
+    expect(h.view().phase).toBe('off')
+  })
+
+  it('a follow change the server never heard (page left inside the 1 s) is sent at the next open', async () => {
+    const h = harness({ mirror: { ...MIRROR, teams: ['MEM'] } })
+    h.ctl.mount(['MEM', 'PHI'])
+    await h.ctl.open()
+    await h.fire(TEAMS_DEBOUNCE_MS)
+    expect(h.client.updateTeams).toHaveBeenCalledWith(expect.anything(), ['MEM', 'PHI'])
+    expect(JSON.parse(h.data.get(PUSH_MIRROR_KEY) ?? 'null').teams).toEqual(['MEM', 'PHI'])
+    const same = harness({ mirror: { ...MIRROR, teams: ['MEM'] } })
+    same.ctl.mount(['MEM'])
+    await same.ctl.open()
+    expect(same.timers.filter((t) => t.live)).toEqual([])
+  })
+
+  it('follows changed while the browser asked: the server gets the list now shown', async () => {
+    let grant: (p: Permission) => void = () => {}
+    const h = harness({ ask: new Promise<Permission>((r) => (grant = r)) })
+    h.ctl.mount(['MEM'])
+    await h.ctl.open()
+    h.ctl.press()
+    h.ctl.setFollows(['MEM', 'PHI'])
+    grant('granted')
+    await flush()
+    expect(h.log).toContain('on MEM')
+    expect(h.view().phase).toBe('on')
+    await h.fire(TEAMS_DEBOUNCE_MS)
+    expect(h.client.updateTeams).toHaveBeenCalledWith(expect.anything(), ['MEM', 'PHI'])
+  })
+
+  it('a key read that fails (not a 404) is asked again at the next open', async () => {
+    const h = harness()
+    ;(h.client.pushKey as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('offline'))
+    h.ctl.mount(['MEM'])
+    await h.ctl.open()
+    expect(h.view().phase).toBe('hidden')
+    await h.ctl.open()
+    expect(h.view().phase).toBe('off')
+    expect(h.client.pushKey).toHaveBeenCalledTimes(2)
   })
 
   it('carries team codes only, once each, at most 30', () => {

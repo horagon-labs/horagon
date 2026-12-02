@@ -108,11 +108,12 @@ describe('clutch config', () => {
     expect(clutchConfigFrom({ CLUTCH_MODE: 'dry' }).mode).toBe('dry')
     const c = clutchConfigFrom({
       CLUTCH_MODE: 'on',
-      KEEPER_CLUTCH: '{"amountUsdc":50,"maxMargin":3}',
+      KEEPER_CLUTCH: '{"amountUsdc":50,"minClockSecs":30}',
     })
     expect(c.mode).toBe('on')
     expect(c.settings.amountUsdc).toBe(50)
-    expect(c.settings.maxMargin).toBe(3)
+    expect(c.settings.minClockSecs).toBe(30)
+    expect(c.settings.maxMargin).toBe(CLUTCH_DEFAULTS.maxMargin)
   })
 
   it('turns only detection off on a bad CLUTCH_MODE or KEEPER_CLUTCH, with the reason', () => {
@@ -130,8 +131,10 @@ describe('clutch config', () => {
     '{"amountUsdc":0}',
     '{"amountUsdc":10001}',
     '{"guardSwapUsdc":6}',
-    '{"maxMargin":21}',
-    '{"maxClockSecs":721}',
+    // The public copy reads these from CLUTCH_DEFAULTS: never overridden.
+    '{"maxMargin":3}',
+    '{"maxClockSecs":120}',
+    '{"depthProbeUsdc":20}',
     '{"minClockSecs":-1}',
     '{"minPrice":0.6,"maxPrice":0.5}',
     '{"maxPrice":1.1}',

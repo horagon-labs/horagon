@@ -204,14 +204,14 @@ docs/clutch-window.md. The release needs migration 0006 first (`clutch_deposits`
 `push_subscriptions`, the push rate limits, `FLAG_CLUTCH`), then the keeper, then the web. In
 `~/horagon/.env.keeper` on the VPS:
 
-| Variable            | Default        | What it does                                                                                                                                                           |
-| ------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CLUTCH_MODE`       | `off`          | `off`, `dry` (rows, logs and real pings with the no-deposit text; no transaction) or `on` (deposits). Detection also needs `horagon-ops flag on FLAG_CLUTCH`           |
-| `KEEPER_CLUTCH`     | (the defaults) | JSON over `CLUTCH_DEFAULTS`, in single quotes, for rehearsals only. Out of bounds or unparsable: detection and pings off, page `clutch-config`; the watcher still runs |
-| `VAPID_PUBLIC_KEY`  | unset          | The same value the web app serves. All three VAPID values or pings are off (page `push-off`); the reserve still works                                                  |
-| `VAPID_PRIVATE_KEY` | unset          | Keeper only, never in the web env or a log                                                                                                                             |
-| `VAPID_SUBJECT`     | unset          | The site's https URL (Apple refuses a malformed subject)                                                                                                               |
-| `ATTESTOR_PUBKEY`   | the loaded key | For `horagon-ops`: lets `status`, `clutch-check` and the watchdog's `clutch-invariant` read the reserve without loading the attestor key                               |
+| Variable            | Default        | What it does                                                                                                                                                                                                                                                       |
+| ------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLUTCH_MODE`       | `off`          | `off`, `dry` (rows, logs and real pings with the no-deposit text; no transaction) or `on` (deposits). Detection also needs `horagon-ops flag on FLAG_CLUTCH`                                                                                                       |
+| `KEEPER_CLUTCH`     | (the defaults) | JSON over `CLUTCH_DEFAULTS`, in single quotes, for rehearsals only. `maxMargin`, `maxClockSecs` and `depthProbeUsdc` are refused (the public copy quotes them). Out of bounds or unparsable: detection and pings off, page `clutch-config`; the watcher still runs |
+| `VAPID_PUBLIC_KEY`  | unset          | The same value the web app serves. All three VAPID values or pings are off (page `push-off`); the reserve still works                                                                                                                                              |
+| `VAPID_PRIVATE_KEY` | unset          | Keeper only, never in the web env or a log                                                                                                                                                                                                                         |
+| `VAPID_SUBJECT`     | unset          | The site's https URL (Apple refuses a malformed subject)                                                                                                                                                                                                           |
+| `ATTESTOR_PUBKEY`   | the loaded key | For `horagon-ops`: lets `status`, `clutch-check` and the watchdog's `clutch-invariant` read the reserve without loading the attestor key                                                                                                                           |
 
 The reserve is paid from the attestor wallet (`ATTESTOR_KEYPAIR`, unchanged): 1,000 mUSDC plus a
 1 mUSDC guard per deposit, only from what sits above the treasury top-up need, and never under

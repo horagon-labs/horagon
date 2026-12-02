@@ -46,6 +46,8 @@ export interface HaltPlan {
 const DEAD_APART_MS = 2_000
 /** A withdrawn row's collect step runs at most this often. */
 const COLLECT_EVERY_SECS = 600
+/** Failed collects in a row (10 min apart) before `clutch-collect-stuck` pages. */
+const COLLECT_STUCK_AFTER = 3
 const HOUSEKEEPING_EVERY_SECS = 3_600
 const WATCH_FAILING_AFTER = 12
 
@@ -55,6 +57,7 @@ export class ClutchService {
   private snap: ClutchSnapshot | null = null
   private readonly deadSince = new Map<string, number>()
   private readonly collectAt = new Map<string, number>()
+  private readonly collectFails = new Map<string, number>()
   private readonly streak = new FailureStreak('clutch-watch', WATCH_FAILING_AFTER)
   private housekeptAt = 0
 
@@ -208,28 +211,54 @@ export class ClutchService {
       }),
     )
     const missing = rows.filter((r) => !this.snap?.markets.has(r.market) || !byMarket.has(r.market))
-    const extra = await this.extraViews(missing)
-    for (const row of rows) {
-      const s = byMarket.get(row.market)
-      const view = this.snap?.markets.get(row.market) ?? extra?.markets.get(row.market)
-      const chainTime = this.snap?.chainTime ?? extra?.chainTime
-      if (!view || chainTime === undefined) continue
-      const gm = s?.onchain ?? view.gm ?? null
-      const ctx: WatchContext = {
-        view,
-        gameId: row.gameId,
-        gmStatus: gm?.status ?? null,
-        endTs: gm?.endTs ?? view.pool?.endTs ?? Number.POSITIVE_INFINITY,
-        chainTime,
-        feed: s?.feed ?? null,
-        haltedNow: haltedIds.has(row.gameId),
-        inFlight: this.d.runner.has(row.market),
-        attempts: 'unknown',
-        deadBefore: false,
-      }
-      if (row.state === 'pending' && !ctx.inFlight) await this.attemptState(row, ctx, nowMs)
-      await this.apply(row, ctx)
+    // One failure never stops the pass: the extra read and each row fail alone, and the first
+    // failure is rethrown at the end so the streak counts the tick.
+    let failed: { err: unknown } | null = null
+    let extra: ClutchSnapshot | null = null
+    try {
+      extra = await this.extraViews(missing)
+    } catch (err) {
+      failed = { err }
     }
+    for (const row of rows) {
+      try {
+        await this.watchRow(row, byMarket.get(row.market), extra, haltedIds, nowMs)
+      } catch (err) {
+        failed ??= { err }
+        this.d.log.warn(
+          { gameId: row.gameId, error: errorSummary(err).message },
+          'clutch watch row failed',
+        )
+      }
+    }
+    if (failed) throw failed.err
+  }
+
+  private async watchRow(
+    row: ClutchRow,
+    s: GameState | undefined,
+    extra: ClutchSnapshot | null,
+    haltedIds: ReadonlySet<string>,
+    nowMs: number,
+  ): Promise<void> {
+    const view = this.snap?.markets.get(row.market) ?? extra?.markets.get(row.market)
+    const chainTime = this.snap?.chainTime ?? extra?.chainTime
+    if (!view || chainTime === undefined) return
+    const gm = s?.onchain ?? view.gm ?? null
+    const ctx: WatchContext = {
+      view,
+      gameId: row.gameId,
+      gmStatus: gm?.status ?? null,
+      endTs: gm?.endTs ?? view.pool?.endTs ?? Number.POSITIVE_INFINITY,
+      chainTime,
+      feed: s?.feed ?? null,
+      haltedNow: haltedIds.has(row.gameId),
+      inFlight: this.d.runner.has(row.market),
+      attempts: 'unknown',
+      deadBefore: false,
+    }
+    if (row.state === 'pending' && !ctx.inFlight) await this.attemptState(row, ctx, nowMs)
+    await this.apply(row, ctx)
   }
 
   /** Rows whose market the tick did not read: one batch with their GameMarkets. */
@@ -312,14 +341,30 @@ export class ClutchService {
         const t = ctx.chainTime
         if (t - (this.collectAt.get(row.market) ?? 0) < COLLECT_EVERY_SECS) return
         this.collectAt.set(row.market, t)
-        this.d.runner.start(row.market, 'collect', async () => {
-          const fresh = (await getClutch(this.d.db, row.market)) ?? row
-          await collectReserve(this.d, fresh, marketId)
-        })
+        this.d.runner.start(row.market, 'collect', () => this.collect(row, marketId))
         return
       }
       default:
         return
+    }
+  }
+
+  /** One collect job; `clutch-collect-stuck` pages after COLLECT_STUCK_AFTER failures in a row. */
+  private async collect(row: ClutchRow, marketId: bigint): Promise<void> {
+    try {
+      const fresh = (await getClutch(this.d.db, row.market)) ?? row
+      await collectReserve(this.d, fresh, marketId)
+      this.collectFails.delete(row.market)
+    } catch (err) {
+      const n = (this.collectFails.get(row.market) ?? 0) + 1
+      this.collectFails.set(row.market, n)
+      if (n >= COLLECT_STUCK_AFTER) {
+        await this.d.alerts.send(
+          `clutch-collect-stuck:${row.gameId}`,
+          `Team liquidity in ${row.gameId} was not collected after ${n} tries (${errorSummary(err).message}); the keeper keeps trying every 10 min, see runbook N`,
+        )
+      }
+      throw err
     }
   }
 

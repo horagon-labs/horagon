@@ -182,6 +182,15 @@ describe('depositReserve', () => {
     })
     expect(chain.sent).toHaveLength(0)
     expect(deps.paged).toEqual([])
+    // Its text promises an open market: no push once trading has stopped.
+    expect(deps.pushed).toEqual([])
+  })
+
+  it('still pushes the no-deposit text when only the feed went stale before the send', async () => {
+    let reads = 0
+    job.feedSeenAt = () => (reads++ === 0 ? chain.clock - 5 : chain.clock - 3_600)
+    expect(await depositReserve(deps, job)).toBe('failed')
+    expect((await getClutch(h.db, market))?.error).toBe('precondition: feed stale')
     expect(deps.pushed[0]?.payload.body).toBe(NO_DEPOSIT_BODY)
   })
 
@@ -219,6 +228,7 @@ describe('depositReserve', () => {
       error: 'guard: trading had stopped',
     })
     expect(deps.paged).toEqual([])
+    expect(deps.pushed).toEqual([])
   })
 
   it('fails and pages on any other program error', async () => {
@@ -254,6 +264,7 @@ describe('depositReserve', () => {
       `clutch-late-deposit:${ID}`,
       `clutch-withdrawn-late:${ID}`,
     ])
+    expect(deps.pushed).toEqual([])
   })
 })
 
@@ -303,6 +314,39 @@ describe('withdrawReserve', () => {
       state: 'withdrawn',
       withdrawRefused: true,
     })
+  })
+
+  it('records a refusal with any program error once the chain Clock is past end_ts', async () => {
+    await depositReserve(deps, job)
+    chain.clock = END + 10
+    chain.fail = () => new ProgramFailure('w', 'pm-amm', 6007, 'Slippage', [])
+    expect(
+      await withdrawReserve(deps, {
+        gameId: ID,
+        marketId: job.marketId,
+        endTs: END,
+        path: 'watcher',
+        halted: false,
+      }),
+    ).toBe('refused')
+  })
+
+  it('retries, never refuses, when only the wall clock is past end_ts', async () => {
+    await depositReserve(deps, job)
+    chain.clock = END - 30
+    const late = clutchDeps(chain, h.db, { now: () => END + 30 })
+    chain.fail = () => new ProgramFailure('w', 'pm-amm', 6007, 'Slippage', [])
+    await expect(
+      withdrawReserve(late, {
+        gameId: ID,
+        marketId: job.marketId,
+        endTs: END,
+        path: 'watcher',
+        halted: true,
+      }),
+    ).rejects.toThrow(ProgramFailure)
+    expect(await getClutch(h.db, market)).toMatchObject({ state: 'active', withdrawRefused: false })
+    expect(late.paged.map(([k]) => k)).toContain(`clutch-stuck:${ID}`)
   })
 
   it('pages clutch-stuck when a withdraw before end_ts fails', async () => {

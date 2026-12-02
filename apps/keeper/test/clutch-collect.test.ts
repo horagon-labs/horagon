@@ -3,7 +3,7 @@ import { createTestDb } from '@horagon/db/testing'
 import { PM_AMM_PROGRAM_ID, pmAmmInstructionName } from '@horagon/sdk'
 import type { TransactionInstruction } from '@solana/web3.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { collectInstructions, collectReserve } from '../src/clutch/collect'
+import { collectInstructions, collectPlan, collectReserve } from '../src/clutch/collect'
 import { ProgramFailure } from '../src/executor'
 import { ID, seedGame, seedMarket } from './chain-fixtures'
 import { ClutchChain, clutchDeps, MUSDC, program } from './clutch-chain'
@@ -60,29 +60,43 @@ async function row() {
 
 describe('collectInstructions', () => {
   const d = { program, attestor: { publicKey: program.authority } as never }
-  it('orders ATAs, withdraw, claim_lp_residuals, claim_winnings', () => {
-    expect(names(collectInstructions(d, 1n, { lpShares: 5n }, true))).toEqual([
+  it('never puts claim_lp_residuals in the same transaction as the withdraw', () => {
+    expect(names(collectInstructions(d, 1n, { lpShares: 5n }, 'withdraw'))).toEqual([
       'ata',
       'ata',
       'ata',
       'withdrawLiquidity',
+      'claimWinnings',
+    ])
+    expect(names(collectInstructions(d, 1n, { lpShares: 5n }, 'residuals'))).toEqual([
+      'ata',
+      'ata',
+      'ata',
       'claimLpResiduals',
       'claimWinnings',
     ])
   })
-  it('drops the withdraw at zero shares and residuals when asked', () => {
-    expect(names(collectInstructions(d, 1n, { lpShares: 0n }, false))).toEqual([
+  it('claims winnings alone without an LpPosition or on the winnings step', () => {
+    expect(names(collectInstructions(d, 1n, { lpShares: null }, 'residuals'))).toEqual([
       'ata',
       'ata',
       'ata',
       'claimWinnings',
     ])
-    expect(names(collectInstructions(d, 1n, { lpShares: null }, true))).toEqual([
+    expect(names(collectInstructions(d, 1n, { lpShares: 5n }, 'winnings'))).toEqual([
       'ata',
       'ata',
       'ata',
       'claimWinnings',
     ])
+  })
+})
+
+describe('collectPlan', () => {
+  it('withdraws first with shares, claims residuals with an LpPosition, else winnings', () => {
+    expect(collectPlan({ lpShares: 5n })).toEqual(['withdraw', 'residuals', 'winnings'])
+    expect(collectPlan({ lpShares: 0n })).toEqual(['residuals', 'winnings'])
+    expect(collectPlan({ lpShares: null })).toEqual(['winnings'])
   })
 })
 
@@ -114,26 +128,62 @@ describe('collectReserve', () => {
     expect(r.settledAt).not.toBeNull()
   })
 
-  it('retries without claim_lp_residuals on 6011', async () => {
+  it('a withdraw left in the pool goes out alone, with no claim_lp_residuals beside it', async () => {
     chain.setPool(chain.pool, { resolved: true })
     chain.setReserve(5n)
     holdTokens(0n, 0n)
-    chain.fail = (spec) =>
-      spec.instructions.some((ix) => pmAmmInstructionName(ix.data) === 'claimLpResiduals')
-        ? new ProgramFailure(spec.label, 'pm-AMM', 6011, 'NoResidualsToClaim', [])
-        : undefined
     expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
     expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
-      ['ata', 'ata', 'ata', 'withdrawLiquidity', 'claimLpResiduals', 'claimWinnings'],
       ['ata', 'ata', 'ata', 'withdrawLiquidity', 'claimWinnings'],
     ])
+  })
+
+  it('claims residuals when the withdraw is refused again, then winnings alone on 6011', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(5n)
+    holdTokens(0n, 0n)
+    chain.fail = (spec) => {
+      const n = spec.instructions.map((ix) => pmAmmInstructionName(ix.data))
+      if (n.includes('withdrawLiquidity'))
+        return new ProgramFailure(spec.label, 'pm-amm', 6002, 'MarketExpired', [])
+      if (n.includes('claimLpResiduals'))
+        return new ProgramFailure(spec.label, 'pm-amm', 6011, 'NoResidualsToClaim', [])
+      return undefined
+    }
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
+    expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
+      ['ata', 'ata', 'ata', 'withdrawLiquidity', 'claimWinnings'],
+      ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
+      ['ata', 'ata', 'ata', 'claimWinnings'],
+    ])
     expect((await row()).state).toBe('collected')
+  })
+
+  it('claims residuals on an LpPosition with no shares left', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(0n)
+    holdTokens(0n, 0n)
+    expect(await collectReserve(clutchDeps(chain, h.db), await row(), marketId)).toBe('collected')
+    expect(chain.sent.map((s) => names(s.spec.instructions))).toEqual([
+      ['ata', 'ata', 'ata', 'claimLpResiduals', 'claimWinnings'],
+    ])
+  })
+
+  it('stops at a residuals failure other than 6011', async () => {
+    chain.setPool(chain.pool, { resolved: true })
+    chain.setReserve(0n)
+    chain.fail = (spec) => new ProgramFailure(spec.label, 'pm-amm', 6001, 'MarketNotResolved', [])
+    await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
+      ProgramFailure,
+    )
+    expect(chain.sent).toHaveLength(1)
+    expect((await row()).state).toBe('withdrawn')
   })
 
   it('rethrows any other failure and leaves the row withdrawn', async () => {
     chain.setPool(chain.pool, { resolved: true })
     holdTokens(10n, 0n)
-    chain.fail = (spec) => new ProgramFailure(spec.label, 'pm-AMM', 6001, 'MarketNotResolved', [])
+    chain.fail = (spec) => new ProgramFailure(spec.label, 'pm-amm', 6001, 'MarketNotResolved', [])
     await expect(collectReserve(clutchDeps(chain, h.db), await row(), marketId)).rejects.toThrow(
       ProgramFailure,
     )

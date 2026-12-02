@@ -270,7 +270,14 @@ export function pushRoutes(deps: ApiDeps, ip: (headers: Headers) => string) {
         endpointHash(req.endpoint),
       ])
       const row = await limited(deps, ip(c.req.raw.headers), oldHash, async (t) => {
-        if (!(await owns(deps, oldHash, req.old.auth))) throw noMatch()
+        if (!(await owns(deps, oldHash, req.old.auth))) {
+          // Idempotent: the service worker already rotated to this very subscription (its
+          // pushsubscriptionchange cannot update the page's mirror), so the page's own rotate
+          // with the old pair finds the new row. Its auth secret must match.
+          const done = hash === oldHash ? null : await getPushSubscription(deps.db, hash)
+          if (done && (await sameSecret(done.auth, req.keys.auth))) return done
+          throw noMatch()
+        }
         if (hash !== oldHash && !(await getPushSubscription(deps.db, hash))) {
           await t.take('push:new', PUSH_LIMITS.new)
         }

@@ -25,6 +25,8 @@ export const PING_COPY = {
     'Pings are blocked for Horagon in this browser. Allow notifications for this site, then reload.',
   full: 'Pings are full for now. Your follows still work.',
   error: 'Pings could not be turned on.',
+  offError:
+    'Pings are still on in this browser: turning them off did not finish. Press the switch to try again.',
   retry: 'Try again',
   rule: `At most one ping per game, when a team you follow is within ${CLOSE_MARGIN} points with ${CLOSE_MINUTES} minutes or less to play.`,
   privacy:

@@ -12,18 +12,21 @@ export type ClutchSettings = { -readonly [K in keyof typeof CLUTCH_DEFAULTS]: nu
 
 export const DEFAULT_CLUTCH_SETTINGS: ClutchSettings = { ...CLUTCH_DEFAULTS, leagues: ['NBA'] }
 
+/**
+ * What KEEPER_CLUTCH may override. `maxMargin`, `maxClockSecs` and `depthProbeUsdc` are not here:
+ * the API's rule line, the web's ping copy ("within 6 points with 5 minutes") and the game page's
+ * "a 10 mUSDC buy" read CLUTCH_DEFAULTS, so an override would make the public words wrong. Being
+ * a strict object, any of them refuses the whole value (detection off, page `clutch-config`).
+ */
 const SettingsSchema = z
   .strictObject({
     amountUsdc: z.number().int().min(1).max(10_000),
     guardSwapUsdc: z.number().int().min(1).max(5),
-    maxClockSecs: z.number().int().min(0).max(720),
     minClockSecs: z.number().int().min(0).max(720),
-    maxMargin: z.number().int().min(0).max(20),
     minPrice: z.number().min(0).max(1),
     maxPrice: z.number().min(0).max(1),
     endGuardSecs: z.number().int().min(0).max(3_600),
     feedFreshSecs: z.number().int().min(1).max(300),
-    depthProbeUsdc: z.number().int().min(1).max(1_000),
     leagues: z.array(z.string().regex(/^[A-Z]{2,8}$/)).min(1),
   })
   .partial()
