@@ -265,13 +265,21 @@ The Practice process (R8, `horagon-practice`) runs beside the keeper on the VPS 
 ## Agent fleet (once, before its first swap)
 
 Five disclosed team agents on the agent kit (`docs/fleet-and-proof.md`; runbook, procedure P).
-Every step waits for the user's word; the order matters, because a fleet wallet must be listed as
-`team-agent` in a public commit before its first swap. No migration.
+Every step waits for the user's word; the order matters, because a fleet wallet must be a listed
+team wallet in a public commit before its first swap. No migration.
 
-Two copies of the wallet list matter, and the fleet checks both:
+The listing is two files. `docs/metrics-wallets.json` lists each fleet key as a team wallet with
+role `team-burner`: the roles there are only the pre-registered ones, because
+`ops/prepush-check.sh` checks every change to that file with the pre-registration commit's own
+`count-fans.mjs`, which rejects an unknown role, and the official count classes by pubkey anyway.
+`docs/fleet-wallets.json` names which of those team wallets is which fleet agent; every pubkey in
+it must be a team wallet of `docs/metrics-wallets.json` (`node scripts/check-fleet-wallets.mjs`).
 
-- the VPS copy, `~/horagon/docs/metrics-wallets.json`: the fleet refuses to start, dry run
-  included, until it lists every fleet key as `team-agent`;
+Two copies of the listing matter, and the fleet checks both:
+
+- the VPS copy, `~/horagon/docs/`: the fleet refuses to start, dry run included, until
+  `docs/fleet-wallets.json` names every fleet key for its agent and every key it names is a team
+  wallet of `docs/metrics-wallets.json`;
 - the copy built into the public API (the web deploy): GET /agents publishes it as
   `fleetWallets`, and the fleet refuses to go live, and holds every agent at its hourly re-check,
   until it lists every fleet key. A fleet wallet the API does not know would be shown as an
@@ -279,8 +287,8 @@ Two copies of the wallet list matter, and the fleet checks both:
 
 `ops/deploy-keeper.sh` refuses from tip-off - 60 min until the markets close, so the first
 keeper deploy must land before that. The listing then reaches the VPS with
-`ops/push-fleet-listing.sh`, which ships that one file and restarts nothing, so it is safe inside
-the live window.
+`ops/push-fleet-listing.sh`, which ships those two files and restarts nothing, so it is safe
+inside the live window.
 
 1. **Deploy** the web and the keeper from the same commit (above), before tip-off - 60 min. The
    keeper deploy installs the fleet, builds the kit and copies `horagon-fleet.service`; it starts
@@ -296,19 +304,23 @@ the live window.
    the same lines. Never copy a key off the VPS.
 3. **Disclosure**, on your machine: append five entries to the END of
    `docs/metrics-wallets.json`, one per printed public key, in the printed order,
-   `{ "pubkey": "<pubkey>", "role": "team-agent", "addedAt": "<YYYY-MM-DD, UTC>" }`; never change
-   or remove an earlier entry. Check it is append-only against the previous file, then commit:
+   `{ "pubkey": "<pubkey>", "role": "team-burner", "addedAt": "<YYYY-MM-DD, UTC>" }`; never change
+   or remove an earlier entry, and never add a role. Name each key in `docs/fleet-wallets.json`,
+   `{ "name": "<printed name>", "pubkey": "<pubkey>" }`, in the same order. Check the wallets file
+   is append-only against the previous one, and the fleet file against it, then commit:
 
    ```bash
    git show HEAD:docs/metrics-wallets.json > /tmp/metrics-wallets.previous.json
    node scripts/count-fans.mjs --check-wallets --previous /tmp/metrics-wallets.previous.json
+   node scripts/check-fleet-wallets.mjs
    ```
 
-   Commit message: "docs(metrics): list the five fleet agents as team-agent". This commit must be
-   on main, public, before step 7. Optionally mark them in the database too:
-   `horagon-ops team <pubkey> <pubkey> <pubkey> <pubkey> <pubkey>`.
-4. **The VPS copy**: `bash ops/push-fleet-listing.sh`. It checks the file, ships HEAD's copy and
-   prints how many `team-agent` entries the VPS now has (five). Any time, live window included.
+   This commit must be on main, public, before step 7. Optionally mark them in the database too:
+   `horagon-ops team <pubkey> <pubkey> <pubkey> <pubkey> <pubkey>`. The five keys made on
+   2026-12-02 are listed this way already.
+4. **The VPS copy**: `bash ops/push-fleet-listing.sh`. It checks both files as HEAD holds them,
+   ships them and prints how many team wallets and fleet agents the VPS copies now hold (five
+   fleet agents). Any time, live window included.
 5. **Variables**: `~/horagon/.env.fleet` on the VPS (`chmod 600`), with `FLEET_ENABLED=1` and no
    `FLEET_LIVE` line for the dry run:
 
@@ -331,7 +343,7 @@ the live window.
    (runbook, procedure P). Look for each agent's calls ending `[dry run: not sent]`, the `held`
    lines, and the summary's RSS under 200 MB.
 7. **The API copy**: run the gate on the listing commit and deploy the web from it (the keeper
-   needs no second deploy: step 4 already put the file on the VPS). Then check
+   needs no second deploy: step 4 already put the files on the VPS). Then check
    `curl -s https://www.horagon.xyz/api/v1/agents` lists the five keys under `fleetWallets`.
 8. **Live**: add `FLEET_LIVE=1` to `.env.fleet`, then `systemctl --user restart horagon-fleet`. It
    refuses, with one line, while the public API lacks a fleet key. Watch the first swaps on

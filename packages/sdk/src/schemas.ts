@@ -178,7 +178,7 @@ export const GameActivitySchema = z.object({
   /** Present when an outside agent traded the game; absent otherwise, and on older API builds. */
   outsideAgents: OutsideAgentsSchema.optional(),
   /**
-   * Horagon's fleet agents (team wallets of role `team-agent`, docs/fleet-and-proof.md) on this
+   * Horagon's fleet agents (the team wallets docs/fleet-wallets.json names, docs/fleet-and-proof.md) on this
    * game: a part of `others`, never added to the total a second time. Present when one traded the
    * game; absent otherwise, and on older API builds.
    */
@@ -189,7 +189,7 @@ export const GameActivitySchema = z.object({
    * Every swap on the winner market, oldest first: its block time and who sent it, classed as the
    * tallies are (`agent` the reference agent, `fan`, `other` for team wallets and bots). The game
    * page draws one tick per move on its Tape. Absent when the API had no winner market to read.
-   * `fleet` is true on an `other` move sent by one of Horagon's fleet agents (role `team-agent`),
+   * `fleet` is true on an `other` move sent by one of Horagon's fleet agents (docs/fleet-wallets.json),
    * so the Tape names it as ours; absent otherwise. A key, not a new `by`, so older readers of
    * this enum keep parsing.
    */
@@ -997,8 +997,8 @@ export const AgentsBoardSchema = z.object({
   method: z.literal(CALIBRATION_METHOD),
   agents: z.array(AgentBoardRowSchema),
   /**
-   * Every wallet docs/metrics-wallets.json lists with role `team-agent`, in file order, as this
-   * API build knows them: the fleet's disclosure before its first swap, and the list the fleet
+   * Every wallet docs/fleet-wallets.json names that docs/metrics-wallets.json lists as a team
+   * wallet, in fleet-file order, as this API build knows them: the fleet's disclosure before its first swap, and the list the fleet
    * checks before it sends (a fleet wallet this list lacks would be shown as an outside agent).
    * Absent on older API builds.
    */

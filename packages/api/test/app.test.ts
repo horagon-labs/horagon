@@ -282,7 +282,7 @@ describe('GET /games/{id}: who traded (R2b)', () => {
 })
 
 describe('outside agents (W3): GET /games/{id} activity and GET /games/{id}/swaps', () => {
-  /** The other team-burner of docs/metrics-wallets.json. */
+  /** Another team-burner of docs/metrics-wallets.json. */
   const TEAM = '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN'
   let n = 0
   const swap = (

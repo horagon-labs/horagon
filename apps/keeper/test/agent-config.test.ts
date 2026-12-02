@@ -176,12 +176,14 @@ describe('loadAgentConfig', () => {
     expect(c.agent.publicKey.equals(agent.publicKey)).toBe(true)
   })
 
-  it('reads the wallets file at that same repo root', () => {
+  it('reads the wallets and fleet files at that same repo root', () => {
     const c = loadAgentConfig(env({ AGENT_KEYPAIR: 'agent.json' }), { repoDir: dir })
     expect(c.walletsFile).toBe(join(dir, 'docs', 'metrics-wallets.json'))
+    expect(c.fleetFile).toBe(join(dir, 'docs', 'fleet-wallets.json'))
     // By default, the repo this code runs from (the deploy ships the whole tree).
     const shipped = loadAgentConfig(env())
     expect(shipped.walletsFile).toBe(join(REPO_DIR, 'docs', 'metrics-wallets.json'))
+    expect(shipped.fleetFile).toBe(join(REPO_DIR, 'docs', 'fleet-wallets.json'))
   })
 
   it('refuses values out of range', () => {

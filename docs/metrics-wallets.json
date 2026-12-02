@@ -55,6 +55,31 @@
       "pubkey": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
       "role": "team-burner",
       "addedAt": "2026-11-26"
+    },
+    {
+      "pubkey": "6GPvHNUycgW3G17DjhqhzkoSxBH42pLp8hznxM5TrQhg",
+      "role": "team-burner",
+      "addedAt": "2026-12-02"
+    },
+    {
+      "pubkey": "3D3KrbJpXUbpN89BzpZX9rLzFpJLtcHHMV1fgrLUDk4i",
+      "role": "team-burner",
+      "addedAt": "2026-12-02"
+    },
+    {
+      "pubkey": "9ynKGcDkxLSCUJePLASX3HGewb8vk4SPpAwBv8kn5VPs",
+      "role": "team-burner",
+      "addedAt": "2026-12-02"
+    },
+    {
+      "pubkey": "CyKzPWjPXKyucr1DgxGeKCnid5Giaiq152ECMRAoM9wF",
+      "role": "team-burner",
+      "addedAt": "2026-12-02"
+    },
+    {
+      "pubkey": "2oqfzBfXoD2qbLjTtKwYEpuZgvaSCAsYJRfuL65DSRXg",
+      "role": "team-burner",
+      "addedAt": "2026-12-02"
     }
   ],
   "excludedMarkets": []

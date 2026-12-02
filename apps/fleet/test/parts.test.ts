@@ -1,6 +1,6 @@
-// The fleet's smaller parts: the listing check, the env, funding, the read cache, fan courtesy
-// reads and keygen.
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+// The fleet's smaller parts: the env, funding, the read cache, fan courtesy reads and keygen.
+// The listing check is in listing.test.ts.
+import { mkdtempSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadKey } from '@horagon/agent-kit'
@@ -18,83 +18,9 @@ import { FleetConfigError, loadConfig } from '../src/config'
 import { attestorReserve, FAN_SWAPS_LIMIT, FanWatch } from '../src/fans'
 import { FUNDING, Funding } from '../src/funding'
 import { fleetKeygen } from '../src/keygen'
-import { attestorOf, teamAgentListing, WALLETS_FILE } from '../src/listing'
 import { FakeApi, FakeConnection } from './helpers'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
-
-function walletsFile(entries: unknown[]): string {
-  const path = join(tmp(), 'metrics-wallets.json')
-  writeFileSync(
-    path,
-    JSON.stringify({ schema: 'horagon.metrics-wallets.v1', teamWallets: entries }),
-  )
-  return path
-}
-
-describe('listing', () => {
-  const pk = Keypair.generate().publicKey.toBase58()
-
-  it('listed as team-agent', () => {
-    const path = walletsFile([{ pubkey: pk, role: 'team-agent', addedAt: '2026-12-02T00:00:00Z' }])
-    expect(teamAgentListing(pk, path)).toEqual({ listed: true })
-  })
-
-  it('listed with another role is not enough', () => {
-    const path = walletsFile([{ pubkey: pk, role: 'team-burner' }, { pubkey: pk }])
-    expect(teamAgentListing(pk, path)).toEqual({
-      listed: false,
-      reason: 'listed with role team-burner, not team-agent',
-    })
-    expect(teamAgentListing(pk, walletsFile([{ pubkey: pk }]))).toEqual({
-      listed: false,
-      reason: 'listed without a role, not team-agent',
-    })
-  })
-
-  it('not listed', () => {
-    const other = Keypair.generate().publicKey.toBase58()
-    expect(teamAgentListing(pk, walletsFile([{ pubkey: other, role: 'team-agent' }]))).toEqual({
-      listed: false,
-      reason: 'not in teamWallets',
-    })
-  })
-
-  it('the attestor: exactly one entry, or null', () => {
-    const other = Keypair.generate().publicKey.toBase58()
-    expect(attestorOf(walletsFile([{ pubkey: pk, role: 'attestor' }]))).toBe(pk)
-    expect(attestorOf(walletsFile([{ pubkey: pk, role: 'team-agent' }]))).toBeNull()
-    expect(
-      attestorOf(
-        walletsFile([
-          { pubkey: pk, role: 'attestor' },
-          { pubkey: other, role: 'attestor' },
-        ]),
-      ),
-    ).toBeNull()
-    expect(attestorOf(join(tmp(), 'missing.json'))).toBeNull()
-    // The repo's own file names one attestor.
-    expect(attestorOf(WALLETS_FILE)).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
-  })
-
-  it('an unreadable, broken or shapeless file fails closed', () => {
-    expect(teamAgentListing(pk, join(tmp(), 'missing.json'))).toMatchObject({ listed: false })
-    const broken = join(tmp(), 'broken.json')
-    writeFileSync(broken, '{ not json')
-    expect(teamAgentListing(pk, broken)).toEqual({
-      listed: false,
-      reason: 'docs/metrics-wallets.json is not valid JSON',
-    })
-    const shapeless = join(tmp(), 'shapeless.json')
-    writeFileSync(shapeless, '{"wallets": []}')
-    expect(teamAgentListing(pk, shapeless)).toMatchObject({ listed: false })
-  })
-
-  it('reads the repo file by default, which lists no fresh key', () => {
-    expect(JSON.parse(readFileSync(WALLETS_FILE, 'utf8')).teamWallets.length).toBeGreaterThan(0)
-    expect(teamAgentListing(pk)).toEqual({ listed: false, reason: 'not in teamWallets' })
-  })
-})
 
 describe('config', () => {
   it('is off, dry run, all five agents and a 180 s gap by default', () => {

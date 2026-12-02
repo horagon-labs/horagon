@@ -3,7 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/metrics-wallets.json"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/metrics-wallets.json",
+        "$TURBO_ROOT$/docs/fleet-wallets.json"
+      ]
     },
     "test": {
       "inputs": [

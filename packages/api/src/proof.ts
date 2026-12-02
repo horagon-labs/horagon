@@ -1,7 +1,7 @@
 // The first-glance proof (docs/fleet-and-proof.md sections 4.2 and 4.3): GET /proof's counts of
 // what Horagon has put on chain, the swaps split by who sent them, and the newest transactions for
 // the home page's chain tape. Each wallet is classed once, in the count's order with the agents
-// picked out of team and bot: the reference agent, a fleet agent (role team-agent), another team
+// picked out of team and bot: the reference agent, a fleet agent (docs/fleet-wallets.json), another team
 // wallet, an outside agent (a bot-memo wallet that named itself), another bot (the memo, or 20
 // swaps within 300 s on NBA markets), then a fan. No team wallet is ever a fan. A live display:
 // `node scripts/count-fans.mjs` is the official count.
@@ -25,7 +25,7 @@ import {
   type TradeTally,
 } from '@horagon/sdk'
 import { isRateBot } from './activity'
-import { TEAM_AGENT_WALLETS, TEAM_WALLETS } from './team-wallets'
+import { FLEET_WALLETS, TEAM_WALLETS } from './team-wallets'
 
 /** The reference agent's name everywhere it is shown: the memo its swaps carry. */
 export const REFERENCE_AGENT_NAME = 'horagon:bot'
@@ -55,7 +55,7 @@ export function classifyWallet(
   times: readonly number[] = [],
 ): ProofClass {
   if (w.wallet === REFERENCE_AGENT_WALLET) return 'reference-agent'
-  if (TEAM_AGENT_WALLETS.has(w.wallet)) return 'fleet-agent'
+  if (FLEET_WALLETS.has(w.wallet)) return 'fleet-agent'
   if (TEAM_WALLETS.has(w.wallet)) return 'team'
   if (w.botMemo && w.agentName !== null) return 'outside-agent'
   if (w.botMemo) return 'bot'
@@ -259,7 +259,7 @@ export function fleetTally(rows: readonly TradeRow[]): TradeTally | null {
   let swaps = 0
   let volume = 0n
   for (const r of rows) {
-    if (!TEAM_AGENT_WALLETS.has(r.wallet)) continue
+    if (!FLEET_WALLETS.has(r.wallet)) continue
     wallets.add(r.wallet)
     swaps++
     volume += r.usdcAmount

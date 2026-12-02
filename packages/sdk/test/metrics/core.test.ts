@@ -548,7 +548,6 @@ describe('validateWalletsFile', () => {
       'squads-member',
       'team-burner',
       'spike',
-      'team-agent',
     ]
     const teamWallets = roles.map((role) => ({
       pubkey: walletKey(role),
@@ -1011,9 +1010,9 @@ describe('countFans', () => {
     })
   })
 
-  it('keeps a fleet agent (team-agent) in the team class across nights, never a fan', () => {
+  it('keeps a fleet agent (a listed team-burner) in the team class across nights, never a fan', () => {
     const report = count({
-      team: [{ wallet: 'fleet-1', role: 'team-agent' }],
+      team: [{ wallet: 'fleet-1', role: 'team-burner' }],
       markets: [G1, G3],
       swaps: [
         ['fleet-1', 'g1', at(0), { repeat: 3, every: 200, memo: 'exact' }],

@@ -3,12 +3,13 @@
 # kit, one process, each with its own devnet key under ~/.horagon-fleet/keys. ops/deploy-keeper.sh
 # installs this unit but never enables, starts or restarts it: start and stop it by hand
 # (docs/runbook.md, procedure P). Without FLEET_ENABLED=1 in .env.fleet it logs "fleet disabled"
-# and exits 0, and stays down; so does any fleet key that docs/metrics-wallets.json does not list
-# as team-agent, or (live) that the public API does not list yet. A start check that failed on a
+# and exits 0, and stays down; so does any fleet key that docs/fleet-wallets.json does not name (or
+# that is not a team wallet of docs/metrics-wallets.json), or (live) that the public API does not
+# list yet. A start check that failed on a
 # network read (RPC or API) exits 75, and systemd tries again. Without FLEET_LIVE=1 every agent is
 # a dry run.
 [Unit]
-Description=Horagon agent fleet (devnet, disclosed team-agent wallets)
+Description=Horagon agent fleet (devnet, disclosed team wallets)
 After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=3600

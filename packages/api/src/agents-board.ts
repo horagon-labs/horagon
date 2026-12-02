@@ -14,7 +14,7 @@ import {
   REFERENCE_AGENT_WALLET,
 } from '@horagon/sdk'
 import { type ClassedWallets, classedWallets, REFERENCE_AGENT_NAME } from './proof'
-import { TEAM_AGENT_WALLETS } from './team-wallets'
+import { FLEET_WALLETS } from './team-wallets'
 
 /** The reference agent's line on the board, as written in docs/fleet-and-proof.md 4.4. */
 export const REFERENCE_AGENT_TITLE = 'Win model'
@@ -164,7 +164,7 @@ export function buildAgentsBoard(
   for (const w of of('outside-agent').sort(byFirst)) {
     agents.push(rowOf(w, 'outside-agent', w.agentName ?? 'agent', null, null, cal(w.wallet)))
   }
-  return { asOf: now, method: CALIBRATION_METHOD, agents, fleetWallets: [...TEAM_AGENT_WALLETS] }
+  return { asOf: now, method: CALIBRATION_METHOD, agents, fleetWallets: [...FLEET_WALLETS] }
 }
 
 /** GET /agents: the classed wallets, then the calibration rows of the agents among them. */

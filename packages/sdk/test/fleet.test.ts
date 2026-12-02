@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FLEET_AGENTS, fleetAgent, isValidAgentName, TEAM_AGENT_ROLE } from '../src'
+import { FLEET_AGENTS, fleetAgent, isValidAgentName } from '../src'
 
 describe('the agent fleet roster', () => {
   it('names five agents, each a valid, unreserved kit agent name, none twice', () => {
@@ -30,8 +30,10 @@ describe('the agent fleet roster', () => {
     expect(fleetAgent('fade')).toBeUndefined()
   })
 
-  it('uses a role that the official fan count knows', () => {
-    const script = readFileSync(new URL('../../../scripts/count-fans.mjs', import.meta.url), 'utf8')
-    expect(script).toContain(`'${TEAM_AGENT_ROLE}',`)
+  it("matches the names of the repo's docs/fleet-wallets.json, in order", () => {
+    const file = JSON.parse(
+      readFileSync(new URL('../../../docs/fleet-wallets.json', import.meta.url), 'utf8'),
+    ) as { agents: Array<{ name: string }> }
+    expect(file.agents.map((a) => a.name)).toEqual(FLEET_AGENTS.map((a) => a.name))
   })
 })

@@ -1,11 +1,11 @@
 // The reference agent's process (agent-main.ts; systemd user unit `horagon-agent`, started by
 // hand). Off unless AGENT_ENABLED=1: then it logs "agent disabled" and returns 0 before reading
 // anything else. Otherwise: the config, then the disclosure check (its wallet must be a
-// team-burner entry of docs/metrics-wallets.json, or it alerts, logs and returns 0, dry run or
-// not), every RPC's cluster verified (never mainnet), the keeper's database, a TxSender whose
-// payer and only signer is the agent keypair, the markets an unplanned exit left disabled, and one
-// round every AGENT_INTERVAL_SECS until the stop signal, which also ends the round in progress
-// before its next send. A round fails on its own and is retried on the next; a process silent for
+// team-burner entry of docs/metrics-wallets.json that docs/fleet-wallets.json does not name as a
+// fleet agent, or it alerts, logs and returns 0, dry run or not), every RPC's cluster verified
+// (never mainnet), the keeper's database, a TxSender whose payer and only signer is the agent
+// keypair, the markets an unplanned exit left disabled, and one round every AGENT_INTERVAL_SECS
+// until the stop signal, which also ends the round in progress before its next send. A round fails on its own and is retried on the next; a process silent for
 // KEEPER_STALL_SECS exits so systemd restarts it. A clean stop writes a last heartbeat that says
 // so. agentMain wraps it for agent-main.ts: a start that fails, or a loop that ends on an error,
 // writes one journal line and pages `agent-down` (down.ts), then exits 1.
@@ -157,10 +157,10 @@ export async function runAgent(
   const log = opts.log ?? createLogger(cfg.logLevel, 'agent', undefined, () => guard.touch())
   const alerts = opts.alerts ?? agentAlerter(cfg, log)
   // The disclosure comes first: no RPC, no database and no send (dry run included) from a
-  // wallet that the pre-registered metric does not list as a team burner. Exit 0, like a
-  // disabled agent, so systemd does not start it again.
+  // wallet that the pre-registered metric does not list as a team burner, or from a fleet
+  // agent's wallet. Exit 0, like a disabled agent, so systemd does not start it again.
   const wallet = cfg.agent.publicKey.toBase58()
-  const listing = teamBurnerListing(wallet, cfg.walletsFile)
+  const listing = teamBurnerListing(wallet, cfg.walletsFile, cfg.fleetFile)
   if (!listing.listed) {
     log.error({ wallet, reason: listing.reason }, UNLISTED_MSG)
     await alerts.send(
