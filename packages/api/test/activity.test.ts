@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { TradeRow } from '@horagon/db'
-import { GameActivitySchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
+import { GAME_MOVES_MAX, GameActivitySchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
@@ -351,6 +351,33 @@ describe('gameActivity moves (M4): one per swap on the winner market, by who sen
     const a = gameActivity(burst('BurstWallet', 20, 1), new Set(), undefined, cap)
     expect(new Set(a.moves?.map((m) => m.by))).toEqual(new Set(['other']))
     expect(a.moves).toHaveLength(20)
+  })
+
+  it('keeps the newest GAME_MOVES_MAX moves and counts the rest, the tallies whole', () => {
+    const n = GAME_MOVES_MAX + 25
+    // A fan's swap every 30 s (never 20 within 300 s, so a fan), and the agent's last.
+    const fans = Array.from({ length: n - 1 }, (_, i) =>
+      row(`Fan${String(i).padStart(40, '1')}`, { secs: i * 30 }),
+    )
+    const rows = [...fans, row(AGENT, { secs: n * 30 })]
+    const a = gameActivity(rows, new Set(), undefined, cap)
+    expect(a.moves).toHaveLength(GAME_MOVES_MAX)
+    expect(a.movesOmitted).toBe(25)
+    // Oldest first, from the 26th swap on; the newest (the agent's) last, so who moved it last holds.
+    expect(a.moves?.[0]).toEqual({ ts: T0 + 25 * 30, by: 'fan' })
+    expect(a.moves?.at(-1)).toEqual({ ts: T0 + n * 30, by: 'agent' })
+    expect(a.fans.swaps + a.agent.swaps).toBe(n)
+    expect(GameActivitySchema.parse(a)).toEqual(a)
+  })
+
+  it("names no omitted count at or under the cap, and reads an older API's longer list", () => {
+    const rows = Array.from({ length: GAME_MOVES_MAX }, (_, i) => row(AGENT, { secs: i * 30 }))
+    const a = gameActivity(rows, new Set(), undefined, cap)
+    expect(a.moves).toHaveLength(GAME_MOVES_MAX)
+    expect('movesOmitted' in a).toBe(false)
+    // Backward compatible both ways: no length bound in the schema, the new key optional.
+    const older = { ...a, moves: [...(a.moves ?? []), { ts: T0 + 99_999, by: 'fan' as const }] }
+    expect(GameActivitySchema.parse(older).moves).toHaveLength(GAME_MOVES_MAX + 1)
   })
 
   it('lists none without a winner market to read', () => {

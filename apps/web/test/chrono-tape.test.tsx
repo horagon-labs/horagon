@@ -133,6 +133,25 @@ describe('the Tape on intent (first-screen v2 S4, spec 11.3)', () => {
     expect(h).not.toContain('NaN')
   })
 
+  it('says the ticks are the newest moves when the API left older ones out', () => {
+    const moves = Array.from({ length: 1_000 }, (_, i) => ({ ts: 1_000 + i, by: 'fan' as const }))
+    const capped = renderToStaticMarkup(
+      <Tape
+        history={history()}
+        market={MKT}
+        home="CLE"
+        away="MEM"
+        moves={moves}
+        movesOmitted={25}
+      />,
+    )
+    expect(capped).toMatch(/data-tape-omitted[^>]*>Ticks: the newest 1,000 moves</)
+    const whole = renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" moves={moves} />,
+    )
+    expect(whole).not.toContain('data-tape-omitted')
+  })
+
   it('counts a scroll key on the page as a real scroll, never one inside a control', () => {
     expect(scrollKey('PageDown', null)).toBe(true)
     expect(scrollKey(' ', null)).toBe(true)

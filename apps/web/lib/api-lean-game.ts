@@ -101,6 +101,8 @@ const activity = object<Activity>({
       }),
     ),
   ),
+  // How many older swaps `moves` leaves out (GAME_MOVES_MAX); absent when none, and on older APIs.
+  movesOmitted: optional(num(1, Infinity, true)),
 })
 
 /** The Clutch Window's team liquidity (ClutchEventSchema, docs/clutch-window.md 8.1, 11.3). */
