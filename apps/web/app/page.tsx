@@ -44,12 +44,13 @@ import { IdleFoot, StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
 import { practiceStrip } from '../lib/chrono/practice'
 import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/meta'
+import { TAPE_ROWS, TAPE_ROWS_OPEN } from '../lib/proof'
 import {
   initialBoard,
   initialLastNight,
   initialPractice,
   initialStory,
-  peekProof,
+  proofWithin,
 } from '../lib/server/api'
 import {
   agentNoteHolds,
@@ -272,13 +273,15 @@ export default async function TonightPage() {
   // Per request: the board's data is live, and the build opens no DB or RPC connection.
   await connection()
   const loads = startLoads()
+  // The first-glance proof (docs/fleet-and-proof.md 4.6), in every state: the held counts at once,
+  // or one read within PROOF_CAP_MS, started beside the board's so it adds no serial wait.
+  const proofRead = proofWithin()
   // The tense needs to know whether a market is open: the board, within the CTA's own cap. A
   // board that is later than that is taken as nothing open (S2's tense, true of a finished game).
   const early = await within(loads.board, CTA_CAP_MS)
   const state = screenState(early?.games, early?.now ?? Math.floor(Date.now() / 1000))
   const open = isOpenState(state)
-  // The first-glance proof (docs/fleet-and-proof.md 4.6): peeked, never awaited, in every state.
-  const proof = peekProof()
+  const proof = await proofRead
   return (
     <>
       <FirstScreenFrame
@@ -302,7 +305,8 @@ export default async function TonightPage() {
         }
       />
       <ProofStrip proof={proof} />
-      <ChainTape proof={proof} />
+      {/* Shorter while a market is open, so the live board stays near the fold. */}
+      <ChainTape proof={proof} rows={open ? TAPE_ROWS_OPEN : TAPE_ROWS} />
       {/* "#tonight": the CTA's target in S1, S2 and S5, clear of the sticky header. */}
       <div id="tonight" className="scroll-mt-20">
         <Suspense fallback={null}>

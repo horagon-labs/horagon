@@ -5,7 +5,14 @@
 // Pure.
 import type { GameMove } from '@horagon/sdk'
 
-export type MoveBy = GameMove['by']
+/**
+ * Who sent a move, as drawn: the API's `by`, with an `other` move of Horagon's fleet agents
+ * (`fleet: true`) drawn as `fleet`, ours, never as somebody else's.
+ */
+export type MoveBy = GameMove['by'] | 'fleet'
+
+/** A move's drawn class. */
+export const moveBy = (m: GameMove): MoveBy => (m.fleet ? 'fleet' : m.by)
 
 export interface TapeMove {
   /** The chart time the tick stands on: one of the Tape's own times (unix seconds). */
@@ -33,10 +40,10 @@ export function tapeMoves(
       if ((slots[mid] as number) <= m.ts) lo = mid
       else hi = mid - 1
     }
-    return { time: slots[lo] as number, by: m.by }
+    return { time: slots[lo] as number, by: moveBy(m) }
   })
 }
 
 /** Who sent the newest move; null when none is listed. */
 export const lastMover = (moves: readonly GameMove[] | undefined): MoveBy | null =>
-  moves && moves.length > 0 ? (moves[moves.length - 1] as GameMove).by : null
+  moves && moves.length > 0 ? moveBy(moves[moves.length - 1] as GameMove) : null

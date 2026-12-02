@@ -23,6 +23,7 @@ import {
   gameShape,
   getBody,
   int,
+  isTrue,
   marketKind,
   marketStatus,
   nullable,
@@ -41,6 +42,7 @@ import {
 } from './api-lean'
 
 const nullableSig = nullable(signature)
+
 const resolution = object<GameDetail['resolutions'][number]>({
   market: pubkey,
   kind: marketKind,
@@ -95,6 +97,7 @@ const activity = object<Activity>({
       object<NonNullable<Activity['moves']>[number]>({
         ts: unixSeconds,
         by: oneOf(['agent', 'fan', 'other']),
+        fleet: optional(isTrue),
       }),
     ),
   ),

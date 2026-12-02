@@ -7,7 +7,7 @@
 // focus or a press inside it.
 import { useEffect, useRef, useState } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
-import { type MoveBy, tapeMoves } from '../../lib/chrono/moves'
+import { type MoveBy, moveBy, tapeMoves } from '../../lib/chrono/moves'
 import { CLUTCH_MARK, clutchSlot } from '../../lib/chrono/tape'
 import { FeedText, TEAM_MAX } from '../feed-text'
 import { Glyph } from '../glyph'
@@ -142,6 +142,7 @@ function StillTape({
 
 const MOVERS: readonly [MoveBy, string][] = [
   ['agent', 'Our bot'],
+  ['fleet', 'Our fleet'],
   ['fan', 'Fans'],
   ['other', 'Others'],
 ]
@@ -197,7 +198,7 @@ export function Tape(props: TapeProps) {
     return stop
   }, [])
 
-  const movers = MOVERS.filter(([by]) => props.moves?.some((m) => m.by === by))
+  const movers = MOVERS.filter(([by]) => props.moves?.some((m) => moveBy(m) === by))
   // The legend names the diamond only where one is drawn.
   const series =
     props.history && props.clutchAt != null ? chartSeries(props.history, props.market) : null

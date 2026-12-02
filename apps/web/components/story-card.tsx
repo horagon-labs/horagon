@@ -338,6 +338,7 @@ export function StoryCard({ story, now, variant = 'full', rows }: StoryCardProps
           >
             reference agent
           </a>
+          {s.tally.parts[3] && ` · ${s.tally.parts[3]}`}
         </p>
       )}
       {s.proof.kind === 'pending' ? (

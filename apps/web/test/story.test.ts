@@ -101,6 +101,17 @@ describe('storyLines on the synthetic moved night (C8 moved, C8t)', () => {
     expect(one.tally?.text).toBe('1 call · 1 by a fan · 0 by the reference agent')
   })
 
+  it("names Horagon's fleet agents' calls, never leaving them to read as somebody else's", () => {
+    const fleet = storyLines(
+      like(MOVED, { calls: { fans: 0, fanWallets: 0, agent: 40, others: 25, fleet: 25 } }),
+      NOW,
+    )
+    expect(fleet.tally).toEqual({
+      parts: ['65 calls', '0 by fans', '40 by the reference agent', "25 by Horagon's fleet agents"],
+      text: "65 calls · 0 by fans · 40 by the reference agent · 25 by Horagon's fleet agents",
+    })
+  })
+
   it('times a proposed result, names a challenge, and waits for one not proposed yet', () => {
     const at = (status: NightGame['resolution']['status'], challengeEndsAt: number | null = null) =>
       storyLines(like(MOVED, { resolution: { ...MOVED.resolution, status, challengeEndsAt } }), NOW)

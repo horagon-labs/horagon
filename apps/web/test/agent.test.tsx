@@ -317,7 +317,7 @@ describe('/agent: how the reference agent works (R2b)', () => {
   it('has its title and description, in its share preview too', () => {
     // The page is the agents board now (docs/fleet-and-proof.md 4.7); this view sits under it.
     const description =
-      "Every agent that trades Horagon's markets: Horagon's reference bot, its fleet, and outside agents. What each does, and how close its trades moved prices to the result."
+      "Every agent built to trade Horagon's markets: Horagon's reference bot, its fleet, and any outside agent once it trades. What each does, and how close its trades moved prices to the result."
     expect(metadata.title).toBe('Agents')
     expect(metadata.description).toBe(description)
     expect(metadata.openGraph).toMatchObject({ title: 'Agents · Horagon', description })

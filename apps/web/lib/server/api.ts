@@ -35,6 +35,7 @@ import {
   loadPractice,
   loadProof,
   loadRecord,
+  PROOF_CAP_MS,
   PROOF_FAIL_MS,
   PROOF_STALE_MS,
   PROOF_TTL_MS,
@@ -253,10 +254,10 @@ export function warmRecord(): Promise<void> {
 }
 
 /**
- * GET /proof for the home page's proof strip and chain tape (docs/fleet-and-proof.md 4.6): peeked,
- * never awaited, like the record. A count up to 10 min old is served; past 60 s a background read
- * starts; a failed read is remembered for 30 s. A cold process renders the cold line, and the next
- * load has numbers. Held on globalThis so instrumentation.ts's warm-up fills the pages' cache.
+ * GET /proof for the home page's proof strip and chain tape (docs/fleet-and-proof.md 4.6). A count
+ * up to 6 h old is served (its read line says when, with the date off today's); past 60 s a
+ * background read starts; a failed read is remembered for 30 s. Held on globalThis so
+ * instrumentation.ts's warm-up fills the pages' cache.
  */
 const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Proof> }
 sharedProof.__horagonProof ??= peekCache<Proof>(
@@ -280,6 +281,22 @@ export function peekProof(): Proof | null {
 /** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
 export function warmProof(): Promise<void> {
   return proofs.warm()
+}
+
+/**
+ * The proof for one page: the held counts at once, else one read (or the one in flight) within
+ * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers. Null when the
+ * read is late or failed: the strip then says it was not read in time. Never throws.
+ */
+export async function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
+  const held = proofs.peek()
+  if (held) return held
+  return (
+    (await within(
+      proofs.warm().then(() => proofs.peek()),
+      capMs,
+    )) ?? null
+  )
 }
 
 const boardsOfAgents = ttlCache<AgentsBoard | undefined>(AGENTS_TTL_MS)

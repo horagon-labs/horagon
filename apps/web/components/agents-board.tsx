@@ -12,7 +12,12 @@ import {
   BOARD_LATE,
   BOARD_NOT_SCORED,
   type BoardRow,
-  boardRow,
+  boardRows,
+  CALIBRATION_HINT,
+  FLEET_LISTED_LEAD,
+  FLEET_WAITING_MORE,
+  fleetWaitingLead,
+  WALLETS_DOC,
 } from '../lib/proof'
 import { Glyph } from './glyph'
 
@@ -60,6 +65,55 @@ function Strategy({ r }: { r: BoardRow }) {
   )
 }
 
+const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`
+
+/**
+ * The fleet agents with no swap yet, as one row: how many, their strategies behind a disclosure,
+ * and the wallets the API lists as team-agent (the disclosure before a first swap).
+ */
+function Waiting({ rows, wallets }: { rows: BoardRow[]; wallets: readonly string[] }) {
+  return (
+    <div data-fleet-waiting>
+      <p className="text-13 text-ink">{fleetWaitingLead(rows.length)}.</p>
+      <details className="mt-1">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-13 text-ink underline underline-offset-4">
+          {FLEET_WAITING_MORE}
+        </summary>
+        <ul className="mt-1 space-y-2">
+          {rows.map((r) => (
+            <li key={r.key}>
+              <span className="ledger block text-13 text-ink">{r.name}</span>
+              <Strategy r={r} />
+            </li>
+          ))}
+        </ul>
+      </details>
+      {wallets.length > 0 && (
+        <p className="mt-2 text-12 text-ink-muted" data-fleet-wallets>
+          <a href={WALLETS_DOC} className={LINK}>
+            {FLEET_LISTED_LEAD}
+          </a>{' '}
+          {wallets.map((w, i) => (
+            <span key={w}>
+              {i > 0 && ', '}
+              <a
+                href={explorerAddress(w)}
+                target="_blank"
+                rel="noreferrer"
+                className={`ledger ${LINK}`}
+                aria-label={`Wallet ${w} on Solana Explorer`}
+                title={w}
+              >
+                {short(w)}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function AgentsBoard({ board }: { board: Board | undefined }) {
   if (!board) {
     return (
@@ -71,7 +125,8 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
       </p>
     )
   }
-  const rows = board.agents.map(boardRow)
+  const { active: rows, waiting } = boardRows(board.agents)
+  const listed = board.fleetWallets ?? []
   const [agent, strategy, swaps, games, volume, calibration] = BOARD_COLUMNS
   return (
     <div data-agents-board="ok">
@@ -96,6 +151,9 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
             </th>
             <th scope="col" className="py-2 font-normal">
               {calibration}
+              <span className="block text-12 text-ink-muted" data-calibration-hint>
+                {CALIBRATION_HINT}
+              </span>
             </th>
           </tr>
         </thead>
@@ -118,6 +176,17 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
               </td>
             </tr>
           ))}
+          {waiting.length > 0 && (
+            <tr className="border-b border-rule-faint align-top" data-agent-row="waiting">
+              <th scope="row" className="py-3 pr-4 font-normal">
+                <span className="ledger block text-13 text-ink">Horagon fleet</span>
+                <span className="block text-12 text-ink-muted">No swap yet</span>
+              </th>
+              <td colSpan={5} className="py-3">
+                <Waiting rows={waiting} wallets={listed} />
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
 
@@ -153,7 +222,9 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
                 <dd className="ledger text-13 text-ink">{r.volume}</dd>
               </div>
               <div className="col-span-3">
-                <dt className="text-12 text-ink-muted">{calibration}</dt>
+                <dt className="text-12 text-ink-muted">
+                  {calibration} <span className="text-ink-muted">({CALIBRATION_HINT})</span>
+                </dt>
                 <dd>
                   <Calibration r={r} />
                 </dd>
@@ -161,6 +232,17 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
             </dl>
           </li>
         ))}
+        {waiting.length > 0 && (
+          <li
+            className="rounded-card border border-rule-faint bg-surface-raised p-4"
+            data-agent-card="waiting"
+          >
+            <span className="ledger text-15 text-ink">Horagon fleet</span>
+            <div className="mt-1">
+              <Waiting rows={waiting} wallets={listed} />
+            </div>
+          </li>
+        )}
       </ul>
 
       <p className="mt-4 text-13 text-ink-muted" data-board-footnote>

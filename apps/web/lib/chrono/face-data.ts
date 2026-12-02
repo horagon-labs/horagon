@@ -143,7 +143,7 @@ export interface GameFaceSource {
   stopPrice?: number | null
   /** The holder's average entry, home side (stop.ts entryMark). */
   entry?: number | null
-  activity?: Pick<GameActivity, 'agent' | 'fans' | 'others'>
+  activity?: Pick<GameActivity, 'agent' | 'fans' | 'others' | 'fleet'>
   history?: GameHistory
   /** The newest fresh run (runs.ts freshRun). */
   run?: Run | null
@@ -258,6 +258,7 @@ export function faceFromGame(s: GameFaceSource): FaceInput {
             agent: s.activity.agent.swaps,
             fans: s.activity.fans.swaps,
             others: s.activity.others.swaps,
+            fleet: s.activity.fleet?.swaps ?? 0,
           }
         : null,
       voidStatus: game.status === 'canceled' ? 'canceled' : 'postponed',

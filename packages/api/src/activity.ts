@@ -244,7 +244,10 @@ function gameMoves(
   const moves: GameMove[] = []
   for (const r of rows) {
     const bucket = r.market === market ? classOf.get(r.wallet) : undefined
-    if (bucket) moves.push({ ts: secs(r.blockTime), by: MOVE_BY[bucket] })
+    if (!bucket) continue
+    // A fleet agent's move stays `other` (its tally class) and is marked as Horagon's.
+    const fleet = bucket === 'others' && TEAM_AGENT_WALLETS.has(r.wallet)
+    moves.push({ ts: secs(r.blockTime), by: MOVE_BY[bucket], ...(fleet ? { fleet: true } : {}) })
   }
   return moves.sort((a, b) => a.ts - b.ts)
 }

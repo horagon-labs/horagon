@@ -100,6 +100,7 @@ class QuarterLines implements ISeriesPrimitive<Time> {
 /** A tick's colour and form by who moved the price: hollow, filled, a thin rule (move-glyph.tsx). */
 const RUG_TICK: Record<MoveBy, { w: number; hollow: boolean; color: string }> = {
   agent: { w: 4, hollow: true, color: ROLES.ink },
+  fleet: { w: 4, hollow: true, color: ROLES['ink-muted'] },
   fan: { w: 4, hollow: false, color: ROLES.ink },
   other: { w: 1, hollow: false, color: ROLES['ink-muted'] },
 }

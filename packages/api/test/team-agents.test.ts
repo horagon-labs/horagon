@@ -83,4 +83,19 @@ describe('a fleet agent (team-agent)', () => {
     expect(a.agent.swaps).toBe(0)
     expect(a.outsideAgents).toBeUndefined()
   })
+
+  it("marks its moves on the game's tape as the fleet's, and only its moves", () => {
+    const a = gameActivity(
+      [row(FLEET, 0, 'fleet-fade'), row(BURNER, 10), row(REFERENCE_AGENT_WALLET, 20)],
+      memo,
+      undefined,
+      { market: 'MarketOfTheGame', tipoff: T0 - 600, period: 1 },
+      names,
+    )
+    expect(a.moves).toEqual([
+      { ts: T0, by: 'other', fleet: true },
+      { ts: T0 + 10, by: 'other' },
+      { ts: T0 + 20, by: 'agent' },
+    ])
+  })
 })

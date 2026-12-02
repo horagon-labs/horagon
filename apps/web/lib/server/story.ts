@@ -81,7 +81,11 @@ export interface StoryLines {
   /** C8: the closing price once moved; else the model low, only while the winner trailed. */
   line2: string | null
   /** C8t, moved only: "14 calls · 2 by fans · 12 by the reference agent". */
-  tally: { parts: [string, string, string]; text: string } | null
+  /**
+   * The calls by who made them. A fourth part names Horagon's fleet agents (a part of `others`)
+   * when one traded the game, so their calls never read as somebody else's.
+   */
+  tally: { parts: [string, string, string] | [string, string, string, string]; text: string } | null
   /**
    * C11 (desktop): "Low point · Q3 5:41 · 63–74", "MIN to win 7%", then "Horagon model" or
    * "price".
@@ -140,11 +144,14 @@ export function storyLines(g: NightGame, now: number): StoryLines {
   }
 
   const calls = g.calls.fans + g.calls.agent + g.calls.others
-  const parts: [string, string, string] = [
+  const head: [string, string, string] = [
     plural(calls, 'call', 'calls'),
     g.calls.fans === 1 ? '1 by a fan' : `${g.calls.fans} by fans`,
     `${g.calls.agent} by the reference agent`,
   ]
+  const fleet = Math.min(g.calls.fleet ?? 0, g.calls.others)
+  const parts: [string, string, string] | [string, string, string, string] =
+    fleet > 0 ? [...head, `${fleet} by Horagon's fleet agents`] : head
   return {
     plate,
     line1,

@@ -235,6 +235,13 @@ export const PRACTICE_FACE_LINE = `Practice · a real NBA game from earlier this
 /** Row 6's words while no fan has traded. */
 export const BOT_SETS_PRICE =
   'Until fans trade, our disclosed bot sets this price from our win model. Your call moves it.'
+/**
+ * Row 6's words while no fan has traded and Horagon's fleet agents traded too
+ * (docs/fleet-and-proof.md): the bot no longer sets the price alone, and some fleet agents trade
+ * away from the model by design.
+ */
+export const AGENTS_SET_PRICE =
+  'Until fans trade, our disclosed agents set this price: our bot from our win model, our fleet by its own rules. Your call moves it.'
 /** The engravings cut into the case (§2.1). */
 export const ENGRAVING = { 'last-night': 'Last night', practice: `${PRACTICE_SPEED}×` } as const
 
@@ -276,7 +283,8 @@ export interface FaceWords {
   /** Seconds since the call was sent, for "Recording your call · 3 s". */
   phaseSecs?: number
   /** Who traded this market (`activity`): calls by our bot, fans and other bots. */
-  moved?: { agent: number; fans: number; others: number } | null
+  /** `fleet`: Horagon's fleet agents' swaps, a part of `others` (absent or 0 when none). */
+  moved?: { agent: number; fans: number; others: number; fleet?: number } | null
   voidStatus?: 'postponed' | 'canceled'
 }
 
@@ -586,10 +594,15 @@ function closedWords(w: FaceWords): string {
 /** Row 6: who moved the price, in words; the face itself draws no tails (§2.1). */
 function movedWords(m: FaceWords['moved']): string | null {
   if (!m) return null
-  const counts = [`${m.agent} by our bot`, `${m.fans} by fans`]
-  if (m.others > 0) counts.push(`${m.others} by other bots`)
+  // Horagon's fleet is a part of `others`: named as ours, never as somebody else's bots.
+  const fleet = Math.min(Math.max(0, m.fleet ?? 0), m.others)
+  const counts = [`${m.agent} by our bot`]
+  if (fleet > 0) counts.push(`${fleet} by our fleet agents`)
+  counts.push(`${m.fans} by fans`)
+  if (m.others - fleet > 0) counts.push(`${m.others - fleet} by other bots`)
   const tally = `Calls so far: ${counts.join(' · ')}`
-  return m.fans === 0 ? `${BOT_SETS_PRICE} ${tally}` : tally
+  if (m.fans > 0) return tally
+  return `${fleet > 0 ? AGENTS_SET_PRICE : BOT_SETS_PRICE} ${tally}`
 }
 
 export interface FaceOptions {

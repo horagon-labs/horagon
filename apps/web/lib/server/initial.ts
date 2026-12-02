@@ -201,8 +201,13 @@ export async function loadRecord(
 
 /** How long a peeked proof is fresh: GET /proof's own edge cache (s-maxage=60). */
 export const PROOF_TTL_MS = 60_000
-/** How long a peeked proof is still served while a newer read is on its way. */
-export const PROOF_STALE_MS = 600_000
+/**
+ * How long a held proof is still served while a newer read is on its way: a few hours, since a
+ * count labelled with its read time is honest and a blank box is not.
+ */
+export const PROOF_STALE_MS = 6 * 3_600_000
+/** How long / waits for the proof when none is held, beside the board's own wait. */
+export const PROOF_CAP_MS = 600
 /** How long a failed /proof read is remembered before it is asked again. */
 export const PROOF_FAIL_MS = 30_000
 

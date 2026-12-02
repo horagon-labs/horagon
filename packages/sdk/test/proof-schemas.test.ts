@@ -115,7 +115,7 @@ describe('HoragonClient.proof and .agents', () => {
     await expect(client(bad).c.proof()).rejects.toMatchObject({ code: 'NETWORK' })
   })
 
-  it('refuses more finals than markets, an unknown actor, and a tape over 12', () => {
+  it('refuses more finals than markets, an unknown actor, and a tape over 40', () => {
     expect(ProofSchema.safeParse({ ...PROOF, markets: { created: 1, final: 2 } }).success).toBe(
       false,
     )
@@ -123,7 +123,7 @@ describe('HoragonClient.proof and .agents', () => {
     const odd = { ...tape0, actor: { ...tape0.actor, kind: 'whale' } }
     expect(ProofSchema.safeParse({ ...PROOF, tape: [odd] }).success).toBe(false)
     expect(
-      ProofSchema.safeParse({ ...PROOF, tape: Array.from({ length: 13 }, () => tape0) }).success,
+      ProofSchema.safeParse({ ...PROOF, tape: Array.from({ length: 41 }, () => tape0) }).success,
     ).toBe(false)
   })
 

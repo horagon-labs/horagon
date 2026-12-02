@@ -268,6 +268,26 @@ describe('latestChainEvents', () => {
     expect((await latestChainEvents(h.db, 2)).map((e) => e.sig)).toEqual(['fin1', 'prop1'])
     expect(await latestChainEvents(h.db, 0)).toEqual([])
   })
+
+  it('keeps the newest results in the list when newer swaps would push them off', async () => {
+    await game('nba-1', 'NBA', '2026-11-27')
+    await market('M1', 'nba-1', {
+      proposeSig: 'prop1',
+      proposedAt: at(50),
+      finalizeSig: 'fin1',
+      finalizedAt: at(60),
+      outcome: 'no',
+      status: 'finalized',
+    })
+    await insertTrades(
+      h.db,
+      [100, 200, 300, 400].map((s) => trade('M1', 'AG', s, { sig: `s${s}` })),
+    )
+    const sigs = async (keep?: number) => (await latestChainEvents(h.db, 3, keep)).map((e) => e.sig)
+    expect(await sigs()).toEqual(['s400', 's300', 's200'])
+    expect(await sigs(1)).toEqual(['s400', 's300', 'fin1'])
+    expect(await sigs(2)).toEqual(['s400', 'fin1', 'prop1'])
+  })
 })
 
 describe('calibrationRows', () => {

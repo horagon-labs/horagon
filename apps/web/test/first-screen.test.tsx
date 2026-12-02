@@ -32,6 +32,7 @@ vi.mock('../lib/server/api', () => ({
   initialStory: vi.fn(),
   // The proof strip's peek (docs/fleet-and-proof.md 4.6): cold here, so it shows its cold line.
   peekProof: vi.fn(() => null),
+  proofWithin: vi.fn(async () => null),
 }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
 // The board's polls and clock: no answer yet and the server's clock, i.e. the first frame.

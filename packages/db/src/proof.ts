@@ -189,9 +189,15 @@ export type ChainEvent = SwapEvent | ResultEvent
 /**
  * The newest `limit` chain events on NBA winner markets, newest first: swaps (one per
  * transaction), result proposals and finals. Creates and halts have no stored time, so they are
- * counted (proofCounts) and never listed here.
+ * counted (proofCounts) and never listed here. `keepResults`: the newest that many result events
+ * are always in the list, in place of its oldest swaps, so a busy game night never pushes every
+ * result off the tape.
  */
-export async function latestChainEvents(db: Db, limit: number): Promise<ChainEvent[]> {
+export async function latestChainEvents(
+  db: Db,
+  limit: number,
+  keepResults = 0,
+): Promise<ChainEvent[]> {
   if (limit <= 0) return []
   const [swapRows, resultRows] = await Promise.all([
     db.execute(sql`
@@ -247,9 +253,24 @@ export async function latestChainEvents(db: Db, limit: number): Promise<ChainEve
     away: String(r.away),
     outcome: strOrNull(r.outcome),
   }))
-  return [...swaps, ...results]
-    .sort((a, b) => b.ts - a.ts || (a.sig < b.sig ? 1 : a.sig > b.sig ? -1 : 0))
-    .slice(0, limit)
+  const newestFirst = (a: ChainEvent, b: ChainEvent) =>
+    b.ts - a.ts || (a.sig < b.sig ? 1 : a.sig > b.sig ? -1 : 0)
+  const top = [...swaps, ...results].sort(newestFirst).slice(0, limit)
+  const kept = new Set(top)
+  const missing = results
+    .sort(newestFirst)
+    .slice(0, Math.min(keepResults, limit))
+    .filter((r) => !kept.has(r))
+  if (missing.length === 0) return top
+  // Drop the oldest swaps to make room: a result already listed is never dropped.
+  const out = [...top]
+  for (let i = out.length - 1, need = missing.length; i >= 0 && need > 0; i--) {
+    if ((out[i] as ChainEvent).kind === 'swap') {
+      out.splice(i, 1)
+      need--
+    }
+  }
+  return [...out, ...missing].sort(newestFirst).slice(0, limit)
 }
 
 /** How far a price point may sit from the swap and still be read as its before or after. */

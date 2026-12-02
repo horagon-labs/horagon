@@ -86,8 +86,13 @@ export async function classedWallets(db: Db): Promise<ClassedWallets> {
 /** An agent is "trading" with a swap in this window. */
 export const TRADING_WINDOW_SECS = 7 * 86_400
 
-/** At most this many events on the tape. */
-export const TAPE_LIMIT = 12
+/**
+ * At most this many events on the tape: enough that the home page, which groups a run of the same
+ * agent's swaps into one row, still fills its rows on a busy night.
+ */
+export const TAPE_LIMIT = 40
+/** The newest this many results are always on the tape (latestChainEvents `keepResults`). */
+export const TAPE_RESULTS = 2
 
 const SIDES: Record<string, { side: 'home' | 'away'; action: 'bought' | 'sold' | 'swapped' }> = {
   usdcToYes: { side: 'home', action: 'bought' },
@@ -226,7 +231,7 @@ export async function proofFor(db: Db, now: number): Promise<Proof> {
   const [counts, classed, events] = await Promise.all([
     proofCounts(db),
     classedWallets(db),
-    latestChainEvents(db, TAPE_LIMIT),
+    latestChainEvents(db, TAPE_LIMIT, TAPE_RESULTS),
   ])
   return buildProof(counts, classed, events, now)
 }

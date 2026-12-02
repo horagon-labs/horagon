@@ -204,7 +204,15 @@ export default async function LimitsPage() {
                 <>
                   : <span className="ledger">{plural(bot.agentSwaps, 'swap', 'swaps')}</span> of{' '}
                   <span className="ledger">{bot.allSwaps}</span>
-                  {on} were its own.
+                  {on} were its own
+                  {bot.fleetSwaps > 0 ? (
+                    <>
+                      ; Horagon&apos;s fleet agents made{' '}
+                      <span className="ledger">{bot.fleetSwaps}</span>.
+                    </>
+                  ) : (
+                    '.'
+                  )}
                 </>
               ) : (
                 '.'

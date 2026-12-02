@@ -9,6 +9,7 @@ import {
   AgentsBoardSchema,
   type AgentsBoard as Board,
   HORAGON_PROGRAM_ID,
+  PM_AMM_PROGRAM_ID,
   type Proof,
   ProofSchema,
 } from '@horagon/sdk'
@@ -23,15 +24,21 @@ import {
   amount,
   BOARD_FOOTNOTE,
   boardRow,
+  boardRows,
+  CALIBRATION_HINT,
   METRICS_DOC,
+  posesAsFleet,
   proofCells,
+  readLine,
   shortDate,
   TAPE_ROWS,
   tapeRow,
+  tapeRows,
+  utcStamp,
 } from '../lib/proof'
-import { peekProof, warmProof } from '../lib/server/api'
+import { peekProof, proofWithin, warmProof } from '../lib/server/api'
 import { disclosure } from '../lib/server/hero'
-import { loadProof, PROOF_FAIL_MS } from '../lib/server/initial'
+import { loadProof, PROOF_FAIL_MS, PROOF_STALE_MS } from '../lib/server/initial'
 
 vi.mock('../lib/server/initial', async (actual) => ({
   ...(await actual<typeof import('../lib/server/initial')>()),
@@ -137,24 +144,35 @@ const PROOF: Proof = ProofSchema.parse({
 })
 
 describe('the proof strip (4.6)', () => {
-  const html = renderToStaticMarkup(<ProofStrip proof={PROOF} />)
+  const html = renderToStaticMarkup(<ProofStrip proof={PROOF} now={ASOF + 60} />)
   const text = textOf(html)
 
   it('renders the six cells with the exact copy, each linked to its source', () => {
-    const cells = proofCells(PROOF, 'P')
+    const cells = proofCells(PROOF)
     expect(cells.map((c) => [c.value, c.unit ?? '', c.label, c.sub, c.href])).toEqual([
       ['51', '', 'results final on chain', 'of 61 markets created', '/verify'],
       ['2,383', '', 'swaps', '2,374 by disclosed agents · 2 by fans', '/agent'],
       ['61,235', 'mUSDC', 'play-money volume', '37.5 from fans', '/agent'],
       ['7', '', 'agents trading', '5 Horagon fleet · 1 reference · 1 outside', '/agent'],
       ['6', '', 'NBA nights run', 'since Nov 27 ET', '/nights/2026-12-01'],
-      ['2,605', '', 'transactions', 'creates, swaps, halts and results', 'P'],
+      ['2,605', '', 'transactions', 'creates, swaps, halts, results and recycles', '/api/v1/proof'],
     ])
     expect(cells[3]?.note).toBe('with a swap in the last 7 days')
+    // The total spans two programs, so it links to its own breakdown, never to one program page.
+    expect(cells[5]?.external).toBeUndefined()
+    expect(cells[5]?.note).toBe('the breakdown, as JSON')
     expect(text).toContain('On chain so far')
     expect(text).toContain('Read 21:04 UTC')
+    // The numeral and its unit are two words, for a screen reader and a copy.
+    expect(text).toContain('61,235 mUSDC play-money volume')
     expect(html).toContain(
       `href="${explorerAddress(HORAGON_PROGRAM_ID.toBase58()).replace(/&/g, '&amp;')}"`,
+    )
+    expect(html).toContain(
+      `href="${explorerAddress(PM_AMM_PROGRAM_ID.toBase58()).replace(/&/g, '&amp;')}"`,
+    )
+    expect(text).toContain(
+      "Swaps run on the pm-AMM program ; creates, halts and results on Horagon's program .",
     )
     expect(html).toContain('href="/verify"')
     expect(html).toContain('href="/nights/2026-12-01"')
@@ -175,7 +193,7 @@ describe('the proof strip (4.6)', () => {
       swaps: { referenceAgent: 0, fleet: 0, outsideAgents: 0, otherTeam: 0, bots: 0, fans: 1 },
       agents: { trading: 1, fleet: 1, outside: 0 },
     })
-    const cells = proofCells(one, 'P')
+    const cells = proofCells(one)
     expect(cells.map((c) => c.label)).toEqual([
       'result final on chain',
       'swap',
@@ -186,20 +204,23 @@ describe('the proof strip (4.6)', () => {
     ])
     expect(cells[0]?.sub).toBe('of 1 market created')
     expect(cells[1]?.sub).toBe('0 by disclosed agents · 1 by a fan')
-    expect(cells[3]?.sub).toBe('1 Horagon fleet · 0 reference · 0 outside')
+    // Only the groups with an agent trading: never "0 outside".
+    expect(cells[3]?.sub).toBe('1 Horagon fleet')
+    const none = ProofSchema.parse({ ...one, agents: { trading: 0, fleet: 0, outside: 0 } })
+    expect(proofCells(none)[3]?.sub).toBe('none in the last 7 days')
     // No night with a final result yet: the night cell links to /verify, never to a dead night.
     expect(cells[4]?.href).toBe('/verify')
     const agentOne = ProofSchema.parse({
       ...one,
       swaps: { ...one.swaps, fans: 0, fleet: 1 },
     })
-    expect(proofCells(agentOne, 'P')[1]?.sub).toBe('1 by a disclosed agent · 0 by fans')
+    expect(proofCells(agentOne)[1]?.sub).toBe('1 by a disclosed agent · 0 by fans')
   })
 
   it('shows the cold line, linked to /verify, while no proof is held', () => {
     const cold = renderToStaticMarkup(<ProofStrip proof={null} />)
     expect(textOf(cold)).toBe(
-      'On chain so far On-chain counts are loading. Every result is checkable at /verify .',
+      'On chain so far On-chain counts were not read in time for this page. Every result is checkable at /verify .',
     )
     expect(cold).toContain('data-proof-strip="cold"')
     expect(cold).toContain('href="/verify"')
@@ -214,16 +235,32 @@ describe('the proof strip (4.6)', () => {
     expect(shortDate('2026-11-27')).toBe('Nov 27')
     expect(shortDate('2026-12-01')).toBe('Dec 1')
   })
+
+  it("dates a read or an event off the reader's UTC date, so last night never reads as now", () => {
+    expect(utcStamp(ASOF, ASOF + 3_600)).toBe('21:04 UTC')
+    expect(utcStamp(ASOF, ASOF + 86_400)).toBe('Dec 2 21:04 UTC')
+    expect(readLine(ASOF, ASOF + 86_400)).toBe('Read Dec 2 21:04 UTC')
+    expect(readLine(ASOF)).toBe('Read 21:04 UTC')
+    const stale = textOf(renderToStaticMarkup(<ProofStrip proof={PROOF} now={ASOF + 7_200 * 2} />))
+    expect(stale).toContain('Read Dec 2 21:04 UTC')
+  })
 })
 
 describe('the chain tape (4.6)', () => {
-  const html = renderToStaticMarkup(<ChainTape proof={PROOF} />)
+  const html = renderToStaticMarkup(<ChainTape proof={PROOF} now={ASOF} />)
 
   it('shows the newest 8, each row a link to its transaction on Solana Explorer', () => {
-    expect(html.match(/data-tape-row/g)).toHaveLength(TAPE_ROWS)
+    expect(html.match(/data-tape-row=/g)).toHaveLength(TAPE_ROWS)
     for (const e of PROOF.tape.slice(0, TAPE_ROWS)) {
       expect(html).toContain(`href="${explorerTx(e.sig).replace(/&/g, '&amp;')}"`)
     }
+    // Each row says itself in one accessible name, in the order it reads.
+    expect(html).toContain(
+      'aria-label="21:02 UTC · ATL @ BOS · fleet-steady (Horagon agent) bought BOS · 25 mUSDC, on Solana Explorer"',
+    )
+    // Shorter while a market is open.
+    const open = renderToStaticMarkup(<ChainTape proof={PROOF} now={ASOF} rows={5} />)
+    expect(open.match(/data-tape-row=/g)).toHaveLength(5)
     expect(html).not.toContain(SIG('A'))
     expect(textOf(html)).toContain('Latest on chain Every agent')
     expect(html).toContain('href="/agent"')
@@ -241,6 +278,68 @@ describe('the chain tape (4.6)', () => {
       '20:56 UTC · ATL @ BOS · Result proposed on chain: BOS won',
       '20:55 UTC · ATL @ BOS · A fan bought BOS · 1 mUSDC',
     ])
+  })
+
+  it("folds a run of one actor's same move into one row, and always keeps the newest final", () => {
+    const bot = { kind: 'reference-agent' as const, name: 'horagon:bot', wallet: W.ref }
+    const run = Array.from({ length: 6 }, (_, i) =>
+      swap(String(i + 1), ASOF - 60 * (i + 1), bot, 'away', 'bought', '33.1'),
+    )
+    const fan = swap(
+      'F',
+      ASOF - 400,
+      { kind: 'fan', name: null, wallet: W.fan },
+      'home',
+      'sold',
+      '5',
+    )
+    const more = Array.from({ length: 12 }, (_, i) =>
+      swap(
+        `m${i}`.padEnd(2, 'x'),
+        ASOF - 500 - 60 * i,
+        bot,
+        i % 2 ? 'home' : 'away',
+        'bought',
+        '1',
+      ),
+    )
+    const final = { ...(PROOF.tape[0] as Proof['tape'][number]), ts: ASOF - 5_000 }
+    const tape = [...run, fan, ...more, final] as Proof['tape']
+    const rows = tapeRows(tape, ASOF, 8)
+    expect(rows).toHaveLength(8)
+    expect(rows[0]).toMatchObject({
+      sig: SIG('1'),
+      count: 6,
+      what: 'horagon:bot bought ATL · 6 swaps',
+      amount: '198.6 mUSDC',
+      text: '21:03 UTC · ATL @ BOS · horagon:bot bought ATL · 6 swaps · 198.6 mUSDC',
+    })
+    expect(rows[1]).toMatchObject({ count: 1, what: 'A fan sold BOS' })
+    // Pushed off by the swaps, the newest final takes the last row.
+    expect(rows[7]?.what).toBe('Result final on chain: ATL won')
+    expect(rows[7]?.time).toBe('19:41 UTC')
+    // A final already shown is not added twice, and nothing is invented for an empty tape.
+    expect(
+      tapeRows(PROOF.tape, ASOF, 8).filter((r) => r.what.startsWith('Result final')),
+    ).toHaveLength(1)
+    expect(tapeRows([], ASOF, 8)).toEqual([])
+  })
+
+  it("says an outside agent under a fleet agent's name is not Horagon's", () => {
+    expect(posesAsFleet('fleet-closer')).toBe(true)
+    expect(posesAsFleet('Fleet-mine')).toBe(true)
+    expect(posesAsFleet('my-agent')).toBe(false)
+    const row = tapeRow({
+      ...(PROOF.tape[4] as Proof['tape'][number]),
+      actor: { kind: 'outside-agent', name: 'fleet-closer', wallet: W.fan },
+    })
+    expect(row.what).toBe("fleet-closer (outside agent, not Horagon's) swapped into ATL")
+    const board = boardRow({
+      ...(BOARD.agents[2] as Board['agents'][number]),
+      name: 'fleet-closer',
+    })
+    expect(board.name).toBe("fleet-closer (not Horagon's)")
+    expect(board.kind).toBe('Outside agent')
   })
 
   it('keeps an outside agent name a plain label', () => {
@@ -317,15 +416,42 @@ describe('the agents board (4.7)', () => {
   const html = renderToStaticMarkup(<AgentsBoard board={BOARD} />)
   const text = textOf(html)
 
-  it('keeps the API order, never sorted by a score', () => {
+  it('keeps the API order, never sorted by a score; a fleet agent with no swap is folded', () => {
     expect(BOARD.agents.map((a) => boardRow(a).name)).toEqual([
       'horagon:bot',
       'fleet-steady',
       'my-agent',
     ])
+    const { active, waiting } = boardRows(BOARD.agents)
+    expect(active.map((r) => r.name)).toEqual(['horagon:bot', 'my-agent'])
+    expect(waiting.map((r) => r.name)).toEqual(['fleet-steady'])
     const at = (s: string) => html.indexOf(s)
-    expect(at('horagon:bot')).toBeLessThan(at('fleet-steady'))
-    expect(at('fleet-steady')).toBeLessThan(at('my-agent'))
+    expect(at('horagon:bot')).toBeLessThan(at('my-agent'))
+    expect(at('my-agent')).toBeLessThan(at('data-fleet-waiting'))
+    // One folded row, never a row of zeros per agent.
+    expect(text).toContain('1 Horagon fleet agent is built, with no swap yet.')
+    expect(text).toContain('Their strategies')
+    expect(html).toMatch(/<details[^>]*>/)
+    // No listed wallet in this answer: no wallet line.
+    expect(html).not.toContain('data-fleet-wallets')
+  })
+
+  it("shows the API's listed fleet wallets before their first swap, each on Solana Explorer", () => {
+    const listed = AgentsBoardSchema.parse({ ...BOARD, fleetWallets: [W.fleet] })
+    const h = renderToStaticMarkup(<AgentsBoard board={listed} />)
+    expect(textOf(h)).toContain(
+      'Listed as team wallets in docs/metrics-wallets.json, never fans: BpVR…f3dc',
+    )
+    expect(h).toContain(`href="${explorerAddress(W.fleet).replace(/&/g, '&amp;')}"`)
+    expect(h).toContain(`aria-label="Wallet ${W.fleet} on Solana Explorer"`)
+    // Once every fleet agent has a swap, nothing is folded.
+    const all = AgentsBoardSchema.parse({
+      ...BOARD,
+      agents: BOARD.agents.map((a) =>
+        a.kind === 'fleet-agent' ? { ...a, wallet: W.fleet, swaps: 3 } : a,
+      ),
+    })
+    expect(renderToStaticMarkup(<AgentsBoard board={all} />)).not.toContain('data-fleet-waiting')
   })
 
   it('reads each column with the exact copy', () => {
@@ -347,8 +473,10 @@ describe('the agents board (4.7)', () => {
     for (const h of ['Agent', 'Strategy', 'Swaps', 'Games', 'Volume (mUSDC)', 'Calibration']) {
       expect(text).toContain(h)
     }
+    // The scale sits with the column, in the table and on each phone card.
+    expect(CALIBRATION_HINT).toBe('Brier score; lower is closer; a 50/50 price scores 0.250')
+    expect(html.split(CALIBRATION_HINT).length - 1).toBe(3)
     expect(text).toContain('0.342 then 0.337')
-    expect(text).toContain('Not scored yet')
     expect(text).toContain('No swap yet')
     expect(html).toContain(`href="${explorerAddress(W.ref).replace(/&/g, '&amp;')}"`)
     expect(text).toContain(BOARD_FOOTNOTE)
@@ -414,15 +542,24 @@ describe('the proof is peeked, never awaited, and adds no client module', () => 
     expect(PROOF_FAIL_MS).toBe(30_000)
   })
 
+  it('a page waits for a cold read only up to its cap, and keeps a labelled count for hours', async () => {
+    expect(PROOF_STALE_MS).toBe(6 * 3_600_000)
+    // Held from the test before: served at once, no read waited for.
+    expect(await proofWithin(5)).toEqual(PROOF)
+  })
+
   it('renders the strip and tape from server components, and the page only peeks', () => {
     for (const f of ['proof-strip.tsx', 'chain-tape.tsx', 'agents-board.tsx']) {
       expect(read('components', f)).not.toContain("'use client'")
     }
     const page = read('app', 'page.tsx')
-    expect(page).toContain('const proof = peekProof()')
+    // Started beside the board's read, awaited after it: no serial wait, and a capped one.
+    expect(page.indexOf('const proofRead = proofWithin()')).toBeLessThan(
+      page.indexOf('await within(loads.board, CTA_CAP_MS)'),
+    )
+    expect(page).toContain('const proof = await proofRead')
     expect(page).toContain('<ProofStrip proof={proof} />')
-    expect(page).toContain('<ChainTape proof={proof} />')
-    expect(page).not.toMatch(/await\s+peekProof|initialProof/)
+    expect(page).toContain('<ChainTape proof={proof} rows={open ? TAPE_ROWS_OPEN : TAPE_ROWS} />')
     expect(read('instrumentation.ts')).toContain('void warmProof()')
   })
 })
