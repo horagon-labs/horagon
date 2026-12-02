@@ -25,10 +25,10 @@
 //   3. Here, after pnpm turbo run build --filter=@horagon/keeper... (the SDK's dist):
 //        HORAGON_IT_RPC=http://127.0.0.1:8899 HORAGON_IT_ADMIN=<abs path.json> \
 //          pnpm --filter @horagon/keeper exec tsx scripts/clutch-surfpool.ts
-//      (about 10 minutes; Surfpool confirms a transaction every few seconds).
-//      CLUTCH_DEPOSIT_CU / CLUTCH_WITHDRAW_CU raise the limit of the shipped deposit and
-//      withdraw transactions (400,000 CU runs out); with neither, every budget is the shipped one.
-//      Market L's watcher pass always runs at the shipped withdraw budget.
+//      (about 15 minutes; Surfpool confirms a transaction every few seconds).
+//      CLUTCH_DEPOSIT_CU / CLUTCH_WITHDRAW_CU replace the limit of the shipped deposit and
+//      withdraw transactions (runs 1-4 raised the old 400,000 CU this way); with neither, every
+//      budget is the shipped one. The watcher passes of L and O always run at the shipped budget.
 //   4. bash -l clutch-surfnet.sh stop on the host, then close the tunnel.
 // Writes spikes/results/clutch-surfpool-<iso>.json and prints a compact table. The RPC must be a
 // local address: nothing is ever sent to devnet.
@@ -125,6 +125,15 @@ const PRIORITY = { normal: 10_000, halt: 200_000 }
 const MAX_TX_BYTES = 1_232
 const MAX_TX_CU = 1_400_000
 const AWAY = 'NYK'
+/** The deposit band markets of the follow-up run, by YES price. */
+const BAND: ReadonlyArray<[string, number]> = [
+  ['P35', 0.35],
+  ['P40', 0.4],
+  ['P45', 0.45],
+  ['P55', 0.55],
+  ['P60', 0.6],
+  ['P65', 0.65],
+]
 const HOME = 'BOS'
 
 // ---------------------------------------------------------------------------------------------
@@ -434,7 +443,7 @@ async function main(): Promise<void> {
   )
   await mintTo(conn, admin, mint, program.treasury, admin, 50_000n * USDC)
   await mintTo(conn, admin, mint, ataOf(mint, trader.publicKey), admin, 5_000_000n * USDC)
-  await mintTo(conn, admin, mint, ataOf(mint, admin.publicKey), admin, 20_000n * USDC)
+  await mintTo(conn, admin, mint, ataOf(mint, admin.publicKey), admin, 60_000n * USDC)
   await sendSetup(
     [
       program.ix.initializeConfig({
@@ -668,7 +677,12 @@ async function main(): Promise<void> {
   const tag = (Date.now() % 36 ** 6).toString(36)
   const gameDate = new Date().toISOString().slice(0, 10)
 
-  async function openMarket(labelText: string, purpose: string, endTs: number): Promise<Mkt> {
+  async function openMarket(
+    labelText: string,
+    purpose: string,
+    endTs: number,
+    seed = SEED,
+  ): Promise<Mkt> {
     const externalId = `c${tag}${labelText.toLowerCase()}`
     const marketId = await marketIdFor('NBA', externalId, 0)
     await sendSetup(
@@ -685,7 +699,7 @@ async function main(): Promise<void> {
           endTs,
           name: marketName({ league: 'NBA', away: AWAY, home: HOME, gameDate, kind: 0 }),
           initialPriceBps: 5_000,
-          seedAmount: SEED,
+          seedAmount: seed,
         }),
       ],
       admin,
@@ -717,7 +731,7 @@ async function main(): Promise<void> {
       noMint: a.noMint.toBase58(),
       initialPriceBps: 5_000,
       endTs: new Date(endTs * 1000),
-      seedAmount: SEED,
+      seedAmount: seed,
       status: 'open',
     })
     labels.set(a.yesMint.toBase58(), `YES:${labelText}`)
@@ -1053,9 +1067,41 @@ async function main(): Promise<void> {
       'L',
       '(d) deposit at 0.5, price to 0.02, plain halt from outside, watcher at the SHIPPED withdraw budget',
     ],
+    // Follow-up scenarios (run 5): the deposit band, idle pools, the regular seed, extreme-price
+    // split and watcher paths, a watcher withdraw past end_ts at 0.02, deposits and a bundle near
+    // end_ts, and the collector's 'winnings after 6011' step.
+    ...BAND.map(([l, p]): [string, string] => [
+      l,
+      `(a) deposit band: deposit at ${p.toFixed(2)}, idle withdraw while open`,
+    ]),
+    [
+      'T',
+      '(a) idle pool at 0.40, no reserve: the deposit simulated fresh, after 600 s, near end_ts',
+    ],
+    ['V', '(a) regular seed (300 mUSDC): deposit at 0.5'],
+    ['V40', '(a) regular seed (300 mUSDC): deposit at 0.40'],
+    ['S', '(c) split path at 0.02: deposit at 0.5, price to 0.02, bundle with stale shares'],
+    ['O', '(d) deposit at 0.5, price to 0.98, plain halt from outside, watcher, then a trade'],
+    ['R', '(d) deposit at 0.5, price to 0.02, no halt: the watcher withdraws past end_ts'],
+    ['Y', '(b) deposit at 0.5, price to 0.02 early, bundle 400 s before end_ts'],
+    ['X50', '(a) deposit at 0.5, 420 s before end_ts, pool idle since the start'],
+    ['X40', '(a) deposit at 0.40, 420 s before end_ts, pool idle since the start'],
+    ['X35', '(a) deposit at 0.35, 420 s before end_ts, pool idle since the start'],
+    ['U', '(e) reserve kept through resolve; claim_lp_residuals alone, then the collector'],
   ]
+  // F2, H and U keep their reserve through resolution: their end_ts is later, so the watcher pass
+  // that withdraws R past end_ts (it acts on every unsettled row) leaves them in.
+  const endLate = endTs + 300
+  const late = new Set(['F2', 'H', 'U'])
+  const regular = new Set(['V', 'V40'])
   const mk: Record<string, Mkt> = {}
-  for (const [l, purpose] of specs) mk[l] = await openMarket(l, purpose, endTs)
+  for (const [l, purpose] of specs)
+    mk[l] = await openMarket(
+      l,
+      purpose,
+      late.has(l) ? endLate : endTs,
+      regular.has(l) ? 300n * USDC : SEED,
+    )
   const all = Object.values(mk)
   const M = (l: string) => mk[l] as Mkt
   console.log(`chain time ${t0}, end_ts ${endTs}, ${all.length} markets created`)
@@ -1112,13 +1158,29 @@ async function main(): Promise<void> {
     await step('J', 'trader moves YES to 0.10', () => moveTo(M('J'), 0.1))
     await step('K', 'trader moves YES to 0.90', () => moveTo(M('K'), 0.9))
     await step('N', 'trader moves YES to 0.30', () => moveTo(M('N'), 0.3))
+    const moves: Array<[string, number]> = [
+      ...BAND,
+      ['T', 0.4],
+      ['V40', 0.4],
+      ['X40', 0.4],
+      ['X35', 0.35],
+    ]
+    for (const [l, p] of moves)
+      await step(l, `trader moves YES to ${p.toFixed(2)}`, () => moveTo(M(l), p))
     // (a) the deposit transaction on open pools: [cu x2, ATA x3, guard swap, deposit_liquidity].
-    for (const l of ['A', 'G', 'F2', 'J', 'K'])
+    const extraDeposits = [...BAND.map(([l]) => l), 'V', 'V40', 'S', 'O', 'R', 'U', 'Y']
+    for (const l of ['A', 'G', 'F2', 'J', 'K', ...BAND.map(([b]) => b), 'T', 'V', 'V40'])
       observations[`${l}.simDeposit`] = await simDeposit(M(l))
     for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H', 'J', 'K', 'L', 'N'])
       await deposit(M(l))
+    for (const l of extraDeposits) await deposit(M(l))
     for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H', 'J', 'K', 'L', 'N'])
       observations[`${l}.afterDeposit`] = await snapshot(M(l))
+    for (const l of extraDeposits) observations[`${l}.afterDeposit`] = await snapshot(M(l))
+    // The band's standalone withdraw, simulated on the fresh pool (the real one runs idle below).
+    for (const [l] of BAND) observations[`${l}.simWithdraw`] = await simWithdraw(M(l))
+    // Y moves to 0.02 now and idles until its bundle near end_ts.
+    await step('Y', 'trader moves YES to 0.02', () => moveTo(M('Y'), 0.02))
     // I's pool as a deposit would have read it before end_ts (the a3 case below).
     const poolI = await poolAt(M('I'))
 
@@ -1252,8 +1314,10 @@ async function main(): Promise<void> {
       const saved = overrides.withdrawCu
       overrides.withdrawCu = null
       try {
-        await step('L', 'watcher pass (W2 withdraw) at the shipped 400,000 CU', () =>
-          watchPass([M('L')]),
+        await step(
+          'L',
+          `watcher pass (W2 withdraw) at the shipped ${WITHDRAW_COMPUTE_UNITS} CU`,
+          () => watchPass([M('L')]),
         )
       } finally {
         overrides.withdrawCu = saved
@@ -1265,6 +1329,60 @@ async function main(): Promise<void> {
       swap(M('L'), 'usdcToYes', 5n * USDC),
     )
     observations['L.afterTrade'] = await snapshot(M('L'))
+
+    // (c) the split path at 0.02: the runner's withdraw races the plain halt at the shipped budget.
+    await step('S', 'trader moves YES to 0.02', () => moveTo(M('S'), 0.02))
+    observations['S.simWithdraw'] = await simWithdraw(M('S'))
+    await step('S', 'Keeper.halt with stale shares (+1) at YES 0.02: split', () =>
+      keeperHalt(M('S'), 'final', 1n),
+    )
+    observations['S.row'] = await row(M('S'))
+    observations['S.afterHalt'] = await snapshot(M('S'))
+
+    // (d) at 0.98: an outside halt, the watcher at the shipped budget, then a trade.
+    await step('O', 'trader moves YES to 0.98', () => moveTo(M('O'), 0.98))
+    observations['O.simWithdraw'] = await simWithdraw(M('O'))
+    await step('O', 'plain halt from outside the keeper (H4) at YES 0.98', () =>
+      plainHalt(M('O'), 'guardian'),
+    )
+    await step('O', `watcher pass (W2 withdraw) at the shipped ${WITHDRAW_COMPUTE_UNITS} CU`, () =>
+      watchPass([M('O')]),
+    )
+    observations['O.rowAfterWatch'] = await row(M('O'))
+    await step('O', 'trader buys NO with 5 mUSDC on the halted market', () =>
+      swap(M('O'), 'usdcToNo', 5n * USDC),
+    )
+    observations['O.afterTrade'] = await snapshot(M('O'))
+
+    // R moves to 0.02 now; nothing halts it before end_ts.
+    await step('R', 'trader moves YES to 0.02', () => moveTo(M('R'), 0.02))
+
+    // Idle pools: 600 s with no transaction on the band markets and T, then the deposit simulated
+    // on T and the band's standalone withdraws for real (path watcher, while open).
+    await travelTo((await chainTime()) + 600)
+    observations['T.simDepositIdle600'] = await simDeposit(M('T'))
+    for (const [l] of BAND) {
+      observations[`${l}.simWithdrawIdle600`] = await simWithdraw(M(l))
+      await step(l, 'withdrawReserve while open after 600 s idle (path watcher)', () =>
+        withdrawJob(M(l), 'watcher', false),
+      )
+    }
+
+    // Near end_ts: deposits on pools idle since the start, T simulated again, Y's bundle at 0.02.
+    await travelTo(endTs - 420)
+    observations.chainTimeNearEnd = await chainTime()
+    observations['T.simDepositNearEnd'] = await simDeposit(M('T'))
+    for (const l of ['X50', 'X40', 'X35']) {
+      observations[`${l}.simDeposit`] = await simDeposit(M(l))
+      await deposit(M(l))
+      observations[`${l}.afterDeposit`] = await snapshot(M(l))
+    }
+    observations['Y.beforeHalt'] = await snapshot(M('Y'))
+    observations['Y.simWithdraw'] = await simWithdraw(M('Y'))
+    await step('Y', 'Keeper.halt with the reserve 400 s before end_ts (YES about 0.02)', () =>
+      keeperHalt(M('Y'), 'final'),
+    )
+    observations['Y.afterHalt'] = await snapshot(M('Y'))
 
     // Past end_ts.
     await travelTo(endTs + 1)
@@ -1287,8 +1405,19 @@ async function main(): Promise<void> {
     observations['F1.afterWithdraw'] = await snapshot(M('F1'))
     observations['F1.row'] = await row(M('F1'))
 
+    // (d) past end_ts, before resolve: the watcher withdraws R (YES about 0.02) and every other
+    // active row past its end_ts (the X markets); F2, H and U end later and stay in.
+    observations['R.beforeWatch'] = await snapshot(M('R'))
+    observations['R.simWithdraw'] = await simWithdraw(M('R'))
+    await step('R', 'watcher pass past end_ts, before resolve (W2 withdraw)', () =>
+      watchPass([M('R')]),
+    )
+    observations['R.row'] = await row(M('R'))
+    observations['R.afterWatch'] = await snapshot(M('R'))
+    await travelTo(endLate + 1)
+
     // Resolve every market: propose (YES for A, C, F1, F2, H; NO for the others), finalize.
-    const yesWins = new Set(['A', 'C', 'F1', 'F2', 'H'])
+    const yesWins = new Set(['A', 'C', 'F1', 'F2', 'H', 'U', 'X50'])
     for (const m of all) {
       await sendSetup(
         [
@@ -1353,6 +1482,28 @@ async function main(): Promise<void> {
         }),
       )
     }
+
+    // (e) U: claim_lp_residuals alone after resolve (YES and NO stay in the wallet), so the
+    // collector's 'residuals' step gets 6011 and its 'winnings' step pays.
+    await step('U', 'claim_lp_residuals alone after resolve (outside the collector)', () =>
+      clutchSender.send({
+        label: `claim residuals ${M('U').gameId}`,
+        instructions: [
+          ...[M('U').yesMint, M('U').noMint].map((x) =>
+            createAssociatedTokenAccountIdempotentInstruction(
+              admin.publicKey,
+              ataOf(x, admin.publicKey),
+              admin.publicKey,
+              x,
+            ),
+          ),
+          buildClaimLpResidualsIx({ signer: admin.publicKey, market: M('U').market }),
+        ],
+        computeUnits: HEAVY_IX_COMPUTE_UNITS,
+        priorityMicroLamports: PRIORITY.normal,
+      }),
+    )
+    observations['U.afterClaim'] = await snapshot(M('U'))
 
     // The watcher after resolve: W2 for F2 and H (withdraw after resolve, or refused), then
     // W6 collect for every withdrawn row (collect.ts's plan). Pass 3 runs 601 s of chain time
@@ -1577,6 +1728,52 @@ function answers(
           ]
         }),
       ),
+    },
+    followUp: {
+      idleDepositT: {
+        fresh: obs['T.simDeposit'] ?? null,
+        idle600: obs['T.simDepositIdle600'] ?? null,
+        nearEnd: obs['T.simDepositNearEnd'] ?? null,
+      },
+      bandWithdrawIdle600: Object.fromEntries(
+        BAND.map(([l]) => [
+          l,
+          {
+            simFresh: obs[`${l}.simWithdraw`] ?? null,
+            simIdle600: obs[`${l}.simWithdrawIdle600`] ?? null,
+            real: of(l, 'withdrawReserve while open after').map(brief),
+          },
+        ]),
+      ),
+      splitAt002: {
+        bundleFailure: obs['S.bundleFailure'] ?? null,
+        txs: of('S', 'Keeper.halt').map(brief),
+        row: obs['S.row'] ?? null,
+      },
+      outsideHalt: Object.fromEntries(
+        ['L', 'O'].map((l) => [
+          l,
+          {
+            watcher: of(l, 'watcher pass').map(brief),
+            row: obs[`${l}.rowAfterWatch`] ?? null,
+            tradeOnHalted:
+              steps.find((s) => s.scenario === l && s.step.includes('on the halted market'))
+                ?.thrown ?? 'landed',
+          },
+        ]),
+      ),
+      watcherPastEndR: {
+        txs: of('R', 'watcher pass past end_ts').map(brief),
+        row: obs['R.row'] ?? null,
+      },
+      bundleNearEndY: of('Y', 'Keeper.halt').map(brief),
+      collectsHU: collects
+        .filter((t) => t.market === 'H' || t.market === 'U')
+        .map((t) => ({
+          ...brief(t),
+          step: t.step,
+          ixs: t.ixs.filter((x) => !x.startsWith('cu-')),
+        })),
     },
     budgets: {
       deposit: { limit: DEPOSIT_COMPUTE_UNITS, max: brief(maxBy(deposits.filter((t) => t.ok))) },

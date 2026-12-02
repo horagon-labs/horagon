@@ -36,33 +36,122 @@ existing flag that nothing uses yet).
 
 These facts shape the design. Each one was read from the file named.
 
-| Fact                                                                                                                                                                                                                                                                                                                                                                                                                                           | Where                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `halt` withdraws **only the Authority PDA's** shares (`lp_shares(lp_position, market, authority)`), requires `status == Open` and Authority shares > 0, then sets `Halted`. An outside LP's share stays in the pool, and the code comment says so. With no outside LP, a halt leaves `total_lp_shares == 0`.                                                                                                                                   | `programs/horagon/src/lib.rs` `halt` (242–265)                                                                          |
-| **A deposit into an empty pool is a first deposit:** it bootstraps `L_0` at the market's initial price (50/50), whatever the game state. `simulateLpDeposit` takes that branch when `totalShares <= 0`.                                                                                                                                                                                                                                        | IDL docs of `deposit_liquidity` and `initialize_market` (`vendor/pm-amm/src/idl/pm_amm.ts`); vendored `math.ts` 227–235 |
-| `deposit_liquidity(amount)` is permissionless and has no slippage or status argument: accounts are `signer (w,s), market (w), collateral_mint, vault (w), user_collateral (w), lp_position (w) = ["lp", market, signer], system_program, token_program`. The signer pays the LpPosition rent.                                                                                                                                                  | `packages/sdk/vendor/pm-amm/src/idl/pm_amm.json`                                                                        |
-| A later deposit adds `L_eff += amount / max(cX, cY)` at the current price, and mints shares in proportion to the L added. The vault covers the larger side; the smaller side's surplus is owed to the LP (`LpPosition.excess_yes/no`). The price does not move. At extreme prices `max(cX, cY)` is large: at p = 0.9 a deposit adds about 3.3x less `L_eff` than at 0.5.                                                                       | vendored `math.ts` `simulateLpDeposit` (244–252); IDL `LpPosition`                                                      |
-| `withdraw_liquidity(shares_to_burn: u128)` pays **YES and NO tokens**, never mUSDC: `signer (w,s), market (w), collateral_mint, yes_mint (w), no_mint (w), lp_position (w), user_yes (w), user_no (w), token_program`. Withdrawing all shares closes the LpPosition and auto-claims residuals; a later `claim_lp_residuals` then fails 3012. Whether it also pays `excess_yes/no` is **not** stated in the IDL: Surfpool decides (section 16). | IDL; `docs/spikes.md` S1 notes                                                                                          |
-| With no shares left, swaps fail 6004 `InsufficientLiquidity`. At or after `end_ts`, swaps fail 6002 `MarketExpired`, and accrual has released every reserve to LPs as residuals.                                                                                                                                                                                                                                                               | `docs/spikes.md` S1; SDK `quoteSwap`, `rescaleReserves`                                                                 |
-| `redeem_pair(amount)` burns `amount` YES + `amount` NO for `amount` mUSDC at any time. `claim_winnings` (after resolve) burns all YES and NO the signer holds and pays the winning side 1:1. `claim_lp_residuals` (signer not writable) pays pending residuals as YES/NO.                                                                                                                                                                      | SDK `pm-amm/ix.ts`; `lib.rs` `recycle`                                                                                  |
-| `LpPosition` layout: discriminator 8, `owner` 32 (offset 8), `market` 32, `shares` u128 at offset 72, `collateral_deposited` u64, two u128 checkpoints, `bump`, `excess_yes` u64, `excess_no` u64 (145 bytes).                                                                                                                                                                                                                                 | IDL; `lib.rs` `LP_SHARES_OFFSET`                                                                                        |
-| Every keeper halt goes through `Keeper.halt` (`apps/keeper/src/tick.ts`); a person's halt goes through `horagon-ops halt` (`apps/keeper/src/ops/cli.ts` `halt`). Both send `program.ix.halt(...)` = [Authority YES ATA, Authority NO ATA, halt]. A halt alone measured 457k–473k CU, and 666k at an extreme price.                                                                                                                             | grep `ix.halt(`; `packages/sdk/src/program/constants.ts` 30–35                                                          |
-| The planner never halts at or after `end_ts` for Final/horn/feed-silent; `postponed` and `not-started` can come later. The horn rule waits `HORN_HOLD_SECS` (10 s of feed time) on a period ≥ 4, clock 0 frame.                                                                                                                                                                                                                                | `apps/keeper/src/planner.ts` `haltRule`, 485–494                                                                        |
-| The tick runs every 5 s and is strictly sequential (one `PeriodicLoop`, halts first). ESPN is read every 15 s. `TxSender.attempt` waits in `confirmTransaction({blockhash, lastValidBlockHeight})` until the blockhash expires (60–90 s) before `MAX_WAIT_MS` is consulted, so any awaited send can hold the tick that long.                                                                                                                   | `loop.ts`, `tick.ts` 626–643, `executor.ts` 131, 294, 426–428                                                           |
-| `TxSender.send` checks `isDone` only between attempts. When `isDone` is true it returns `{signature: null, alreadyDone: true}`. A ProgramFailure on attempt 1 is thrown without calling `isDone`.                                                                                                                                                                                                                                              | `executor.ts` 214–229, 277–279                                                                                          |
-| A null account read proves nothing about absence: the code base treats it as "maybe lagging".                                                                                                                                                                                                                                                                                                                                                  | `tick.ts` 1281, `cli.ts` 288, `executor.ts` header                                                                      |
-| The keeper wallet **is** the attestor. It claims the faucet every hour and moves mUSDC to the treasury up to the next 36 h of seeds + 20% (`topUpTarget`); what is left stays in its mUSDC ATA.                                                                                                                                                                                                                                                | `treasury.ts` `treasuryTick`, 31–42                                                                                     |
-| The indexer flags `externalLp` for any top-level `deposit_liquidity` whose user is not the Authority, and pages about it. It takes the user from `signers[1]` when there are two signers. Withdraws and residual claims are ignored.                                                                                                                                                                                                           | `indexer.ts` 286–305                                                                                                    |
-| The attestor `H6kz…5jgx` is already in `docs/metrics-wallets.json` `teamWallets`, and fan counting counts swaps by non-team wallets only.                                                                                                                                                                                                                                                                                                      | `docs/metrics-wallets.json`, `docs/metrics.md`                                                                          |
-| The reference agent steps back from a market for `AGENT_FAN_LAG_SECS` (90 s) after any other wallet's swap, team wallets included. It sizes each swap against current pool depth.                                                                                                                                                                                                                                                              | `agent/decide.ts` 243–247, 268–284                                                                                      |
-| The API's `assertTradable` checks the DB status and `totalLpShares` only. The sponsor never checks a market status.                                                                                                                                                                                                                                                                                                                            | `packages/api/src/services.ts` 57–63; `packages/api/src/sponsor/validate.ts` 96–111                                     |
-| The web already has "clutch time" (`lib/chrono/clutch.ts`: Q4 ≤ 2:00 or OT, price 10–90%, the face dims). That is a display rule, and it keeps the word "Clutch" on screen.                                                                                                                                                                                                                                                                    | `apps/web/lib/chrono/clutch.ts`                                                                                         |
-| Followed teams live only in `localStorage` (`horagon.follows.v1`, `lib/follows.ts`); codes match `/^[A-Z]{2,5}$/`, at most 30. First-load files import "no SDK entry with a value, only types" (`lib/me.ts`).                                                                                                                                                                                                                                  | `lib/follows.ts`, `lib/me.ts`                                                                                           |
-| `/` must not load zod and is gated at 200,000 B; `/game/[id]` must not load zod, lightweight-charts or CrownPanel.                                                                                                                                                                                                                                                                                                                             | `apps/web/scripts/lib/budget.mjs`                                                                                       |
-| `@horagon/sdk` has a root entry and a `./math` subpath only; `CLUTCH_DEFAULTS` from the root would pull zod.                                                                                                                                                                                                                                                                                                                                   | `packages/sdk/package.json` `exports`                                                                                   |
-| App icons are served at `/icons/icon-192.png` (`iconPath(192)`).                                                                                                                                                                                                                                                                                                                                                                               | `apps/web/lib/icons.ts`, `app/icons/[file]/route.tsx`                                                                   |
-| Pages get a nonce CSP from `proxy.ts`; `script-src` uses `'strict-dynamic'`, and there is no `worker-src`. The API's global CORS answers `origin: '*'` for GET only; JSON bodies go through `body()` (`required: true`), which answers 415 to other content types.                                                                                                                                                                             | `apps/web/lib/csp.ts`, `proxy.ts`, `packages/api/src/app.ts` 93, 116                                                    |
-| The scorebug shows the away team first, then the home team.                                                                                                                                                                                                                                                                                                                                                                                    | `components/chrono/scorebug.tsx`                                                                                        |
+| Fact                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Where                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `halt` withdraws **only the Authority PDA's** shares (`lp_shares(lp_position, market, authority)`), requires `status == Open` and Authority shares > 0, then sets `Halted`. An outside LP's share stays in the pool, and the code comment says so. With no outside LP, a halt leaves `total_lp_shares == 0`.                                                                                                                                                                                                  | `programs/horagon/src/lib.rs` `halt` (242–265)                                                                          |
+| **A deposit into an empty pool is a first deposit:** it bootstraps `L_0` at the market's initial price (50/50), whatever the game state. `simulateLpDeposit` takes that branch when `totalShares <= 0`.                                                                                                                                                                                                                                                                                                       | IDL docs of `deposit_liquidity` and `initialize_market` (`vendor/pm-amm/src/idl/pm_amm.ts`); vendored `math.ts` 227–235 |
+| `deposit_liquidity(amount)` is permissionless and has no slippage or status argument: accounts are `signer (w,s), market (w), collateral_mint, vault (w), user_collateral (w), lp_position (w) = ["lp", market, signer], system_program, token_program`. The signer pays the LpPosition rent.                                                                                                                                                                                                                 | `packages/sdk/vendor/pm-amm/src/idl/pm_amm.json`                                                                        |
+| A later deposit adds `L_eff += amount / max(cX, cY)` at the current price, and mints shares in proportion to the L added. The vault covers the larger side; the smaller side's surplus is owed to the LP (`LpPosition.excess_yes/no`). The price does not move. At extreme prices `max(cX, cY)` is large: at p = 0.9 a deposit adds about 3.3x less `L_eff` than at 0.5.                                                                                                                                      | vendored `math.ts` `simulateLpDeposit` (244–252); IDL `LpPosition`                                                      |
+| `withdraw_liquidity(shares_to_burn: u128)` pays **YES and NO tokens**, never mUSDC: `signer (w,s), market (w), collateral_mint, yes_mint (w), no_mint (w), lp_position (w), user_yes (w), user_no (w), token_program`. Withdrawing all shares closes the LpPosition and auto-claims residuals; a later `claim_lp_residuals` then fails 3012. It also pays the LpPosition's `excess_yes/no` (measured, 2.1). Past `end_ts` it is accepted until `finalize`; after it, 6000 `MarketAlreadyResolved` (measured). | IDL; `docs/spikes.md` S1 notes                                                                                          |
+| With no shares left, swaps fail 6004 `InsufficientLiquidity`. At or after `end_ts`, swaps fail 6002 `MarketExpired`, and accrual has released every reserve to LPs as residuals.                                                                                                                                                                                                                                                                                                                              | `docs/spikes.md` S1; SDK `quoteSwap`, `rescaleReserves`                                                                 |
+| `redeem_pair(amount)` burns `amount` YES + `amount` NO for `amount` mUSDC at any time. `claim_winnings` (after resolve) burns all YES and NO the signer holds and pays the winning side 1:1. `claim_lp_residuals` (signer not writable) pays pending residuals as YES/NO.                                                                                                                                                                                                                                     | SDK `pm-amm/ix.ts`; `lib.rs` `recycle`                                                                                  |
+| `LpPosition` layout: discriminator 8, `owner` 32 (offset 8), `market` 32, `shares` u128 at offset 72, `collateral_deposited` u64, two u128 checkpoints, `bump`, `excess_yes` u64, `excess_no` u64 (145 bytes).                                                                                                                                                                                                                                                                                                | IDL; `lib.rs` `LP_SHARES_OFFSET`                                                                                        |
+| Every keeper halt goes through `Keeper.halt` (`apps/keeper/src/tick.ts`); a person's halt goes through `horagon-ops halt` (`apps/keeper/src/ops/cli.ts` `halt`). Both send `program.ix.halt(...)` = [Authority YES ATA, Authority NO ATA, halt]. A halt alone measured 457k–473k CU on devnet, and 666k at an extreme price; on the local chain 394k–413k at 0.5 and 615k–638k at 0.02/0.98 (2.1).                                                                                                            | grep `ix.halt(`; `packages/sdk/src/program/constants.ts` 30–35                                                          |
+| The planner never halts at or after `end_ts` for Final/horn/feed-silent; `postponed` and `not-started` can come later. The horn rule waits `HORN_HOLD_SECS` (10 s of feed time) on a period ≥ 4, clock 0 frame.                                                                                                                                                                                                                                                                                               | `apps/keeper/src/planner.ts` `haltRule`, 485–494                                                                        |
+| The tick runs every 5 s and is strictly sequential (one `PeriodicLoop`, halts first). ESPN is read every 15 s. `TxSender.attempt` waits in `confirmTransaction({blockhash, lastValidBlockHeight})` until the blockhash expires (60–90 s) before `MAX_WAIT_MS` is consulted, so any awaited send can hold the tick that long.                                                                                                                                                                                  | `loop.ts`, `tick.ts` 626–643, `executor.ts` 131, 294, 426–428                                                           |
+| `TxSender.send` checks `isDone` only between attempts. When `isDone` is true it returns `{signature: null, alreadyDone: true}`. A ProgramFailure on attempt 1 is thrown without calling `isDone`.                                                                                                                                                                                                                                                                                                             | `executor.ts` 214–229, 277–279                                                                                          |
+| A null account read proves nothing about absence: the code base treats it as "maybe lagging".                                                                                                                                                                                                                                                                                                                                                                                                                 | `tick.ts` 1281, `cli.ts` 288, `executor.ts` header                                                                      |
+| The keeper wallet **is** the attestor. It claims the faucet every hour and moves mUSDC to the treasury up to the next 36 h of seeds + 20% (`topUpTarget`); what is left stays in its mUSDC ATA.                                                                                                                                                                                                                                                                                                               | `treasury.ts` `treasuryTick`, 31–42                                                                                     |
+| The indexer flags `externalLp` for any top-level `deposit_liquidity` whose user is not the Authority, and pages about it. It takes the user from `signers[1]` when there are two signers. Withdraws and residual claims are ignored.                                                                                                                                                                                                                                                                          | `indexer.ts` 286–305                                                                                                    |
+| The attestor `H6kz…5jgx` is already in `docs/metrics-wallets.json` `teamWallets`, and fan counting counts swaps by non-team wallets only.                                                                                                                                                                                                                                                                                                                                                                     | `docs/metrics-wallets.json`, `docs/metrics.md`                                                                          |
+| The reference agent steps back from a market for `AGENT_FAN_LAG_SECS` (90 s) after any other wallet's swap, team wallets included. It sizes each swap against current pool depth.                                                                                                                                                                                                                                                                                                                             | `agent/decide.ts` 243–247, 268–284                                                                                      |
+| The API's `assertTradable` checks the DB status and `totalLpShares` only. The sponsor never checks a market status.                                                                                                                                                                                                                                                                                                                                                                                           | `packages/api/src/services.ts` 57–63; `packages/api/src/sponsor/validate.ts` 96–111                                     |
+| The web already has "clutch time" (`lib/chrono/clutch.ts`: Q4 ≤ 2:00 or OT, price 10–90%, the face dims). That is a display rule, and it keeps the word "Clutch" on screen.                                                                                                                                                                                                                                                                                                                                   | `apps/web/lib/chrono/clutch.ts`                                                                                         |
+| Followed teams live only in `localStorage` (`horagon.follows.v1`, `lib/follows.ts`); codes match `/^[A-Z]{2,5}$/`, at most 30. First-load files import "no SDK entry with a value, only types" (`lib/me.ts`).                                                                                                                                                                                                                                                                                                 | `lib/follows.ts`, `lib/me.ts`                                                                                           |
+| `/` must not load zod and is gated at 200,000 B; `/game/[id]` must not load zod, lightweight-charts or CrownPanel.                                                                                                                                                                                                                                                                                                                                                                                            | `apps/web/scripts/lib/budget.mjs`                                                                                       |
+| `@horagon/sdk` has a root entry and a `./math` subpath only; `CLUTCH_DEFAULTS` from the root would pull zod.                                                                                                                                                                                                                                                                                                                                                                                                  | `packages/sdk/package.json` `exports`                                                                                   |
+| App icons are served at `/icons/icon-192.png` (`iconPath(192)`).                                                                                                                                                                                                                                                                                                                                                                                                                                              | `apps/web/lib/icons.ts`, `app/icons/[file]/route.tsx`                                                                   |
+| Pages get a nonce CSP from `proxy.ts`; `script-src` uses `'strict-dynamic'`, and there is no `worker-src`. The API's global CORS answers `origin: '*'` for GET only; JSON bodies go through `body()` (`required: true`), which answers 415 to other content types.                                                                                                                                                                                                                                            | `apps/web/lib/csp.ts`, `proxy.ts`, `packages/api/src/app.ts` 93, 116                                                    |
+| The scorebug shows the away team first, then the home team.                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `components/chrono/scorebug.tsx`                                                                                        |
+
+### 2.1 Measured on a local chain (section 16 step 2)
+
+Six runs of `apps/keeper/scripts/clutch-surfpool.ts` on 2026-12-02, each on a fresh
+solana-test-validator (pm-AMM and Metaplex cloned from devnet, `horagon.so` sha256 `4e7ee249…`)
+forked by Surfpool 1.7.0, every key a throwaway. The driver calls the shipped keeper code
+(`depositReserve`, `Keeper.halt`'s bundle and split, `ClutchService.read`/`watch` on the real
+runner, `withdrawReserve`, `collectReserve`) on an in-memory DB with the real migrations. The
+records are in `spikes/results/clutch-surfpool-2026-12-02T*.json`: runs 1-4 (07-10 to 07-36) are
+the first build, at 400,000 CU and with raised overrides; runs 5 and 6 (08-08, 08-24) are this
+build, at the shipped 1,400,000 CU, and add the band, idle, regular-seed, split-at-0.02,
+outside-halt-at-0.98, past-`end_ts` and collector cases.
+
+Compute units consumed (confirmed transaction meta; limit 1,400,000 CU and 1,232 bytes):
+
+| Transaction                                                          | YES price            | CU consumed                 | Size  |
+| -------------------------------------------------------------------- | -------------------- | --------------------------- | ----- |
+| Deposit [compute x2, ATA x3, guard swap, `deposit_liquidity`]        | 0.50                 | 1,049k–1,086k               | 765 B |
+| same                                                                 | 0.45 / 0.55          | 1,226k–1,232k               | 765 B |
+| same                                                                 | 0.40 / 0.60          | 1,246k–1,273k               | 765 B |
+| same                                                                 | 0.35 / 0.65          | 1,290k–1,315k               | 765 B |
+| same                                                                 | 0.30 / 0.70          | 1,347k–1,388k               | 765 B |
+| same                                                                 | 0.10 / 0.90          | out of compute at 1,400,000 | 765 B |
+| same, at the first build's 400,000                                   | any                  | out of compute in the swap  | 765 B |
+| Halt bundle [`withdraw_liquidity`, ATA x2, `halt`]                   | 0.50                 | 426k–435k                   | 844 B |
+| same                                                                 | 0.02 / 0.98          | 634k–665k                   | 844 B |
+| same, H3 with a guardian payer and the attestor (size only)          | any                  | not measured                | 940 B |
+| Plain halt [ATA x2, `halt`]                                          | 0.50 / 0.02 and 0.98 | 394k–413k / 615k–638k       | 712 B |
+| Standalone withdraw [ATA x2, `withdraw_liquidity`]                   | 0.50                 | 339k–356k                   | 596 B |
+| same                                                                 | 0.45 / 0.55          | 396k–399k                   | 596 B |
+| same                                                                 | 0.40 / 0.60          | 410k–412k                   | 596 B |
+| same                                                                 | 0.35 / 0.65          | 427k–428k                   | 596 B |
+| same                                                                 | 0.30                 | 439k–448k                   | 596 B |
+| same                                                                 | 0.02 / 0.98          | 563k–575k                   | 596 B |
+| same, past `end_ts` before `finalize`                                | 0.02 to 0.50         | 37k–45k                     | 596 B |
+| `redeem_pair` [ATA, `redeem_pair`] (limit 200,000)                   | any                  | 22k–25k                     | 611 B |
+| Collect `residuals` [ATA x3, `claim_lp_residuals`, `claim_winnings`] | resolved             | 51k–60k                     | 682 B |
+| Collect `winnings` [ATA x3, `claim_winnings`]                        | resolved             | 31k–43k                     | 631 B |
+
+How the compute is spent:
+
+- The first pm-AMM instruction of a transaction pays the pool's time update: at 0.5 the guard swap
+  uses 464k–482k and the deposit after it 545k–564k, while the deposit alone (simulated) uses
+  827k–864k. At 0.40 the swap uses 552k–570k and the deposit 661k–692k. Past `end_ts` the update
+  is cheap, so a withdraw there costs about 28k.
+- Idle time does not add to it: on a pool idle 600 s the standalone withdraw consumed the same
+  units as on the fresh pool (to within 10), and the deposit simulated 2% less; 420 s before
+  `end_ts`, on pools idle since the start, deposits used 1-2% less than the fresh ones.
+- The regular seed (300 mUSDC) costs the same as the featured seed (1,000) to within 1%.
+- A split withdraw that lands in the same slot as the halt can skip the update (23k–41k in run
+  4); in runs 5 and 6 it did not (339k at 0.5, 563k at 0.02). The budget must not count on it.
+
+Answers and codes:
+
+| Question                                                         | Measured                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guard swap on a pool the Authority emptied (halted)              | 6004 `InsufficientLiquidity` at the swap; nothing lands                                                                                                                                       |
+| Guard swap at or after `end_ts`                                  | 6002 `MarketExpired` at the swap; nothing lands                                                                                                                                               |
+| `depositReserve` on a halted market, or past the end guard       | `aborted` by the pre-read, no row and no transaction                                                                                                                                          |
+| Halt bundle at 0.02, 0.5, 0.98 and 400 s before `end_ts` at 0.02 | lands; worst 665k CU (735k left) and 844 B (388 B left). The bundle stays the default; the split path stays the fallback                                                                      |
+| Bundle with stale stored shares (+1)                             | refused in simulation with 6004; the split path ran: plain halt and the runner's withdraw both land, row `withdrawn` path `split`, alert `clutch-halt-split` (0.5 and 0.02)                   |
+| Watcher (W2) after an outside halt at 0.02 and 0.98              | withdraw lands at 1,400,000 (563k–568k); a swap on the halted market then fails 6004. At the first build's 400,000 it ran out of compute and a swap on the halted market went through (run 4) |
+| Watcher (W2) past `end_ts`, before `finalize`, at 0.02           | lands (38,699 CU)                                                                                                                                                                             |
+| `withdraw_liquidity` after `finalize`                            | 6000 `MarketAlreadyResolved` (never 6002); the row is marked `withdraw_refused`                                                                                                               |
+| Does `withdraw_liquidity(all)` pay `excess_yes/no`?              | yes: with 732,677,162 NO of excess pending it paid NO 999,999,982 (pool share about 264.6M) and the market's unclaimed excess went to 0. `claim_lp_residuals` pays it too                     |
+| `claim_lp_residuals` after a full withdraw                       | 3012 `AccountNotInitialized` (the closed `lp_position`)                                                                                                                                       |
+| `claim_lp_residuals` with nothing pending                        | 6011 `NoResidualsToClaim` (with the YES and NO ATAs present; without them 3012 on `user_yes`)                                                                                                 |
+| `claim_lp_residuals` on shares kept through `finalize`           | pays everything the shares were worth (F2: 999,999,982 back of 1,000,000,000 deposited)                                                                                                       |
+| `claim_winnings` with no YES or NO                               | 6006 `InsufficientBalance` (not a no-op)                                                                                                                                                      |
+| `collected_usdc` as `collect.ts` computes it                     | equals the redeem and collect transactions' meta on every row; the attestor's final balance reconciles with start − deposits + collected                                                      |
+
+`spent_usdc` is 1,001,000,000 on every deposit (1,000 deposit + 1 guard). A reserve pulled out at
+0.02 or 0.98 on the losing side got 2.7-5.8% of it back (B, C, L, R, S, Y); near 0.5 about all
+of it; on the winning side far more (O: 5,035 mUSDC, after a trader had bought YES to 0.98 and NO
+won).
+
+Limits of these figures:
+
+- They come from Surfpool's SVM. Devnet's own halt figures (section 2) run 4-20% higher than the
+  local plain halt. The cause is not known (the devnet halts' prices were not
+  recorded). The bundle and the withdraws keep a wide margin even at +20% (665k becomes 800k). The
+  deposit does not: at 0.40/0.60 it uses 91% of the maximum, so a devnet runtime about 10% heavier
+  fails there. A deposit that runs out of compute is caught by the sender's simulation and never sent
+  (row `failed`, alert `clutch-failed`); nothing is lost, but the reserve is not added.
+- A refusal (`ProgramFailure`) is caught by `TxSender`'s simulation and never sent, so it costs no
+  fee. The failed signatures in the records were landed by the driver afterwards with
+  `skipPreflight`, only to read their code and compute units from a confirmed transaction.
+- No pool with an outside LP was measured: there the guard swap passes on a halted market and
+  the `late` withdraw (now at 1,400,000) takes the reserve out.
 
 ## 3. The detector
 
@@ -76,7 +165,7 @@ hold at the tick's `now`:
 | 2   | Feed `status === 'live'` and the feed read is fresh: `now - feedSeenAt <= 30`.                                                                            | 30 s            | `feedFreshSecs`                |
 | 3   | `period >= 4` and `minClock <= clockSecs <= maxClock`. `clockSecs` null or 0 never fires (between periods, the horn).                                     | max 300, min 60 | `maxClockSecs`, `minClockSecs` |
 | 4   | `abs(homeScore - awayScore) <= maxMargin`.                                                                                                                | 6               | `maxMargin`                    |
-| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (at extreme prices most of the deposit becomes entry excess, section 2).                    | 0.10–0.90       | `minPrice`, `maxPrice`         |
+| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (the deposit's compute, 2.1; at extreme prices most of it becomes entry excess, section 2). | 0.40–0.60       | `minPrice`, `maxPrice`         |
 | 6   | The GameMarket read this tick is `open`, the Authority LpPosition read this tick has shares > 0, and the planner planned no halt for this game this tick. |                 |                                |
 | 7   | Chain time (the `Clock` sysvar read this tick) `<= endTs - endGuardSecs`.                                                                                 | 180 s           | `endGuardSecs`                 |
 | 8   | No `clutch_deposits` row exists for this market, and no job for it is in the runner (once per market, for ever).                                          |                 |                                |
@@ -87,8 +176,9 @@ Deviations from the brief, and why:
 - The brief says "clock <= 5:00". This spec adds a lower bound of 1:00 (`minClockSecs`): in the
   last game minute the halt can be seconds away, a deposit adds risk and gives almost nothing. A
   keeper that restarts at Q4 0:40 therefore does not fire.
-- The price band (condition 5) is new: it mirrors `lib/chrono/clutch.ts` (10–90%), and outside it
-  the deposit buys little depth.
+- The price band (condition 5) is new. The first build mirrored `lib/chrono/clutch.ts` (10–90%);
+  the measurements (2.1) narrowed it to 40–60%: the deposit transaction with its guard swap needs
+  1.27M of the 1.4M CU at 0.40/0.60 and does not fit at 0.10/0.90.
 
 Configuration: `CLUTCH_MODE=off|dry|on` (default `off`), and `KEEPER_CLUTCH`, a JSON object read
 like `KEEPER_TIMINGS` (zod `strictObject`, every field optional) over `CLUTCH_DEFAULTS`:
@@ -101,8 +191,8 @@ export const CLUTCH_DEFAULTS = {
   maxClockSecs: 300, // Q4 5:00
   minClockSecs: 60, // never in the last minute
   maxMargin: 6,
-  minPrice: 0.1,
-  maxPrice: 0.9,
+  minPrice: 0.4, // the deposit's compute (2.1)
+  maxPrice: 0.6,
   endGuardSecs: 180, // not within 3 min of end_ts
   feedFreshSecs: 30,
   depthProbeUsdc: 10, // the fixed swap the depth measure quotes
@@ -171,7 +261,11 @@ withdraws).
      (section 6.4);
    - `buildDepositLiquidityIx({ signer: attestor, market, collateralMint, amount })` (8.2).
 
-   Compute 400,000 CU until measured (section 16).
+   Compute 1,400,000 CU (`DEPOSIT_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS`, the per-transaction
+   maximum). Measured (2.1): 1,049k–1,086k at 0.5, 1,226k–1,273k inside the 0.40–0.60 band,
+   1,347k–1,388k at 0.30/0.70, out of compute at 0.10/0.90; the first build's 400,000 ran out
+   inside the guard swap at every price. 765 bytes. The guard codes are as designed: 6004 on an
+   emptied pool and 6002 after `end_ts`, both from the swap.
 
    New `SendSpec` hooks in `executor.ts` (no behaviour change when absent):
    - `precheck?: () => Promise<true | string>`: run before **every** attempt and every rebuild.
@@ -273,9 +367,11 @@ export function absenceConfirmed(read: ReserveRead, row: ClutchRow | null): bool
 
 Order inside the transaction: compute budget (2), `withdraw_liquidity` signed by the reserve LP
 (its YES and NO ATAs already exist, 4.3 step 4), then the Authority's YES and NO ATAs and `halt`,
-exactly as `program.ix.halt` returns them. Size: about 900 of 1,232 bytes with no lookup table.
-Compute: 1,400,000 (`HEAVY_IX_COMPUTE_UNITS`, the per-transaction maximum). Whether halt +
-withdraw fits under it at prices 0.02 and 0.98 is measured on Surfpool before `on` (section 16).
+exactly as `program.ix.halt` returns them. Size: 844 of 1,232 bytes with no lookup table (940
+for H3, where the guardian pays and the attestor signs too). Compute: 1,400,000
+(`HEAVY_IX_COMPUTE_UNITS`, the per-transaction maximum). Measured (2.1): 426k–435k CU at 0.5 and
+634k–665k at 0.02/0.98, also 400 s before `end_ts`, so halt + withdraw fits with at least 735k CU
+and 292 bytes to spare. The bundle stays the default; the split path (5.4) stays the fallback.
 
 ### 5.2 How H1 decides to bundle: from the chain
 
@@ -291,8 +387,9 @@ withdraw fits under it at prices 0.02 and 0.98 is measured on Surfpool before `o
    alert `clutch-unread:<gameId>`.
 5. Chain time ≥ `end_ts`: never bundle (swaps fail 6002); the watcher withdraws.
 
-A bundle with stale stored shares fails (3012 or a shares error) and takes the split path (5.4),
-whose plain halt goes out at once.
+A bundle with stale stored shares fails and takes the split path (5.4), whose plain halt goes out
+at once. Measured: shares + 1 is refused in simulation with pm-AMM 6004 `InsufficientLiquidity`
+(the same code as the emptied-pool guard), so nothing lands; a closed LpPosition gives 3012.
 
 ### 5.3 Every halt path (file:function)
 
@@ -326,6 +423,12 @@ a shares error, or the compute limit; a simulation failure on attempt 1 counts),
 If the withdraw fails too, the watcher retries it every tick and alert `clutch-stuck:<gameId>`
 repeats until it lands.
 
+Every standalone withdraw (split, W2, horn, `late`, `horagon-ops clutch-withdraw`) runs at
+`WITHDRAW_COMPUTE_UNITS = 1,400,000`. The first build's 400,000 ran out away from 0.5: after an
+outside halt at 0.02 the reserve stayed as the only LP and a swap on the halted market went
+through (2.1). Measured now: 339k–356k at 0.5 and 563k–575k at 0.02/0.98, whether the split
+withdraw lands before or after the plain halt (the two are not ordered).
+
 ## 6. The watcher, the runner jobs and the collector
 
 `apps/keeper/src/clutch/watcher.ts`, `ClutchService.watch(states, chain, now, haltedIds)`. It runs
@@ -338,15 +441,15 @@ runner. It loads every row with `settled_at is null` (partial index), and uses t
 
 ### 6.1 Cases
 
-| Case | Seen                                                                                                                                                                | Action                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| W1   | row `pending`; LpPosition has shares, or an attempt signature is confirmed with `err === null`                                                                      | Set `active` with `shares`, `deposit_sig`, `deposit_slot`, `lp_seen_slot`.                                                                                                                                                                                                                                                                                                                                                               |
-| W1b  | row `pending`, not in flight; `getSignatureStatuses(attempt_sigs)` all null on two reads ≥ 2 s apart, and `getBlockHeight('confirmed') > last_valid_height` on both | Set `failed` (`error 'deposit never landed'`). A `pending` row with no attempt signature and no job in flight is `failed` (`'never sent'`).                                                                                                                                                                                                                                                                                              |
-| W2   | any unsettled row (every state), attestor LpPosition shares > 0, and **any** of: GameMarket not `open`; the Authority LpPosition absent; chain time ≥ `end_ts`      | Runner withdraw `[withdraw_liquidity(shares)]` at `priority.halt`, `isDone` = `absenceConfirmed`. On a confirmed signature: `withdrawn`, `withdraw_path 'watcher'` (or `late` when the deposit landed after the halt). Alert `clutch-withdrawn-late:<gameId>` when the market had halted. At or after `end_ts`, a pm-AMM refusal sets `withdraw_refused = true` and is not retried: trading is closed on chain anyway, and 6.2 collects. |
-| W5   | row `active`, latest feed frame `period >= 4`, `clockSecs === 0`, margin ≠ 0 (the horn, no overtime coming)                                                         | Runner withdraw as W2, path `horn`, on the **first** horn frame, without waiting for `HORN_HOLD_SECS`. The market is still Open, so this is harmless, and it removes the reserve before the horn-to-halt gap that a faster-than-ESPN trader could use. Most Final halts then need no bundle.                                                                                                                                             |
-| W3   | row `active`, LpPosition `absent`                                                                                                                                   | If `absenceConfirmed`: set `withdrawn`, with `withdraw_sig` from `getSignaturesForAddress(lpPositionPda, { limit: 50 })` filtered to `err === null` and decoded as `withdraw_liquidity`. Otherwise re-read next tick.                                                                                                                                                                                                                    |
-| W4   | row `active`, GameMarket `open`, Authority present, before `end_ts`, before the horn                                                                                | Nothing: the reserve is doing its job.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| W6   | row `withdrawn`, `failed` or `skipped`, attestor LpPosition absent and confirmed, chain time ≥ `end_ts`                                                             | `failed`/`skipped`: set `settled_at`. `withdrawn`: hand to the collector (6.2).                                                                                                                                                                                                                                                                                                                                                          |
+| Case | Seen                                                                                                                                                                | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W1   | row `pending`; LpPosition has shares, or an attempt signature is confirmed with `err === null`                                                                      | Set `active` with `shares`, `deposit_sig`, `deposit_slot`, `lp_seen_slot`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| W1b  | row `pending`, not in flight; `getSignatureStatuses(attempt_sigs)` all null on two reads ≥ 2 s apart, and `getBlockHeight('confirmed') > last_valid_height` on both | Set `failed` (`error 'deposit never landed'`). A `pending` row with no attempt signature and no job in flight is `failed` (`'never sent'`).                                                                                                                                                                                                                                                                                                                                                             |
+| W2   | any unsettled row (every state), attestor LpPosition shares > 0, and **any** of: GameMarket not `open`; the Authority LpPosition absent; chain time ≥ `end_ts`      | Runner withdraw `[withdraw_liquidity(shares)]` at `priority.halt`, `isDone` = `absenceConfirmed`. On a confirmed signature: `withdrawn`, `withdraw_path 'watcher'` (or `late` when the deposit landed after the halt). Alert `clutch-withdrawn-late:<gameId>` when the market had halted. After `finalize` (6000) or at or after `end_ts` (a program error, never a compute failure), a refusal sets `withdraw_refused = true` and is not retried: trading is closed on chain anyway, and 6.2 collects. |
+| W5   | row `active`, latest feed frame `period >= 4`, `clockSecs === 0`, margin ≠ 0 (the horn, no overtime coming)                                                         | Runner withdraw as W2, path `horn`, on the **first** horn frame, without waiting for `HORN_HOLD_SECS`. The market is still Open, so this is harmless, and it removes the reserve before the horn-to-halt gap that a faster-than-ESPN trader could use. Most Final halts then need no bundle.                                                                                                                                                                                                            |
+| W3   | row `active`, LpPosition `absent`                                                                                                                                   | If `absenceConfirmed`: set `withdrawn`, with `withdraw_sig` from `getSignaturesForAddress(lpPositionPda, { limit: 50 })` filtered to `err === null` and decoded as `withdraw_liquidity`. Otherwise re-read next tick.                                                                                                                                                                                                                                                                                   |
+| W4   | row `active`, GameMarket `open`, Authority present, before `end_ts`, before the horn                                                                                | Nothing: the reserve is doing its job.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| W6   | row `withdrawn`, `failed` or `skipped`, attestor LpPosition absent and confirmed, chain time ≥ `end_ts`                                                             | `failed`/`skipped`: set `settled_at`. `withdrawn`: hand to the collector (6.2).                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 `withdrawn` is only ever written from a confirmed signature or a confirmed absence read. A read
 that fails skips the watcher for this tick, and 12 failed ticks in a row page
@@ -355,25 +458,31 @@ that fails skips the watcher for this tick, and 12 failed ticks in a row page
 ### 6.2 What the reserve collects, and when (runner, `collect.ts`)
 
 1. **At withdraw** (bundle, W2, W5, split or ops), the reserve receives YES and NO tokens: its
-   share of the pool and its residuals. Whether the entry excess (`excess_yes/no`) comes with it
-   or only through `claim_lp_residuals` is verified on Surfpool (section 16); the collector does
-   not assume either and reads balances.
+   share of the pool, its residuals and its entry excess (`excess_yes/no`, measured in 2.1). The
+   collector still reads balances rather than predicting them.
 2. **Redeem**, any time after a withdraw: `redeem_pair(min(yes, no))` (`redeem_sig`).
-3. **After `finalize`** (pm-AMM `market.resolved`), one transaction at a time, each the next only
-   when the one before failed on chain (1,400,000 CU each):
-   - the reserve still holds shares (withdraw refused after `end_ts`): `[ATA idempotent x3,
-     withdraw_liquidity(all), claim_winnings]`. A full withdraw closes the LpPosition and
-     auto-claims its residuals (docs/spikes.md S1), so `claim_lp_residuals` never rides in the
-     same transaction (it would fail 3012 there);
-   - the LpPosition is still there (the withdraw refused again, or no shares left): `[ATA
-     idempotent x3, claim_lp_residuals, claim_winnings]`, as Horagon's own `recycle` does;
+3. **After `finalize`** (pm-AMM `market.resolved`), one transaction at a time, the second only
+   when the first is refused with 6011 (1,400,000 CU each; they use 31k–60k):
+   - the LpPosition is still there (the withdraw was refused after `finalize`, or no shares
+     left): `[ATA idempotent x3, claim_lp_residuals, claim_winnings]`, as Horagon's own `recycle`
+     does. Past `end_ts` accrual has released the pool to its LPs, so this pays everything the
+     shares were worth (measured: 999,999,982 back of 1,000,000,000). No withdraw is tried:
+     after `finalize` it always fails 6000 `MarketAlreadyResolved` (measured; the first build
+     tried it first);
    - `claim_lp_residuals` fails 6011 `NoResidualsToClaim`, or there is no LpPosition: `[ATA
-     idempotent x3, claim_winnings]`.
+     idempotent x3, claim_winnings]`;
+   - `claim_lp_residuals` fails 6011 and the wallet holds no YES and no NO: there is nothing left
+     (an earlier collect landed but was not recorded; `claim_winnings` with no tokens fails 6006,
+     measured). The row settles as `collected` with nothing sent; the earlier
+     `claim_lp_residuals` signature on the LpPosition, when the chain has it, becomes
+     `collect_sig` and its meta's mUSDC is added. (The first build retried 6000, 6011, 6006 on
+     every pass and paged for ever, reproduced in run 4.)
 
    On success the row becomes `collected` with `collect_sig` and `settled_at`. Any other failure
    leaves the row `withdrawn`; the watcher tries again every 10 min and pages
-   `clutch-collect-stuck:<gameId>` after three failures in a row. If the LpPosition cannot be
-   closed, its rent (about 0.002 SOL) stays locked.
+   `clutch-collect-stuck:<gameId>` after three failures in a row. A refusal is caught in
+   simulation, so a retry costs no fee. If the LpPosition cannot be closed, its rent (about 0.002
+   SOL) stays locked.
 4. `collected_usdc` = the sum of the attestor mUSDC ATA's post − pre balance in the redeem and
    collect transactions' meta, read after they confirm. Nothing is predicted. The page shows
    `spent_usdc` and `collected_usdc` side by side, so the reserve's cost is public.
@@ -442,10 +551,14 @@ text names the fix: `horagon-ops clutch-withdraw`.
 - **Collect runs from the watcher**, at most once every 10 min per market (chain time), not from
   `housekeeping`; `housekeeping` keeps the hourly push sweep and the rate-limit prune.
 - **A withdraw refused "after end_ts"** (`withdraw_refused`, never retried by W2) needs chain
-  evidence: pm-AMM `MarketExpired` (6002), or any program failure with a fresh Clock read at or
-  past `end_ts`. The keeper's wall clock is not used (devnet's Clock can lag it); any other
-  failure rethrows, pages `clutch-stuck` and W2 retries on the next tick. (Review fix: the first
-  build accepted any program failure once the wall clock passed `end_ts`.)
+  evidence: pm-AMM `MarketAlreadyResolved` (6000, the code a withdraw gets after `finalize`,
+  measured), `MarketExpired` (6002), or another program error with a fresh Clock read at or past
+  `end_ts`. A runtime failure (the compute limit) is never a refusal: it rethrows and pages. The
+  keeper's wall clock is not used (devnet's Clock can lag it); any other failure rethrows, pages
+  `clutch-stuck` and W2 retries on the next tick. (Review fix: the first build accepted any
+  program failure once the wall clock passed `end_ts`. Section 16 fix: withdraw_liquidity never
+  returns 6002, and before `finalize` it succeeds past `end_ts`, so the 6000 branch is the real
+  one, and the Clock fallback no longer hides a compute failure.)
 - **The watcher never stops at one row.** The extra batch and every row run in their own
   `try`; the pass goes on to the next row and the first failure is rethrown at the end, so the
   `clutch-watch-failing` streak still counts the tick.
@@ -473,9 +586,8 @@ text names the fix: `horagon-ops clutch-withdraw`.
   account names its market id.
 - **Deferred:** the reference agent's fan-lag exemption for the attestor (12) needs a DB query
   that excludes one more wallet (`packages/db`, not this lane); until then the agent steps back
-  90 s once per reserve, after the guard swap. The `agent/sim` run with a reserve fixture and the
-  Surfpool compute-unit measurements of the deposit and the bundle are not done yet (the bundle
-  is sent at 1,400,000 CU and its serialized size is tested).
+  90 s once per reserve, after the guard swap. The `agent/sim` run with a reserve fixture is not
+  done yet. The compute-unit and size measurements are done on a local chain (section 2.1).
 
 ## 7. Database: migration 0006
 
@@ -1282,7 +1394,7 @@ lead, who makes it on top.
 **keeper:**
 
 - `clutch-detector.test.ts`: a table of conditions 1–9, at the edges: clock 300/301/60/59/0/null,
-  margin 6/7, OT, price 0.10/0.09/0.90/0.91, Authority absent, chain-time end guard, stale feed,
+  margin 6/7, OT, price 0.40/0.39/0.60/0.61, Authority absent, chain-time end guard, stale feed,
   halted this tick, existing row, job in flight, flag read failure, bad `KEEPER_CLUTCH`, mode
   off/dry/on, PRACTICE.
 - `clutch-reserve.test.ts`, with a fake chain extending `chain-fixtures.ts` with LpPosition,
@@ -1324,7 +1436,8 @@ lead, who makes it on top.
   `end_ts`; refused after `end_ts`; a `failed`, `skipped` and `withdrawn` row with shares still
   present), W5 (first horn frame; not on a tie), W3 (confirmed and unconfirmed absence; failed
   signatures filtered out), W6, redeem once, collect after resolve (with and without LpPosition;
-  the 6011 retry), `collected_usdc` from meta deltas, and running with `CLUTCH_MODE=off`, the
+  the 6011 retry; 6011 with no YES or NO settles with nothing sent and counts an unrecorded
+  earlier collect from its meta), `collected_usdc` from meta deltas, and running with `CLUTCH_MODE=off`, the
   flag off and a bad `KEEPER_CLUTCH`.
 - `clutch-watchdog.test.ts`: `clutchInvariant` pages for attestor shares with the Authority absent
   before `end_ts`, not after `end_ts`, not with the Authority present, and works without the DB.
@@ -1383,7 +1496,7 @@ lead, who makes it on top.
 | The wallet is short at the moment of truth                             | `skipped` row + page + honest copy; the reserve only uses what is above the treasury's next top-up need                                                                                                                                             |
 | The withdraw is refused after `end_ts`                                 | Trading is closed on chain anyway; collected through `claim_lp_residuals` + `claim_winnings` after finalize; locked rent stated                                                                                                                     |
 | The reserve loses play money to informed late flow                     | Capped at 1,000 mUSDC once per game; price band; withdrawn at the first horn frame; the Final halt unchanged; `spent_usdc` and `collected_usdc` public                                                                                              |
-| The halt bundle exceeds compute                                        | YES/NO ATAs created at deposit; measured at 0.02 and 0.98 on Surfpool before `on`; any failure takes the split path                                                                                                                                 |
+| The halt bundle exceeds compute                                        | YES/NO ATAs created at deposit; measured at 0.02 and 0.98 on a local chain: 665k of 1.4M at worst (2.1); any failure takes the split path                                                                                                           |
 | A reserve-only pool is quoted or sponsored                             | `assertTradable` and the sponsor require the Authority LpPosition / an open GameMarket                                                                                                                                                              |
 | Indexer pages `externalLp` for our own reserve                         | `reserveLp` exemption on the deposit's own signer account, tested                                                                                                                                                                                   |
 | SSRF: the keeper POSTs to stored endpoints                             | Push-host allowlist in zod (API) **and** before every send (keeper); https only, no port, no userinfo                                                                                                                                               |
@@ -1408,6 +1521,12 @@ lead, who makes it on top.
 
    Record the figures and answers in sections 2, 4.3, 5.1 and 6.2. If halt + withdraw does not
    fit, the keeper lane makes the split path (5.4) the default and this file says so.
+
+   Done on a local chain on 2026-12-02 (2.1). Halt + withdraw fits, so the bundle stays the
+   default. The measurements changed the build: deposit and withdraw at 1,400,000 CU, the band
+   0.40–0.60, refusal on 6000, and the collector's plan (6.2). Still open: the same transactions
+   under devnet's runtime (the deposit inside the band has a 9% margin locally), and a pool with
+   an outside LP.
 3. Generate VAPID keys locally: `npx web-push generate-vapid-keys`. The user puts the private key
    only in the keeper env on the VPS, and the public key in both Vercel and the keeper env.
    `VAPID_SUBJECT` is the site's https URL.
