@@ -84,7 +84,21 @@ function jsonOf(v: VoiceData): string {
     },
     2,
   )
-  return `${text.replace(/"@pauses(\d+)@"/g, (_, i: string) => pauses[Number(i)] ?? '[]')}\n`
+  // A pause list that fits in 100 columns stays on one line; a longer one gets a pair per line.
+  const lines = text.split('\n').map((line) =>
+    line.replace(/^(\s*)"pausesMs": "@pauses(\d+)@"(,?)$/, (_, pad: string, i: string, comma) => {
+      const list = pauses[Number(i)] ?? '[]'
+      const one = `${pad}"pausesMs": ${list}${comma}`
+      if (one.length <= 100) return one
+      const pairs = list.slice(1, -1).split(/(?<=\]), /)
+      return [
+        `${pad}"pausesMs": [`,
+        ...pairs.map((p, k) => `${pad}  ${p}${k < pairs.length - 1 ? ',' : ''}`),
+        `${pad}]${comma}`,
+      ].join('\n')
+    }),
+  )
+  return `${lines.join('\n')}\n`
 }
 
 const root = audioDir()
