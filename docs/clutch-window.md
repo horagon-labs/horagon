@@ -197,16 +197,16 @@ What the devnet rows show:
   same figures).
 - **Out of compute from about 0.21 down** on devnet (0.2539 still fit at 1,365k); Surfpool ran out
   at 0.10/0.90.
-- **The band.** The rule: the deposit stays within 85% of the 1.4M maximum, 1,190,000 CU, so a
-  heavier pool or runtime than measured still fits. Inside 0.47–0.53 every read was at most
-  1,186k (0.4718 at 1,185.7k, 0.5269 at 1,158.2k; 0.5373, just outside, at 1,183.7k): the band
-  meets the rule with 4k-6k to spare. 0.45–0.55 does not (1,227k at 0.4491). The earlier
-  0.40–0.60 still fits 1.4M (1,244k–1,265k, about 90%) but not the rule. The default band is now
-  0.47–0.53.
+- **The band.** Inside 0.40–0.60 every devnet read was at most 1,265k, 90% of the 1.4M maximum
+  (0.4056 at 1,261.5k, 0.4174 at 1,265k, 0.6136 at 1,244k); 0.3696 used 1,306.7k. Devnet and the
+  local chain agree within about 3%, so an NBA pool 3% heavier still fits (about 1,303k at the
+  edge). A deposit that would not fit fails in simulation and is never sent: the row ends
+  'failed' and pages, and no reserve goes in. A stricter 85% rule (1,190,000) would leave only
+  0.47–0.53, which fires only on a nearly tied game; the default band stays 0.40–0.60.
 - **Not measured.** An NBA pool (1,000 mUSDC seed, about 40-60 min to `end_ts` at Q4 5:00):
   between 1,300 and 2,222 s to `end_ts` the figures did not move with time, and Surfpool at about
   an hour matched within 1-2%, so an NBA pool is expected within about 3%. That can push the
-  0.47–0.53 plateau a few thousand CU over 1,190,000, still far under 1,400,000. The withdraw,
+  0.40–0.60 band edge to about 1,303k, still under 1,400,000. The withdraw,
   the halt bundle and the collect were not simulated on devnet. To check on an NBA market:
   `pnpm --filter @horagon/keeper exec tsx scripts/clutch-devnet-sim.ts watch 100 out.jsonl`.
 
@@ -222,7 +222,7 @@ hold at the tick's `now`:
 | 2   | Feed `status === 'live'` and the feed read is fresh: `now - feedSeenAt <= 30`.                                                                            | 30 s            | `feedFreshSecs`                |
 | 3   | `period >= 4` and `minClock <= clockSecs <= maxClock`. `clockSecs` null or 0 never fires (between periods, the horn).                                     | max 300, min 60 | `maxClockSecs`, `minClockSecs` |
 | 4   | `abs(homeScore - awayScore) <= maxMargin`.                                                                                                                | 6               | `maxMargin`                    |
-| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (the deposit's compute, 2.1; at extreme prices most of it becomes entry excess, section 2). | 0.47–0.53       | `minPrice`, `maxPrice`         |
+| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (the deposit's compute, 2.1; at extreme prices most of it becomes entry excess, section 2). | 0.40–0.60       | `minPrice`, `maxPrice`         |
 | 6   | The GameMarket read this tick is `open`, the Authority LpPosition read this tick has shares > 0, and the planner planned no halt for this game this tick. |                 |                                |
 | 7   | Chain time (the `Clock` sysvar read this tick) `<= endTs - endGuardSecs`.                                                                                 | 180 s           | `endGuardSecs`                 |
 | 8   | No `clutch_deposits` row exists for this market, and no job for it is in the runner (once per market, for ever).                                          |                 |                                |
@@ -235,8 +235,8 @@ Deviations from the brief, and why:
   keeper that restarts at Q4 0:40 therefore does not fire.
 - The price band (condition 5) is new. The first build mirrored `lib/chrono/clutch.ts` (10–90%);
   the local-chain measurements (2.1) narrowed it to 40–60% (the deposit transaction with its
-  guard swap needs 1.27M of the 1.4M CU at 0.40/0.60 and does not fit at 0.10/0.90), and the
-  devnet simulation to 47–53%, where it stays within 85% of the maximum (at most 1,186k).
+  guard swap needs 1.27M of the 1.4M CU at 0.40/0.60 and does not fit at 0.10/0.90); the devnet
+  simulation confirmed 40–60% (at most 1,265k, 90% of the maximum).
   `depositReserve` checks the band again on its own pre-read and before every attempt (4.3), so
   a price that drifts out between the tick and the send stops the deposit.
 
@@ -251,8 +251,8 @@ export const CLUTCH_DEFAULTS = {
   maxClockSecs: 300, // Q4 5:00
   minClockSecs: 60, // never in the last minute
   maxMargin: 6,
-  minPrice: 0.47, // the deposit's compute: within 85% of 1.4M CU (2.1)
-  maxPrice: 0.53,
+  minPrice: 0.4, // the deposit's compute: at most 1,265k of 1.4M CU on devnet (2.1)
+  maxPrice: 0.6,
   endGuardSecs: 180, // not within 3 min of end_ts
   feedFreshSecs: 30,
   depthProbeUsdc: 10, // the fixed swap the depth measure quotes
@@ -324,7 +324,7 @@ withdraws).
 
    Compute 1,400,000 CU (`DEPOSIT_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS`, the per-transaction
    maximum). Measured (2.1): 1,049k–1,086k at 0.5 and 1,226k–1,273k at 0.40–0.60 locally, at
-   most 1,186k inside the 0.47–0.53 band in the devnet simulation,
+   most 1,265k inside the 0.40–0.60 band in the devnet simulation,
    1,347k–1,388k at 0.30/0.70, out of compute at 0.10/0.90; the first build's 400,000 ran out
    inside the guard swap at every price. 765 bytes. The guard codes are as designed: 6004 on an
    emptied pool and 6002 after `end_ts`, both from the swap.
@@ -1468,7 +1468,7 @@ lead, who makes it on top.
 **keeper:**
 
 - `clutch-detector.test.ts`: a table of conditions 1–9, at the edges: clock 300/301/60/59/0/null,
-  margin 6/7, OT, price 0.47/0.469/0.53/0.531, Authority absent, chain-time end guard, stale feed,
+  margin 6/7, OT, price 0.40/0.399/0.60/0.601, Authority absent, chain-time end guard, stale feed,
   halted this tick, existing row, job in flight, flag read failure, bad `KEEPER_CLUTCH`, mode
   off/dry/on, PRACTICE.
 - `clutch-reserve.test.ts`, with a fake chain extending `chain-fixtures.ts` with LpPosition,
@@ -1604,7 +1604,7 @@ lead, who makes it on top.
    Done on a local chain on 2026-12-02 (2.1). Halt + withdraw fits, so the bundle stays the
    default. The measurements changed the build: deposit and withdraw at 1,400,000 CU, the band
    0.40–0.60, refusal on 6000, and the collector's plan (6.2). The devnet simulation of the
-   deposit (2.1, 2026-12-02) then narrowed the band to 0.47–0.53. Still open: the deposit on an
+   deposit (2.1, 2026-12-02) then confirmed the 0.40–0.60 band. Still open: the deposit on an
    NBA pool, the withdraw, bundle and collect under devnet's runtime, and a pool with an outside
    LP.
 3. Generate VAPID keys locally: `npx web-push generate-vapid-keys`. The user puts the private key

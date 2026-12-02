@@ -150,11 +150,11 @@ describe('depositReserve', () => {
     ],
     [
       'the price is under the band',
-      () => chain.setPool(poolAt(0.46, { now: chain.clock, remaining: END - chain.clock })),
+      () => chain.setPool(poolAt(0.39, { now: chain.clock, remaining: END - chain.clock })),
     ],
     [
       'the price is over the band',
-      () => chain.setPool(poolAt(0.54, { now: chain.clock, remaining: END - chain.clock })),
+      () => chain.setPool(poolAt(0.61, { now: chain.clock, remaining: END - chain.clock })),
     ],
   ]
   for (const [name, set] of blockedCases) {
@@ -212,7 +212,7 @@ describe('depositReserve', () => {
     expect(deps.pushed[0]?.payload.body).toBe(NO_DEPOSIT_BODY)
   })
 
-  for (const price of [0.472, 0.528]) {
+  for (const price of [0.402, 0.598]) {
     it(`deposits near the band edge at ${price}`, async () => {
       chain.setPool(poolAt(price, { now: chain.clock, remaining: END - chain.clock }))
       expect(await depositReserve(deps, job)).toBe('active')
