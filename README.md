@@ -77,7 +77,7 @@ A lower Brier score means the price sat closer to how the game ended. It is a me
 
 A game already keeps a clock, a score and a final buzzer. "Game time, kept" means the market opens, trades and closes on that same clock, in five steps, each a transaction you can open:
 
-1. **An hour before tip-off it opens.** The Horagon program creates the pool at our Elo price and seeds it with 1,000 mUSDC, all the liquidity the game gets.
+1. **An hour before tip-off it opens.** The Horagon program creates the pool at our Elo price and seeds it with 1,000 mUSDC, all the liquidity the game gets unless its [Clutch Window](#built-during-the-hackathon) opens.
 2. **While the game runs, it trades.** Anyone 18 or older buys a side from a browser wallet holding 0 SOL. The keeper reads the score every 15 seconds.
 3. **When the game ends, it closes.** When the clock has read 0:00 in Q4 or overtime for 10 s with the score not tied, or on the first Final read, the keeper halts the market: Horagon's liquidity comes out, and trading stops.
 4. **From `end_ts`, the result goes on chain.** `end_ts` is fixed 3 h after the scheduled tip-off, because pm-AMM needs its deadline when the pool is created ([why 3 h](#why-the-pm-amm)). From then the keeper checks ESPN's final against balldontlie and proposes it with the sha256 of the evidence; a mismatch pages a guardian instead.
