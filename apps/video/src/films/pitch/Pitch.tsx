@@ -23,18 +23,16 @@ import {
   QuoteCard,
   ShotSpan,
   Slate,
-  Slot,
   Strip,
   short,
   TerminalShot,
-  WithSlots,
 } from '../../film/components'
 import type { FilmCut } from '../../film/timeline'
 import { pathOf, story } from '../../story'
 import { C, FONT, MACHINE } from '../../theme'
 import { toFrame } from '../../timeline'
 import { pitchCut } from './cut'
-import { ATL_BOS, PITCH_FACTS as F, KEEPER_BARS, OKC_MIL, PITCH_TOKENS as T, utc } from './facts'
+import { ATL_BOS, PITCH_FACTS as F, KEEPER_BARS, OKC_MIL, utc } from './facts'
 import { CORNER_TAG, PITCH, type PitchDraw, QUESTION } from './script'
 
 export type PitchProps = { audio?: FilmAudio }
@@ -571,7 +569,7 @@ function Keeper() {
           })}
         </div>
         <div style={{ fontSize: 24, color: C.muted, marginTop: 18 }}>
-          so far: <Slot name={T.keeperTotal.token} size={28} />
+          {`Every market so far: ${F.proofFinal.value} of ${F.proofCreated.value} results final on chain · /api/v1/proof, read ${F.proofAt.value}`}
         </div>
       </Card>
       <Strip text={F.bars.source} />
@@ -675,6 +673,58 @@ function AgentKit() {
   )
 }
 
+/** P6-07: what was built during the hackathon window, each with what production shows of it. */
+function Built() {
+  const frame = useCurrentFrame()
+  const rows: Array<[string, string]> = [
+    ['Proof strip and chain tape on the home page', 'live'],
+    ['Agents board with a calibration measure, /agent', 'live'],
+    [
+      "Clutch Window: team liquidity for a close game's last minutes, out with the halt",
+      `deployed · FLAG_CLUTCH ${F.clutchFlag.value}`,
+    ],
+    [
+      "A Web Push ping when a followed team's game opens its window",
+      `behind FLAG_CLUTCH (${F.clutchFlag.value})`,
+    ],
+    [
+      `${F.fleetCount.value} fleet agents on the open agent kit`,
+      `dry run · ${F.fleetSol.value} SOL · ${F.fleetSwaps.value} swaps`,
+    ],
+  ]
+  return (
+    <AbsoluteFill>
+      <Card width={1600}>
+        <div style={{ ...MACHINE, fontSize: 26, color: C.muted, letterSpacing: '0.06em' }}>
+          {`BUILT DURING THE HACKATHON · FROM ${F.windowFrom.value}`}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
+          {rows.map(([what, state], i) => (
+            <div
+              key={what}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                gap: 40,
+                padding: '18px 0',
+                borderTop: `1.5px solid ${C.rule}`,
+                opacity: enter(frame, 6 + i * 5, 30),
+              }}
+            >
+              <div style={{ ...big, fontSize: 38, lineHeight: 1.2 }}>{what}</div>
+              <div style={{ ...MACHINE, fontSize: 26, whiteSpace: 'nowrap' }}>{state}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Strip
+        text={`Read ${F.clutchFlag.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/agents, devnet getBalance of the fleet wallets · README "Built during the hackathon"`}
+      />
+    </AbsoluteFill>
+  )
+}
+
 function Code() {
   return (
     <AbsoluteFill>
@@ -697,7 +747,7 @@ function Sources() {
           Sources for every number: the video description and pitch-sources.srt
         </div>
         <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginTop: 30, lineHeight: 1.6 }}>
-          {`API reads ${F.apiRead.value} · devnet getTransaction · code at ${F.codeCommit.value}`}
+          {`API reads ${F.apiRead.value} and ${F.proofAt.value} · devnet getTransaction · code at ${F.codeCommit.value}`}
           <br />
           {`Upgrade key: ${F.upgradeKey.value}, read ${F.upgradeKey.readAt?.slice(0, 10)}`}
         </div>
@@ -741,6 +791,8 @@ function Draw(p: { id: string; d: PitchDraw }) {
       return <Quote />
     case 'agentKit':
       return <AgentKit />
+    case 'built':
+      return <Built />
     case 'code':
       return <Code />
     case 'sources':

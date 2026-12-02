@@ -1,10 +1,10 @@
-// The pitch film (R11 revision 3.1, pitch-script-v3.md) as data: seven scenes, one voice request
+// The pitch film (R11 revision 3.2, pitch-script-v3.md) as data: seven scenes, one voice request
 // each, sent exactly as the script writes it; the subtitles; the beats; every shot with its
 // planned place; and every caption with its sources. Caption numbers are read from PITCH_FACTS,
-// never typed. Scene 4 waits for the user's P4-01A take and is not voiced; its slots are marked.
+// never typed. Scene 4 shows the local take (script §5, version B), captioned as a local build.
 import type { ClipSpec } from '../../film/clip'
 import type { Fact, Film, FilmCaption, FilmScene, FilmShot, Token } from '../../film/types'
-import { PITCH_FACTS as F, PITCH_TOKENS as T } from './facts'
+import { PITCH_FACTS as F } from './facts'
 
 export type PitchDraw =
   | { draw: 'question' }
@@ -24,6 +24,7 @@ export type PitchDraw =
   | { draw: 'nights' }
   | { draw: 'quote' }
   | { draw: 'agentKit' }
+  | { draw: 'built' }
   | { draw: 'code' }
   | { draw: 'sources' }
   | { draw: 'end' }
@@ -168,7 +169,7 @@ const s3: PitchScene = {
   tts: 'An order book needs a maker quoting every game. This pool needs one deposit. Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game. Its end is fixed at creation, so we timed real games and set it three hours after tip-off. At our first read of the final, we pull the deposit, and trading stops.',
   subtitle: `An order book needs a maker quoting every game. This pool needs one deposit. Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game. Its end is fixed at creation, so we timed real games and set it ${F.endOffsetH.value} hours after tip-off. At our first read of the final, we pull the deposit, and trading stops.`,
   plannedSec: 33,
-  holdSec: 1.5,
+  holdSec: 0.6,
   beats: [
     { before: 'Its end is fixed', ms: 400 },
     { before: 'At our first read', ms: 500 },
@@ -226,63 +227,58 @@ const s3: PitchScene = {
   ],
 }
 
-// ---- scene 4: one gesture (waits for the user's take) ------------------------------------------
+// ---- scene 4: one gesture (revision 3.2: the local take, version B) ----------------------------
+
+/** The commit the local take was built from: apps/web is main's at this commit. */
+export const TAKE_COMMIT = 'afc48a6'
 
 const s4: PitchScene = {
   id: 'S4',
   title: 'One gesture',
-  tts: 'For a fan: free play money, a wallet in your browser, and you hold to call your team. The button only says what is true: sending, recording, then a receipt once the chain confirms. On Solana, our sponsor pays the fee, so a wallet holding zero SOL can call, and the receipt lands in seconds.',
+  tts: 'For a fan: free play money, a wallet in your browser, and you hold to call your team. The button only says what is true: sending, recording, then a receipt once the chain confirms. On Solana, our sponsor pays the fee, so a wallet holding zero SOL can call.',
   subtitle:
-    'For a fan: free play money, a wallet in your browser, and you hold to call your team. The button only says what is true: sending, recording, then a receipt once the chain confirms. On Solana, our sponsor pays the fee, so a wallet holding 0 SOL can call, and the receipt lands in seconds.',
-  plannedSec: 24,
+    'For a fan: free play money, a wallet in your browser, and you hold to call your team. The button only says what is true: sending, recording, then a receipt once the chain confirms. On Solana, our sponsor pays the fee, so a wallet holding 0 SOL can call.',
+  plannedSec: 20,
   beats: [{ before: 'The button only says', ms: 400 }],
-  blocked:
-    "waits for the user's P4-01A take (blocker B2); its last line is gated on the take's counter",
   shots: [
-    shot('P4-01A', 'user', 0, 10, {
-      draw: 'slate',
-      title: 'USER TAKE P4-01A PENDING',
-      lines: [
-        'The hold-to-call ritual at 375 × 812, recorded by the user (script §5, version A)',
-        'Strip: www.horagon.xyz/practice · recorded by the builder on a Practice market · team wallet · never counted',
-      ],
-      tokens: [T.take, T.callConfirm],
+    shot('P4-01B', 'site-clip', 0, 10, {
+      draw: 'clip',
+      clip: {
+        file: 'P4-01B.mp4',
+        fromSec: 0,
+        lenSec: 12.1,
+        url: 'http://127.0.0.1:3100/game/nba-e2e0001 · local build, test data',
+        burned: `Local build of ${TAKE_COMMIT}, mocked upstreams: no chain, no wallet`,
+      },
     }),
-    shot('P4-02', 'remotion', 13, 4, {
-      draw: 'slate',
-      title: 'CHAIN CARD OF THIS CALL PENDING',
-      lines: [
-        'Devnet getTransaction of the take: fee payer, the take wallet’s SOL before and after',
-      ],
-      tokens: [T.takeSig, T.takeSol],
-    }),
-    shot('P4-03', 'remotion', 19, 4, { draw: 'fanCall' }),
+    shot('P4-03', 'remotion', 14, 4, { draw: 'fanCall' }, 'On Solana, our sponsor'),
   ],
   captions: [
     withSource(
       cap('Trading sits behind "I am 18 or older" · play money, no real value', [], 0, 4),
       'apps/web/components/age-dialog.tsx:19; README "Play money"',
     ),
-    cap(`Hold ${F.holdSec.value} s to call · release early and nothing is sent`, [F.holdSec], 4, 9),
     cap(
-      '"Call recorded" appears only after the chain confirms · this take: {{call_confirm_s}} s',
-      [],
-      9,
-      13,
+      `Hold ${F.holdSec.value} s to call · release early and nothing is sent`,
+      [F.holdSec],
+      4,
+      8,
       {
-        tokens: [T.callConfirm],
-        source: 'apps/web/lib/chrono/call-words.ts (recordedHeading); the take',
+        anchor: 'The button only says',
       },
     ),
-    cap('This call · fee paid by the sponsor · wallet {{take_sol}} SOL', [], 13, 19, {
-      tokens: [T.takeSol],
-      source: 'devnet getTransaction of {{take_sig}}, read at render',
-    }),
+    withSource(
+      cap('"Call recorded" appears only after the chain confirms', [], 8, 14, {
+        anchor: 'then a receipt',
+      }),
+      'apps/web/lib/chrono/call-words.ts (recordedHeading); apps/web/test/e2e/phases.spec.ts',
+    ),
     cap(
       `The first fan call on a counted market · fee paid by the sponsor · wallet ${F.fanSolAfter.value} SOL`,
       [F.fanSolBefore, F.fanSolAfter, F.fanSig],
-      19,
-      24,
+      14,
+      20,
+      { anchor: 'On Solana, our sponsor' },
     ),
   ],
 }
@@ -296,7 +292,7 @@ const s5: PitchScene = {
   subtitle: `${F.endOffsetH.value} hours after tip-off, when the pool's clock runs out, the keeper checks the final against a second score source and proposes it on chain with its evidence hash. On its first two nights: ${F.matched.value} of ${F.matched.value} results, all matching the official box score. A guardian has ${F.window.value} minutes to challenge. Check it yourself: in your browser, or with any AI agent through our MCP server.`,
   plannedSec: 30,
   beats: [{ before: 'Check it yourself', ms: 500 }],
-  holdSec: 2,
+  holdSec: 0.8,
   shots: [
     shot('P5-02', 'live-clip', 0, 5, {
       draw: 'clip',
@@ -363,65 +359,70 @@ const s5: PitchScene = {
   ],
 }
 
-// ---- scene 6: so far ---------------------------------------------------------------------------
+// ---- scene 6: so far, and what was built during the hackathon (revision 3.2) -------------------
 
 const s6: PitchScene = {
   id: 'S6',
-  title: 'So far',
-  tts: "Over three counted nights, our bot made nine hundred seventy-three swaps. Fans made one. Our pre-registered metric, wallets trading on three different nights, stands at zero of a hundred, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.",
-  subtitle: `Over ${F.nights.value} counted nights, our bot made ${F.botTotal.value} swaps. Fans made ${F.fanTotal.value}. Our pre-registered metric, wallets trading on 3 different nights, stands at ${F.fans3.value} of ${F.target.value}, so far. The next move can be yours, or your agent's, through our open agent kit. Agents are counted as bots, never as fans.`,
-  plannedSec: 24,
+  title: 'So far, and this week',
+  tts: "Built during this hackathon: our home page opens on counts read from the chain. Of one thousand six hundred twelve swaps, one came from a fan; our pre-registered metric stands at zero of a hundred, so far. Also new: five more disclosed agents, and a Clutch Window that adds team liquidity when a close game reaches its last minutes. Both are deployed and held back: the agents until their wallets are funded, the reserve until its deposit is simulated on a live game. The next move can be yours, or your agent's. No agent counts as a fan.",
+  subtitle: `Built during this hackathon: our home page opens on counts read from the chain. Of ${F.proofSwaps.value} swaps, ${F.proofFans.value} came from a fan; our pre-registered metric stands at ${F.fans3.value} of ${F.target.value}, so far. Also new: ${F.fleetCount.value} more disclosed agents, and a Clutch Window that adds team liquidity when a close game reaches its last minutes. Both are deployed and held back: the agents until their wallets are funded, the reserve until its deposit is simulated on a live game. The next move can be yours, or your agent's. No agent counts as a fan.`,
+  plannedSec: 35,
   beats: [{ before: 'The next move', ms: 400 }],
   shots: [
-    shot('P6-01', 'remotion', 0, 6, { draw: 'nights' }),
-    shot('P6-02', 'remotion', 8, 4, { draw: 'quote' }, 'Our pre-registered metric'),
+    shot('P6-05', 'site-clip', 0, 6, {
+      draw: 'clip',
+      clip: { file: 'P6-05.mp4', fromSec: 0, lenSec: 6, url: `${site}/` },
+    }),
+    shot('P6-02', 'remotion', 9, 4, { draw: 'quote' }, 'our pre-registered metric'),
     shot(
-      'P6-03',
+      'P6-06',
       'site-clip',
-      13,
-      3.5,
-      {
-        draw: 'clip',
-        clip: {
-          file: 'P6-03.mp4',
-          fromSec: 0,
-          lenSec: 5,
-          url: `${site}/nights/2026-11-29/opengraph-image`,
-          push: 0.04,
-        },
-      },
-      'The next move',
+      14,
+      4,
+      { draw: 'clip', clip: { file: 'P6-06.mp4', fromSec: 0, lenSec: 6, url: `${site}/agent` } },
+      'Also new',
     ),
-    shot('P6-04', 'remotion', 18, 4, { draw: 'agentKit' }, 'through our open agent kit'),
+    shot('P6-07', 'remotion', 22, 6, { draw: 'built' }, 'Both are deployed'),
+    shot('P6-04', 'remotion', 32, 3, { draw: 'agentKit' }, 'The next move'),
   ],
   captions: [
     cap(
-      `${F.nightRange.value}: ${F.markets.value} markets, all final on chain`,
-      [F.nightRange, F.markets],
+      `Built during the hackathon, from ${F.windowFrom.value}: this strip and the chain tape`,
+      [F.windowFrom],
       0,
-      4,
+      5,
     ),
     cap(
-      `Bot ${F.swapsByNight.value} = ${F.botTotal.value} swaps · fans ${F.fanTotal.value} swap, ${F.fanTotal.value} wallet`,
-      [F.swapsByNight, F.botTotal, F.fanTotal],
-      4,
-      8,
-      { anchor: 'Fans made one' },
+      `On chain so far: ${F.proofSwaps.value} swaps · ${F.proofFans.value} by a fan, ${F.proofTeamSwaps.value} by Horagon's own wallets`,
+      [F.proofSwaps, F.proofFans, F.proofTeamSwaps],
+      5,
+      9,
+      { anchor: 'Of one thousand' },
     ),
     cap(
       `3-Night Fans: ${F.fans3.value} of a target of ${F.target.value}`,
       [F.fans3, F.target, F.metricsQuote],
-      8,
-      13,
-      { anchor: 'Our pre-registered metric' },
+      9,
+      14,
+      { anchor: 'our pre-registered metric' },
+    ),
+    cap(
+      `${F.fleetCount.value} fleet agents, listed as team wallets before any swap · ${F.fleetSwaps.value} swaps so far`,
+      [F.fleetCount, F.fleetSwaps],
+      14,
+      22,
+      { anchor: 'Also new' },
+    ),
+    cap(
+      `Held back: FLAG_CLUTCH ${F.clutchFlag.value} · fleet wallets ${F.fleetSol.value} SOL`,
+      [F.clutchFlag, F.fleetSol],
+      22,
+      32,
+      { anchor: 'Both are deployed' },
     ),
     withSource(
-      cap('Every share card names who moved the price', [], 13, 18, { anchor: 'The next move' }),
-      'apps/web/lib/og-card.ts:102',
-    ),
-    withSource(
-      cap('Outside agents: dry run by default · counted as bots', [], 18, 24, {
-        anchor: 'Agents are counted',
+      cap('Outside agents: dry run by default · counted as bots', [], 32, 38, {
+        anchor: 'The next move',
       }),
       'docs/agents.md; packages/agent-kit/src/runner.ts:59',
     ),

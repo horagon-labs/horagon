@@ -7,12 +7,16 @@ import miaNykGame from '../../../data/2026-11-27/game/nba-401909326.json'
 import miaNykHistory from '../../../data/2026-11-27/history/nba-401909326.json'
 import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
 import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
+import agentsRead from '../../../data/films/api/agents.json'
+import flagsRead from '../../../data/films/api/flags.json'
 import atlBosApi from '../../../data/films/api/nba-401909330.json'
 import okcMilApi from '../../../data/films/api/nba-401910049.json'
 import bosDalApi from '../../../data/films/api/nba-401910065.json'
 import bosDalHistory from '../../../data/films/api/nba-401910065-history.json'
+import proofRead from '../../../data/films/api/proof.json'
 import bosDalHalt from '../../../data/films/chain/4HM1piPif7axZrfRwm4sTrZwF4a87rA1y5426MtXr8LjJ3YtFYcGi4W7EARELG89N3Cj5AdciN1GkAVBY2jLpoXy.json'
 import fanTx from '../../../data/films/chain/33GtXxTFVS5f9xjCguAjxSUYFezLDyHvesh32VfedeLGLh8MKabquVygmSpxkG9zZHSMHpUzuDcKB4rAMF8U2JqB.json'
+import fleetBalances from '../../../data/films/chain/fleet-balances.json'
 import planner from '../../../data/films/code/b70f44f-apps_keeper_src_planner_ts.json'
 import hold from '../../../data/films/code/b70f44f-apps_web_lib_chrono_hold_ts.json'
 import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README_md.json'
@@ -208,6 +212,39 @@ const depthLeft = Math.sqrt((endOff.secs / 60 - medianMin) / ((endOff.secs + lea
 const okcH = (okcMilHistory as Saved<HistoryBody>).body
 const okcLast = (okcMilApi as Saved<GameBody>).body.activity.lastAgentTradeTs
 
+// ---- built during the hackathon: the proof strip, the agents board, the gates -------------------
+
+interface ProofBody {
+  markets: { created: number; final: number }
+  nights: { count: number; first: string }
+  txs: { total: number }
+  swaps: Record<
+    'referenceAgent' | 'fleet' | 'outsideAgents' | 'otherTeam' | 'bots' | 'fans',
+    number
+  >
+  fans: { wallets: number }
+}
+interface AgentsBody {
+  agents: Array<{ name: string; kind: string; swaps: number }>
+  fleetWallets: string[]
+}
+const proof = (proofRead as Saved<ProofBody>).body
+const proofSrc = `/api/v1/proof, read ${utc(proofRead.fetchedAt)}`
+const swapsTotal = Object.values(proof.swaps).reduce((a, b) => a + b, 0)
+const teamSwaps = proof.swaps.referenceAgent + proof.swaps.fleet + proof.swaps.otherTeam
+if (teamSwaps + proof.swaps.fans !== swapsTotal)
+  throw new Error('/proof: swaps beyond Horagon wallets and fans; the S6 caption needs a new line')
+// The fan count's last full run predates /proof; it still holds while fans have fewer than 3 swaps.
+if (proof.swaps.fans >= 3)
+  throw new Error('/proof shows 3 or more fan swaps: run count-fans again before the render')
+const agentsBody = (agentsRead as Saved<AgentsBody>).body
+const agentsSrc = `/api/v1/agents, read ${utc(agentsRead.fetchedAt)}`
+const fleet = agentsBody.agents.filter((a) => a.kind === 'fleet-agent')
+const fleetSwaps = fleet.reduce((a, b) => a + b.swaps, 0)
+const fleetLamports = fleetBalances.balances.reduce((a, b) => a + b.lamports, 0)
+const clutchFlag = (flagsRead as Saved<{ flags: Record<string, boolean> }>).body.flags.FLAG_CLUTCH
+if (clutchFlag === undefined) throw new Error('/flags no longer names FLAG_CLUTCH')
+
 // ---- the export --------------------------------------------------------------------------------
 
 export const PITCH_FACTS = {
@@ -390,7 +427,7 @@ export const PITCH_FACTS = {
   ),
   fans3: fact(
     (JSON.parse(countFans.stdout) as { threeNightFans: number }).threeNightFans,
-    `${countFans.command}, run ${utc(countFans.ranAt)}`,
+    `${countFans.command}, run ${utc(countFans.ranAt)}; still true at ${proofSrc}: fans ${proof.swaps.fans} swap from ${proof.fans.wallets} wallet, too few for any wallet to have traded on 3 nights (a fresh run on 2026-12-02 was stopped after 15 min on the public RPC)`,
     countFans.ranAt,
   ),
   upgradeKey: fact(
@@ -403,6 +440,35 @@ export const PITCH_FACTS = {
   agentKit: fact(
     `${agentKit.lines[14]} ${agentKit.lines[15]}`,
     `packages/agent-kit/README.md:15-16 @ ${agentKit.commit}`,
+  ),
+  // S6, built during the hackathon (revision 3.2)
+  windowFrom: fact(
+    '2026-12-01 13:30 UTC',
+    'README "Built during the hackathon" source line (the hackathon page); descriptions.md revision 3',
+  ),
+  proofFinal: fact(proof.markets.final, `${proofSrc} markets.final`),
+  proofCreated: fact(proof.markets.created, `${proofSrc} markets.created`),
+  proofSwaps: fact(
+    thousands(swapsTotal),
+    `${proofSrc} sum of swaps.* (${JSON.stringify(proof.swaps)})`,
+  ),
+  proofAgentSwaps: fact(thousands(proof.swaps.referenceAgent), `${proofSrc} swaps.referenceAgent`),
+  proofTeamSwaps: fact(
+    thousands(teamSwaps),
+    `${proofSrc} swaps.referenceAgent + fleet + otherTeam`,
+  ),
+  proofFans: fact(proof.swaps.fans, `${proofSrc} swaps.fans`),
+  proofAt: fact(utc(proofRead.fetchedAt), proofSrc),
+  fleetCount: fact(fleet.length, `${agentsSrc}: agents of kind fleet-agent`),
+  fleetSwaps: fact(fleetSwaps, `${agentsSrc}: swaps of the fleet agents`),
+  fleetSol: fact(
+    fleetLamports / 1e9,
+    `devnet getBalance of the ${fleetBalances.balances.length} fleetWallets, read ${utc(fleetBalances.fetchedAt)}`,
+  ),
+  clutchFlag: fact(
+    clutchFlag ? 'on' : 'off',
+    `/api/v1/flags FLAG_CLUTCH ${clutchFlag}, read ${utc(flagsRead.fetchedAt)}`,
+    flagsRead.fetchedAt,
   ),
   // S7
   codeCommit: fact(readme.commit, 'the commit the code shots quote'),

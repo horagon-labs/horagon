@@ -98,11 +98,19 @@ describe('the pitch script', () => {
     expect(pitchCut().durationMs).toBeLessThanOrEqual(PITCH_MAX_SEC * 1000)
   })
 
-  it('never voices a blocked scene', () => {
-    const blocked = scenes.filter((s) => s.blocked).map((s) => s.id)
-    expect(blocked).toContain('S4')
-    expect(filmWords(PITCH).map((w) => w.id)).not.toContain('S4')
-    expect(pitchCut().silent).toEqual(expect.arrayContaining(blocked))
+  it('voices every scene: none is blocked since revision 3.2 (S4 shows the local take)', () => {
+    expect(scenes.filter((s) => s.blocked).map((s) => s.id)).toEqual([])
+    expect(filmWords(PITCH).map((w) => w.id)).toContain('S4')
+    expect(pitchCut().silent).toEqual([])
+  })
+
+  it('never shows the local take as production: its clip carries the burned caption', () => {
+    const take = scenes.flatMap((s) => s.shots).find((x) => x.id === 'P4-01B')
+    const clip = (take?.props as { clip?: { burned?: string; url: string } } | undefined)?.clip
+    expect(clip?.burned).toMatch(
+      /^Local build of [0-9a-f]{7}, mocked upstreams: no chain, no wallet$/,
+    )
+    expect(clip?.url).not.toMatch(/horagon\.xyz/)
   })
 })
 

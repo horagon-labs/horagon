@@ -90,6 +90,21 @@ if (!only || only === 'api') {
 if (!only || only === 'chain') {
   for (const sig of [FAN_TX, ...extraTx]) await save(`chain/${sig}.json`, await tx(sig))
 }
+// What was built during the hackathon, as production reads it now: the proof strip's counts, the
+// agents board, the runtime flags (the Clutch Window's FLAG_CLUTCH), and each fleet wallet's SOL.
+if (!only || only === 'proof') {
+  await save('api/proof.json', await api('/proof'))
+  const agents = await api('/agents')
+  await save('api/agents.json', agents)
+  await save('api/flags.json', await api('/flags'))
+  const wallets = (agents.body as { fleetWallets?: string[] }).fleetWallets ?? []
+  const balances = []
+  for (const w of wallets) {
+    const r = (await rpc('getBalance', [w])).result as { context: { slot: number }; value: number }
+    balances.push({ wallet: w, lamports: r.value, slot: r.context.slot })
+  }
+  await save('chain/fleet-balances.json', { fetchedAt: new Date().toISOString(), balances })
+}
 if (live) {
   // A live game a clip was recorded on: its answer, its history and its halt transaction, for
   // the halt latency (devnet blockTime of the halt minus the first Final frame in /history).

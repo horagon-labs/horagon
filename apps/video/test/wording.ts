@@ -24,7 +24,7 @@ export function timeProblems(text: string): string[] {
     const before = text.slice(0, m.index)
     const after = text.slice((m.index ?? 0) + m[0].length)
     const clock = /\b(Q\d|OT\d?)[\s\u00a0]$/.test(before)
-    const zoned = /^(\s?ET\b|Z)/.test(after)
+    const zoned = /^(\s?(ET|UTC)\b|Z)/.test(after)
     if (!clock && !zoned) out.push(`"${text}": ${m[0]} has no zone`)
   }
   return out
