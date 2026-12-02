@@ -174,16 +174,22 @@ decision whose status is `confirmed`, `unknown`, `sending` or `dry-run` as a fle
 3. **No ping-pong.** A fleet agent does not buy side X of a market within 600 s of another fleet
    agent buying the other side there.
 4. **Fan courtesy.** No fleet swap on a market within 90 s of a fan's swap there (the same 90 s
-   `horagon:bot` gives fans). Read from `GET /games/{id}/swaps?limit=20` (`by.kind === 'fan'`),
-   cached 10 s. A failed read holds the market for that tick.
+   `horagon:bot` gives fans). Read from `GET /games/{id}/swaps?limit=100` (`by.kind === 'fan'`),
+   cached 10 s. A failed read holds the market for that tick, and so does a full page whose
+   oldest swap is still inside the 150 s window (an older fan or bot swap may be cut off).
    - **4b. Bot courtesy** (added in review). No fleet swap against the way `horagon:bot` last
      pushed a market's price within 150 s of its swap there, read from the same response
      (`by.kind === 'reference-agent'`). The bot's anomaly watch disables a market when the gap to
      the model grows with no other trade stored within 120 s; this keeps fleet trades out of that
      window. A swap the same way as the bot's passes.
    - **4c. Clutch reserve** (added in review). No fleet swap while the Clutch Window's team
-     reserve is in the pool (`clutch.state === 'active'` in `GET /games/{id}`): a team agent never
-     trades against team liquidity, and the reserve's figures carry no fleet trade.
+     reserve is in the pool: a team agent never trades against team liquidity, and the reserve's
+     figures carry no fleet trade. Read from the chain first, the attestor's LpPosition
+     `["lp", market, attestor]` with shares > 0 at confirmed (the attestor is the one `attestor`
+     entry of docs/metrics-wallets.json; the fleet refuses to start without it), then
+     `clutch.state === 'active'` in `GET /games/{id}`. The API shows a `pending` row as no clutch
+     from before the deposit is sent until it is confirmed, which the chain read covers. A failed
+     read holds.
 5. **Fleet per-game cap.** All fleet agents together: at most 30 swaps and 900 mUSDC per market.
 6. **Per-agent night cap.** Per ET night (`etNight` of the send time, from the ledger): at most 40
    swaps and 800 mUSDC per agent.

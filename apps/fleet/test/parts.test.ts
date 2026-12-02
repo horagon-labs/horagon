@@ -4,15 +4,21 @@ import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadKey } from '@horagon/agent-kit'
-import { FLEET_AGENTS, type GameSwaps } from '@horagon/sdk'
-import { Keypair, LAMPORTS_PER_SOL } from '@solana/web3.js'
+import {
+  FLEET_AGENTS,
+  type GameSwaps,
+  LP_POSITION_DISCRIMINATOR,
+  LP_POSITION_LEN,
+  lpPositionAddress,
+} from '@horagon/sdk'
+import { type AccountInfo, Keypair, LAMPORTS_PER_SOL, type PublicKey } from '@solana/web3.js'
 import { describe, expect, it } from 'vitest'
 import { cachedApi } from '../src/api-cache'
 import { FleetConfigError, loadConfig } from '../src/config'
-import { FanWatch } from '../src/fans'
+import { attestorReserve, FAN_SWAPS_LIMIT, FanWatch } from '../src/fans'
 import { FUNDING, Funding } from '../src/funding'
 import { fleetKeygen } from '../src/keygen'
-import { teamAgentListing, WALLETS_FILE } from '../src/listing'
+import { attestorOf, teamAgentListing, WALLETS_FILE } from '../src/listing'
 import { FakeApi, FakeConnection } from './helpers'
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
@@ -52,6 +58,23 @@ describe('listing', () => {
       listed: false,
       reason: 'not in teamWallets',
     })
+  })
+
+  it('the attestor: exactly one entry, or null', () => {
+    const other = Keypair.generate().publicKey.toBase58()
+    expect(attestorOf(walletsFile([{ pubkey: pk, role: 'attestor' }]))).toBe(pk)
+    expect(attestorOf(walletsFile([{ pubkey: pk, role: 'team-agent' }]))).toBeNull()
+    expect(
+      attestorOf(
+        walletsFile([
+          { pubkey: pk, role: 'attestor' },
+          { pubkey: other, role: 'attestor' },
+        ]),
+      ),
+    ).toBeNull()
+    expect(attestorOf(join(tmp(), 'missing.json'))).toBeNull()
+    // The repo's own file names one attestor.
+    expect(attestorOf(WALLETS_FILE)).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
   })
 
   it('an unreadable, broken or shapeless file fails closed', () => {
@@ -264,16 +287,72 @@ describe('fan courtesy reads', () => {
       swap(400, 'fan', 'm2'),
     ]
     const w = new FanWatch(api)
-    expect(await w.lastFanSwapAt('nba-1', 'm1')).toBe(200)
-    expect(await w.lastFanSwapAt('nba-1', 'm3')).toBeNull()
+    expect(await w.lastFanSwapAt('nba-1', 'm1', 500)).toBe(200)
+    expect(await w.lastFanSwapAt('nba-1', 'm3', 500)).toBeNull()
     // horagon:bot's newest swap there, and the way it pushed the price (usdcToYes: home).
-    expect(await w.lastBotSwap('nba-1', 'm1')).toEqual({ ts: 260, side: 'home' })
-    expect(await w.lastBotSwap('nba-1', 'm3')).toBeNull()
-    expect(await w.clutchActive('nba-1')).toBe(false)
+    expect(await w.lastBotSwap('nba-1', 'm1', 500)).toEqual({ ts: 260, side: 'home' })
+    expect(await w.lastBotSwap('nba-1', 'm3', 500)).toBeNull()
+    expect(await w.clutchActive('nba-1', 'm1')).toBe(false)
     api.clutch_ = 'active'
-    expect(await w.clutchActive('nba-1')).toBe(true)
+    expect(await w.clutchActive('nba-1', 'm1')).toBe(true)
     api.clutch_ = 'withdrawn'
-    expect(await w.clutchActive('nba-1')).toBe(false)
+    expect(await w.clutchActive('nba-1', 'm1')).toBe(false)
+  })
+
+  it('a full page wholly inside the courtesy window holds: an older swap may be cut off', async () => {
+    const api = new FakeApi()
+    const now = 10_000
+    // horagon:bot 100 s ago, then a page's worth of outside swaps after it.
+    const busy = Array.from({ length: FAN_SWAPS_LIMIT }, (_, i) => swap(now - 99 + (i % 90), 'bot'))
+    api.swaps_ = busy
+    const w = new FanWatch(api)
+    await expect(w.lastBotSwap('nba-1', 'm1', now)).rejects.toThrow(/may be cut off/)
+    await expect(w.lastFanSwapAt('nba-1', 'm1', now)).rejects.toThrow(/may be cut off/)
+    // A full page that reaches back past the widest window (150 s) is complete enough.
+    api.swaps_ = [...busy.slice(1), swap(now - 150, 'reference-agent')]
+    expect(await w.lastBotSwap('nba-1', 'm1', now)).toEqual({ ts: now - 150, side: 'home' })
+    // A page that is not full is the whole game.
+    api.swaps_ = busy.slice(1)
+    expect(await w.lastFanSwapAt('nba-1', 'm1', now)).toBeNull()
+  })
+
+  it("gate 4c reads the attestor's LpPosition on the chain, before the API row turns active", async () => {
+    const attestor = Keypair.generate().publicKey
+    const market = Keypair.generate().publicKey
+    let shares: bigint | null = null
+    let fails = false
+    const asked: Array<{ keys: string[]; commitment: unknown }> = []
+    const connection = {
+      getMultipleAccountsInfo: async (keys: PublicKey[], config?: unknown) => {
+        asked.push({ keys: keys.map((k) => k.toBase58()), commitment: config })
+        if (fails) throw new Error('429 Too Many Requests')
+        if (shares === null) return [null]
+        const data = Buffer.alloc(LP_POSITION_LEN)
+        Buffer.from(LP_POSITION_DISCRIMINATOR).copy(data, 0)
+        attestor.toBuffer().copy(data, 8)
+        market.toBuffer().copy(data, 40)
+        data.writeBigUInt64LE(shares, 72)
+        return [{ data } as unknown as AccountInfo<Buffer>]
+      },
+    }
+    const api = new FakeApi()
+    // The API row is still `pending` (shown as no clutch) while the deposit lands.
+    api.clutch_ = null
+    const w = new FanWatch(api, attestorReserve(connection, attestor))
+    expect(await w.clutchActive('nba-1', market.toBase58())).toBe(false)
+    expect(asked[0]).toEqual({
+      keys: [lpPositionAddress(market, attestor).toBase58()],
+      commitment: { commitment: 'confirmed' },
+    })
+    shares = 5n
+    expect(await w.clutchActive('nba-1', market.toBase58())).toBe(true)
+    shares = 0n
+    expect(await w.clutchActive('nba-1', market.toBase58())).toBe(false)
+    // The API's `active` still holds on its own, and a failed chain read throws (the gate holds).
+    api.clutch_ = 'active'
+    expect(await w.clutchActive('nba-1', market.toBase58())).toBe(true)
+    fails = true
+    await expect(w.clutchActive('nba-1', market.toBase58())).rejects.toThrow(/429/)
   })
 })
 

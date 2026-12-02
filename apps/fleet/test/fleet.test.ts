@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Ledger, memoryLedger } from '@horagon/agent-kit'
 import { BOT_MEMO, FLEET_AGENTS, HoragonError, MEMO_PROGRAM_ID } from '@horagon/sdk'
-import { type Keypair, VersionedTransaction } from '@solana/web3.js'
+import { Keypair, VersionedTransaction } from '@solana/web3.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cachedApi } from '../src/api-cache'
 import { type FleetConfig, loadConfig } from '../src/config'
@@ -24,8 +24,11 @@ import { FakeApi, FakeConnection, liveGame, marketDataEnding, NOW } from './help
 const NAMES = FLEET_AGENTS.map((a) => a.name)
 const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
 
-/** A fleet home with five keys, and a wallets file that lists `listed` of them as team-agent. */
-function home(listed: string[] = NAMES, role = 'team-agent') {
+/**
+ * A fleet home with five keys, and a wallets file that lists `listed` of them as team-agent (and,
+ * unless `attestor` is false, one attestor).
+ */
+function home(listed: string[] = NAMES, role = 'team-agent', attestor = true) {
   const dir = tmp()
   const pubkeys = new Map(fleetKeygen(dir).map((l) => l.split(' ') as [string, string]))
   const wallets = join(dir, 'metrics-wallets.json')
@@ -33,11 +36,22 @@ function home(listed: string[] = NAMES, role = 'team-agent') {
     wallets,
     JSON.stringify({
       schema: 'horagon.metrics-wallets.v1',
-      teamWallets: listed.map((n) => ({
-        pubkey: pubkeys.get(n),
-        role,
-        addedAt: '2026-12-02T00:00:00Z',
-      })),
+      teamWallets: [
+        ...(attestor
+          ? [
+              {
+                pubkey: Keypair.generate().publicKey.toBase58(),
+                role: 'attestor',
+                addedAt: '2026-12-02T00:00:00Z',
+              },
+            ]
+          : []),
+        ...listed.map((n) => ({
+          pubkey: pubkeys.get(n),
+          role,
+          addedAt: '2026-12-02T00:00:00Z',
+        })),
+      ],
     }),
   )
   return { dir, wallets, pubkeys }
@@ -107,6 +121,14 @@ describe('start checks', () => {
       ok: false,
       reason: expect.stringMatching(/RPC check failed/),
       retry: false,
+    })
+  })
+
+  it('refuses a wallets file without one attestor: gate 4c reads its LpPosition', async () => {
+    const h = home(NAMES, 'team-agent', false)
+    expect(await prepare(config(h.dir), new FakeConnection(), h.wallets)).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/no single valid attestor entry/),
     })
   })
 
@@ -206,6 +228,7 @@ function fleet(
       api: cachedApi(api, () => ms),
       connection,
       keys: opts.keys ?? p.keys,
+      attestor: p.attestor,
       ledgers,
       now: () => now,
       log: (l) => lines.push(l),

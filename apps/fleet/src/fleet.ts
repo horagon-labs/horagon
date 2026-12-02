@@ -21,13 +21,13 @@ import {
   type RunnerConnection,
 } from '@horagon/agent-kit'
 import { HoragonError } from '@horagon/sdk'
-import type { Connection, Keypair } from '@solana/web3.js'
+import { type Connection, type Keypair, PublicKey } from '@solana/web3.js'
 import type { CachedApi } from './api-cache'
 import { FLEET_RUN, type FleetConfig } from './config'
 import { Coordinator } from './coordinator'
-import { FanWatch } from './fans'
+import { attestorReserve, FanWatch } from './fans'
 import { Funding, type FundingConnection } from './funding'
-import { teamAgentListing, WALLETS_FILE } from './listing'
+import { attestorOf, teamAgentListing, WALLETS_FILE } from './listing'
 import { type FleetStrategy, STRATEGIES } from './strategies'
 import { utc } from './utc'
 
@@ -53,6 +53,8 @@ export const isRoutine = (line: string) => ROUTINE.test(line)
 
 export interface Prepared {
   keys: Map<string, Keypair>
+  /** The attestor wallet: its LpPosition on a market is the Clutch Window's team reserve (gate 4c). */
+  attestor: PublicKey
   ledgers: Map<string, Ledger>
   release: () => void
 }
@@ -167,6 +169,17 @@ export async function prepare(
     }
     keys.set(name, key)
   }
+  const attestorKey = attestorOf(walletsFile)
+  let attestor: PublicKey
+  try {
+    attestor = new PublicKey(attestorKey ?? '')
+  } catch {
+    return {
+      ok: false,
+      reason:
+        'docs/metrics-wallets.json has no single valid attestor entry; the Clutch reserve check (gate 4c) reads its LpPosition',
+    }
+  }
   if (config.live) {
     if (!publicList) return { ok: false, reason: 'live needs the public fleet list check' }
     const pub = await publicListing(
@@ -200,7 +213,7 @@ export async function prepare(
     release()
     return { ok: false, reason: (err as Error).message }
   }
-  return { ok: true, prepared: { keys, ledgers, release } }
+  return { ok: true, prepared: { keys, attestor, ledgers, release } }
 }
 
 export interface FleetDeps {
@@ -219,6 +232,8 @@ export interface FleetDeps {
   rss?: () => number
   /** Live: the public fleet list, re-checked hourly; every agent holds while a wallet is off it. */
   publicList?: PublicFleetList
+  /** The attestor wallet: gate 4c reads its LpPosition on the market from the chain. */
+  attestor?: PublicKey
 }
 
 /** How often a live fleet re-reads the public fleet list. */
@@ -259,7 +274,7 @@ export class Fleet {
     this.stopped = stopped
     this.coordinator = new Coordinator({
       ledgers: d.ledgers,
-      fans: new FanWatch(d.api),
+      fans: new FanWatch(d.api, d.attestor ? attestorReserve(d.connection, d.attestor) : null),
       stopped,
       marketGapSecs: d.config.marketGapSecs,
       log: d.log,

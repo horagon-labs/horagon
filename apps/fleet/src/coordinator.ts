@@ -75,9 +75,9 @@ export interface CoordinatorDeps {
   /** Every fleet agent's kit ledger, by name: the same objects the runners write. */
   ledgers: ReadonlyMap<string, Ledger>
   fans: {
-    lastFanSwapAt(gameId: string, market: string): Promise<number | null>
-    lastBotSwap(gameId: string, market: string): Promise<BotSwap | null>
-    clutchActive(gameId: string): Promise<boolean>
+    lastFanSwapAt(gameId: string, market: string, now: number): Promise<number | null>
+    lastBotSwap(gameId: string, market: string, now: number): Promise<BotSwap | null>
+    clutchActive(gameId: string, market: string): Promise<boolean>
   }
   /** Whether the STOP file is there now. */
   stopped: () => boolean
@@ -167,9 +167,9 @@ export class Coordinator {
     let bot: BotSwap | null
     let clutch: boolean
     try {
-      fanAt = await this.d.fans.lastFanSwapAt(input.game.id, market)
-      bot = await this.d.fans.lastBotSwap(input.game.id, market)
-      clutch = await this.d.fans.clutchActive(input.game.id)
+      fanAt = await this.d.fans.lastFanSwapAt(input.game.id, market, now)
+      bot = await this.d.fans.lastBotSwap(input.game.id, market, now)
+      clutch = await this.d.fans.clutchActive(input.game.id, market)
     } catch (err) {
       return { hold: 'fan-read-failed', detail: (err as Error).message }
     }

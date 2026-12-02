@@ -46,3 +46,23 @@ export function teamAgentListing(pubkey: string, path: string = WALLETS_FILE): L
   }
   return { listed: false, reason: 'not in teamWallets' }
 }
+
+/**
+ * The attestor's pubkey: the one `attestor` entry of the wallets file at `path`. Its LpPosition is
+ * the Clutch Window's team reserve (gate 4c reads it). Null when the file cannot be read or does not
+ * hold exactly one attestor.
+ */
+export function attestorOf(path: string = WALLETS_FILE): string | null {
+  let json: unknown
+  try {
+    json = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return null
+  }
+  const wallets = entryOf(json) as { teamWallets?: unknown }
+  if (!Array.isArray(wallets.teamWallets)) return null
+  const found = wallets.teamWallets
+    .map(entryOf)
+    .filter((w) => w.role === 'attestor' && typeof w.pubkey === 'string')
+  return found.length === 1 ? (found[0]?.pubkey as string) : null
+}

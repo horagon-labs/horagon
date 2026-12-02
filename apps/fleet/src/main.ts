@@ -38,7 +38,7 @@ async function main(): Promise<number> {
     log(`fleet ${ready.retry ? 'could not start, retrying' : 'refused to start'}: ${ready.reason}`)
     return ready.retry ? RETRY_EXIT : 0
   }
-  const { keys, ledgers, release } = ready.prepared
+  const { keys, attestor, ledgers, release } = ready.prepared
   let ending = false
   let wake: (() => void) | null = null
   const end = () => {
@@ -54,6 +54,7 @@ async function main(): Promise<number> {
       api,
       connection,
       keys,
+      attestor,
       ledgers,
       now,
       log,
