@@ -1,137 +1,184 @@
 {
-  "voice": "onwK4e9ZLuTAKqWW03F9",
-  "model": "eleven_multilingual_v2",
-  "speed": 1.08,
+  "voice": "cjVigY5qzO86Huf0OWal",
+  "model": "eleven_v3",
+  "speed": 1,
   "lines": {
     "Promo": {
       "hook": {
         "text": "What was your team's chance at the low?",
-        "speechMs": 2187,
-        "pausesMs": [[1406, 1605]]
+        "speechMs": 1701,
+        "pausesMs": []
       },
       "game": {
         "text": "ATL at BOS, November 27, E T. ATL opened at 26%.",
-        "speechMs": 6108,
-        "pausesMs": [[1166, 1471], [2440, 2858], [3352, 3858], [4818, 4960]]
+        "speechMs": 6635,
+        "pausesMs": [[2288, 2569], [3133, 4517]]
       },
       "low": {
         "text": "Q3 6:07. ATL down 12. Chance to win: 6%.",
-        "speechMs": 5930,
-        "pausesMs": [[575, 824], [1866, 2362], [3634, 4097], [4882, 5199]]
+        "speechMs": 5251,
+        "pausesMs": [[1401, 1855], [3153, 3466], [4215, 4436]]
       },
       "comeback": {
         "text": "Then the comeback. Final: ATL 87, BOS 86.",
-        "speechMs": 4774,
-        "pausesMs": [[966, 1454], [1915, 2225], [3454, 3797]]
+        "speechMs": 5329,
+        "pausesMs": [[848, 1013], [1502, 2123], [3277, 3697]]
       },
       "disclosure": {
         "text": "Our reference agent, horagon bot, sent 29 of 29 swaps on this market.",
-        "speechMs": 5307,
-        "pausesMs": [[1054, 1398], [2089, 2449]]
+        "speechMs": 4914,
+        "pausesMs": []
       },
       "check": {
         "text": "Checked: the evidence hash matches the hash on chain.",
-        "speechMs": 3582,
-        "pausesMs": [[458, 933], [1839, 2034]]
+        "speechMs": 3474,
+        "pausesMs": [[438, 978]]
       },
       "end": {
         "text": "Game time, kept. Play money on Solana devnet.",
-        "speechMs": 3350,
-        "pausesMs": [[639, 826], [1174, 1666], [2162, 2386]]
+        "speechMs": 4206,
+        "pausesMs": [[715, 1368], [1756, 2386]]
       }
     },
     "NightRecap-2026-11-27": {
       "title": {
         "text": "November 27, E T. 11 games, 5 upsets.",
-        "speechMs": 3455,
-        "pausesMs": [[1000, 1339], [2331, 2592]]
+        "speechMs": 4924,
+        "pausesMs": [[1099, 1317], [1911, 2717], [3635, 3809]]
       },
       "faces": {
         "text": "Each face stops at the winner's lowest chance.",
-        "speechMs": 2685,
+        "speechMs": 2514,
         "pausesMs": []
       },
       "upsets": {
         "text": "An upset is marked: the winner opened at 33% or less.",
-        "speechMs": 4200,
-        "pausesMs": [[1085, 1483]]
+        "speechMs": 4362,
+        "pausesMs": [[1015, 1505], [2341, 2518], [2604, 2729]]
       },
       "hero": {
         "text": "ATL at BOS. ATL opened at 26%.",
-        "speechMs": 4282,
-        "pausesMs": [[622, 752], [1435, 1840], [2389, 2687], [3098, 3232]]
+        "speechMs": 4897,
+        "pausesMs": [[1437, 2764]]
       },
       "heroLow": {
         "text": "The lowest: ATL at 6%, Q3 6:07, down 12.",
-        "speechMs": 4773,
-        "pausesMs": [[528, 846], [2023, 2429], [2925, 3083], [3831, 4120]]
+        "speechMs": 5642,
+        "pausesMs": [[621, 773], [2117, 2937], [3588, 3747], [4736, 4857]]
       },
       "heroFinal": {
         "text": "Final: ATL 87, BOS 86.",
-        "speechMs": 3145,
-        "pausesMs": [[1597, 1975]]
+        "speechMs": 4102,
+        "pausesMs": [[470, 957], [2047, 2458], [3190, 3315]]
       },
       "record": {
         "text": "11 of 11 results checked on chain.",
-        "speechMs": 2240,
-        "pausesMs": []
+        "speechMs": 2910,
+        "pausesMs": [[523, 699], [1755, 1905]]
       },
       "disclosure": {
         "text": "Our reference agent, horagon bot, sent 318 of 319 swaps. Fans sent 1.",
-        "speechMs": 6727,
-        "pausesMs": [[1838, 2220], [3330, 3657], [5012, 5438], [5866, 6055]]
+        "speechMs": 7448,
+        "pausesMs": [[1989, 2157], [5524, 6140]]
       },
       "end": {
         "text": "Game time, kept. Play money on Solana devnet.",
-        "speechMs": 3234,
-        "pausesMs": [[696, 843], [1197, 1690]]
+        "speechMs": 4144,
+        "pausesMs": [[759, 1060], [1513, 2444], [3010, 3131]]
       }
     },
     "NightRecap-2026-11-28": {
       "title": {
         "text": "November 28, E T. 5 games, 2 upsets.",
-        "speechMs": 3082,
-        "pausesMs": [[929, 1169], [2106, 2362]]
+        "speechMs": 4563,
+        "pausesMs": [[1053, 1175], [1710, 2920]]
       },
       "faces": {
         "text": "Each face stops at the winner's lowest chance.",
-        "speechMs": 2719,
-        "pausesMs": [[1087, 1264]]
+        "speechMs": 3239,
+        "pausesMs": []
       },
       "upsets": {
         "text": "An upset is marked: the winner opened at 33% or less.",
-        "speechMs": 4175,
-        "pausesMs": [[1076, 1505]]
+        "speechMs": 4325,
+        "pausesMs": [[1142, 1620]]
       },
       "hero": {
         "text": "OKC at MIL. MIL opened at 23%.",
-        "speechMs": 4743,
-        "pausesMs": [[781, 997], [1834, 2415], [2939, 3209], [3578, 3710]]
+        "speechMs": 4638,
+        "pausesMs": [[1206, 1343], [2019, 2699]]
       },
       "heroLow": {
         "text": "The lowest: MIL at 14%, Q2 3:05, down 10.",
-        "speechMs": 4894,
-        "pausesMs": [[632, 1062], [2286, 2711], [3970, 4306]]
+        "speechMs": 5068,
+        "pausesMs": [[676, 987], [2513, 2677], [3815, 4377]]
       },
       "heroFinal": {
         "text": "Final: MIL 119, OKC 111.",
-        "speechMs": 3384,
-        "pausesMs": [[428, 734], [1800, 2162]]
+        "speechMs": 3857,
+        "pausesMs": [[436, 792]]
       },
       "record": {
         "text": "5 of 5 results checked on chain.",
-        "speechMs": 2377,
-        "pausesMs": []
+        "speechMs": 2375,
+        "pausesMs": [[1304, 1463]]
       },
       "disclosure": {
         "text": "Our reference agent, horagon bot, sent 207 of 207 swaps. Fans sent 0.",
-        "speechMs": 6004,
-        "pausesMs": [[1741, 2035], [4496, 4817]]
+        "speechMs": 6633,
+        "pausesMs": [[4702, 5264]]
       },
       "end": {
         "text": "Game time, kept. Play money on Solana devnet.",
-        "speechMs": 3252,
-        "pausesMs": [[689, 901], [1213, 1654]]
+        "speechMs": 4014,
+        "pausesMs": [[751, 1200], [1639, 2286]]
+      }
+    },
+    "NightRecap-2026-11-29": {
+      "title": {
+        "text": "November 29, E T. 10 games, 2 upsets.",
+        "speechMs": 4396,
+        "pausesMs": [[1753, 2536], [3310, 3606]]
+      },
+      "faces": {
+        "text": "Each face stops at the winner's lowest chance.",
+        "speechMs": 3225,
+        "pausesMs": [[1436, 1619]]
+      },
+      "upsets": {
+        "text": "An upset is marked: the winner opened at 33% or less.",
+        "speechMs": 4668,
+        "pausesMs": [[1347, 1947]]
+      },
+      "hero": {
+        "text": "NOP at POR. POR opened at 84%.",
+        "speechMs": 5068,
+        "pausesMs": [[2009, 2903]]
+      },
+      "heroLow": {
+        "text": "The lowest: POR at 8%, Q4 9:44, down 13.",
+        "speechMs": 6922,
+        "pausesMs": [[765, 1735], [2973, 3277], [3957, 4333], [5477, 6024]]
+      },
+      "heroFinal": {
+        "text": "Final: POR 112, NOP 109.",
+        "speechMs": 4127,
+        "pausesMs": [[427, 777], [2022, 2508], [3176, 3385]]
+      },
+      "record": {
+        "text": "10 of 10 results checked on chain.",
+        "speechMs": 2503,
+        "pausesMs": []
+      },
+      "disclosure": {
+        "text": "Our reference agent, horagon bot, sent 448 of 448 swaps. Fans sent 0.",
+        "speechMs": 8673,
+        "pausesMs": [[1049, 1184], [2089, 2392], [2726, 2974], [6064, 6719], [7257, 7608]]
+      },
+      "end": {
+        "text": "Game time, kept. Play money on Solana devnet.",
+        "speechMs": 3961,
+        "pausesMs": [[747, 1145], [1515, 2149]]
       }
     }
   }

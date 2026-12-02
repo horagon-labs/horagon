@@ -1,67 +1,67 @@
 {
   "composition": "NightRecap-2026-11-27",
-  "durationMs": 43266,
+  "durationMs": 48807,
   "captions": [
     {
       "text": "November 27, ET. 11 games, 5 upsets.",
       "startMs": 200,
-      "endMs": 3655,
+      "endMs": 5124,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Each face stops at the winner's lowest chance.",
-      "startMs": 4205,
-      "endMs": 6890,
+      "startMs": 5674,
+      "endMs": 8188,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "An upset is marked: the winner opened at 33% or less.",
-      "startMs": 7240,
-      "endMs": 11440,
+      "startMs": 8538,
+      "endMs": 12900,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "ATL at BOS. ATL opened at 26%.",
-      "startMs": 13805,
-      "endMs": 18087,
+      "startMs": 15274,
+      "endMs": 20171,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "The lowest: ATL at 6%, Q3 6:07, down 12.",
-      "startMs": 18437,
-      "endMs": 23210,
+      "startMs": 20521,
+      "endMs": 26163,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Final: ATL 87, BOS 86.",
-      "startMs": 25110,
-      "endMs": 28255,
+      "startMs": 28063,
+      "endMs": 32165,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "11 of 11 results checked on chain.",
-      "startMs": 28805,
-      "endMs": 31045,
+      "startMs": 32715,
+      "endMs": 35625,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Our reference agent, horagon:bot, sent 318 of 319 swaps. Fans sent 1.",
-      "startMs": 32405,
-      "endMs": 39132,
+      "startMs": 36315,
+      "endMs": 43763,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": "Game time, kept. Play money on Solana devnet.",
-      "startMs": 39682,
-      "endMs": 42916,
+      "startMs": 44313,
+      "endMs": 48457,
       "timestampMs": null,
       "confidence": null
     }

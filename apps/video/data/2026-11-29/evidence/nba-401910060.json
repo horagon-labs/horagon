@@ -1,0 +1,7 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/evidence/nba-401910060/winner",
+  "fetchedAt": "2026-12-01T02:04:27.187Z",
+  "status": 200,
+  "sha256": "89a5d695ea44ce0a7659f8831f9cf4b61afda4af5729bf78ac7181cbb15a0d4f",
+  "raw": "{\"away\":\"MIN\",\"awayScore\":116,\"gameId\":\"401910060\",\"home\":\"SAC\",\"homeScore\":98,\"kind\":0,\"league\":\"NBA\",\"outcome\":\"no\",\"periods\":[[27,25],[20,36],[23,26],[28,29]],\"rule\":\"winner-incl-ot\",\"sources\":[{\"fetchedAt\":\"2026-11-30T04:25:53Z\",\"name\":\"espn\",\"url\":\"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261129\"},{\"fetchedAt\":\"2026-11-30T04:27:03Z\",\"name\":\"balldontlie\",\"url\":\"https://api.balldontlie.io/v1/games/21718218\"}],\"status\":\"final\",\"v\":1}"
+}

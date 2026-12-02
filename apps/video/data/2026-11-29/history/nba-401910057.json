@@ -1,6 +1,6 @@
 {
   "url": "https://www.horagon.xyz/api/v1/games/nba-401910057/history",
-  "fetchedAt": "2026-11-30T00:44:16.258Z",
+  "fetchedAt": "2026-12-01T02:04:12.046Z",
   "status": 200,
   "body": {
     "gameId": "nba-401910057",
@@ -1164,6 +1164,654 @@
         "period": 3,
         "clockSecs": 237,
         "modelProb": 0.104226656709443
+      },
+      {
+        "ts": 1795999472,
+        "homeScore": 76,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 235,
+        "modelProb": 0.124269152334473
+      },
+      {
+        "ts": 1795999489,
+        "homeScore": 76,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 226,
+        "modelProb": 0.123142701959244
+      },
+      {
+        "ts": 1795999508,
+        "homeScore": 78,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 206,
+        "modelProb": 0.168983757307981
+      },
+      {
+        "ts": 1795999546,
+        "homeScore": 78,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 202,
+        "modelProb": 0.168456804218429
+      },
+      {
+        "ts": 1795999565,
+        "homeScore": 78,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 178,
+        "modelProb": 0.165244879772444
+      },
+      {
+        "ts": 1795999584,
+        "homeScore": 78,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 157,
+        "modelProb": 0.162361818539407
+      },
+      {
+        "ts": 1795999620,
+        "homeScore": 78,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 134,
+        "modelProb": 0.159123282484542
+      },
+      {
+        "ts": 1795999639,
+        "homeScore": 82,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 120,
+        "modelProb": 0.2885835000327
+      },
+      {
+        "ts": 1795999752,
+        "homeScore": 82,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 98,
+        "modelProb": 0.28601305028835
+      },
+      {
+        "ts": 1795999771,
+        "homeScore": 82,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 84,
+        "modelProb": 0.284328838321079
+      },
+      {
+        "ts": 1795999789,
+        "homeScore": 82,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 79,
+        "modelProb": 0.283717853365159
+      },
+      {
+        "ts": 1795999811,
+        "homeScore": 83,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 79,
+        "modelProb": 0.323918803971513
+      },
+      {
+        "ts": 1795999826,
+        "homeScore": 84,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 79,
+        "modelProb": 0.366286670129738
+      },
+      {
+        "ts": 1795999844,
+        "homeScore": 84,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 53,
+        "modelProb": 0.364100756211501
+      },
+      {
+        "ts": 1795999895,
+        "homeScore": 84,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 51,
+        "modelProb": 0.363928260960256
+      },
+      {
+        "ts": 1795999913,
+        "homeScore": 84,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 48,
+        "modelProb": 0.363668316030017
+      },
+      {
+        "ts": 1795999932,
+        "homeScore": 86,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 32,
+        "modelProb": 0.454134544545238
+      },
+      {
+        "ts": 1795999950,
+        "homeScore": 86,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 7,
+        "modelProb": 0.453310824396682
+      },
+      {
+        "ts": 1796000018,
+        "homeScore": 86,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 1,
+        "modelProb": 0.453106930211783
+      },
+      {
+        "ts": 1796000053,
+        "homeScore": 86,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 0,
+        "modelProb": 0.453072705913428
+      },
+      {
+        "ts": 1796000071,
+        "homeScore": 87,
+        "awayScore": 87,
+        "period": 3,
+        "clockSecs": 0,
+        "modelProb": 0.501320596900506
+      },
+      {
+        "ts": 1796000214,
+        "homeScore": 87,
+        "awayScore": 87,
+        "period": 4,
+        "clockSecs": 720,
+        "modelProb": 0.501320596900506
+      },
+      {
+        "ts": 1796000235,
+        "homeScore": 87,
+        "awayScore": 87,
+        "period": 4,
+        "clockSecs": 706,
+        "modelProb": 0.501307694783678
+      },
+      {
+        "ts": 1796000272,
+        "homeScore": 87,
+        "awayScore": 87,
+        "period": 4,
+        "clockSecs": 702,
+        "modelProb": 0.501303985016998
+      },
+      {
+        "ts": 1796000287,
+        "homeScore": 87,
+        "awayScore": 89,
+        "period": 4,
+        "clockSecs": 690,
+        "modelProb": 0.403461407883293
+      },
+      {
+        "ts": 1796000302,
+        "homeScore": 89,
+        "awayScore": 89,
+        "period": 4,
+        "clockSecs": 672,
+        "modelProb": 0.501275817969673
+      },
+      {
+        "ts": 1796000320,
+        "homeScore": 89,
+        "awayScore": 89,
+        "period": 4,
+        "clockSecs": 657,
+        "modelProb": 0.501261498619516
+      },
+      {
+        "ts": 1796000340,
+        "homeScore": 89,
+        "awayScore": 89,
+        "period": 4,
+        "clockSecs": 648,
+        "modelProb": 0.501252828451771
+      },
+      {
+        "ts": 1796000359,
+        "homeScore": 91,
+        "awayScore": 89,
+        "period": 4,
+        "clockSecs": 638,
+        "modelProb": 0.602818208830437
+      },
+      {
+        "ts": 1796000378,
+        "homeScore": 91,
+        "awayScore": 91,
+        "period": 4,
+        "clockSecs": 610,
+        "modelProb": 0.501215539466179
+      },
+      {
+        "ts": 1796000397,
+        "homeScore": 91,
+        "awayScore": 91,
+        "period": 4,
+        "clockSecs": 599,
+        "modelProb": 0.501204529858286
+      },
+      {
+        "ts": 1796000436,
+        "homeScore": 93,
+        "awayScore": 91,
+        "period": 4,
+        "clockSecs": 583,
+        "modelProb": 0.607337067946324
+      },
+      {
+        "ts": 1796000453,
+        "homeScore": 93,
+        "awayScore": 91,
+        "period": 4,
+        "clockSecs": 578,
+        "modelProb": 0.607779052723315
+      },
+      {
+        "ts": 1796000488,
+        "homeScore": 93,
+        "awayScore": 93,
+        "period": 4,
+        "clockSecs": 578,
+        "modelProb": 0.501183227081206
+      },
+      {
+        "ts": 1796000521,
+        "homeScore": 93,
+        "awayScore": 93,
+        "period": 4,
+        "clockSecs": 565,
+        "modelProb": 0.501169845260955
+      },
+      {
+        "ts": 1796000631,
+        "homeScore": 93,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 540,
+        "modelProb": 0.390866771445484
+      },
+      {
+        "ts": 1796000651,
+        "homeScore": 93,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 533,
+        "modelProb": 0.390156387090987
+      },
+      {
+        "ts": 1796000835,
+        "homeScore": 93,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 524,
+        "modelProb": 0.389222900395347
+      },
+      {
+        "ts": 1796001031,
+        "homeScore": 93,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 509,
+        "modelProb": 0.387614284538625
+      },
+      {
+        "ts": 1796001081,
+        "homeScore": 94,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 508,
+        "modelProb": 0.443727935483192
+      },
+      {
+        "ts": 1796001096,
+        "homeScore": 95,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 508,
+        "modelProb": 0.501109267055948
+      },
+      {
+        "ts": 1796001113,
+        "homeScore": 98,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 485,
+        "modelProb": 0.672120829345942
+      },
+      {
+        "ts": 1796001233,
+        "homeScore": 98,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 475,
+        "modelProb": 0.673784774393175
+      },
+      {
+        "ts": 1796001267,
+        "homeScore": 98,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 438,
+        "modelProb": 0.68039651135358
+      },
+      {
+        "ts": 1796001282,
+        "homeScore": 98,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 428,
+        "modelProb": 0.682318978865394
+      },
+      {
+        "ts": 1796001333,
+        "homeScore": 99,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 428,
+        "modelProb": 0.73611279604751
+      },
+      {
+        "ts": 1796001349,
+        "homeScore": 99,
+        "awayScore": 95,
+        "period": 4,
+        "clockSecs": 424,
+        "modelProb": 0.73707522843725
+      },
+      {
+        "ts": 1796001370,
+        "homeScore": 99,
+        "awayScore": 97,
+        "period": 4,
+        "clockSecs": 403,
+        "modelProb": 0.627980717607961
+      },
+      {
+        "ts": 1796001389,
+        "homeScore": 99,
+        "awayScore": 97,
+        "period": 4,
+        "clockSecs": 388,
+        "modelProb": 0.630307379604651
+      },
+      {
+        "ts": 1796001407,
+        "homeScore": 99,
+        "awayScore": 97,
+        "period": 4,
+        "clockSecs": 386,
+        "modelProb": 0.630627487210628
+      },
+      {
+        "ts": 1796001429,
+        "homeScore": 99,
+        "awayScore": 97,
+        "period": 4,
+        "clockSecs": 370,
+        "modelProb": 0.633278035628401
+      },
+      {
+        "ts": 1796001448,
+        "homeScore": 99,
+        "awayScore": 99,
+        "period": 4,
+        "clockSecs": 364,
+        "modelProb": 0.500938977335
+      },
+      {
+        "ts": 1796001466,
+        "homeScore": 101,
+        "awayScore": 99,
+        "period": 4,
+        "clockSecs": 349,
+        "modelProb": 0.637020249608957
+      },
+      {
+        "ts": 1796001485,
+        "homeScore": 101,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 330,
+        "modelProb": 0.500894049212493
+      },
+      {
+        "ts": 1796001504,
+        "homeScore": 103,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 303,
+        "modelProb": 0.646484155219915
+      },
+      {
+        "ts": 1796001521,
+        "homeScore": 103,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 302,
+        "modelProb": 0.646712616165829
+      },
+      {
+        "ts": 1796001613,
+        "homeScore": 105,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 268,
+        "modelProb": 0.787193939982501
+      },
+      {
+        "ts": 1796001651,
+        "homeScore": 105,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 238,
+        "modelProb": 0.801002228489869
+      },
+      {
+        "ts": 1796001668,
+        "homeScore": 108,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 238,
+        "modelProb": 0.930253812246051
+      },
+      {
+        "ts": 1796001758,
+        "homeScore": 108,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 217,
+        "modelProb": 0.939111538879346
+      },
+      {
+        "ts": 1796001777,
+        "homeScore": 108,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 200,
+        "modelProb": 0.946478920231642
+      },
+      {
+        "ts": 1796001809,
+        "homeScore": 108,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 182,
+        "modelProb": 0.954417512612683
+      },
+      {
+        "ts": 1796001829,
+        "homeScore": 111,
+        "awayScore": 101,
+        "period": 4,
+        "clockSecs": 165,
+        "modelProb": 0.994355499079265
+      },
+      {
+        "ts": 1796001847,
+        "homeScore": 111,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": 150,
+        "modelProb": 0.983248808750435
+      },
+      {
+        "ts": 1796001866,
+        "homeScore": 113,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": 129,
+        "modelProb": 0.997915182474942
+      },
+      {
+        "ts": 1796001886,
+        "homeScore": 113,
+        "awayScore": 103,
+        "period": 4,
+        "clockSecs": 109,
+        "modelProb": 0.999085196247695
+      },
+      {
+        "ts": 1796001919,
+        "homeScore": 113,
+        "awayScore": 104,
+        "period": 4,
+        "clockSecs": 109,
+        "modelProb": 0.997484581965659
+      },
+      {
+        "ts": 1796001940,
+        "homeScore": 113,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 109,
+        "modelProb": 0.993675884898878
+      },
+      {
+        "ts": 1796001955,
+        "homeScore": 113,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 101,
+        "modelProb": 0.995205338370625
+      },
+      {
+        "ts": 1796001990,
+        "homeScore": 114,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 101,
+        "modelProb": 0.998215443820209
+      },
+      {
+        "ts": 1796002008,
+        "homeScore": 115,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 84,
+        "modelProb": 0.99980728065127
+      },
+      {
+        "ts": 1796002027,
+        "homeScore": 115,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 63,
+        "modelProb": 0.999979225854595
+      },
+      {
+        "ts": 1796002045,
+        "homeScore": 115,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 46,
+        "modelProb": 0.999999192009379
+      },
+      {
+        "ts": 1796002064,
+        "homeScore": 115,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 33,
+        "modelProb": 0.999999992541665
+      },
+      {
+        "ts": 1796002080,
+        "homeScore": 115,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 13,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796002099,
+        "homeScore": 117,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 12,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796002116,
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 10,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796002150,
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": 0,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796002167,
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796016020,
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
+        "modelProb": 1
+      },
+      {
+        "ts": 1796042163,
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
+        "modelProb": 1
       }
     ],
     "prices": [
@@ -6746,6 +7394,1616 @@
         "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
         "ts": 1795999454,
         "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999460,
+        "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999467,
+        "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999472,
+        "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999479,
+        "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999490,
+        "price": 0.423050975561659
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999496,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999509,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999516,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999522,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999529,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999536,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999545,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999550,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999559,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999567,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999573,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999585,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999591,
+        "price": 0.409641017320267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999598,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999609,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999619,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999627,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999633,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999640,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999646,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999652,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999659,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999671,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999678,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999684,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999695,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999700,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999707,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999714,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999721,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999728,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999733,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999745,
+        "price": 0.392035405806266
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999754,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999764,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999771,
+        "price": 0.392035405806267
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999776,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999787,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999792,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999802,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999813,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999820,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999826,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999832,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999838,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999847,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999854,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999865,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999876,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999881,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999889,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999895,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999906,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999913,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999920,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999926,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999933,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999943,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999949,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999956,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999967,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999973,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999979,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999985,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1795999991,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000002,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000008,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000017,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000022,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000029,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000036,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000042,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000048,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000055,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000065,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000071,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000078,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000087,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000093,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000106,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000111,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000121,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000128,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000134,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000144,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000151,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000157,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000166,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000176,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000184,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000191,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000198,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000205,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000213,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000218,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000226,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000231,
+        "price": 0.376702761456377
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000236,
+        "price": 0.420882944901244
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000248,
+        "price": 0.420882944901244
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000255,
+        "price": 0.420882944901244
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000266,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000276,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000286,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000291,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000301,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000306,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000314,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000321,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000326,
+        "price": 0.427156863441436
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000339,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000344,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000353,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000359,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000364,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000372,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000378,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000386,
+        "price": 0.449253587448169
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000393,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000404,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000418,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000427,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000432,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000437,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000448,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000460,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000470,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000482,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000490,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000498,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000508,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000519,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000524,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000534,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000541,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000549,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000555,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000565,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000572,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000580,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000593,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000600,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000610,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000615,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000624,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000632,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000640,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000650,
+        "price": 0.470525660531058
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000655,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000669,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000677,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000687,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000694,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000708,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000716,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000729,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000736,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000748,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000756,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000768,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000779,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000786,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000795,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000802,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000812,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000819,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000833,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000840,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000851,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000859,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000869,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000879,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000891,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000897,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000904,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000914,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000921,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000928,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000937,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000946,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000958,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000972,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000979,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000986,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796000996,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001004,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001011,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001019,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001031,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001038,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001045,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001051,
+        "price": 0.441375003054107
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001062,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001075,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001084,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001091,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001102,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001108,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001115,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001122,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001130,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001139,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001146,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001156,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001164,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001170,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001180,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001193,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001202,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001213,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001220,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001228,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001235,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001248,
+        "price": 0.427621903168227
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001255,
+        "price": 0.448480824932618
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001266,
+        "price": 0.448480824932618
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001271,
+        "price": 0.448480824932618
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001280,
+        "price": 0.448480824932618
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001285,
+        "price": 0.448480824932618
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001295,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001310,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001319,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001329,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001334,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001342,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001349,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001355,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001365,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001371,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001379,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001389,
+        "price": 0.477395014356546
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001396,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001408,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001414,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001429,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001437,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001448,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001454,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001466,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001473,
+        "price": 0.502421016532415
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001484,
+        "price": 0.527228632379611
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001492,
+        "price": 0.527228632379611
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001503,
+        "price": 0.527228632379611
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001511,
+        "price": 0.527228632379611
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001523,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001538,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001550,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001557,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001568,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001575,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001586,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001597,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001606,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001615,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001625,
+        "price": 0.556877627849705
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001631,
+        "price": 0.580215530236859
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001656,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001669,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001676,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001686,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001694,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001704,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001710,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001720,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001729,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001740,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001747,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001757,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001762,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001771,
+        "price": 0.600542093249466
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001779,
+        "price": 0.615326800661221
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001791,
+        "price": 0.615326800661221
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001803,
+        "price": 0.615326800661221
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001812,
+        "price": 0.615326800661221
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001819,
+        "price": 0.640636501103876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001830,
+        "price": 0.640636501103876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001840,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001850,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001860,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001869,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001876,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001885,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001893,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001898,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001904,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001913,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001920,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001933,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001940,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001947,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001954,
+        "price": 0.653258844704702
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001959,
+        "price": 0.681627574305445
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001971,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001978,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001985,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796001996,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002008,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002015,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002021,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002029,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002035,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002044,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002049,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002058,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002064,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002074,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002081,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002089,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002098,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002105,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002112,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002122,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002128,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002138,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002145,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002151,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002160,
+        "price": 0.704892058898876
+      },
+      {
+        "market": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
+        "ts": 1796002166,
+        "price": 0.704892058898876
       }
     ]
   }

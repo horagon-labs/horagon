@@ -100,9 +100,9 @@ describe('spoken', () => {
 
 describe('recorded voice', () => {
   it('records the voice the lines were generated with', () => {
-    expect(voiceData.voice).toBe('onwK4e9ZLuTAKqWW03F9')
-    expect(voiceData.model).toBe('eleven_multilingual_v2')
-    expect(voiceData.speed).toBe(1.08)
+    expect(voiceData.voice).toBe('cjVigY5qzO86Huf0OWal')
+    expect(voiceData.model).toBe('eleven_v3')
+    expect(voiceData.speed).toBe(1)
   })
 
   it('has no stale line: every recorded line says what the script reads now', () => {
@@ -264,6 +264,20 @@ describe('timeline from the voice', () => {
     expect(phraseAt(line, 'BOS')).toBe(3797)
     expect(phraseAt(line, 'Then')).toBe(0)
     expect(phraseAt({ ...line, pausesMs: [] }, 'Final')).toBe(Math.round((4774 * 19) / 41))
+  })
+
+  it('takes the longest breath after a sentence end, even when the voice pauses mid-clause', () => {
+    // A read that pauses inside "Then … the comeback." and not after "Final:".
+    const line: LineVoice = {
+      text: 'Then the comeback. Final: ATL 87, BOS 86.',
+      speechMs: 5329,
+      pausesMs: [
+        [848, 1013],
+        [1502, 2123],
+        [3277, 3697],
+      ],
+    }
+    expect(phraseAt(line, 'Final')).toBe(2123)
   })
 })
 

@@ -1,9 +1,9 @@
 {
   "url": "https://www.horagon.xyz/api/v1/record",
-  "fetchedAt": "2026-11-30T00:44:26.303Z",
+  "fetchedAt": "2026-12-01T02:04:28.592Z",
   "status": 200,
   "body": {
-    "markets": 37,
-    "final": 31
+    "markets": 45,
+    "final": 38
   }
 }

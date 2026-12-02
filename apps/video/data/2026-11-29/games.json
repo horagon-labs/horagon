@@ -1,6 +1,6 @@
 {
   "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-29",
-  "fetchedAt": "2026-11-30T00:43:49.323Z",
+  "fetchedAt": "2026-12-01T02:03:41.479Z",
   "status": 200,
   "body": {
     "games": [
@@ -30,7 +30,7 @@
             "outcome": "no"
           }
         ],
-        "updatedAt": "2026-11-29T23:57:02.025Z"
+        "updatedAt": "2026-11-30T12:36:03.783Z"
       },
       {
         "id": "nba-401910051",
@@ -58,7 +58,7 @@
             "outcome": "no"
           }
         ],
-        "updatedAt": "2026-11-29T23:57:02.025Z"
+        "updatedAt": "2026-11-30T12:36:04.780Z"
       },
       {
         "id": "nba-401910052",
@@ -86,7 +86,7 @@
             "outcome": "yes"
           }
         ],
-        "updatedAt": "2026-11-29T23:57:02.025Z"
+        "updatedAt": "2026-11-30T12:36:05.769Z"
       },
       {
         "id": "nba-401910053",
@@ -105,16 +105,16 @@
           {
             "pubkey": "AEV2RLBFXVen7DPGPHaYQM5GhwDgtRDZbsHczKkL5TG7",
             "kind": "winner",
-            "status": "halted",
+            "status": "recycled",
             "endTs": 1796000400,
             "initialPriceBps": 4048,
             "seedUsdc": "1000",
             "price": 0.549309463468134,
             "priceTs": 1795998193,
-            "outcome": null
+            "outcome": "yes"
           }
         ],
-        "updatedAt": "2026-11-30T00:23:12.857Z"
+        "updatedAt": "2026-11-30T12:36:06.800Z"
       },
       {
         "id": "nba-401910055",
@@ -122,27 +122,27 @@
         "home": "DET",
         "away": "ORL",
         "scheduledTipoff": "2026-11-29T23:00:00.000Z",
-        "status": "live",
-        "homeScore": 68,
-        "awayScore": 68,
-        "period": 3,
-        "clockSecs": 186,
+        "status": "final",
+        "homeScore": 101,
+        "awayScore": 108,
+        "period": 4,
+        "clockSecs": null,
         "featured": true,
-        "modelProb": 0.672596878214105,
+        "modelProb": 0,
         "markets": [
           {
             "pubkey": "XauVD8QoYN57XTkDPREpbcxLHp1UciNSEu624PkLdnX",
             "kind": "winner",
-            "status": "open",
+            "status": "recycled",
             "endTs": 1796004000,
             "initialPriceBps": 7873,
             "seedUsdc": "1000",
-            "price": 0.772601570076469,
-            "priceTs": 1795999428,
-            "outcome": null
+            "price": 0.0961135454535585,
+            "priceTs": 1796002487,
+            "outcome": "no"
           }
         ],
-        "updatedAt": "2026-11-30T00:43:36.591Z"
+        "updatedAt": "2026-11-30T12:36:07.812Z"
       },
       {
         "id": "nba-401910056",
@@ -150,27 +150,27 @@
         "home": "NYK",
         "away": "ATL",
         "scheduledTipoff": "2026-11-29T23:00:00.000Z",
-        "status": "live",
-        "homeScore": 74,
-        "awayScore": 93,
-        "period": 3,
-        "clockSecs": 203,
+        "status": "final",
+        "homeScore": 108,
+        "awayScore": 132,
+        "period": 4,
+        "clockSecs": null,
         "featured": true,
-        "modelProb": 0.0459204911157396,
+        "modelProb": 0,
         "markets": [
           {
             "pubkey": "576NzXptnhMpWfBDa49gHF91qPrWjWDDYnfVYBz7hsLi",
             "kind": "winner",
-            "status": "open",
+            "status": "recycled",
             "endTs": 1796004000,
             "initialPriceBps": 7308,
             "seedUsdc": "1000",
-            "price": 0.124970049420064,
-            "priceTs": 1795999420,
-            "outcome": null
+            "price": 0.0800504868976627,
+            "priceTs": 1796001885,
+            "outcome": "no"
           }
         ],
-        "updatedAt": "2026-11-30T00:42:08.274Z"
+        "updatedAt": "2026-11-30T12:36:08.816Z"
       },
       {
         "id": "nba-401910057",
@@ -178,27 +178,27 @@
         "home": "TOR",
         "away": "DEN",
         "scheduledTipoff": "2026-11-29T23:00:00.000Z",
-        "status": "live",
-        "homeScore": 75,
-        "awayScore": 87,
-        "period": 3,
-        "clockSecs": 250,
+        "status": "final",
+        "homeScore": 118,
+        "awayScore": 105,
+        "period": 4,
+        "clockSecs": null,
         "featured": false,
-        "modelProb": 0.105773822064971,
+        "modelProb": 1,
         "markets": [
           {
             "pubkey": "PnCrKNWxsWzsBDFpmoF9tZQnjhasowGsHgJJ5uvVXhy",
             "kind": "winner",
-            "status": "open",
+            "status": "recycled",
             "endTs": 1796004000,
             "initialPriceBps": 5026,
             "seedUsdc": "1000",
-            "price": 0.423050975561659,
-            "priceTs": 1795999420,
-            "outcome": null
+            "price": 0.704892058898876,
+            "priceTs": 1796002166,
+            "outcome": "yes"
           }
         ],
-        "updatedAt": "2026-11-30T00:43:37.527Z"
+        "updatedAt": "2026-11-30T12:36:09.807Z"
       },
       {
         "id": "nba-401910058",
@@ -206,27 +206,27 @@
         "home": "POR",
         "away": "NOP",
         "scheduledTipoff": "2026-11-29T23:00:00.000Z",
-        "status": "live",
-        "homeScore": 54,
-        "awayScore": 56,
-        "period": 3,
-        "clockSecs": 535,
+        "status": "final",
+        "homeScore": 112,
+        "awayScore": 109,
+        "period": 4,
+        "clockSecs": null,
         "featured": false,
-        "modelProb": 0.683144827661191,
+        "modelProb": 1,
         "markets": [
           {
             "pubkey": "3EATCHkhbvvbn9SJyvb1zf5JNHLoXd4jpXGfVtQNJcPM",
             "kind": "winner",
-            "status": "open",
+            "status": "recycled",
             "endTs": 1796004000,
             "initialPriceBps": 8413,
             "seedUsdc": "1000",
-            "price": 0.662160828635573,
-            "priceTs": 1795999420,
-            "outcome": null
+            "price": 0.561797264197248,
+            "priceTs": 1796003599,
+            "outcome": "yes"
           }
         ],
-        "updatedAt": "2026-11-30T00:43:38.464Z"
+        "updatedAt": "2026-11-30T12:36:10.779Z"
       },
       {
         "id": "nba-401910059",
@@ -234,27 +234,27 @@
         "home": "GSW",
         "away": "LAC",
         "scheduledTipoff": "2026-11-30T01:30:00.000Z",
-        "status": "scheduled",
-        "homeScore": 0,
-        "awayScore": 0,
-        "period": 0,
+        "status": "final",
+        "homeScore": 105,
+        "awayScore": 103,
+        "period": 4,
         "clockSecs": null,
         "featured": false,
-        "modelProb": 0.661049683994467,
+        "modelProb": 1,
         "markets": [
           {
             "pubkey": "uxS8PXAx4paNwUZG5Cbi9DWbxEoW3q9wNPTf7LuGEh7",
             "kind": "winner",
-            "status": "open",
+            "status": "recycled",
             "endTs": 1796013000,
             "initialPriceBps": 6610,
             "seedUsdc": "1000",
-            "price": 0.661000042620505,
-            "priceTs": 1795999420,
-            "outcome": null
+            "price": 0.492763760179357,
+            "priceTs": 1796010332,
+            "outcome": "yes"
           }
         ],
-        "updatedAt": "2026-11-29T23:57:02.025Z"
+        "updatedAt": "2026-11-30T12:36:11.761Z"
       },
       {
         "id": "nba-401910060",
@@ -262,15 +262,27 @@
         "home": "SAC",
         "away": "MIN",
         "scheduledTipoff": "2026-11-30T02:00:00.000Z",
-        "status": "scheduled",
-        "homeScore": 0,
-        "awayScore": 0,
-        "period": 0,
+        "status": "final",
+        "homeScore": 98,
+        "awayScore": 116,
+        "period": 4,
         "clockSecs": null,
         "featured": false,
-        "modelProb": 0.269704184657237,
-        "markets": [],
-        "updatedAt": "2026-11-29T23:57:02.025Z"
+        "modelProb": 0,
+        "markets": [
+          {
+            "pubkey": "6wNnEkTmgMW5yvavEypBn1cH9ommt2RiSZr5DHJQQCju",
+            "kind": "winner",
+            "status": "recycled",
+            "endTs": 1796014800,
+            "initialPriceBps": 2697,
+            "seedUsdc": "1000",
+            "price": 0.039775010340853,
+            "priceTs": 1796012759,
+            "outcome": "no"
+          }
+        ],
+        "updatedAt": "2026-11-30T12:36:12.852Z"
       }
     ]
   }
