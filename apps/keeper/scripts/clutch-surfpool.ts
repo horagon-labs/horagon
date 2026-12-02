@@ -26,6 +26,9 @@
 //        HORAGON_IT_RPC=http://127.0.0.1:8899 HORAGON_IT_ADMIN=<abs path.json> \
 //          pnpm --filter @horagon/keeper exec tsx scripts/clutch-surfpool.ts
 //      (about 10 minutes; Surfpool confirms a transaction every few seconds).
+//      CLUTCH_DEPOSIT_CU / CLUTCH_WITHDRAW_CU raise the limit of the shipped deposit and
+//      withdraw transactions (400,000 CU runs out); with neither, every budget is the shipped one.
+//      Market L's watcher pass always runs at the shipped withdraw budget.
 //   4. bash -l clutch-surfnet.sh stop on the host, then close the tunnel.
 // Writes spikes/results/clutch-surfpool-<iso>.json and prints a compact table. The RPC must be a
 // local address: nothing is ever sent to devnet.
@@ -96,7 +99,7 @@ import type { Alerter } from '../src/alerts'
 import { ataOf, tokenAmount } from '../src/clutch/chain'
 import { collectInstructions } from '../src/clutch/collect'
 import { DEFAULT_CLUTCH_SETTINGS } from '../src/clutch/config'
-import { haltInstructions } from '../src/clutch/halt-bundle'
+import { haltInstructions, reserveWithdrawInstructions } from '../src/clutch/halt-bundle'
 import { type PushJob, PushQueue } from '../src/clutch/push'
 import {
   DEPOSIT_COMPUTE_UNITS,
@@ -162,6 +165,8 @@ interface TxRecord {
   feeLamports: number | null
   /** "<owner> <mint>": raw post - pre, non-zero only. */
   deltas: Record<string, string>
+  /** Compute units per top-level instruction, from the logs ("<index>:<ix>"). */
+  ixUnits: Record<string, number>
 }
 
 interface Thrown {
@@ -192,6 +197,26 @@ function describeIx(programId: PublicKey, data: Uint8Array): string {
   if (programId.equals(PM_AMM_PROGRAM_ID)) return `pm-amm:${pmAmmInstructionName(data) ?? '?'}`
   if (programId.equals(HORAGON_PROGRAM_ID)) return `horagon:${horagonInstructionName(data) ?? '?'}`
   return programId.toBase58().slice(0, 8)
+}
+
+/** Units per top-level instruction: the "consumed" line of each depth-1 invoke, in order. */
+function unitsPerIx(logLines: readonly string[], ixs: readonly string[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  const stack: number[] = []
+  let top = -1
+  for (const line of logLines) {
+    const inv = /^Program \S+ invoke \[(\d+)\]$/.exec(line)
+    if (inv) {
+      const depth = Number(inv[1])
+      if (depth === 1) top++
+      stack.push(depth)
+      continue
+    }
+    const used = /^Program \S+ consumed (\d+) of \d+ compute units$/.exec(line)
+    if (used && stack[stack.length - 1] === 1) out[`${top}:${ixs[top] ?? '?'}`] = Number(used[1])
+    if (/^Program \S+ (success|failed)/.test(line)) stack.pop()
+  }
+  return out
 }
 
 function inspect(tx: VersionedTransaction) {
@@ -292,7 +317,7 @@ async function main(): Promise<void> {
 
   const logs: Array<Record<string, unknown>> = []
   const log = pino(
-    { level: 'info' },
+    { level: 'info', base: null },
     {
       write(line: string) {
         const entry = JSON.parse(line) as Record<string, unknown>
@@ -440,6 +465,29 @@ async function main(): Promise<void> {
     alerts: alerter,
     maxAttempts: 3,
   })
+  // Budget overrides (CLUTCH_DEPOSIT_CU, CLUTCH_WITHDRAW_CU): the shipped 400,000 CU ran out in the
+  // first run, so later runs raise the limit of the shipped transactions, unchanged otherwise, to
+  // measure what they consume. Each override is written to the results.
+  const overrides = {
+    depositCu: Number(process.env.CLUTCH_DEPOSIT_CU ?? '') || null,
+    withdrawCu: Number(process.env.CLUTCH_WITHDRAW_CU ?? '') || null,
+  }
+  const shippedSend = clutchSender.send.bind(clutchSender)
+  clutchSender.send = (spec) => {
+    if (
+      overrides.depositCu &&
+      spec.label.startsWith('clutch-deposit') &&
+      spec.computeUnits === DEPOSIT_COMPUTE_UNITS
+    )
+      return shippedSend({ ...spec, computeUnits: overrides.depositCu })
+    if (
+      overrides.withdrawCu &&
+      spec.label.startsWith('clutch-withdraw') &&
+      spec.computeUnits === WITHDRAW_COMPUTE_UNITS
+    )
+      return shippedSend({ ...spec, computeUnits: overrides.withdrawCu })
+    return shippedSend(spec)
+  }
   const runner = new ClutchRunner(log)
   const deps: ClutchServiceDeps = {
     db,
@@ -549,6 +597,7 @@ async function main(): Promise<void> {
         computeUnits: s.simUnits,
         feeLamports: null,
         deltas: {},
+        ixUnits: unitsPerIx(s.simLogs, s.ixs),
       }
     }
     return {
@@ -559,6 +608,7 @@ async function main(): Promise<void> {
       computeUnits: tx.meta.computeUnitsConsumed ?? null,
       feeLamports: tx.meta.fee,
       deltas: deltasOf(tx),
+      ixUnits: unitsPerIx(tx.meta.logMessages ?? [], s.ixs),
     }
   }
 
@@ -742,7 +792,7 @@ async function main(): Promise<void> {
     }
   }
 
-  async function swap(m: Mkt, direction: SwapDirection, amountIn: bigint): Promise<void> {
+  async function swap(m: Mkt, direction: SwapDirection, amountIn: bigint): Promise<string> {
     const { blockhash } = await conn.getLatestBlockhash('confirmed')
     const p = { user: trader.publicKey, market: m.market, collateralMint: mint }
     const keys = { ...p, authority: program.authority }
@@ -751,10 +801,12 @@ async function main(): Promise<void> {
       recentBlockhash: blockhash,
       swap: { ...keys, direction, amountIn, minOut: 0n },
       createAtas: tradeAtas(keys),
-      computeUnits: 600_000,
+      computeUnits: MAX_TX_CU,
     })
     tx.sign([trader])
-    await confirm(await conn.sendTransaction(tx))
+    const sig = await conn.sendTransaction(tx)
+    await confirm(sig)
+    return sig
   }
 
   /** Trader swaps until the YES price is within 0.004 of `target` (quoted, then checked). */
@@ -899,6 +951,82 @@ async function main(): Promise<void> {
 
   const row = (m: Mkt): Promise<ClutchRow | null> => getClutch(db, m.market.toBase58())
 
+  /**
+   * The standalone withdraw (reserveWithdrawInstructions with its ATAs, as withdrawReserve sends
+   * it) simulated at 1,400,000 CU on the pool as it is now, with the reserve's real shares: what
+   * the split path, the watcher or ops would consume at this price. Not sent.
+   */
+  async function simulate(ixs: TransactionInstruction[]) {
+    const { blockhash } = await conn.getLatestBlockhash('confirmed')
+    const all = [
+      ComputeBudgetProgram.setComputeUnitLimit({ units: MAX_TX_CU }),
+      ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY.normal }),
+      ...ixs,
+    ]
+    const msg = new TransactionMessage({
+      payerKey: admin.publicKey,
+      recentBlockhash: blockhash,
+      instructions: all,
+    }).compileToV0Message()
+    const tx = new VersionedTransaction(msg)
+    tx.sign([admin])
+    const res = await conn.simulateTransaction(tx, { commitment: 'confirmed' })
+    const names = all.map((ix) => describeIx(ix.programId, ix.data))
+    return {
+      units: res.value.unitsConsumed ?? null,
+      err: res.value.err ?? null,
+      bytes: tx.serialize().length,
+      ixUnits: unitsPerIx(res.value.logs ?? [], names),
+    }
+  }
+
+  /**
+   * The shipped deposit transaction (depositInstructions) simulated at 1,400,000 CU on the pool
+   * as it is now, whole and in parts (without the deposit; without the guard swap): where its
+   * compute goes. Not sent.
+   */
+  async function simDeposit(m: Mkt) {
+    const { pool, t } = await poolAt(m)
+    const ixs = depositInstructions(deps, pool, amount, guard, t).instructions
+    const name = (ix: TransactionInstruction) => describeIx(ix.programId, ix.data)
+    return {
+      yesPrice: liveMarket(pool, t).price,
+      whole: await simulate(ixs),
+      atasAndSwap: await simulate(ixs.filter((ix) => name(ix) !== 'pm-amm:depositLiquidity')),
+      atasAndDeposit: await simulate(ixs.filter((ix) => name(ix) !== 'pm-amm:swap')),
+    }
+  }
+
+  async function simWithdraw(m: Mkt) {
+    const lp = await lpOf(m)
+    if (!lp || lp.shares <= 0n) return null
+    const { blockhash } = await conn.getLatestBlockhash('confirmed')
+    const msg = new TransactionMessage({
+      payerKey: admin.publicKey,
+      recentBlockhash: blockhash,
+      instructions: [
+        ComputeBudgetProgram.setComputeUnitLimit({ units: MAX_TX_CU }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY.halt }),
+        ...reserveWithdrawInstructions({
+          program,
+          marketId: m.marketId,
+          reserve: { lp: admin.publicKey, shares: lp.shares },
+          payer: admin.publicKey,
+          withAtas: true,
+        }),
+      ],
+    }).compileToV0Message()
+    const tx = new VersionedTransaction(msg)
+    tx.sign([admin])
+    const res = await conn.simulateTransaction(tx, { commitment: 'confirmed' })
+    return {
+      yesPrice: await priceOf(m),
+      units: res.value.unitsConsumed ?? null,
+      err: res.value.err ?? null,
+      bytes: tx.serialize().length,
+    }
+  }
+
   // ------------------------------------------------------------------------------------------
   // The run.
 
@@ -918,6 +1046,13 @@ async function main(): Promise<void> {
     ['F2', '(e) deposit at 0.70; the reserve stays in until after resolve'],
     ['H', "(e) after resolve: collect step 'residuals' tx, then the watcher"],
     ['I', '(a) the deposit tx after end_ts (no reserve)'],
+    ['J', '(a) deposit at the band edge 0.10; standalone withdraw while open'],
+    ['K', '(a) deposit at the band edge 0.90; standalone withdraw while open'],
+    ['N', '(e) excess: deposit at 0.30, withdraw at once (no claim_lp_residuals first)'],
+    [
+      'L',
+      '(d) deposit at 0.5, price to 0.02, plain halt from outside, watcher at the SHIPPED withdraw budget',
+    ],
   ]
   const mk: Record<string, Mkt> = {}
   for (const [l, purpose] of specs) mk[l] = await openMarket(l, purpose, endTs)
@@ -941,6 +1076,10 @@ async function main(): Promise<void> {
       heavy: HEAVY_IX_COMPUTE_UNITS,
     },
     settings: DEFAULT_CLUTCH_SETTINGS,
+    overrides: {
+      ...overrides,
+      note: 'L: its watcher pass after the halt runs at the shipped WITHDRAW_COMPUTE_UNITS whatever the override',
+    },
     markets: Object.fromEntries(
       all.map((m) => [
         m.label,
@@ -970,28 +1109,45 @@ async function main(): Promise<void> {
     // Pools that move before their deposit: G to 0.30, F2 to 0.70.
     await step('G', 'trader moves YES to 0.30', () => moveTo(M('G'), 0.3))
     await step('F2', 'trader moves YES to 0.70', () => moveTo(M('F2'), 0.7))
+    await step('J', 'trader moves YES to 0.10', () => moveTo(M('J'), 0.1))
+    await step('K', 'trader moves YES to 0.90', () => moveTo(M('K'), 0.9))
+    await step('N', 'trader moves YES to 0.30', () => moveTo(M('N'), 0.3))
     // (a) the deposit transaction on open pools: [cu x2, ATA x3, guard swap, deposit_liquidity].
-    for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H']) await deposit(M(l))
-    for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H'])
+    for (const l of ['A', 'G', 'F2', 'J', 'K'])
+      observations[`${l}.simDeposit`] = await simDeposit(M(l))
+    for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H', 'J', 'K', 'L', 'N'])
+      await deposit(M(l))
+    for (const l of ['A', 'B', 'C', 'D', 'E', 'G', 'F1', 'F2', 'H', 'J', 'K', 'L', 'N'])
       observations[`${l}.afterDeposit`] = await snapshot(M(l))
     // I's pool as a deposit would have read it before end_ts (the a3 case below).
     const poolI = await poolAt(M('I'))
 
+    // The standalone withdraw at the band edges, for real, while open.
+    for (const l of ['J', 'K']) {
+      observations[`${l}.simWithdraw`] = await simWithdraw(M(l))
+      await step(l, 'withdrawReserve while open (path watcher)', () =>
+        withdrawJob(M(l), 'watcher', false),
+      )
+    }
+
     // (b) the bundle at 0.5, 0.02 and 0.98.
     const poolA = await poolAt(M('A'))
     observations['A.beforeHalt'] = await snapshot(M('A'))
+    observations['A.simWithdraw'] = await simWithdraw(M('A'))
     await step('A', 'Keeper.halt with the reserve (YES about 0.5)', () =>
       keeperHalt(M('A'), 'final'),
     )
     observations['A.afterHalt'] = await snapshot(M('A'))
     await step('B', 'trader moves YES to 0.02', () => moveTo(M('B'), 0.02))
     observations['B.beforeHalt'] = await snapshot(M('B'))
+    observations['B.simWithdraw'] = await simWithdraw(M('B'))
     await step('B', 'Keeper.halt with the reserve (YES about 0.02)', () =>
       keeperHalt(M('B'), 'final'),
     )
     observations['B.afterHalt'] = await snapshot(M('B'))
     await step('C', 'trader moves YES to 0.98', () => moveTo(M('C'), 0.98))
     observations['C.beforeHalt'] = await snapshot(M('C'))
+    observations['C.simWithdraw'] = await simWithdraw(M('C'))
     await step('C', 'Keeper.halt with the reserve (YES about 0.98)', () =>
       keeperHalt(M('C'), 'final'),
     )
@@ -1025,7 +1181,7 @@ async function main(): Promise<void> {
       clutchSender.send({
         label: `claim residuals ${M('A').gameId}`,
         instructions: [buildClaimLpResidualsIx({ signer: admin.publicKey, market: M('A').market })],
-        computeUnits: 200_000,
+        computeUnits: HEAVY_IX_COMPUTE_UNITS,
         priorityMicroLamports: PRIORITY.normal,
       }),
     )
@@ -1054,7 +1210,7 @@ async function main(): Promise<void> {
       clutchSender.send({
         label: `claim residuals ${M('G').gameId}`,
         instructions: [buildClaimLpResidualsIx({ signer: admin.publicKey, market: M('G').market })],
-        computeUnits: 200_000,
+        computeUnits: HEAVY_IX_COMPUTE_UNITS,
         priorityMicroLamports: PRIORITY.normal,
       })
     await step('G', 'claim_lp_residuals (shares held, open pool)', claimG)
@@ -1066,6 +1222,13 @@ async function main(): Promise<void> {
     )
     observations['G.afterWithdraw'] = await snapshot(M('G'))
 
+    // (e) N: the entry excess still in the LpPosition, then every share out.
+    observations['N.beforeWithdraw'] = await snapshot(M('N'))
+    await step('N', 'withdrawReserve while open, excess unclaimed (path watcher)', () =>
+      withdrawJob(M('N'), 'watcher', false),
+    )
+    observations['N.afterWithdraw'] = await snapshot(M('N'))
+
     // (d) a halt from outside the keeper (H4), then the watcher: W2 withdraw, then W6 collect
     // (redeem_pair). Its extra batch also reads every other unsettled row (A, B, C, D, G).
     await step('E', 'plain halt from outside the keeper (H4)', () => plainHalt(M('E'), 'guardian'))
@@ -1075,6 +1238,33 @@ async function main(): Promise<void> {
     await step('*', 'watcher pass 2 (collect: redeem_pair)', () => watchPass([M('E')]))
     for (const l of ['A', 'B', 'C', 'D', 'E', 'G'])
       observations[`${l}.afterRedeem`] = await snapshot(M(l))
+
+    // (d) at an extreme price: an outside halt at YES 0.02, then the watcher's withdraw at the
+    // SHIPPED budget (any CLUTCH_WITHDRAW_CU override is off for this pass), then a trade.
+    await step('L', 'trader moves YES to 0.02', () => moveTo(M('L'), 0.02))
+    observations['L.simWithdrawBeforeHalt'] = await simWithdraw(M('L'))
+    await step('L', 'plain halt from outside the keeper (H4) at YES 0.02', () =>
+      plainHalt(M('L'), 'guardian'),
+    )
+    observations['L.afterHalt'] = await snapshot(M('L'))
+    observations['L.simWithdrawAfterHalt'] = await simWithdraw(M('L'))
+    {
+      const saved = overrides.withdrawCu
+      overrides.withdrawCu = null
+      try {
+        await step('L', 'watcher pass (W2 withdraw) at the shipped 400,000 CU', () =>
+          watchPass([M('L')]),
+        )
+      } finally {
+        overrides.withdrawCu = saved
+      }
+    }
+    observations['L.afterWatch'] = await snapshot(M('L'))
+    observations['L.rowAfterWatch'] = await row(M('L'))
+    await step('L', 'trader buys YES with 5 mUSDC on the halted market', () =>
+      swap(M('L'), 'usdcToYes', 5n * USDC),
+    )
+    observations['L.afterTrade'] = await snapshot(M('L'))
 
     // Past end_ts.
     await travelTo(endTs + 1)
@@ -1146,10 +1336,19 @@ async function main(): Promise<void> {
       await step('H', 'claim_lp_residuals again after resolve (nothing pending)', () =>
         clutchSender.send({
           label: `claim residuals ${M('H').gameId}`,
+          // claim_winnings closed the YES and NO ATAs: recreate them, as collectInstructions does.
           instructions: [
+            ...[M('H').yesMint, M('H').noMint].map((x) =>
+              createAssociatedTokenAccountIdempotentInstruction(
+                admin.publicKey,
+                ataOf(x, admin.publicKey),
+                admin.publicKey,
+                x,
+              ),
+            ),
             buildClaimLpResidualsIx({ signer: admin.publicKey, market: M('H').market }),
           ],
-          computeUnits: 200_000,
+          computeUnits: HEAVY_IX_COMPUTE_UNITS,
           priorityMicroLamports: PRIORITY.normal,
         }),
       )
@@ -1235,7 +1434,7 @@ function answers(
   const back = (label: string) =>
     usdc([...redeems, ...collects].filter((t) => t.market === label && t.ok))
 
-  const excess = (() => {
+  const excessOf = (l: string) => {
     type Snap = {
       totalLpShares: bigint
       reserveYesAtT: number
@@ -1244,15 +1443,15 @@ function answers(
       unclaimedExcessNo: bigint
       reserveLp: { shares: bigint; excessYes: bigint; excessNo: bigint } | null
     }
-    const before = obs['G.beforeWithdraw'] as Snap | undefined
-    const after = obs['G.afterWithdraw'] as Snap | undefined
-    const beforeClaim = obs['G.beforeClaim'] as Snap | undefined
-    const afterClaim = obs['G.afterClaim1'] as Snap | undefined
-    const w = of('G', 'withdrawReserve').find((t) => has(t, 'pm-amm:withdrawLiquidity'))
+    const before = obs[`${l}.beforeWithdraw`] as Snap | undefined
+    const after = obs[`${l}.afterWithdraw`] as Snap | undefined
+    const beforeClaim = obs[`${l}.beforeClaim`] as Snap | undefined
+    const afterClaim = obs[`${l}.afterClaim1`] as Snap | undefined
+    const w = of(l, 'withdrawReserve').find((t) => has(t, 'pm-amm:withdrawLiquidity'))
     if (!before?.reserveLp || !w) return { measured: false }
     const share = Number(before.reserveLp.shares) / Number(before.totalLpShares)
-    const gotYes = Number(w.deltas['attestor YES:G'] ?? '0')
-    const gotNo = Number(w.deltas['attestor NO:G'] ?? '0')
+    const gotYes = Number(w.deltas[`attestor YES:${l}`] ?? '0')
+    const gotNo = Number(w.deltas[`attestor NO:${l}`] ?? '0')
     const poolYes = before.reserveYesAtT * share
     const poolNo = before.reserveNoAtT * share
     const exYes = Number(before.reserveLp.excessYes)
@@ -1283,7 +1482,8 @@ function answers(
             }
           : null,
     }
-  })()
+  }
+  const excess = { G: excessOf('G'), N: excessOf('N') }
 
   return {
     a: {
@@ -1383,6 +1583,11 @@ function answers(
       standaloneWithdraw: {
         limit: WITHDRAW_COMPUTE_UNITS,
         max: brief(maxBy(withdraws.filter((t) => t.ok))),
+        simulatedAtPrice: Object.fromEntries(
+          Object.entries(obs)
+            .filter(([k]) => k.endsWith('.simWithdraw'))
+            .map(([k, v]) => [k.split('.')[0], v]),
+        ),
       },
       redeem: { limit: 200_000, max: brief(maxBy(redeems.filter((t) => t.ok))) },
       bundle: { limit: HEAVY_IX_COMPUTE_UNITS, max: brief(maxBy(bundles.filter((t) => t.ok))) },
@@ -1436,6 +1641,9 @@ function printSummary(a: Record<string, unknown>): void {
   for (const b of (g('e.redeems') as Brief[] | undefined) ?? []) line('(e) redeem_pair', b)
   for (const b of (g('e.collects') as Brief[] | undefined) ?? []) line('(e) collect', b)
   console.log(`  (e) excess: ${stringify(g('e.excess'))}`)
+  console.log(
+    `  budgets: standalone withdraw simulated ${stringify(g('budgets.standaloneWithdraw.simulatedAtPrice'))}`,
+  )
   for (const [m, v] of Object.entries((g('e.perMarket') as Record<string, unknown>) ?? {}))
     console.log(
       `  (e) ${m.padEnd(3)} ${JSON.stringify(v, (_k, x) => (typeof x === 'bigint' ? x.toString() : x))}`,
