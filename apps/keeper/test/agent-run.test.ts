@@ -28,22 +28,34 @@ import { FakeChain, FakeSender, recordingConnection, seedLiveMarket } from './ag
 
 let dir: string
 let keyFile: string
-/** Repo roots whose docs/metrics-wallets.json lists the agent, lists it otherwise, or is absent. */
+/**
+ * Repo roots whose docs/metrics-wallets.json lists the agent, lists it otherwise, or is absent, and
+ * whose docs/fleet-wallets.json names nobody, names the agent, or is absent.
+ */
 let listedRepo: string
 let otherRoleRepo: string
 let unlistedRepo: string
 let brokenRepo: string
 let emptyRepo: string
+let fleetRepo: string
+let noFleetRepo: string
 const agent = Keypair.generate()
 const sponsor = Keypair.generate()
 const DB_URL = 'postgres://agent:SECRETPW@db.example:5432/horagon'
 /** Solana testnet's genesis hash: neither devnet nor mainnet. */
 const TESTNET_GENESIS_HASH = '4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY'
 
-async function repoWith(name: string, wallets: string | null): Promise<string> {
+const NO_FLEET = JSON.stringify({ version: 1, agents: [] })
+
+async function repoWith(
+  name: string,
+  wallets: string | null,
+  fleet: string | null = NO_FLEET,
+): Promise<string> {
   const root = join(dir, name)
   await mkdir(join(root, 'docs'), { recursive: true })
   if (wallets !== null) await writeFile(join(root, 'docs', 'metrics-wallets.json'), wallets)
+  if (fleet !== null) await writeFile(join(root, 'docs', 'fleet-wallets.json'), fleet)
   return root
 }
 
@@ -71,6 +83,13 @@ beforeAll(async () => {
   unlistedRepo = await repoWith('unlisted', walletsFile([{ pubkey: them, role: 'team-burner' }]))
   brokenRepo = await repoWith('broken', '{"version": 1, "teamWallets": [')
   emptyRepo = await repoWith('empty', null)
+  const burner = walletsFile([{ pubkey: me, role: 'team-burner' }])
+  fleetRepo = await repoWith(
+    'fleet',
+    burner,
+    JSON.stringify({ version: 1, agents: [{ name: 'fleet-steady', pubkey: me }] }),
+  )
+  noFleetRepo = await repoWith('no-fleet', burner, null)
 })
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true })
@@ -354,6 +373,12 @@ describe('the disclosure check at start-up', () => {
     ['listed with another role', () => otherRoleRepo, 'listed with role sponsor, not team-burner'],
     ['an unreadable file', () => brokenRepo, 'docs/metrics-wallets.json is not valid JSON'],
     ['no file', () => emptyRepo, 'cannot read docs/metrics-wallets.json (ENOENT)'],
+    [
+      'a fleet agent wallet',
+      () => fleetRepo,
+      'named as fleet agent fleet-steady in docs/fleet-wallets.json',
+    ],
+    ['no fleet file', () => noFleetRepo, 'cannot read docs/fleet-wallets.json (ENOENT)'],
   ]
 
   it.each(cases)('%s: alerts, logs and exits 0 before any read or send', async (_n, repo, why) => {
