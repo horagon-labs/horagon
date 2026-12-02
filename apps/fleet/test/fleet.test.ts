@@ -1,0 +1,277 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { type Ledger, memoryLedger } from '@horagon/agent-kit'
+import { BOT_MEMO, FLEET_AGENTS, MEMO_PROGRAM_ID } from '@horagon/sdk'
+import { type Keypair, VersionedTransaction } from '@solana/web3.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { cachedApi } from '../src/api-cache'
+import { type FleetConfig, loadConfig } from '../src/config'
+import { Fleet, isRoutine, type Prepared, prepare } from '../src/fleet'
+import { fleetKeygen } from '../src/keygen'
+import { MEMORY_SECS } from '../src/strategies/memory'
+import { FakeApi, FakeConnection, liveGame, marketDataEnding, NOW } from './helpers'
+
+const NAMES = FLEET_AGENTS.map((a) => a.name)
+const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
+
+/** A fleet home with five keys, and a wallets file that lists `listed` of them as team-agent. */
+function home(listed: string[] = NAMES, role = 'team-agent') {
+  const dir = tmp()
+  const pubkeys = new Map(fleetKeygen(dir).map((l) => l.split(' ') as [string, string]))
+  const wallets = join(dir, 'metrics-wallets.json')
+  writeFileSync(
+    wallets,
+    JSON.stringify({
+      schema: 'horagon.metrics-wallets.v1',
+      teamWallets: listed.map((n) => ({
+        pubkey: pubkeys.get(n),
+        role,
+        addedAt: '2026-12-02T00:00:00Z',
+      })),
+    }),
+  )
+  return { dir, wallets, pubkeys }
+}
+
+const config = (dir: string, over: Partial<FleetConfig> = {}): FleetConfig => ({
+  ...loadConfig({ FLEET_ENABLED: '1', FLEET_HOME: dir }),
+  ...over,
+})
+
+const releases: Array<() => void> = []
+afterEach(() => {
+  for (const r of releases.splice(0)) r()
+})
+
+async function prepared(cfg: FleetConfig, wallets: string): Promise<Prepared> {
+  const r = await prepare(cfg, new FakeConnection(), wallets)
+  if (!r.ok) throw new Error(r.reason)
+  releases.push(r.prepared.release)
+  return r.prepared
+}
+
+describe('start checks', () => {
+  it('passes with five listed keys: keys, dry-run ledgers and locks', async () => {
+    const h = home()
+    const p = await prepared(config(h.dir), h.wallets)
+    expect([...p.keys.keys()]).toEqual(NAMES)
+    expect([...p.ledgers.keys()]).toEqual(NAMES)
+    // A second process for the same names is refused: the kit's lock is held.
+    const again = await prepare(config(h.dir), new FakeConnection(), h.wallets)
+    expect(again).toMatchObject({ ok: false })
+  })
+
+  it('refuses an agent that is not listed as team-agent, dry run included, and names it', async () => {
+    const h = home(NAMES.slice(0, 4))
+    const r = await prepare(config(h.dir), new FakeConnection(), h.wallets)
+    expect(r).toEqual({
+      ok: false,
+      reason: `fleet-anchor ${h.pubkeys.get('fleet-anchor')} is not listed as team-agent in docs/metrics-wallets.json (not in teamWallets)`,
+    })
+    const burner = home(NAMES, 'team-burner')
+    const r2 = await prepare(config(burner.dir), new FakeConnection(), burner.wallets)
+    expect(r2).toMatchObject({ ok: false, reason: expect.stringMatching(/with role team-burner/) })
+  })
+
+  it('refuses a missing key, a mainnet URL and a non-devnet RPC', async () => {
+    const h = home()
+    const empty = tmp()
+    expect(await prepare(config(empty), new FakeConnection(), h.wallets)).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/^fleet-steady: no key under/),
+    })
+    expect(
+      await prepare(
+        config(h.dir, { rpcUrl: 'https://api.mainnet-beta.solana.com' }),
+        new FakeConnection(),
+        h.wallets,
+      ),
+    ).toMatchObject({ ok: false, reason: expect.stringMatching(/RPC check failed/) })
+    const other = new FakeConnection()
+    other.genesis = '4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY'
+    expect(await prepare(config(h.dir), other, h.wallets)).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/RPC check failed/),
+    })
+  })
+
+  it('runs a subset (FLEET_AGENTS), and live mode reads the ledger files', async () => {
+    const h = home()
+    const p = await prepared(config(h.dir, { agents: ['fleet-closer'], live: true }), h.wallets)
+    expect([...p.keys.keys()]).toEqual(['fleet-closer'])
+  })
+})
+
+function fleet(
+  over: Partial<FleetConfig> = {},
+  opts: { stopped?: () => boolean; keys?: Map<string, Keypair> } = {},
+) {
+  const h = home()
+  const api = new FakeApi()
+  const connection = new FakeConnection()
+  let now = NOW
+  let ms = NOW * 1000
+  const lines: string[] = []
+  const ledgers = new Map<string, Ledger>(NAMES.map((n) => [n, memoryLedger()]))
+  return (async () => {
+    const p = await prepared(config(h.dir, over), h.wallets)
+    const f = new Fleet({
+      config: config(h.dir, over),
+      api: cachedApi(api, () => ms),
+      connection,
+      keys: opts.keys ?? p.keys,
+      ledgers,
+      now: () => now,
+      log: (l) => lines.push(l),
+      ...(opts.stopped ? { stopped: opts.stopped } : {}),
+      rss: () => 100 * 1_048_576,
+    })
+    return {
+      f,
+      api,
+      connection,
+      lines,
+      ledgers,
+      keys: p.keys,
+      at: (t: number) => {
+        now = t
+        ms = t * 1000
+        api.now = t
+      },
+    }
+  })()
+}
+
+describe('a tick', () => {
+  it('dry run, five agents, one live Q4 game: the closer calls, nothing is sent', async () => {
+    const s = await fleet()
+    const r = await s.f.tick()
+    expect(r).toEqual({ stopped: false, rounds: 5, calls: 1 })
+    expect(s.connection.sent).toHaveLength(0)
+    const closer = s.ledgers.get('fleet-closer') as Ledger
+    expect(closer.lines()).toHaveLength(1)
+    expect(closer.lines()[0]).toMatchObject({ kind: 'swap', side: 'home', status: 'sending' })
+    expect(
+      s.lines.some((l) => l.startsWith('[fleet-closer]') && l.includes('[dry run: not sent]')),
+    ).toBe(true)
+    // The routine guard lines are dropped; the summary carries the RSS.
+    expect(s.lines.some((l) => isRoutine(l))).toBe(false)
+    expect(s.lines.some((l) => /fleet dry run: 1 ticks, 1 calls, .* rss 100 MB/.test(l))).toBe(true)
+    // One shared read of the games and of the model history for the five runners.
+    expect(s.api.reads.list).toBe(1)
+    expect(s.api.reads.history).toBe(1)
+    // A dry run reads no balance in the rounds (funding reads it, once per agent).
+    expect(s.api.reads.portfolio).toBe(5)
+  })
+
+  it('the next tick holds the market for the fleet (180 s), and rotates the first agent', async () => {
+    const s = await fleet()
+    await s.f.tick()
+    s.at(NOW + 40)
+    const r = await s.f.tick()
+    expect(r.calls).toBe(0)
+    expect(s.lines.some((l) => l.includes('held market-gap'))).toBe(false)
+    // The closer's own 60 s spacing holds it first; at 70 s the fleet gap does.
+    s.at(NOW + 70)
+    await s.f.tick()
+    expect(s.lines.some((l) => l.includes('[fleet-closer]') && l.includes('held market-gap'))).toBe(
+      true,
+    )
+  })
+
+  it('the STOP file holds every agent and is logged once', async () => {
+    let stop = true
+    const s = await fleet({}, { stopped: () => stop })
+    expect(await s.f.tick()).toEqual({ stopped: true, rounds: 0, calls: 0 })
+    await s.f.tick()
+    expect(s.lines.filter((l) => l.includes('STOP file present'))).toHaveLength(1)
+    expect(s.api.reads.list).toBe(0)
+    stop = false
+    expect((await s.f.tick()).rounds).toBe(5)
+    expect(s.lines.some((l) => l.includes('STOP file removed'))).toBe(true)
+  })
+
+  it('reads the STOP file under FLEET_HOME by default', async () => {
+    const s = await fleet()
+    const dir = (s.f as unknown as { d: { config: FleetConfig } }).d.config.home
+    writeFileSync(join(dir, 'STOP'), '')
+    expect((await s.f.tick()).stopped).toBe(true)
+  })
+
+  it('live: sends from the agent key with the bot memo and its agent memo', async () => {
+    const s = await fleet({ live: true })
+    const r = await s.f.tick()
+    expect(r.calls).toBe(1)
+    expect(s.connection.sent).toHaveLength(1)
+    const tx = VersionedTransaction.deserialize(s.connection.sent[0] as Uint8Array)
+    const keys = tx.message.staticAccountKeys
+    expect(keys[0]?.equals(s.keys.get('fleet-closer')?.publicKey as never)).toBe(true)
+    const memos = tx.message.compiledInstructions
+      .filter((ix) => keys[ix.programIdIndex]?.equals(MEMO_PROGRAM_ID))
+      .map((ix) => Buffer.from(ix.data).toString('utf8'))
+    expect(memos).toEqual([BOT_MEMO, 'agent:fleet-closer'])
+    expect(s.api.reads.claims).toBe(5)
+  })
+
+  it('a round that throws is logged and the others still run', async () => {
+    const s = await fleet()
+    const first = s.f.agents[0]
+    if (first) {
+      first.runner.round = async () => {
+        throw new Error('boom')
+      }
+    }
+    const r = await s.f.tick()
+    expect(r.rounds).toBe(5)
+    expect(s.lines.some((l) => l.includes('[fleet-steady] round failed: boom'))).toBe(true)
+  })
+
+  it('logs when the night goes idle', async () => {
+    const s = await fleet()
+    s.api.games_ = []
+    await s.f.tick()
+    expect(s.lines.some((l) => l.endsWith('no live NBA winner market open; waiting'))).toBe(true)
+  })
+})
+
+describe('memory over a long run', () => {
+  it('500 ticks: the retained state does not grow (memories trimmed, cache and ledgers bounded)', async () => {
+    const s = await fleet()
+    s.connection.data = marketDataEnding(NOW + 20_000)
+    let maxHeld = 0
+    let maxCache = 0
+    for (let i = 0; i < 500; i++) {
+      const t = NOW + i * 20
+      s.at(t)
+      // The game swings and runs, and leaves the live list for 5 ticks in every 100.
+      const away = i % 100 >= 95
+      const wave = Math.sin(i / 7)
+      s.api.games_ = away
+        ? []
+        : [
+            liveGame({
+              period: 1 + Math.floor(i / 125),
+              clockSecs: 700 - ((i * 20) % 700),
+              modelProb: 0.5 + 0.3 * wave,
+              homeScore: 40 + Math.floor(i / 3),
+              awayScore: 40 + Math.floor(i / 4),
+            }),
+          ]
+      await s.f.tick()
+      maxHeld = Math.max(maxHeld, s.f.held())
+      maxCache = Math.max(
+        maxCache,
+        (s.f as unknown as { d: { api: { cacheSize(): number } } }).d.api.cacheSize(),
+      )
+      if (away) expect(s.f.held()).toBe(0)
+    }
+    // At most 20 minutes of readings per agent on the one market.
+    expect(maxHeld).toBeLessThanOrEqual(NAMES.length * (MEMORY_SECS / 20 + 1))
+    expect(maxCache).toBeLessThanOrEqual(3)
+    // The fleet's swaps on the market stay under its cap.
+    expect(s.f.coordinator.fleetSwaps().length).toBeLessThanOrEqual(30)
+    expect(s.f.coordinator.fleetSwaps().length).toBeGreaterThan(0)
+    expect(s.connection.sent).toHaveLength(0)
+  })
+})

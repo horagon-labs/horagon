@@ -1,0 +1,290 @@
+// The fleet: five kit runners in one process, one tick every 20 s (docs/fleet-and-proof.md 3.1).
+// Each tick reads the kill switch, runs the due funding check, then runs each agent's
+// `Runner.round()` in turn, the starting agent rotating each tick, so the coordinator sees every
+// fleet swap of the tick before the next agent decides. Every swap goes through the kit's own
+// guards and sizing; the kit's CLI is not used (it refuses team wallets, by design).
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  checkCluster,
+  checkRpcUrl,
+  type Decision,
+  fileLedger,
+  type Ledger,
+  type LedgerLine,
+  ledgerPath,
+  loadKey,
+  lockAgent,
+  lockPath,
+  memoryLedger,
+  Runner,
+  type RunnerConnection,
+} from '@horagon/agent-kit'
+import type { Connection, Keypair } from '@solana/web3.js'
+import type { CachedApi } from './api-cache'
+import { FLEET_RUN, type FleetConfig } from './config'
+import { Coordinator } from './coordinator'
+import { FanWatch } from './fans'
+import { Funding, type FundingConnection } from './funding'
+import { teamAgentListing, WALLETS_FILE } from './listing'
+import { type FleetStrategy, STRATEGIES } from './strategies'
+import { utc } from './utc'
+
+export type FleetConnection = RunnerConnection &
+  FundingConnection &
+  Pick<Connection, 'getGenesisHash'>
+
+/** The tick summary (with RSS) is logged this often. */
+export const SUMMARY_EVERY_SECS = 600
+
+/** The STOP file: while it exists, every agent is held at the next tick. */
+export const stopFileOf = (home: string) => join(home, 'STOP')
+
+/**
+ * The kit's routine skip lines, dropped from the log unless FLEET_VERBOSE=1: the guards that hold
+ * a market every round (five agents on every live market every 20 s). Calls, sends, holds, claims,
+ * sizing skips and errors are always logged.
+ */
+const ROUTINE =
+  / skip (not-live|before-tipoff|horn|end-buffer|market-not-open|no-price|no-model|stale-model|settled-model|cooldown|caps-reached|no-call|not-nba-winner)\b| winner market open; waiting$/
+
+export const isRoutine = (line: string) => ROUTINE.test(line)
+
+export interface Prepared {
+  keys: Map<string, Keypair>
+  ledgers: Map<string, Ledger>
+  release: () => void
+}
+
+export type PrepareResult = { ok: true; prepared: Prepared } | { ok: false; reason: string }
+
+/**
+ * The start checks (3.6), in order: the RPC is devnet (URL and genesis hash); every agent's key
+ * loads; every agent's wallet is listed as team-agent in the repo's docs/metrics-wallets.json (dry
+ * run included); every agent takes its kit lock. Then each agent's ledger: its file live (an
+ * unreadable one refuses), a memory copy of it in a dry run. Any failure names itself.
+ */
+export async function prepare(
+  config: FleetConfig,
+  connection: Pick<Connection, 'getGenesisHash'>,
+  walletsFile: string = WALLETS_FILE,
+): Promise<PrepareResult> {
+  try {
+    checkRpcUrl(config.rpcUrl, 'devnet')
+    await checkCluster(connection, 'devnet')
+  } catch (err) {
+    return { ok: false, reason: `the RPC check failed: ${(err as Error).message}` }
+  }
+  const keys = new Map<string, Keypair>()
+  for (const name of config.agents) {
+    let key: Keypair | null
+    try {
+      key = loadKey(name, config.home)
+    } catch (err) {
+      return { ok: false, reason: `${name}: ${(err as Error).message}` }
+    }
+    if (!key) {
+      return {
+        ok: false,
+        reason: `${name}: no key under ${join(config.home, 'keys')}; run the fleet keygen first`,
+      }
+    }
+    const listing = teamAgentListing(key.publicKey.toBase58(), walletsFile)
+    if (!listing.listed) {
+      return {
+        ok: false,
+        reason: `${name} ${key.publicKey.toBase58()} is not listed as team-agent in docs/metrics-wallets.json (${listing.reason})`,
+      }
+    }
+    keys.set(name, key)
+  }
+  const releases: Array<() => void> = []
+  const release = () => {
+    for (const r of releases.splice(0)) r()
+  }
+  const ledgers = new Map<string, Ledger>()
+  try {
+    for (const name of config.agents) {
+      releases.push(lockAgent(lockPath(name, config.home)))
+      const path = ledgerPath(name, config.home)
+      if (config.live) {
+        ledgers.set(name, fileLedger(path))
+      } else {
+        let seed: readonly LedgerLine[] = []
+        try {
+          seed = fileLedger(path).lines()
+        } catch {
+          // A dry run counts from zero when the ledger cannot be read.
+        }
+        ledgers.set(name, memoryLedger(seed))
+      }
+    }
+  } catch (err) {
+    release()
+    return { ok: false, reason: (err as Error).message }
+  }
+  return { ok: true, prepared: { keys, ledgers, release } }
+}
+
+export interface FleetDeps {
+  config: FleetConfig
+  api: CachedApi
+  connection: FleetConnection
+  keys: ReadonlyMap<string, Keypair>
+  ledgers: ReadonlyMap<string, Ledger>
+  now: () => number
+  log: (line: string) => void
+  /** Whether the STOP file is there now. */
+  stopped?: () => boolean
+  /** A SIGTERM came: stop after the round in flight. */
+  ending?: () => boolean
+  /** Resident set size in bytes. */
+  rss?: () => number
+}
+
+interface Agent {
+  name: string
+  strategy: FleetStrategy
+  runner: Runner
+}
+
+export interface TickResult {
+  stopped: boolean
+  rounds: number
+  calls: number
+}
+
+const SENT = new Set(['confirmed', 'unknown', 'sending', 'dry-run'])
+
+export class Fleet {
+  readonly agents: Agent[]
+  readonly coordinator: Coordinator
+  readonly funding: Funding
+  private ticks = 0
+  private calls = 0
+  private lastSummaryAt: number | null = null
+  private wasStopped = false
+  private wasIdle: boolean | null = null
+  private readonly stopped: () => boolean
+
+  constructor(private readonly d: FleetDeps) {
+    const stopped = d.stopped ?? (() => existsSync(stopFileOf(d.config.home)))
+    this.stopped = stopped
+    this.coordinator = new Coordinator({
+      ledgers: d.ledgers,
+      fans: new FanWatch(d.api),
+      stopped,
+      marketGapSecs: d.config.marketGapSecs,
+      log: d.log,
+    })
+    this.agents = d.config.agents.map((name) => {
+      const make = STRATEGIES[name]
+      const key = d.keys.get(name)
+      const ledger = d.ledgers.get(name)
+      if (!make || !key || !ledger) throw new Error(`${name} has no strategy, key or ledger`)
+      const strategy = make()
+      const runner = new Runner({
+        api: d.api,
+        connection: d.connection,
+        strategy: this.coordinator.wrap(name, strategy),
+        name,
+        // A dry run reads no balance (the kit's keyless dry run): it shows what each strategy
+        // would call whether or not the wallet is funded yet.
+        agent: d.config.live ? key : null,
+        mode: { live: d.config.live, practice: false },
+        config: FLEET_RUN,
+        ledger,
+        now: d.now,
+        log: (line) => {
+          if (d.config.verbose || !isRoutine(line)) d.log(`[${name}] ${line}`)
+        },
+      })
+      return { name, strategy, runner }
+    })
+    this.funding = new Funding({
+      connection: d.connection,
+      api: d.api,
+      agents: this.agents.map((a) => ({
+        name: a.name,
+        pubkey: (d.keys.get(a.name) as Keypair).publicKey,
+      })),
+      now: d.now,
+      log: d.log,
+    })
+  }
+
+  /** One tick: the kill switch, funding, then one round per agent, then memory upkeep. */
+  async tick(): Promise<TickResult> {
+    const now = this.d.now()
+    if (this.stopped()) {
+      if (!this.wasStopped) {
+        this.d.log(`${utc(now)} STOP file present: every agent held until it is removed`)
+      }
+      this.wasStopped = true
+      return { stopped: true, rounds: 0, calls: 0 }
+    }
+    if (this.wasStopped) this.d.log(`${utc(now)} STOP file removed: the agents trade again`)
+    this.wasStopped = false
+    try {
+      await this.funding.maybe()
+    } catch (err) {
+      this.d.log(`${utc(now)} funding failed: ${(err as Error).message}`)
+    }
+    const start = this.ticks % this.agents.length
+    const order = [...this.agents.slice(start), ...this.agents.slice(0, start)]
+    this.ticks++
+    let rounds = 0
+    let calls = 0
+    for (const a of order) {
+      if (this.d.ending?.() || this.stopped()) break
+      let decisions: Decision[] = []
+      try {
+        decisions = await a.runner.round()
+      } catch (err) {
+        this.d.log(`${utc(this.d.now())} [${a.name}] round failed: ${(err as Error).message}`)
+      }
+      rounds++
+      calls += decisions.filter((x) => x.call && x.status && SENT.has(x.status)).length
+    }
+    this.calls += calls
+    await this.upkeep()
+    return { stopped: false, rounds, calls }
+  }
+
+  /** Drops the memory of markets that left the live list; logs idle changes and the summary. */
+  private async upkeep(): Promise<void> {
+    const now = this.d.now()
+    try {
+      const games = await this.d.api.games.list({ status: 'live' })
+      const live = new Set(
+        games.flatMap((g) =>
+          g.league === 'NBA'
+            ? g.markets.filter((m) => m.kind === 'winner').map((m) => m.pubkey)
+            : [],
+        ),
+      )
+      for (const a of this.agents) a.strategy.forget(live)
+      const idle = live.size === 0
+      if (idle !== this.wasIdle) {
+        this.d.log(
+          `${utc(now)} ${idle ? 'no live NBA winner market open; waiting' : `${live.size} live NBA winner markets`}`,
+        )
+      }
+      this.wasIdle = idle
+    } catch (err) {
+      this.d.log(`${utc(now)} live list not read: ${(err as Error).message}`)
+    }
+    if (this.lastSummaryAt === null || now - this.lastSummaryAt >= SUMMARY_EVERY_SECS) {
+      this.lastSummaryAt = now
+      const rss = this.d.rss?.() ?? process.memoryUsage().rss
+      this.d.log(
+        `${utc(now)} fleet ${this.d.config.live ? 'LIVE' : 'dry run'}: ${this.ticks} ticks, ${this.calls} calls, ${this.coordinator.holds} holds, ${this.coordinator.fleetSwaps().length} fleet swaps in the ledgers, rss ${Math.round(rss / 1_048_576)} MB`,
+      )
+    }
+  }
+
+  /** Readings held by every strategy (the memory test's measure). */
+  held(): number {
+    return this.agents.reduce((s, a) => s + a.strategy.held(), 0)
+  }
+}
