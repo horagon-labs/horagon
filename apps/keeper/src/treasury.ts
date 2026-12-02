@@ -35,10 +35,17 @@ export function topUpTarget(seeds: readonly bigint[]): bigint {
   return ((target + 999_999n) / 1_000_000n) * 1_000_000n
 }
 
+/**
+ * What the treasury is missing for its target (0 when it has enough). The Clutch Window's
+ * reserve only uses keeper-wallet mUSDC above this, so seeds keep priority.
+ */
+export function topUpNeed(treasury: bigint, target: bigint): bigint {
+  return treasury >= target ? 0n : target - treasury
+}
+
 /** How much to move from the keeper wallet: what is missing, capped by what it holds. */
 export function transferAmount(treasury: bigint, keeper: bigint, target: bigint): bigint {
-  if (treasury >= target) return 0n
-  const missing = target - treasury
+  const missing = topUpNeed(treasury, target)
   return missing < keeper ? missing : keeper
 }
 
