@@ -31,7 +31,7 @@ const T0 = Date.parse('2026-11-28T00:00:00Z')
 const at = (secs: number) => new Date(T0 + secs * 1000)
 const unix = (secs: number) => Math.floor(T0 / 1000) + secs
 
-async function game(id: string, league: string, gameDate: string) {
+async function game(id: string, league: string, gameDate: string, status = 'final') {
   await upsertScheduledGames(h.db, [
     {
       id,
@@ -41,7 +41,7 @@ async function game(id: string, league: string, gameDate: string) {
       home: 'BOS',
       away: 'ATL',
       scheduledTipoff: new Date(`${gameDate}T23:30:00Z`),
-      status: 'final',
+      status,
       p0: 0.6,
     },
   ])
@@ -288,6 +288,27 @@ describe('latestChainEvents', () => {
     expect(await sigs(1)).toEqual(['s400', 's300', 'fin1'])
     expect(await sigs(2)).toEqual(['s400', 'fin1', 'prop1'])
   })
+
+  it('names no winner for a game that was not played (a postponed game resolves no)', async () => {
+    await game('nba-1', 'NBA', '2026-11-27', 'postponed')
+    await game('nba-2', 'NBA', '2026-11-27', 'scheduled')
+    for (const [m, g] of [
+      ['M1', 'nba-1'],
+      ['M2', 'nba-2'],
+    ] as const) {
+      await market(m, g, {
+        proposeSig: `prop-${m}`,
+        proposedAt: at(50),
+        finalizeSig: `fin-${m}`,
+        finalizedAt: at(60),
+        outcome: 'no',
+        status: 'finalized',
+      })
+    }
+    const events = await latestChainEvents(h.db, 10)
+    expect(events).toHaveLength(4)
+    for (const e of events) expect(e).toMatchObject({ outcome: null })
+  })
 })
 
 describe('calibrationRows', () => {
@@ -321,7 +342,8 @@ describe('calibrationRows', () => {
     await insertPricePoint(h.db, { market: 'M2', ts: at(95), price: 0.5 })
     await insertPricePoint(h.db, { market: 'P1', ts: at(95), price: 0.5 })
     await insertTrades(h.db, [
-      // Clean: 0.41 at 100 (at the swap) and 0.43 at 108.
+      // Clean: 0.4 at 92 (the point at 100, the swap's own second, may already hold it) and 0.43
+      // at 108.
       trade('M1', 'AG', 100, { sig: 'clean' }),
       // Overlapped: a fan's swap at 200 falls between 190 and 205.
       trade('M1', 'AG', 198, { sig: 'overlap' }),
@@ -340,7 +362,7 @@ describe('calibrationRows', () => {
         market: 'M1',
         ts: unix(100),
         y: 1,
-        before: 0.41,
+        before: 0.4,
         after: 0.43,
         overlapped: false,
       },
@@ -366,6 +388,52 @@ describe('calibrationRows', () => {
       },
     ])
     expect(await calibrationRows(h.db, [])).toEqual([])
+  })
+
+  it('never takes a point within the margin of the swap as its before; overlap reaches past after', async () => {
+    await game('nba-1', 'NBA', '2026-11-27')
+    await settled('M1', 'nba-1', 'yes')
+    for (const [s, p] of [
+      [80, 0.4],
+      [97, 0.45],
+      [100, 0.46],
+      [110, 0.5],
+    ] as const) {
+      await insertPricePoint(h.db, { market: 'M1', ts: at(s), price: p })
+    }
+    await insertTrades(h.db, [
+      trade('M1', 'AG', 100, { sig: 'mine' }),
+      // A fan 3 s after the after point: that point may already hold it.
+      trade('M1', 'FAN', 113, { sig: 'fan' }),
+    ])
+    expect(await calibrationRows(h.db, ['AG'])).toEqual([
+      {
+        wallet: 'AG',
+        sig: 'mine',
+        market: 'M1',
+        ts: unix(100),
+        y: 1,
+        before: 0.4,
+        after: 0.5,
+        overlapped: true,
+      },
+    ])
+  })
+
+  it('scores no swap on a game that was not played', async () => {
+    await game('nba-1', 'NBA', '2026-11-27', 'postponed')
+    await game('nba-2', 'NBA', '2026-11-27', 'scheduled')
+    await settled('M1', 'nba-1', 'no')
+    await settled('M2', 'nba-2', 'no')
+    for (const m of ['M1', 'M2']) {
+      await insertPricePoint(h.db, { market: m, ts: at(80), price: 0.5 })
+      await insertPricePoint(h.db, { market: m, ts: at(110), price: 0.55 })
+    }
+    await insertTrades(h.db, [
+      trade('M1', 'AG', 100, { sig: 'pp' }),
+      trade('M2', 'AG', 100, { sig: 'unplayed' }),
+    ])
+    expect(await calibrationRows(h.db, ['AG'])).toEqual([])
   })
 
   it('leaves a side null when no price point is within 30 s', async () => {

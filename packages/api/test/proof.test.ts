@@ -161,12 +161,17 @@ describe('buildProof (pure)', () => {
   it('names each actor on the tape by class, and the keeper for results', () => {
     const names = new Map(rows.map((r) => [r.wallet, r.agentName]))
     const base = { ts: NOW, gameId: 'nba-1', home: 'BOS', away: 'ATL' }
-    const swap = (wallet: string, direction: string, agentName: string | null = null) =>
+    const maybe = (wallet: string, direction: string, agentName: string | null = null) =>
       tapeEvent(
         { ...base, kind: 'swap', sig: 'S', wallet, direction, usdc: 25_000_000n, agentName },
         classOf,
         names,
       )
+    const swap = (wallet: string, direction: string, agentName: string | null = null) => {
+      const e = maybe(wallet, direction, agentName)
+      if (e === null) throw new Error(`${wallet} is off the tape`)
+      return e
+    }
     expect(swap(REFERENCE_AGENT_WALLET, 'usdcToYes')).toMatchObject({
       actor: { kind: 'reference-agent', name: 'horagon:bot', wallet: REFERENCE_AGENT_WALLET },
       side: 'home',
@@ -189,6 +194,49 @@ describe('buildProof (pure)', () => {
     expect(swap(MEMO_BOT, 'yesToUsdc').actor).toMatchObject({ kind: 'bot', name: null })
     expect(swap(W.BURNER, 'usdcToYes').actor).toMatchObject({ kind: 'team', name: null })
     expect(swap(FAN, 'usdcToYes').actor).toMatchObject({ kind: 'fan', name: null })
+    // A wallet whose first swap landed after the classing read: classed by the team lists and its
+    // memo name, never shown as a fan.
+    const NEW = Keypair.generate().publicKey.toBase58()
+    expect(classOf.has(NEW)).toBe(false)
+    const unclassed = new Map([...classOf].filter(([w]) => w !== W.FLEET_A))
+    expect(
+      tapeEvent(
+        {
+          ...base,
+          kind: 'swap',
+          sig: 'S',
+          wallet: W.FLEET_A,
+          direction: 'usdcToYes',
+          usdc: 1n,
+          agentName: null,
+        },
+        unclassed,
+        new Map(),
+      )?.actor,
+    ).toEqual({ kind: 'fleet-agent', name: null, wallet: W.FLEET_A })
+    expect(swap(NEW, 'usdcToYes', 'new-agent').actor).toMatchObject({
+      kind: 'outside-agent',
+      name: 'new-agent',
+    })
+    expect(maybe(NEW, 'usdcToYes')).toBeNull()
+    expect(
+      buildProof(
+        counts,
+        { rows, classOf },
+        [
+          {
+            ...base,
+            kind: 'swap',
+            sig: 'S',
+            wallet: NEW,
+            direction: 'usdcToYes',
+            usdc: 1n,
+            agentName: null,
+          },
+        ],
+        NOW,
+      ).tape,
+    ).toEqual([])
     expect(
       tapeEvent({ ...base, kind: 'finalize', sig: 'F', outcome: 'no' }, classOf, names),
     ).toEqual({

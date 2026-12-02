@@ -291,13 +291,14 @@ All reads; NBA league only (Practice never counts); winner and any other kind fo
   are not team and have no bot memo (few).
 - `latestChainEvents(db, limit)`: the newest `limit` swaps (trades joined to markets and games:
   sig, block time, wallet, direction, usdc, agent_name, game id, home, away) merged with result
-  proposals (`propose_sig`, `proposed_at`) and finals (`finalize_sig`, `finalized_at`, outcome),
-  newest first. Creates and halts have no stored time, so they are counted, not taped.
+  proposals (`propose_sig`, `proposed_at`) and finals (`finalize_sig`, `finalized_at`, outcome;
+  null unless the game was played, so a postponed game names no winner), newest first. Creates and halts have no stored time, so they are counted, not taped.
 - `calibrationRows(db)`: for every swap by an agent wallet (caller passes the wallets) on a
-  winner market whose outcome is final (`finalize_sig` not null, outcome `yes` or `no`): the
-  newest price point at or before the block time (within 30 s), the oldest price point after it
-  (within 30 s), and whether any other trade on that market falls between those two points (then
-  the swap is not scored). Two `LATERAL` subqueries on `price_points` (primary key market, ts)
+  winner market whose outcome is final (`finalize_sig` not null, outcome `yes` or `no`) and whose
+  game was played (`games.status` final): the newest price point more than 3 s before the block
+  time (within 30 s), the oldest price point after it (within 30 s), and whether any other trade
+  on that market falls between those two points or up to 3 s after the second (then the swap is
+  not scored). Two `LATERAL` subqueries on `price_points` (primary key market, ts)
   and one `EXISTS` on `trades` (`trades_market_time_idx`).
 
 Tests: `packages/db/test/proof.test.ts` on the pglite harness (`test/support`).
@@ -371,10 +372,13 @@ before the 4th quarter."
 
 ### 4.5 Calibration math
 
-For one swap on a winner market with a final result: `y` = 1 if the home team won, else 0.
-`b` = the nearest sampled YES price at or before the swap (within 30 s), `a` = the nearest after
-it (within 30 s), and no other trade on that market between them (otherwise the swap is not
-scored: the move would not be its own). The swap's Brier scores are `(b − y)²` before and
+For one swap on a winner market with a final result, of a game that was played (`games.status`
+final: a postponed game's market resolves `no` with no winner, and is not scored): `y` = 1 if the
+home team won, else 0. `b` = the nearest sampled YES price more than 3 s before the swap (within
+30 s), `a` = the nearest after it (within 30 s), and no other trade on that market between them,
+or up to 3 s after `a` (otherwise the swap is not scored: the move would not be its own). The 3 s
+margin is there because the indexer stamps a price point with its pass's start time, before its
+account read returns, so a point may already hold a swap that landed just after its stamp. The swap's Brier scores are `(b − y)²` before and
 `(a − y)²` after. Per agent, `brierBefore` and `brierAfter` are their means over its scored
 swaps, rounded to 3 decimals; `scored` is how many. Lower is closer to what happened; 0.25 is
 what a 50/50 price scores. `brierAfter < brierBefore` means its swaps moved prices toward the

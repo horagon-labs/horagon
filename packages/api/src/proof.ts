@@ -115,12 +115,18 @@ const ACTOR: Record<ProofClass, ProofActorKind> = {
 const outcomeSide = (o: string | null): 'home' | 'away' | null =>
   o === 'yes' ? 'home' : o === 'no' ? 'away' : null
 
-/** One chain event as the tape shows it: who sent it, by class, and what it did. */
+/**
+ * One chain event as the tape shows it: who sent it, by class, and what it did. The events are read
+ * beside the classing reads, so a swap that landed between them comes from a wallet `classOf` does
+ * not hold: it is classed by the static team lists and its own memo name, and left off the tape
+ * (null) when that would make it a fan, since its bot memo and swap rate are not known here. A
+ * team wallet is never shown as a fan.
+ */
 export function tapeEvent(
   e: ChainEvent,
   classOf: ReadonlyMap<string, ProofClass>,
   names: ReadonlyMap<string, string | null>,
-): ProofEvent {
+): ProofEvent | null {
   const base = { sig: e.sig, ts: e.ts, gameId: e.gameId, home: e.home, away: e.away }
   if (e.kind !== 'swap') {
     return {
@@ -133,7 +139,15 @@ export function tapeEvent(
       outcome: outcomeSide(e.outcome),
     }
   }
-  const cls = classOf.get(e.wallet) ?? 'fan'
+  let cls = classOf.get(e.wallet)
+  if (cls === undefined) {
+    cls = classifyWallet({
+      wallet: e.wallet,
+      botMemo: e.agentName !== null,
+      agentName: e.agentName,
+    })
+    if (cls === 'fan') return null
+  }
   const name =
     cls === 'reference-agent'
       ? REFERENCE_AGENT_NAME
@@ -222,7 +236,7 @@ export function buildProof(
       fleet: trading.fleet,
       outside: trading.outside,
     },
-    tape: events.slice(0, TAPE_LIMIT).map((e) => tapeEvent(e, classed.classOf, names)),
+    tape: events.slice(0, TAPE_LIMIT).flatMap((e) => tapeEvent(e, classed.classOf, names) ?? []),
   }
 }
 

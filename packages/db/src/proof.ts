@@ -180,7 +180,11 @@ export interface SwapEvent extends EventBase {
 
 export interface ResultEvent extends EventBase {
   kind: 'propose' | 'finalize'
-  /** `yes` (home won) or `no`, or null when not stored. */
+  /**
+   * `yes` (home won) or `no` (away won), for a game that was played (`games.status` final); null
+   * when not stored, or when the game was not played: a postponed game's market resolves `no`
+   * with no winner.
+   */
   outcome: string | null
 }
 
@@ -215,14 +219,16 @@ export async function latestChainEvents(
     db.execute(sql`
       select * from (
         select 'propose' as kind, m.propose_sig as sig,
-          extract(epoch from m.proposed_at)::float8 as ts, m.outcome as outcome,
+          extract(epoch from m.proposed_at)::float8 as ts,
+          case when g.status = 'final' then m.outcome end as outcome,
           g.id as game_id, g.home as home, g.away as away
         from markets m join games g on g.id = m.game_id
         where g.league = ${NBA} and m.kind = 0 and m.propose_sig is not null
           and m.proposed_at is not null
         union all
         select 'finalize' as kind, m.finalize_sig as sig,
-          extract(epoch from m.finalized_at)::float8 as ts, m.outcome as outcome,
+          extract(epoch from m.finalized_at)::float8 as ts,
+          case when g.status = 'final' then m.outcome end as outcome,
           g.id as game_id, g.home as home, g.away as away
         from markets m join games g on g.id = m.game_id
         where g.league = ${NBA} and m.kind = 0 and m.finalize_sig is not null
@@ -276,6 +282,14 @@ export async function latestChainEvents(
 /** How far a price point may sit from the swap and still be read as its before or after. */
 export const CALIBRATION_WINDOW_SECS = 30
 
+/**
+ * The indexer stamps a price point with the time its pass started, before its account read
+ * returns, so a point may already hold a swap that landed up to a few seconds after its stamp. A
+ * point counts as a swap's `before` only when it is at least this much older than the swap, and a
+ * trade up to this much after the `after` point counts as overlapping.
+ */
+export const CALIBRATION_MARGIN_SECS = 3
+
 export interface CalibrationRow {
   wallet: string
   sig: string
@@ -284,16 +298,23 @@ export interface CalibrationRow {
   ts: number
   /** 1 when the home team won (YES), 0 when it lost (NO). */
   y: 0 | 1
-  /** The newest YES price at or before the swap, within the window; null when none. */
+  /**
+   * The newest YES price at least CALIBRATION_MARGIN_SECS before the swap, within the window; null
+   * when none.
+   */
   before: number | null
   /** The oldest YES price after the swap, within the window; null when none. */
   after: number | null
-  /** Another trade on the market falls between the two points: the move is not this swap's. */
+  /**
+   * Another trade on the market falls between the two points (or up to the margin after the
+   * second): the move is not this swap's alone.
+   */
   overlapped: boolean
 }
 
 /**
- * Every swap of `wallets` on an NBA winner market whose result is final on chain (yes or no),
+ * Every swap of `wallets` on an NBA winner market whose result is final on chain (yes or no) for a
+ * game that was played (`games.status` final: a postponed game resolves `no` with no winner),
  * one row per transaction and market, with the sampled price just before and just after it. Two
  * lateral reads on `price_points` (its primary key is market, ts) and one EXISTS on `trades`
  * (`trades_market_time_idx`).
@@ -304,6 +325,7 @@ export async function calibrationRows(
 ): Promise<CalibrationRow[]> {
   if (wallets.length === 0) return []
   const win = sql.raw(`interval '${CALIBRATION_WINDOW_SECS} seconds'`)
+  const margin = sql.raw(`interval '${CALIBRATION_MARGIN_SECS} seconds'`)
   const rows = rowsOf<Record<string, unknown>>(
     await db.execute(sql`
       select s.wallet as wallet, s.sig as sig, s.market as market,
@@ -312,7 +334,7 @@ export async function calibrationRows(
         (b.ts is not null and a.ts is not null and exists (
           select 1 from trades o
           where o.market = s.market and o.sig <> s.sig
-            and o.block_time >= b.ts and o.block_time <= a.ts
+            and o.block_time >= b.ts and o.block_time <= a.ts + ${margin}
         )) as overlapped
       from (
         select distinct on (t.sig, t.market) t.wallet, t.sig, t.market, t.block_time, m.outcome
@@ -322,11 +344,13 @@ export async function calibrationRows(
         where t.wallet in (${textList(wallets)})
           and g.league = ${NBA} and m.kind = 0
           and m.finalize_sig is not null and m.outcome in ('yes', 'no')
+          and g.status = 'final'
         order by t.sig, t.market, t.ix_index
       ) s
       left join lateral (
         select p.price, p.ts from price_points p
-        where p.market = s.market and p.ts <= s.block_time and p.ts >= s.block_time - ${win}
+        where p.market = s.market and p.ts < s.block_time - ${margin}
+          and p.ts >= s.block_time - ${win}
         order by p.ts desc limit 1
       ) b on true
       left join lateral (
