@@ -69,7 +69,7 @@ const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`
 
 /**
  * The fleet agents with no swap yet, as one row: how many, their strategies behind a disclosure,
- * and the wallets the API lists as team-agent (the disclosure before a first swap).
+ * and the fleet wallets the API lists (the disclosure before a first swap).
  */
 function Waiting({ rows, wallets }: { rows: BoardRow[]; wallets: readonly string[] }) {
   return (

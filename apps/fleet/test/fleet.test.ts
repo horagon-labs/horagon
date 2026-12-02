@@ -18,6 +18,7 @@ import {
   publicListing,
 } from '../src/fleet'
 import { fleetKeygen } from '../src/keygen'
+import type { ListingFiles } from '../src/listing'
 import { MEMORY_SECS } from '../src/strategies/memory'
 import { FakeApi, FakeConnection, liveGame, marketDataEnding, NOW } from './helpers'
 
@@ -25,36 +26,53 @@ const NAMES = FLEET_AGENTS.map((a) => a.name)
 const tmp = () => mkdtempSync(join(tmpdir(), 'horagon-fleet-'))
 
 /**
- * A fleet home with five keys, and a wallets file that lists `listed` of them as team-agent (and,
- * unless `attestor` is false, one attestor).
+ * A fleet home with five keys; a wallets file that lists `team` of them as team wallets of `role`
+ * (and, unless `attestor` is false, one attestor); and a fleet file that names `named` of them.
  */
-function home(listed: string[] = NAMES, role = 'team-agent', attestor = true) {
+function home({
+  team = NAMES,
+  named = NAMES,
+  role = 'team-burner',
+  attestor = true,
+}: {
+  team?: string[]
+  named?: string[]
+  role?: string
+  attestor?: boolean
+} = {}) {
   const dir = tmp()
   const pubkeys = new Map(fleetKeygen(dir).map((l) => l.split(' ') as [string, string]))
-  const wallets = join(dir, 'metrics-wallets.json')
+  const files: ListingFiles = {
+    wallets: join(dir, 'metrics-wallets.json'),
+    fleet: join(dir, 'fleet-wallets.json'),
+  }
   writeFileSync(
-    wallets,
+    files.wallets,
     JSON.stringify({
-      schema: 'horagon.metrics-wallets.v1',
+      version: 1,
       teamWallets: [
         ...(attestor
           ? [
               {
                 pubkey: Keypair.generate().publicKey.toBase58(),
                 role: 'attestor',
-                addedAt: '2026-12-02T00:00:00Z',
+                addedAt: '2026-12-02',
               },
             ]
           : []),
-        ...listed.map((n) => ({
-          pubkey: pubkeys.get(n),
-          role,
-          addedAt: '2026-12-02T00:00:00Z',
-        })),
+        ...team.map((n) => ({ pubkey: pubkeys.get(n), role, addedAt: '2026-12-02' })),
       ],
+      excludedMarkets: [],
     }),
   )
-  return { dir, wallets, pubkeys }
+  writeFileSync(
+    files.fleet,
+    JSON.stringify({
+      version: 1,
+      agents: named.map((name) => ({ name, pubkey: pubkeys.get(name) })),
+    }),
+  )
+  return { dir, files, pubkeys }
 }
 
 const config = (dir: string, over: Partial<FleetConfig> = {}): FleetConfig => ({
@@ -69,10 +87,10 @@ afterEach(() => {
 
 async function prepared(
   cfg: FleetConfig,
-  wallets: string,
+  files: ListingFiles,
   publicList?: PublicFleetList,
 ): Promise<Prepared> {
-  const r = await prepare(cfg, new FakeConnection(), wallets, publicList)
+  const r = await prepare(cfg, new FakeConnection(), files, publicList)
   if (!r.ok) throw new Error(r.reason)
   releases.push(r.prepared.release)
   return r.prepared
@@ -81,30 +99,42 @@ async function prepared(
 describe('start checks', () => {
   it('passes with five listed keys: keys, dry-run ledgers and locks', async () => {
     const h = home()
-    const p = await prepared(config(h.dir), h.wallets)
+    const p = await prepared(config(h.dir), h.files)
     expect([...p.keys.keys()]).toEqual(NAMES)
     expect([...p.ledgers.keys()]).toEqual(NAMES)
     // A second process for the same names is refused: the kit's lock is held.
-    const again = await prepare(config(h.dir), new FakeConnection(), h.wallets)
+    const again = await prepare(config(h.dir), new FakeConnection(), h.files)
     expect(again).toMatchObject({ ok: false })
   })
 
-  it('refuses an agent that is not listed as team-agent, dry run included, and names it', async () => {
-    const h = home(NAMES.slice(0, 4))
-    const r = await prepare(config(h.dir), new FakeConnection(), h.wallets)
+  it('refuses an agent the fleet file does not name, dry run included, and names it', async () => {
+    const h = home({ named: NAMES.slice(0, 4) })
+    const r = await prepare(config(h.dir), new FakeConnection(), h.files)
     expect(r).toEqual({
       ok: false,
-      reason: `fleet-anchor ${h.pubkeys.get('fleet-anchor')} is not listed as team-agent in docs/metrics-wallets.json (not in teamWallets)`,
+      reason: `fleet-anchor ${h.pubkeys.get('fleet-anchor')} is not a listed fleet wallet (docs/fleet-wallets.json does not name fleet-anchor)`,
     })
-    const burner = home(NAMES, 'team-burner')
-    const r2 = await prepare(config(burner.dir), new FakeConnection(), burner.wallets)
-    expect(r2).toMatchObject({ ok: false, reason: expect.stringMatching(/with role team-burner/) })
+  })
+
+  it('refuses every agent while a fleet pubkey is not a team wallet, and names that pubkey', async () => {
+    const h = home({ team: NAMES.slice(0, 4) })
+    const r = await prepare(config(h.dir), new FakeConnection(), h.files)
+    expect(r).toEqual({
+      ok: false,
+      reason: `fleet-steady ${h.pubkeys.get('fleet-steady')} is not a listed fleet wallet (docs/fleet-wallets.json fails its check: agents[4].pubkey: ${h.pubkeys.get('fleet-anchor')} is not a team wallet of docs/metrics-wallets.json)`,
+    })
+  })
+
+  it('takes any team role: the official count classes team wallets by pubkey', async () => {
+    const h = home({ role: 'creator' })
+    const p = await prepared(config(h.dir), h.files)
+    expect([...p.keys.keys()]).toEqual(NAMES)
   })
 
   it('refuses a missing key, a mainnet URL and a non-devnet RPC', async () => {
     const h = home()
     const empty = tmp()
-    expect(await prepare(config(empty), new FakeConnection(), h.wallets)).toMatchObject({
+    expect(await prepare(config(empty), new FakeConnection(), h.files)).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/^fleet-steady: no key under/),
     })
@@ -112,12 +142,12 @@ describe('start checks', () => {
       await prepare(
         config(h.dir, { rpcUrl: 'https://api.mainnet-beta.solana.com' }),
         new FakeConnection(),
-        h.wallets,
+        h.files,
       ),
     ).toMatchObject({ ok: false, reason: expect.stringMatching(/RPC check failed/) })
     const other = new FakeConnection()
     other.genesis = '4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY'
-    expect(await prepare(config(h.dir), other, h.wallets)).toMatchObject({
+    expect(await prepare(config(h.dir), other, h.files)).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/RPC check failed/),
       retry: false,
@@ -125,8 +155,8 @@ describe('start checks', () => {
   })
 
   it('refuses a wallets file without one attestor: gate 4c reads its LpPosition', async () => {
-    const h = home(NAMES, 'team-agent', false)
-    expect(await prepare(config(h.dir), new FakeConnection(), h.wallets)).toMatchObject({
+    const h = home({ attestor: false })
+    expect(await prepare(config(h.dir), new FakeConnection(), h.files)).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/no single valid attestor entry/),
     })
@@ -138,7 +168,7 @@ describe('start checks', () => {
     down.getGenesisHash = async () => {
       throw new Error('429 Too Many Requests')
     }
-    expect(await prepare(config(h.dir), down, h.wallets)).toEqual({
+    expect(await prepare(config(h.dir), down, h.files)).toEqual({
       ok: false,
       reason: 'the RPC check failed: 429 Too Many Requests',
       retry: true,
@@ -149,7 +179,7 @@ describe('start checks', () => {
     const h = home()
     const p = await prepared(
       config(h.dir, { agents: ['fleet-closer'], live: true }),
-      h.wallets,
+      h.files,
       async () => [...h.pubkeys.values()],
     )
     expect([...p.keys.keys()]).toEqual(['fleet-closer'])
@@ -160,12 +190,12 @@ describe('start checks', () => {
     const live = config(h.dir, { live: true })
     const anchor = h.pubkeys.get('fleet-anchor') as string
     const lacking = async () => [...h.pubkeys.values()].filter((k) => k !== anchor)
-    expect(await prepare(live, new FakeConnection(), h.wallets, lacking)).toEqual({
+    expect(await prepare(live, new FakeConnection(), h.files, lacking)).toEqual({
       ok: false,
       reason: `the public API does not list ${anchor} as a fleet wallet yet (deploy web with the listing first)`,
       retry: false,
     })
-    expect(await prepare(live, new FakeConnection(), h.wallets, async () => null)).toMatchObject({
+    expect(await prepare(live, new FakeConnection(), h.files, async () => null)).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/does not publish fleetWallets/),
       retry: false,
@@ -173,7 +203,7 @@ describe('start checks', () => {
     const failing = async () => {
       throw new Error('fetch failed')
     }
-    expect(await prepare(live, new FakeConnection(), h.wallets, failing)).toMatchObject({
+    expect(await prepare(live, new FakeConnection(), h.files, failing)).toMatchObject({
       ok: false,
       retry: true,
     })
@@ -182,21 +212,22 @@ describe('start checks', () => {
       throw new HoragonError(code, 'GET /agents answered')
     }
     expect(
-      await prepare(live, new FakeConnection(), h.wallets, answering('NOT_FOUND')),
+      await prepare(live, new FakeConnection(), h.files, answering('NOT_FOUND')),
     ).toMatchObject({ ok: false, retry: false })
     expect(
-      await prepare(live, new FakeConnection(), h.wallets, answering('RATE_LIMITED')),
+      await prepare(live, new FakeConnection(), h.files, answering('RATE_LIMITED')),
     ).toMatchObject({ ok: false, retry: true })
-    expect(
-      await prepare(live, new FakeConnection(), h.wallets, answering('NETWORK')),
-    ).toMatchObject({ ok: false, retry: true })
-    expect(await prepare(live, new FakeConnection(), h.wallets)).toMatchObject({ ok: false })
+    expect(await prepare(live, new FakeConnection(), h.files, answering('NETWORK'))).toMatchObject({
+      ok: false,
+      retry: true,
+    })
+    expect(await prepare(live, new FakeConnection(), h.files)).toMatchObject({ ok: false })
     let asked = 0
     const counting = async () => {
       asked++
       return []
     }
-    const dry = await prepared(config(h.dir), h.wallets, counting)
+    const dry = await prepared(config(h.dir), h.files, counting)
     expect(dry.keys.size).toBe(5)
     expect(asked).toBe(0)
     expect(await publicListing(async () => ['a', 'b'], ['a'])).toEqual({ listed: true })
@@ -221,7 +252,7 @@ function fleet(
   return (async () => {
     const all = [...h.pubkeys.values()]
     const publicList = opts.publicList?.(all) ?? (async () => all)
-    const p = await prepared(config(h.dir, over), h.wallets, publicList)
+    const p = await prepared(config(h.dir, over), h.files, publicList)
     const f = new Fleet({
       publicList,
       config: config(h.dir, over),

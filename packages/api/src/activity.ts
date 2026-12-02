@@ -16,7 +16,7 @@ import {
   REFERENCE_AGENT_WALLET,
   type TradeTally,
 } from '@horagon/sdk'
-import { TEAM_AGENT_WALLETS, TEAM_WALLETS } from './team-wallets'
+import { FLEET_WALLETS, TEAM_WALLETS } from './team-wallets'
 
 // The team list comes from docs/metrics-wallets.json itself (team-wallets.ts): appending a wallet
 // there is the only step.
@@ -135,11 +135,11 @@ export function counterpartyOf(
   agent: string = REFERENCE_AGENT_WALLET,
 ): { kind: CounterpartyKind; name: string | null } {
   if (wallet === agent) return { kind: 'reference-agent', name: null }
-  // A fleet agent (role team-agent) is team, shown with the name its memo carries.
+  // A fleet agent (docs/fleet-wallets.json) is team, shown with the name its memo carries.
   if (TEAM_WALLETS.has(wallet)) {
     return {
       kind: 'team',
-      name: TEAM_AGENT_WALLETS.has(wallet) ? (names.get(wallet) ?? null) : null,
+      name: FLEET_WALLETS.has(wallet) ? (names.get(wallet) ?? null) : null,
     }
   }
   const name = names.get(wallet)
@@ -246,7 +246,7 @@ function gameMoves(
     const bucket = r.market === market ? classOf.get(r.wallet) : undefined
     if (!bucket) continue
     // A fleet agent's move stays `other` (its tally class) and is marked as Horagon's.
-    const fleet = bucket === 'others' && TEAM_AGENT_WALLETS.has(r.wallet)
+    const fleet = bucket === 'others' && FLEET_WALLETS.has(r.wallet)
     moves.push({ ts: secs(r.blockTime), by: MOVE_BY[bucket], ...(fleet ? { fleet: true } : {}) })
   }
   return moves.sort((a, b) => a.ts - b.ts)

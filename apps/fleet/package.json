@@ -1,7 +1,7 @@
 {
   "name": "@horagon/fleet",
   "version": "0.0.0",
-  "description": "Horagon's disclosed agent fleet: five team agents on the open agent kit, devnet play money, every wallet listed as team-agent before its first swap.",
+  "description": "Horagon's disclosed agent fleet: five team agents on the open agent kit, devnet play money, every wallet listed as a team wallet before its first swap.",
   "private": true,
   "type": "module",
   "engines": {

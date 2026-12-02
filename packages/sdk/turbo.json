@@ -8,7 +8,9 @@
         "$TURBO_ROOT$/scripts/count-fans.mjs",
         "$TURBO_ROOT$/scripts/count-fans.d.mts",
         "$TURBO_ROOT$/scripts/scan-repo.mjs",
-        "$TURBO_ROOT$/tests/fixtures/metrics/**"
+        "$TURBO_ROOT$/tests/fixtures/metrics/**",
+        "$TURBO_ROOT$/docs/metrics-wallets.json",
+        "$TURBO_ROOT$/docs/fleet-wallets.json"
       ]
     },
     "typecheck": {

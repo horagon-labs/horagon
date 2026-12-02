@@ -1,7 +1,7 @@
 // GET /proof and GET /agents (docs/fleet-and-proof.md sections 4.2 to 4.5): every wallet classed
 // once in the count's order, swaps by sender summing to the swap count, Practice never counted,
-// and the calibration measure exactly as the spec's worked example. The wallets file lists no
-// fleet agent yet, so the team list is replaced here with one that holds two.
+// and the calibration measure exactly as the spec's worked example. The team list is replaced
+// here with a fixed one that holds two fleet agents, whatever the files list.
 import {
   insertPricePoint,
   insertTrades,
@@ -23,12 +23,12 @@ const W = vi.hoisted(() => ({
 
 vi.mock('../src/team-wallets', () => ({
   TEAM_WALLETS: new Set([W.REF, W.BURNER, W.FLEET_A, W.FLEET_B]),
-  TEAM_AGENT_WALLETS: new Set([W.FLEET_A, W.FLEET_B]),
+  FLEET_WALLETS: new Set([W.FLEET_A, W.FLEET_B]),
   TEAM_WALLET_ROLES: new Map([
     [W.REF, 'team-burner'],
     [W.BURNER, 'team-burner'],
-    [W.FLEET_A, 'team-agent'],
-    [W.FLEET_B, 'team-agent'],
+    [W.FLEET_A, 'team-burner'],
+    [W.FLEET_B, 'team-burner'],
   ]),
 }))
 

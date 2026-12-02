@@ -35,7 +35,6 @@ const TEAM_ROLES = new Set([
   'squads-member',
   'team-burner',
   'spike',
-  'team-agent',
 ])
 const BOT_MEMO_BYTES = new TextEncoder().encode(BOT_MEMO)
 

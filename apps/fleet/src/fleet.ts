@@ -27,7 +27,7 @@ import { FLEET_RUN, type FleetConfig } from './config'
 import { Coordinator } from './coordinator'
 import { attestorReserve, FanWatch } from './fans'
 import { Funding, type FundingConnection } from './funding'
-import { attestorOf, teamAgentListing, WALLETS_FILE } from './listing'
+import { attestorOf, fleetListing, LISTING_FILES, type ListingFiles } from './listing'
 import { type FleetStrategy, STRATEGIES } from './strategies'
 import { utc } from './utc'
 
@@ -121,15 +121,15 @@ export async function publicListing(
 
 /**
  * The start checks (3.6), in order: the RPC is devnet (URL and genesis hash); every agent's key
- * loads; every agent's wallet is listed as team-agent in the repo's docs/metrics-wallets.json (dry
- * run included); live, the public API lists every one of them too (publicListing); every agent
+ * loads; every agent's wallet is the one the repo's docs/fleet-wallets.json names for it, and a team
+ * wallet of docs/metrics-wallets.json (dry run included); live, the public API lists every one of them too (publicListing); every agent
  * takes its kit lock. Then each agent's ledger: its file live (an unreadable one refuses), a memory
  * copy of it in a dry run. Any failure names itself; a network failure asks for a retry.
  */
 export async function prepare(
   config: FleetConfig,
   connection: Pick<Connection, 'getGenesisHash'>,
-  walletsFile: string = WALLETS_FILE,
+  files: ListingFiles = LISTING_FILES,
   publicList?: PublicFleetList,
 ): Promise<PrepareResult> {
   try {
@@ -160,16 +160,16 @@ export async function prepare(
         reason: `${name}: no key under ${join(config.home, 'keys')}; run the fleet keygen first`,
       }
     }
-    const listing = teamAgentListing(key.publicKey.toBase58(), walletsFile)
+    const listing = fleetListing(name, key.publicKey.toBase58(), files)
     if (!listing.listed) {
       return {
         ok: false,
-        reason: `${name} ${key.publicKey.toBase58()} is not listed as team-agent in docs/metrics-wallets.json (${listing.reason})`,
+        reason: `${name} ${key.publicKey.toBase58()} is not a listed fleet wallet (${listing.reason})`,
       }
     }
     keys.set(name, key)
   }
-  const attestorKey = attestorOf(walletsFile)
+  const attestorKey = attestorOf(files.wallets)
   let attestor: PublicKey
   try {
     attestor = new PublicKey(attestorKey ?? '')

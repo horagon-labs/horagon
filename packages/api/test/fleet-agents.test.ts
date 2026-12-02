@@ -1,7 +1,7 @@
-// A fleet agent (role team-agent in docs/metrics-wallets.json) is a team wallet everywhere the
-// API classes swaps: never a fan, never an outside agent, never the reference agent's tally, and
-// shown with the name its agent:<name> memo carries. The wallets file lists no fleet agent yet,
-// so the team list is replaced here with one that does.
+// A fleet agent (a team wallet of docs/metrics-wallets.json that docs/fleet-wallets.json names) is
+// a team wallet everywhere the API classes swaps: never a fan, never an outside agent, never the
+// reference agent's tally, and shown with the name its agent:<name> memo carries. The team list is
+// replaced here with a fixed one, so the test holds whatever the files list.
 import type { TradeRow } from '@horagon/db'
 import { REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { describe, expect, it, vi } from 'vitest'
@@ -11,11 +11,11 @@ const BURNER = '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN'
 
 vi.mock('../src/team-wallets', () => ({
   TEAM_WALLETS: new Set([REFERENCE_AGENT_WALLET, BURNER, FLEET]),
-  TEAM_AGENT_WALLETS: new Set([FLEET]),
+  FLEET_WALLETS: new Set([FLEET]),
   TEAM_WALLET_ROLES: new Map([
     [REFERENCE_AGENT_WALLET, 'team-burner'],
     [BURNER, 'team-burner'],
-    [FLEET, 'team-agent'],
+    [FLEET, 'team-burner'],
   ]),
 }))
 
@@ -42,7 +42,7 @@ function row(wallet: string, secs: number, agentName: string | null = null): Tra
   }
 }
 
-describe('a fleet agent (team-agent)', () => {
+describe('a fleet agent (docs/fleet-wallets.json)', () => {
   const names = new Map([
     [FLEET, 'fleet-fade'],
     [BURNER, 'not-shown'],
