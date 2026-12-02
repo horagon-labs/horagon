@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "name": "fleet-steady",
+      "pubkey": "6GPvHNUycgW3G17DjhqhzkoSxBH42pLp8hznxM5TrQhg"
+    },
+    {
+      "name": "fleet-momentum",
+      "pubkey": "3D3KrbJpXUbpN89BzpZX9rLzFpJLtcHHMV1fgrLUDk4i"
+    },
+    {
+      "name": "fleet-fade",
+      "pubkey": "9ynKGcDkxLSCUJePLASX3HGewb8vk4SPpAwBv8kn5VPs"
+    },
+    {
+      "name": "fleet-closer",
+      "pubkey": "CyKzPWjPXKyucr1DgxGeKCnid5Giaiq152ECMRAoM9wF"
+    },
+    {
+      "name": "fleet-anchor",
+      "pubkey": "2oqfzBfXoD2qbLjTtKwYEpuZgvaSCAsYJRfuL65DSRXg"
+    }
+  ]
+}
