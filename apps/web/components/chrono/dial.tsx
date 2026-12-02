@@ -117,6 +117,23 @@ function useBeat(key: string | null | undefined, armed: boolean): number {
   return count
 }
 
+/**
+ * The caption's words. Resolved, "Resolved: ATL won" goes on two lines, "Resolved:" over "ATL
+ * won": the needle then lies on 0 or 100, 45° off straight down, and at the caption's height it
+ * reached a one-line caption's end on every face size (r-polish: 375 and 1280 px, either side's
+ * win). Two short lines, centred, keep clear of it on both sides.
+ */
+export function captionWords(state: DialState, caption: string): ReactNode {
+  const at = caption.indexOf(': ')
+  if (state !== 'resolved' || at < 0) return caption
+  return (
+    <span className="flex flex-col items-center leading-tight" data-caption-lines>
+      <span>{caption.slice(0, at + 1)}</span>
+      <span>{caption.slice(at + 2)}</span>
+    </span>
+  )
+}
+
 function pts(...points: { x: number; y: number }[]): string {
   return points.map((p) => `${p.x},${p.y}`).join(' ')
 }
@@ -448,7 +465,7 @@ export function Dial(p: DialProps) {
             data-caption
           >
             {p.liveDot && <span className="size-1.5 shrink-0 rounded-full bg-lume-300" data-live />}
-            {p.caption}
+            {captionWords(p.state, p.caption)}
           </span>
         )}
         <MoveChip text={p.chip ?? null} />
