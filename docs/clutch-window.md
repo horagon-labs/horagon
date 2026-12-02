@@ -411,6 +411,41 @@ absent (the market was halted or emptied) or the GameMarket is not open (when th
 market to its game). It reads only the chain and needs neither the keeper nor the DB. The page
 text names the fix: `horagon-ops clutch-withdraw`.
 
+### 6.6 As built by the keeper lane (deviations and additions)
+
+- **The tick's reserve read is its own batch.** `ClutchService.read` runs one
+  `getMultipleAccountsInfoAndContext` (the Clock, then per NBA winner market the attestor
+  LpPosition, the Authority LpPosition and the pm-AMM Market) right after `readChain`, instead of
+  adding those keys inside `readChain`. `readChain` and the Practice keeper stay byte-identical,
+  and the batch carries its own context slot for `absenceConfirmed`. A failed batch only means
+  `bundleDecision` gets `read: null` (stored shares of an `active` row, else the plain halt with
+  `clutch-unread`).
+- **The watcher reads rows the tick does not list.** Rows of games outside the tick's states (or
+  whose market the batch did not read) get one extra batch with their GameMarkets, so W2 runs for
+  every unsettled row.
+- **Collect runs from the watcher**, at most once every 10 min per market (chain time), not from
+  `housekeeping`; `housekeeping` keeps the hourly push sweep and the rate-limit prune.
+- **A withdraw refused "after end_ts"** compares the keeper's wall clock (`now()`) with `end_ts`,
+  since the refusal is caught after the send without a fresh Clock read.
+- **W1b's 2 s** between the two clean dead reads is measured on the keeper's wall clock (ms).
+- **`horagon-ops`:** `halt` (H3) is `clutch/ops.ts` `cliHalt`; a bundle that fails with a
+  `ProgramFailure` halts plain at once and prints the `clutch-withdraw` line (Horagon `BadStatus`
+  is rethrown: the market is already halted). `clutch-withdraw --market <pubkey>` reads the market
+  id from the pm-AMM Market account, so it needs no DB. Added: `clutch-check <gameId>`, a dry run
+  that prints the detector's first failing condition (from the DB copy of the feed) and the halt's
+  bundle decision, and sends nothing; `status` prints the reserve's shares and the row's state
+  under each game. `ATTESTOR_PUBKEY` lets `status`, `clutch-check` and the watchdog read the
+  reserve without loading the attestor key.
+- **The watchdog check** runs after the heartbeat check in the same `horagon-ops watchdog` run, also
+  when the DB part throws, and is skipped (with a printed line) when HORAGON_RPC_URL or the
+  attestor public key is not configured. Its GameMarket check is chain only: the pm-AMM Market
+  account names its market id.
+- **Deferred:** the reference agent's fan-lag exemption for the attestor (12) needs a DB query
+  that excludes one more wallet (`packages/db`, not this lane); until then the agent steps back
+  90 s once per reserve, after the guard swap. The `agent/sim` run with a reserve fixture and the
+  Surfpool compute-unit measurements of the deposit and the bundle are not done yet (the bundle
+  is sent at 1,400,000 CU and its serialized size is tested).
+
 ## 7. Database: migration 0006
 
 Generated with `pnpm --filter @horagon/db db:generate` (no database needed) after the schema

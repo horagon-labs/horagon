@@ -37,6 +37,23 @@ catches a feed error, not a wrong operator. The admin stops new markets with
 has no command for that yet, so it is built by hand with `updateConfig` from the SDK's program
 client.
 
+The attestor also holds the Clutch Window reserve (docs/clutch-window.md): it may deposit up to
+1,000 mUSDC of its own into an open NBA pool, swap 1 mUSDC as the deposit's guard, withdraw its
+own pm-AMM LP shares and claim what they pay. pm-AMM's `withdraw_liquidity` and
+`deposit_liquidity` are permissionless for the signer's own LpPosition, so this needs no program
+change and gives the attestor no reach into the Authority's shares or the treasury. A leaked
+attestor could leave a reserve in a pool after a halt (trading would continue on it): the watcher,
+`horagon-ops clutch-withdraw` with the attestor key and the watchdog's chain-only
+`clutch-invariant` page all cover that. Every halt path either carries the withdraw in the same
+transaction or is followed by one (docs/clutch-window.md 5.3).
+
+Web push (pings): the keeper sends only to endpoints whose host is on the push-service allowlist
+(FCM, Mozilla, Apple, Windows), checked again at send time, so a row written into
+`push_subscriptions` cannot make the keeper fetch another host; logs carry the HTTP status and
+the first 8 hex characters of the endpoint's SHA-256 only. VAPID_PRIVATE_KEY lives in the
+keeper's env on the VPS only (never in the web app, never in a log); the web app holds the public
+key.
+
 A leaked agent key is bounded by what the agent wallet holds: a thief can spend only its own
 capped SOL and play mUSDC, and can move prices, without the memo. Stop `horagon-agent` and stop
 funding it. Its trades are already outside the metric, because its wallet is listed as
