@@ -3,6 +3,7 @@
 // (R5), so it never says "open" next to a dial that says trading closed; while a result is
 // proposed it counts the challenge window down on the screen's clock (R6 part B).
 import type { GameDetail } from '@horagon/sdk'
+import type { ClutchView } from '../../lib/chrono/clutch-reserve'
 import { externalLpNote, haltLinkLabel, resolutionStatus } from '../../lib/chrono/copy'
 import { isPractice, PRACTICE_RESULT_HEADING } from '../../lib/chrono/practice'
 import { milestones } from '../../lib/chrono/resolution'
@@ -22,15 +23,21 @@ const WORDS = {
   next: 'text-ash-400',
 } as const
 
-/** `now`: unix seconds from the game screen's useNow, so the challenge countdown ticks. */
+/**
+ * `now`: unix seconds from the game screen's useNow, so the challenge countdown ticks. `clutch`:
+ * the team liquidity of the winner market (docs/clutch-window.md 11.3), its deposit, withdraw
+ * and collect transactions in a row after the halt link.
+ */
 export function ResolutionCard({
   game,
   state,
   now,
+  clutch,
 }: {
   game: GameDetail
   state: DialState
   now: number
+  clutch?: ClutchView | null
 }) {
   const r = game.resolutions.find((x) => x.kind === 'winner')
   if (!r) return null
@@ -118,6 +125,22 @@ export function ResolutionCard({
           </a>
         )}
       </p>
+      {clutch && clutch.card.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-3" data-clutch-row>
+          <span className="text-ink-muted">Team liquidity</span>
+          {clutch.card.map((l) => (
+            <a
+              key={l.kind}
+              href={explorerTx(l.sig)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center underline"
+            >
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )}
     </section>
   )
 }

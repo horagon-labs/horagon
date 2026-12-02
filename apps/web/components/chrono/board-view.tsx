@@ -64,6 +64,13 @@ export interface BoardViewProps {
    * line. Given in every state, so a market opening under the poll brings it with the dial (G4).
    */
   openFoot?: ReactNode
+  /**
+   * Under the follow chips: the ping switch (docs/clutch-window.md 11.1), handed in by
+   * tonight-board.tsx, so this view imports no push code.
+   */
+  pingSlot?: ReactNode
+  /** After the closed panel's summary: " · pings on" while pings are on. */
+  pingSummary?: string
 }
 
 /** C18, the model named as Horagon's: the legend for the rows' "79% model" (fresh-eyes note 2). */
@@ -177,6 +184,7 @@ export function BoardView(p: BoardViewProps) {
               <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 text-13 text-ash-400 hover:text-ivory-100 [&::-webkit-details-marker]:hidden">
                 {p.follows.length > 0 ? p.glyphs.star : p.glyphs.starOpen}
                 {followSummary(p.follows, p.showAll && p.follows.length > 0)}
+                {p.pingSummary}
                 {p.glyphs.caret}
               </summary>
               <fieldset className="mt-2 flex flex-wrap gap-2">
@@ -193,6 +201,7 @@ export function BoardView(p: BoardViewProps) {
                   </button>
                 ))}
               </fieldset>
+              {p.pingSlot}
             </details>
           )}
           {count}

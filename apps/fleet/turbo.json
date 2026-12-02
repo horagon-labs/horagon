@@ -1,0 +1,26 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/check-fleet-wallets.mjs",
+        "$TURBO_ROOT$/scripts/check-fleet-wallets.d.mts"
+      ]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/metrics-wallets.json",
+        "$TURBO_ROOT$/docs/fleet-wallets.json",
+        "$TURBO_ROOT$/scripts/check-fleet-wallets.mjs",
+        "$TURBO_ROOT$/scripts/check-fleet-wallets.d.mts",
+        "$TURBO_ROOT$/packages/sdk/test/fixtures/s1-swaps.json"
+      ],
+      "outputs": ["coverage/**"]
+    }
+  }
+}

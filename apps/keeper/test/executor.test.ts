@@ -10,7 +10,9 @@ import pino from 'pino'
 import { describe, expect, it } from 'vitest'
 import { logAlerter, telegramAlerter } from '../src/alerts'
 import {
+  AttemptAborted,
   base58,
+  PreconditionFailed,
   ProgramFailure,
   TxSender,
   type TxSenderOptions,
@@ -159,7 +161,7 @@ describe('TxSender', () => {
       computeUnits: 10_000,
       priorityMicroLamports: 1_000,
     })
-    expect(r).toEqual({ signature: 'sig1', attempts: 1, alreadyDone: false })
+    expect(r).toEqual({ signature: 'sig1', attempts: 1, alreadyDone: false, slot: 1 })
     expect(calls.priorities).toEqual([1_000])
   })
 
@@ -289,6 +291,75 @@ describe('TxSender', () => {
     expect((err as Error).message).not.toContain('SECRETKEY')
     expect(lines.length).toBeGreaterThan(0)
     expect(lines.join(',')).not.toContain('SECRETKEY')
+  })
+})
+
+describe('TxSender: precheck and onAttempt (Clutch Window)', () => {
+  it('runs precheck before every attempt and onAttempt before every send', async () => {
+    const { conn, calls } = fakeConnection({ send: [new Error('ECONNREFUSED nope'), null] })
+    const order: string[] = []
+    const s = sender([conn])
+    const r = await s.send(
+      spec({
+        precheck: async () => {
+          order.push(`precheck:${calls.send}`)
+          return true
+        },
+        onAttempt: async (sig: string, height: number) => {
+          order.push(`attempt:${calls.send}:${height}:${sig.length > 40}`)
+        },
+      }),
+    )
+    expect(r.signature).toBe('sig2')
+    expect(order).toEqual(['precheck:0', 'attempt:0:10:true', 'precheck:1', 'attempt:1:10:true'])
+  })
+
+  it('aborts with PreconditionFailed before anything is signed', async () => {
+    const { conn, calls } = fakeConnection({})
+    const err = await sender([conn])
+      .send(spec({ precheck: async () => 'market not open' }))
+      .catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(PreconditionFailed)
+    expect((err as PreconditionFailed).reason).toBe('market not open')
+    expect((err as PreconditionFailed).sent).toBe(0)
+    expect(calls.simulate).toBe(0)
+    expect(calls.send).toBe(0)
+  })
+
+  it('resolves earlier attempts before the precheck of a rebuild', async () => {
+    // Attempt 1 is sent and its confirmation fails; the lookup finds it landed: no precheck runs.
+    const { conn, calls } = fakeConnection({
+      confirm: [new Error('fetch failed')],
+      statuses: (sigs) => sigs.map(() => ({ err: null, confirmationStatus: 'confirmed', slot: 7 })),
+    })
+    let prechecks = 0
+    const r = await sender([conn]).send(
+      spec({
+        precheck: async () => {
+          prechecks++
+          return prechecks === 1 ? true : 'should not run'
+        },
+      }),
+    )
+    expect(prechecks).toBe(1)
+    expect(calls.send).toBe(1)
+    expect(r.slot).toBe(7)
+  })
+
+  it('leaves an attempt unsent when onAttempt throws, and never retries', async () => {
+    const { conn, calls } = fakeConnection({})
+    const err = await sender([conn])
+      .send(
+        spec({
+          onAttempt: async () => {
+            throw new Error('db down')
+          },
+        }),
+      )
+      .catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(AttemptAborted)
+    expect(calls.send).toBe(0)
+    expect(calls.simulate).toBe(1)
   })
 })
 

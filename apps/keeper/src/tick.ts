@@ -43,6 +43,8 @@ import { type AccountInfo, type Keypair, SystemProgram } from '@solana/web3.js'
 import type { Logger } from 'pino'
 import { z } from 'zod'
 import type { Alerter } from './alerts'
+import { haltInstructions } from './clutch/halt-bundle'
+import type { ClutchService } from './clutch/service'
 import type { AutoProposeConfig } from './config'
 import { ProgramFailure, type TxSender } from './executor'
 import { espnScoreboardUrl } from './feeds/espn'
@@ -110,6 +112,11 @@ export interface KeeperDeps {
    * ['PRACTICE'] (R8), so the main keeper never touches a replay's market.
    */
   leagues?: readonly string[]
+  /**
+   * The Clutch Window (docs/clutch-window.md): the main keeper always has one (its watcher runs
+   * whatever the mode); the Practice keeper never does.
+   */
+  clutch?: ClutchService
 }
 
 /** Ids in a row whose PDAs someone else took before the create gives up for this tick. */
@@ -597,6 +604,8 @@ export class Keeper {
         }
       }),
     )
+    // The reserve, the Authority LpPosition, the pool and the Clock: what a halt bundles from.
+    await this.d.clutch?.read(states)
     await this.readHolds(states)
     await this.readProposed(states, now, disputeWindowSecs)
     await this.checkSecondSource(now, states, disputeWindowSecs)
@@ -623,25 +632,46 @@ export class Keeper {
       ...stuckAlerts(states, now),
     ]
     const byId = new Map(states.map((s) => [s.game.id, s]))
-    for (const a of actions) {
-      const s = byId.get(a.gameId)
-      if (!s) continue
-      try {
-        await this.perform(a, s, now)
-      } catch (err) {
-        const program = err instanceof ProgramFailure
-        this.d.log.error(
-          { action: a.type, gameId: a.gameId, error: errorSummary(err).message },
-          'action failed',
-        )
-        if (program)
-          await this.d.alerts.send(
-            `fail:${a.type}:${a.gameId}`,
-            `${a.type} ${a.gameId} rejected: ${errorSummary(err).message}`,
-          )
-      }
+    const halted = new Set<string>()
+    for (const a of actions.slice(0, halts.length)) {
+      if (await this.performLogged(a, byId.get(a.gameId), now)) halted.add(a.gameId)
+    }
+    // The watcher runs right after the halts, every tick, whatever the clutch mode.
+    await this.d.clutch?.watch(states, halted)
+    for (const a of actions.slice(halts.length))
+      await this.performLogged(a, byId.get(a.gameId), now)
+    if (this.d.clutch) {
+      const planned = new Set(halts.map((a) => a.gameId))
+      await this.d.clutch.detect(
+        states,
+        planned,
+        now,
+        (id) => this.observed.get(id)?.seenAt ?? null,
+      )
+      await this.d.clutch.housekeeping(now)
     }
     return actions
+  }
+
+  /** One action; a failure is logged (and alerted when the program rejected it). True when done. */
+  private async performLogged(a: Action, s: GameState | undefined, now: number): Promise<boolean> {
+    if (!s) return false
+    try {
+      await this.perform(a, s, now)
+      return true
+    } catch (err) {
+      const program = err instanceof ProgramFailure
+      this.d.log.error(
+        { action: a.type, gameId: a.gameId, error: errorSummary(err).message },
+        'action failed',
+      )
+      if (program)
+        await this.d.alerts.send(
+          `fail:${a.type}:${a.gameId}`,
+          `${a.type} ${a.gameId} rejected: ${errorSummary(err).message}`,
+        )
+      return false
+    }
   }
 
   private async perform(a: Action, s: GameState, now: number): Promise<void> {
@@ -1268,7 +1298,36 @@ export class Keeper {
     })
   }
 
+  /**
+   * A halt. With team liquidity in the pool (docs/clutch-window.md 5), the reserve's withdraw rides
+   * in the same transaction, before the halt; if that bundle fails, the reserve's withdraw starts
+   * on its own and the plain halt goes out at once (unless someone else halted already).
+   */
   private async halt(a: Extract<Action, { type: 'halt' }>, s: GameState): Promise<void> {
+    const clutch = this.d.clutch
+    const plan = clutch ? await clutch.haltPlan(s, a.marketId) : null
+    if (clutch && plan?.reserve) {
+      try {
+        const res = await this.d.sender.send({
+          label: `halt ${a.gameId} (${a.rule})`,
+          instructions: haltInstructions({
+            program: this.d.program,
+            signer: this.d.attestor.publicKey,
+            payer: this.d.attestor.publicKey,
+            marketId: a.marketId,
+            reserve: plan.reserve,
+          }),
+          computeUnits: HEAVY_IX_COMPUTE_UNITS,
+          priorityMicroLamports: this.d.priority.halt,
+          isDone: () => clutch.bundleDone(a.marketId, plan.row),
+        })
+        await clutch.bundled(a.marketId, res)
+        return this.recordHalt(a, s, res.signature, true)
+      } catch (err) {
+        if (!(err instanceof ProgramFailure)) throw err
+        if (!(await clutch.bundleFailed(s, a.marketId, err))) return
+      }
+    }
     const ixs = this.d.program.ix.halt(
       { signer: this.d.attestor.publicKey, marketId: a.marketId },
       this.d.attestor.publicKey,
@@ -1284,15 +1343,23 @@ export class Keeper {
         return gm !== null && gm.status !== 'open'
       },
     })
-    if (s.market)
-      await updateMarket(this.d.db, s.market.pubkey, { status: 'halted', haltSig: res.signature })
+    await this.recordHalt(a, s, res.signature, false)
+  }
+
+  private async recordHalt(
+    a: Extract<Action, { type: 'halt' }>,
+    s: GameState,
+    sig: string | null,
+    reserve: boolean,
+  ): Promise<void> {
+    if (s.market) await updateMarket(this.d.db, s.market.pubkey, { status: 'halted', haltSig: sig })
     await logOps(this.d.db, {
       actor: 'keeper',
       action: 'halt',
       gameId: a.gameId,
       market: s.market?.pubkey ?? null,
-      sig: res.signature,
-      detail: { rule: a.rule },
+      sig,
+      detail: reserve ? { rule: a.rule, reserve: 'withdrawn' } : { rule: a.rule },
     })
     await this.d.alerts.send(`halt:${a.gameId}`, `Halted ${s.game.away}@${s.game.home}: ${a.rule}`)
   }

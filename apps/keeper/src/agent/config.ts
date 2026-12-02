@@ -16,7 +16,7 @@ import {
   telegramSettings,
 } from '../config'
 import { DEFAULT_STALL_SECS, MIN_STALL_SECS } from '../stall'
-import { WALLETS_FILE } from './listing'
+import { FLEET_FILE, WALLETS_FILE } from './listing'
 
 /** The decision rules, in the units the agent computes in (seconds, probabilities, raw mUSDC). */
 export interface AgentParams {
@@ -78,6 +78,11 @@ export interface AgentConfig {
    * only when it lists the agent's wallet as team-burner (listing.ts).
    */
   walletsFile: string
+  /**
+   * docs/fleet-wallets.json at that same repo root: the agent refuses a wallet it names as a fleet
+   * agent (listing.ts).
+   */
+  fleetFile: string
   /** Primary first, then the backup. */
   rpcs: RpcEndpoint[]
   cluster: Cluster
@@ -267,6 +272,7 @@ export function loadAgentConfig(
     dryRun: e.AGENT_DRY_RUN === '1',
     agent,
     walletsFile: join(repoDir, WALLETS_FILE),
+    fleetFile: join(repoDir, FLEET_FILE),
     rpcs,
     cluster: e.HORAGON_CLUSTER,
     databaseUrl: e.DATABASE_URL,

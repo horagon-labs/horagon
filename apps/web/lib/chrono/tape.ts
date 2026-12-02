@@ -3,6 +3,7 @@
 import type { GameHistory } from '@horagon/sdk'
 import type { Time } from 'lightweight-charts'
 import { percent } from '../format'
+import { ROLES } from './roles'
 import type { Run } from './runs'
 import { COLORS } from './tokens'
 
@@ -92,4 +93,35 @@ export function runMarkers(
       color: COLORS['ash-400'],
       text: `${teams[r.team]} ${r.points}–0`,
     }))
+}
+
+/**
+ * The Tape's team-liquidity mark (docs/clutch-window.md 11.3): an 8 px diamond in brass, outlined
+ * on the raised surface, just above the who-moved ticks at the plot's foot. Shape, not colour,
+ * sets it apart from the ticks (bars) and the run markers (circles); brass holds 3:1 against
+ * the Tape's background (WCAG 1.4.11, test/chrono-tape.test.tsx). Brass stays on the drawing:
+ * the legend's and the brief's diamond keep the words' own colour (the brass ration, R36).
+ */
+export const CLUTCH_MARK = {
+  px: 8,
+  /** Its foot stands this far above the plot's foot, over the 8 px tick row. */
+  lift: 10,
+  stroke: ROLES.brass,
+  fill: ROLES['surface-raised'],
+} as const
+
+/**
+ * The Tape's time the mark stands on: the last of `slots` at or before the deposit (the first
+ * for a deposit before them), as a who-moved tick would; null with no deposit or no times.
+ */
+export function clutchSlot(at: number | null | undefined, slots: readonly number[]): number | null {
+  if (at === null || at === undefined || slots.length === 0) return null
+  let lo = 0
+  let hi = slots.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if ((slots[mid] as number) <= at) lo = mid
+    else hi = mid - 1
+  }
+  return slots[lo] as number
 }

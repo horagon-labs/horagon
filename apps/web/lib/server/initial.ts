@@ -3,11 +3,13 @@
 // crawler sees real content. Everything here is best effort: a slow or failing API leaves the
 // value out, and the page's own poll loads it in the browser as before.
 import type {
+  AgentsBoard,
   Game,
   GameDetail,
   HoragonClient,
   Night,
   PracticeResponse,
+  Proof,
   RecordResponse,
 } from '@horagon/sdk'
 import { etNextDay, etNight, isHoragonError } from '@horagon/sdk'
@@ -197,6 +199,58 @@ export async function loadRecord(
   return (await within(client.record(), timeoutMs)) ?? null
 }
 
+/** How long a peeked proof is fresh: GET /proof's own edge cache (s-maxage=60). */
+export const PROOF_TTL_MS = 60_000
+/**
+ * How long a held proof is still served while a newer read is on its way: a few hours, since a
+ * count labelled with its read time is honest and a blank box is not.
+ */
+export const PROOF_STALE_MS = 6 * 3_600_000
+/** How long / waits for the proof when none is held, beside the board's own wait. */
+export const PROOF_CAP_MS = 600
+/** How long a failed /proof read is remembered before it is asked again. */
+export const PROOF_FAIL_MS = 30_000
+/**
+ * How long the background /proof read may run before it counts as failed: far past the page's own
+ * cap (PROOF_CAP_MS), so a slow read still fills the cache for the next visitor, yet bounded,
+ * since the transaction-mode pooler can leave a query unanswered.
+ */
+export const PROOF_READ_MS = 10_000
+
+/**
+ * The proof strip's counts and the chain tape (docs/fleet-and-proof.md 4.6): GET /proof under the
+ * first frame's cap. Null when the API failed or was late. Never throws.
+ */
+export async function loadProof(
+  client: Pick<HoragonClient, 'proof'>,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<Proof | null> {
+  return (await within(client.proof(), timeoutMs)) ?? null
+}
+
+/** How long /agent keeps the board per instance: GET /agents is cached 300 s at the edge. */
+export const AGENTS_TTL_MS = 60_000
+/** How long a held board is still served while a newer read is on its way. */
+export const AGENTS_STALE_MS = 600_000
+/** How long a failed /agents read is remembered before it is asked again. */
+export const AGENTS_FAIL_MS = 30_000
+/**
+ * How long the background /agents read may run before it counts as failed: past the page's own
+ * wait (INITIAL_TIMEOUT_MS), so a slow read still fills the cache for the next visitor.
+ */
+export const AGENTS_READ_MS = 10_000
+
+/**
+ * The /agent board (4.7): GET /agents within the first frame's budget. Undefined when the API
+ * failed or was late, so the page says the board did not load, never that there is no agent.
+ */
+export async function loadAgents(
+  client: Pick<HoragonClient, 'agents'>,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<AgentsBoard | undefined> {
+  return within(client.agents(), timeoutMs)
+}
+
 /** How long / keeps a night's story: GET /nights is cached 10 min at the edge too. */
 export const STORY_TTL_MS = 600_000
 
@@ -216,6 +270,15 @@ export const HERO_STORY_MS = 6_000
  * request, and a read that hangs frees its place.
  */
 export const STORY_READ_CAP_MS = 15_000
+
+/**
+ * How long a share image waits for its game or night. Not a first frame's 1.5 s: GET /nights takes
+ * 2-5 s on a cold production instance (HERO_STORY_MS), and the first request for a card's URL is
+ * the unfurler's, which keeps what it gets. At 1.5 s that first answer was the brand card, kept
+ * under the URL the page names while a later request got the night. Under STORY_READ_CAP_MS, so
+ * the shared read still ends first.
+ */
+export const OG_READ_MS = 8_000
 
 /**
  * One ET night for the story card (first-screen W1): GET /nights/{date} under the first frame's

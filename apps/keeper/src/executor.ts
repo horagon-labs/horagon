@@ -52,6 +52,16 @@ export interface SendSpec {
   signers?: Keypair[]
   /** True once the effect is on chain (checked before each retry). */
   isDone?: () => Promise<boolean>
+  /**
+   * Run before every attempt (after earlier attempts are resolved): true to go on, or a reason,
+   * which aborts with PreconditionFailed before anything is signed (docs/clutch-window.md 4.3).
+   */
+  precheck?: () => Promise<true | string>
+  /**
+   * Awaited after signing and before the send, with the attempt's signature: a throw aborts the
+   * send with AttemptAborted, never retried (the caller could not record the attempt).
+   */
+  onAttempt?: (signature: string, lastValidBlockHeight: number) => Promise<void>
 }
 
 export interface SendResult {
@@ -59,6 +69,8 @@ export interface SendResult {
   attempts: number
   /** An earlier attempt (or another process) had already done it. */
   alreadyDone: boolean
+  /** The slot it confirmed in, when the sender saw it confirm. */
+  slot?: number
 }
 
 /** The program rejected the transaction; retrying cannot help. */
@@ -79,6 +91,28 @@ export class ProgramFailure extends Error {
  * land, so it is not rebuilt. The caller's next tick re-plans from chain state.
  */
 export class UnresolvedAttempt extends Error {}
+
+/** `SendSpec.precheck` said no. `sent` attempts were signed and sent before it (0: none). */
+export class PreconditionFailed extends Error {
+  constructor(
+    readonly label: string,
+    readonly reason: string,
+    readonly sent: number,
+  ) {
+    super(`${label}: precondition failed: ${reason}`)
+  }
+}
+
+/** `SendSpec.onAttempt` threw: that attempt was never sent. */
+export class AttemptAborted extends Error {
+  constructor(
+    readonly label: string,
+    readonly sent: number,
+    cause: unknown,
+  ) {
+    super(`${label}: attempt not sent: ${errorSummary(cause).message}`)
+  }
+}
 
 export interface TxSenderOptions {
   /** Primary first, then backups. */
@@ -216,12 +250,17 @@ export class TxSender {
         const done = await this.alreadyLanded(spec, sent, attempt - 1)
         if (done) return done
       }
+      if (spec.precheck) {
+        const ok = await spec.precheck()
+        if (ok !== true) throw new PreconditionFailed(spec.label, ok, sent.length)
+      }
       const priority = Math.min(this.maxPriority, spec.priorityMicroLamports * 2 ** (attempt - 1))
       try {
-        const signature = await this.attempt(spec, priority, sent)
+        const { signature, slot } = await this.attempt(spec, priority, sent)
         this.opts.log.info({ label: spec.label, sig: signature, attempt }, 'tx confirmed')
-        return { signature, attempts: attempt, alreadyDone: false }
+        return { signature, attempts: attempt, alreadyDone: false, slot }
       } catch (err) {
+        if (err instanceof AttemptAborted) throw err
         if (err instanceof ProgramFailure) {
           // An earlier attempt may have done the work this one now fails on.
           const done = attempt > 1 ? await this.alreadyLanded(spec, sent, attempt - 1) : null
@@ -273,7 +312,13 @@ export class TxSender {
     let clean = 0
     for (let waited = 0; ; waited += POLL_MS) {
       const state = await this.lookup(spec, sent)
-      if (state.landed) return { signature: state.landed, attempts, alreadyDone: false }
+      if (state.landed)
+        return {
+          signature: state.landed,
+          attempts,
+          alreadyDone: false,
+          ...(state.slot !== undefined ? { slot: state.slot } : {}),
+        }
       if (spec.isDone) {
         try {
           if (await spec.isDone()) return { signature: null, attempts, alreadyDone: true }
@@ -313,7 +358,13 @@ export class TxSender {
   private async lookup(
     spec: SendSpec,
     sent: Sent[],
-  ): Promise<{ landed?: string; settled: boolean; dead: boolean; processed: boolean }> {
+  ): Promise<{
+    landed?: string
+    slot?: number
+    settled: boolean
+    dead: boolean
+    processed: boolean
+  }> {
     const newest = sent[sent.length - 1]
     if (!newest) return { settled: true, dead: false, processed: false }
     let height: number | undefined
@@ -349,7 +400,13 @@ export class TxSender {
         !status.err &&
         (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')
       ) {
-        return { landed: (sent[i] as Sent).signature, settled: true, dead: false, processed: false }
+        return {
+          landed: (sent[i] as Sent).signature,
+          slot: status.slot,
+          settled: true,
+          dead: false,
+          processed: false,
+        }
       }
     }
     for (const status of statuses) {
@@ -377,7 +434,11 @@ export class TxSender {
     }
   }
 
-  private async attempt(spec: SendSpec, priority: number, sent: Sent[]): Promise<string> {
+  private async attempt(
+    spec: SendSpec,
+    priority: number,
+    sent: Sent[],
+  ): Promise<{ signature: string; slot: number }> {
     const conn = this.connection
     const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash('confirmed')
     const message = new TransactionMessage({
@@ -414,6 +475,13 @@ export class TxSender {
       lastValidBlockHeight,
       raw,
     }
+    if (spec.onAttempt) {
+      try {
+        await spec.onAttempt(entry.signature, lastValidBlockHeight)
+      } catch (err) {
+        throw new AttemptAborted(spec.label, sent.length, err)
+      }
+    }
     sent.push(entry)
     let signature: string
     try {
@@ -434,6 +502,6 @@ export class TxSender {
       }
       throw new Error(`transaction failed: ${JSON.stringify(res.value.err)}`)
     }
-    return signature
+    return { signature, slot: res.context.slot }
   }
 }

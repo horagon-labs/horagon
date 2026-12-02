@@ -11,6 +11,9 @@ import {
   decodeMarket,
   deriveMarketPda,
   HoragonProgram,
+  LP_POSITION_DISCRIMINATOR,
+  LP_POSITION_LEN,
+  lpPositionAddress,
   PM_AMM_PROGRAM_ID,
 } from '@horagon/sdk'
 import { TOKEN_PROGRAM_ID } from '@solana/spl-token'
@@ -63,6 +66,21 @@ export function tokenAccount(
   data.writeBigUInt64LE(amount, 64)
   data[108] = 1 // initialized
   return { data, owner: TOKEN_PROGRAM_ID, lamports: 2_039_280, executable: false, rentEpoch: 0 }
+}
+
+/** A pm-AMM LpPosition account of `owner` in `market` holding `shares`. */
+export function lpPositionAccount(
+  owner: PublicKey,
+  market: PublicKey,
+  shares: bigint,
+): AccountInfo<Buffer> {
+  const data = Buffer.alloc(LP_POSITION_LEN)
+  data.set(LP_POSITION_DISCRIMINATOR, 0)
+  data.set(owner.toBytes(), 8)
+  data.set(market.toBytes(), 40)
+  data.writeBigUInt64LE(shares & (2n ** 64n - 1n), 72)
+  data.writeBigUInt64LE(shares >> 64n, 80)
+  return { data, owner: PM_AMM_PROGRAM_ID, lamports: 1, executable: false, rentEpoch: 0 }
 }
 
 /** Only the RPC methods the API uses; each records its calls. */
@@ -213,6 +231,11 @@ export async function makeEnv(
     executable: false,
     rentEpoch: 0,
   })
+  // Horagon's Authority is the pool's LP while the market trades (a halt closes this account).
+  chain.set(
+    lpPositionAddress(market.pubkey, program.authority),
+    lpPositionAccount(program.authority, market.pubkey, market.decoded.totalLpShares || 1n),
+  )
   await seed(h, market.pubkey, market.decoded)
   const sponsor = Keypair.generate()
   const user = Keypair.generate()

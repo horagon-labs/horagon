@@ -347,6 +347,32 @@ describe('loadConfig', () => {
     expect(c.stallSecs).toBe(120)
   })
 
+  it('leaves the Clutch Window off and push off by default', () => {
+    const c = loadConfig(env())
+    expect(c.clutch).toMatchObject({ mode: 'off', broken: null })
+    expect(c.vapid).toBeNull()
+    expect(c.pushOff).toBe('VAPID not set')
+  })
+
+  it('reads CLUTCH_MODE, KEEPER_CLUTCH and the VAPID keys; a bad value never stops the keeper', () => {
+    const vapid = {
+      VAPID_PUBLIC_KEY: `B${'a'.repeat(86)}`,
+      VAPID_PRIVATE_KEY: 'k'.repeat(43),
+      VAPID_SUBJECT: 'https://www.horagon.xyz',
+    }
+    const on = loadConfig(env({ CLUTCH_MODE: 'on', KEEPER_CLUTCH: '{"amountUsdc":500}', ...vapid }))
+    expect(on.clutch.mode).toBe('on')
+    expect(on.clutch.settings.amountUsdc).toBe(500)
+    expect(on.vapid?.subject).toBe('https://www.horagon.xyz')
+    expect(on.pushOff).toBeNull()
+    const bad = loadConfig(env({ CLUTCH_MODE: 'on', KEEPER_CLUTCH: '{"amountUsdc":0}' }))
+    expect(bad.clutch.mode).toBe('off')
+    expect(bad.clutch.broken).toMatch(/KEEPER_CLUTCH/)
+    const http = loadConfig(env({ ...vapid, VAPID_SUBJECT: 'http://example.com' }))
+    expect(http.vapid).toBeNull()
+    expect(http.pushOff).not.toBeNull()
+  })
+
   it('reads KEEPER_STALL_SECS and refuses less than 30', () => {
     expect(loadConfig(env({ KEEPER_STALL_SECS: '45' })).stallSecs).toBe(45)
     expect(loadConfig(env({ KEEPER_STALL_SECS: '30' })).stallSecs).toBe(30)

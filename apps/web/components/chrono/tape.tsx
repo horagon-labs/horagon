@@ -7,7 +7,8 @@
 // focus or a press inside it.
 import { useEffect, useRef, useState } from 'react'
 import { chartSeries, type Point } from '../../lib/chart'
-import { type MoveBy, tapeMoves } from '../../lib/chrono/moves'
+import { type MoveBy, moveBy, tapeMoves } from '../../lib/chrono/moves'
+import { CLUTCH_MARK, clutchSlot } from '../../lib/chrono/tape'
 import { FeedText, TEAM_MAX } from '../feed-text'
 import { Glyph } from '../glyph'
 import { MoveGlyph, RUG } from './move-glyph'
@@ -59,11 +60,17 @@ const slotX = (i: number, n: number): string =>
   `${(((i + 0.5) / Math.max(1, n)) * 100).toFixed(2)}%`
 
 /** The still drawing: the market and model lines with no axis, until the chart has loaded. */
-function StillTape({ history, market, moves }: Pick<TapeProps, 'history' | 'market' | 'moves'>) {
+function StillTape({
+  history,
+  market,
+  moves,
+  clutchAt,
+}: Pick<TapeProps, 'history' | 'market' | 'moves' | 'clutchAt'>) {
   const s = history ? chartSeries(history, market) : { market: [], model: [] }
   const slots = stillSlots(s.market, s.model)
   const at = new Map(slots.map((t, i) => [t, i]))
   const ticks = tapeMoves(moves, slots)
+  const clutch = clutchSlot(clutchAt, slots)
   return (
     <div className="absolute inset-0" aria-hidden="true" data-tape-still>
       <div className={PLOT} data-tape-plot>
@@ -107,6 +114,27 @@ function StillTape({ history, market, moves }: Pick<TapeProps, 'history' | 'mark
             ))}
           </div>
         )}
+        {clutch !== null && (
+          // Team liquidity (docs/clutch-window.md 11.3): one diamond just above the ticks.
+          <div className={LINES}>
+            <svg
+              aria-hidden="true"
+              width={CLUTCH_MARK.px}
+              height={CLUTCH_MARK.px}
+              viewBox="0 0 8 8"
+              className="absolute -translate-x-1/2"
+              style={{ left: slotX(at.get(clutch) ?? 0, slots.length), bottom: CLUTCH_MARK.lift }}
+              data-tape-clutch
+            >
+              <path
+                d="M4 .5 7.5 4 4 7.5 .5 4Z"
+                fill={CLUTCH_MARK.fill}
+                stroke={CLUTCH_MARK.stroke}
+                strokeWidth={1}
+              />
+            </svg>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -114,6 +142,7 @@ function StillTape({ history, market, moves }: Pick<TapeProps, 'history' | 'mark
 
 const MOVERS: readonly [MoveBy, string][] = [
   ['agent', 'Our bot'],
+  ['fleet', 'Our fleet'],
   ['fan', 'Fans'],
   ['other', 'Others'],
 ]
@@ -169,14 +198,24 @@ export function Tape(props: TapeProps) {
     return stop
   }, [])
 
-  const movers = MOVERS.filter(([by]) => props.moves?.some((m) => m.by === by))
+  const movers = MOVERS.filter(([by]) => props.moves?.some((m) => moveBy(m) === by))
+  // The legend names the diamond only where one is drawn.
+  const series =
+    props.history && props.clutchAt != null ? chartSeries(props.history, props.market) : null
+  const clutchShown =
+    series !== null && clutchSlot(props.clutchAt, stillSlots(series.market, series.model)) !== null
   return (
     <figure ref={region} data-tape={Chart ? 'chart' : 'still'}>
       <div className="relative h-56 w-full">
         {Chart ? (
           <Chart {...props} />
         ) : (
-          <StillTape history={props.history} market={props.market} moves={props.moves} />
+          <StillTape
+            history={props.history}
+            market={props.market}
+            moves={props.moves}
+            clutchAt={props.clutchAt}
+          />
         )}
       </div>
       <figcaption className="mt-1 flex flex-wrap gap-x-4 font-mono text-12 text-ash-400">
@@ -198,6 +237,17 @@ export function Tape(props: TapeProps) {
             ))}
           </span>
         )}
+        {clutchShown && (
+          <span className="whitespace-nowrap" data-tape-clutch-legend>
+            <Glyph name="clutch" /> Team liquidity
+          </span>
+        )}
+        {props.moves && props.movesOmitted ? (
+          // The API lists the newest moves only: the ticks say so, never a quiet early game.
+          <span data-tape-omitted>
+            Ticks: the newest {props.moves.length.toLocaleString('en-US')} moves
+          </span>
+        ) : null}
         <span>Times in ET</span>
       </figcaption>
     </figure>

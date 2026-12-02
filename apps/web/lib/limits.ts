@@ -130,6 +130,8 @@ export interface BotFacts {
   /** Swaps on the night's winner markets by the reference agent, and by everyone. */
   agentSwaps: number
   allSwaps: number
+  /** Of `allSwaps`, the ones by Horagon's fleet agents (docs/fleet-and-proof.md); 0 when none. */
+  fleetSwaps: number
   /** Games where the agent reached its per-game cap (`agent.cappedAt`), of all the night's games. */
   capped: number
   games: number
@@ -141,11 +143,13 @@ export function botFacts(night: Night): BotFacts | null {
   if (night.games.length === 0) return null
   let agentSwaps = 0
   let allSwaps = 0
+  let fleetSwaps = 0
   let capped = 0
   let haltGap: BotFacts['haltGap'] = null
   for (const g of night.games) {
     agentSwaps += g.calls.agent
     allSwaps += g.calls.agent + g.calls.fans + g.calls.others
+    fleetSwaps += Math.min(g.calls.fleet ?? 0, g.calls.others)
     if (g.agent.cappedAt !== null) capped++
     if (g.haltTs !== null && g.firstFinalReadTs !== null) {
       const secs = g.haltTs - g.firstFinalReadTs
@@ -154,7 +158,15 @@ export function botFacts(night: Night): BotFacts | null {
       }
     }
   }
-  return { date: night.date, agentSwaps, allSwaps, capped, games: night.games.length, haltGap }
+  return {
+    date: night.date,
+    agentSwaps,
+    allSwaps,
+    fleetSwaps,
+    capped,
+    games: night.games.length,
+    haltGap,
+  }
 }
 
 /** "45 s", "3 min", "3 min 20 s". */

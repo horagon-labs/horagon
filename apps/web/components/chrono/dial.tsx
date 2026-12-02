@@ -117,6 +117,23 @@ function useBeat(key: string | null | undefined, armed: boolean): number {
   return count
 }
 
+/**
+ * The caption's words. Resolved, "Resolved: ATL won" goes on two lines, "Resolved:" over "ATL
+ * won": the needle then lies on 0 or 100, 45° off straight down, and at the caption's height it
+ * reached a one-line caption's end on every face size (r-polish: 375 and 1280 px, either side's
+ * win). Two short lines, centred, keep clear of it on both sides.
+ */
+export function captionWords(state: DialState, caption: string): ReactNode {
+  const at = caption.indexOf(': ')
+  if (state !== 'resolved' || at < 0) return caption
+  return (
+    <span className="flex flex-col items-center leading-tight" data-caption-lines>
+      <span>{caption.slice(0, at + 1)}</span>
+      <span>{caption.slice(at + 2)}</span>
+    </span>
+  )
+}
+
 function pts(...points: { x: number; y: number }[]): string {
   return points.map((p) => `${p.x},${p.y}`).join(' ')
 }
@@ -439,16 +456,17 @@ export function Dial(p: DialProps) {
           </span>
         )}
         {p.caption && (
-          // One line, clear of 0 and 100 (review §4.2, §8 risk 3): the longest caption, "Final ·
-          // CLE lost · result pending", fits 80 % of a face from 336 px; a narrower face (a 320 px
-          // phone, the crown) drops the tracking, a size of number and a little height instead of
-          // wrapping onto the scale's numbers.
+          // Clear of 0 and 100 (review §4.2, §8 risk 3). A resolved caption goes on two lines
+          // ("Resolved:" over "ATL won", captionWords), clear of a needle on 0 or 100; every other
+          // caption stays on one: the longest, "Final · CLE lost · result pending", fits 80 % of
+          // a face from 336 px; a narrower face (a 320 px phone, the crown) drops the tracking, a
+          // size of number and a little height instead of wrapping onto the scale's numbers.
           <span
             className="flex max-w-[80%] items-center justify-center gap-1.5 bg-surface-raised text-12 uppercase tracking-[0.16em] text-brass-500 @max-[21rem]:tracking-normal"
             data-caption
           >
             {p.liveDot && <span className="size-1.5 shrink-0 rounded-full bg-lume-300" data-live />}
-            {p.caption}
+            {captionWords(p.state, p.caption)}
           </span>
         )}
         <MoveChip text={p.chip ?? null} />

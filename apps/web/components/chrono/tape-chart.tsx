@@ -26,6 +26,8 @@ import { type MoveBy, type TapeMove, tapeMoves } from '../../lib/chrono/moves'
 import { ROLES } from '../../lib/chrono/roles'
 import { findRuns } from '../../lib/chrono/runs'
 import {
+  CLUTCH_MARK,
+  clutchSlot,
   MARKET_LINE,
   type PeriodStart,
   periodStarts,
@@ -98,6 +100,7 @@ class QuarterLines implements ISeriesPrimitive<Time> {
 /** A tick's colour and form by who moved the price: hollow, filled, a thin rule (move-glyph.tsx). */
 const RUG_TICK: Record<MoveBy, { w: number; hollow: boolean; color: string }> = {
   agent: { w: 4, hollow: true, color: ROLES.ink },
+  fleet: { w: 4, hollow: true, color: ROLES['ink-muted'] },
   fan: { w: 4, hollow: false, color: ROLES.ink },
   other: { w: 1, hollow: false, color: ROLES['ink-muted'] },
 }
@@ -109,6 +112,7 @@ class MoveRug implements ISeriesPrimitive<Time> {
   private chart: SeriesAttachedParameter<Time>['chart'] | null = null
   private requestUpdate: (() => void) | null = null
   private ticks: readonly TapeMove[] = []
+  private clutch: number | null = null
   private readonly view: IPrimitivePaneView = {
     zOrder: () => 'top',
     renderer: () => ({ draw: (target: Target) => this.draw(target) }),
@@ -124,8 +128,9 @@ class MoveRug implements ISeriesPrimitive<Time> {
     this.requestUpdate = null
   }
 
-  setTicks(ticks: readonly TapeMove[]): void {
+  setTicks(ticks: readonly TapeMove[], clutch: number | null): void {
     this.ticks = ticks
+    this.clutch = clutch
     this.requestUpdate?.()
   }
 
@@ -154,6 +159,26 @@ class MoveRug implements ISeriesPrimitive<Time> {
           context.fillStyle = r.color
           context.fillRect(left, y, r.w, RUG_PX)
         }
+      }
+      // Team liquidity (11.3): an outlined diamond just above the ticks, the still Tape's twin.
+      const cx =
+        this.clutch === null
+          ? null
+          : chart.timeScale().timeToCoordinate(this.clutch as UTCTimestamp)
+      if (cx !== null) {
+        const half = CLUTCH_MARK.px / 2
+        const cy = mediaSize.height - CLUTCH_MARK.lift - half
+        context.beginPath()
+        context.moveTo(cx, cy - half + 0.5)
+        context.lineTo(cx + half - 0.5, cy)
+        context.lineTo(cx, cy + half - 0.5)
+        context.lineTo(cx - half + 0.5, cy)
+        context.closePath()
+        context.fillStyle = CLUTCH_MARK.fill
+        context.fill()
+        context.strokeStyle = CLUTCH_MARK.stroke
+        context.lineWidth = 1
+        context.stroke()
       }
     })
   }
@@ -189,6 +214,10 @@ export interface TapeProps {
   away: string
   /** The winner market's swaps and who sent each (M4); none where the page names no trader. */
   moves?: readonly GameMove[]
+  /** How many older swaps `moves` leaves out (the API lists the newest GAME_MOVES_MAX). */
+  movesOmitted?: number
+  /** When team liquidity entered the pool (docs/clutch-window.md 11.3): one brass diamond. */
+  clutchAt?: number | null
 }
 
 /** The chart in its box, the size of tape.tsx's static frame, so the swap moves nothing. */
@@ -266,7 +295,7 @@ export function TapeChart(props: TapeProps) {
     h.quarters.setStarts(periodStarts(props.history.snapshots))
     // The chart's time scale is every time of either line, as the still Tape's slots are.
     const slots = [...new Set([...s.market, ...s.model].map((p) => p.time))].sort((a, b) => a - b)
-    h.rug.setTicks(tapeMoves(props.moves, slots))
+    h.rug.setTicks(tapeMoves(props.moves, slots), clutchSlot(props.clutchAt, slots))
     const times = new Set(s.model.map((p) => p.time))
     const teams = { home: props.home, away: props.away }
     h.markers.setMarkers(
@@ -275,7 +304,7 @@ export function TapeChart(props: TapeProps) {
         time: m.time as UTCTimestamp,
       })),
     )
-  }, [props.history, props.market, props.home, props.away, props.moves])
+  }, [props.history, props.market, props.home, props.away, props.moves, props.clutchAt])
 
   return <div ref={box} className="size-full" data-tape-chart />
 }

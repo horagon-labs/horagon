@@ -1,6 +1,7 @@
 // API v1 (spec 19.3), Tier 1 routes. Mounted by Next.js at /api/v1 and by `horagon dev`.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import {
+  clutchForMarkets,
   countMarkets,
   getEvidence,
   getGame,
@@ -15,6 +16,7 @@ import {
   walletsWithBotMemo,
 } from '@horagon/db'
 import {
+  AgentsBoardSchema,
   BuiltTxWireSchema,
   ClaimBuildRequestSchema,
   ClaimBuildResponseSchema,
@@ -41,6 +43,7 @@ import {
   NightSchema,
   PositionsResponseSchema,
   PracticeResponseSchema,
+  ProofSchema,
   PubkeySchema,
   QuoteRequestSchema,
   QuoteSchema,
@@ -58,6 +61,7 @@ import { etag, RETAINED_304_HEADERS } from 'hono/etag'
 import { HTTPException } from 'hono/http-exception'
 import { requestId } from 'hono/request-id'
 import { counterpartyOf, gameActivity } from './activity'
+import { agentsBoardFor } from './agents-board'
 import { ChainReader } from './chain'
 import type { ApiDeps } from './deps'
 import { disputeWindowReader } from './dispute-window'
@@ -69,6 +73,8 @@ import { MeQuerySchema, meFor, positionsAndNights } from './me'
 import { haltPending, nightFor } from './nights'
 import { practiceFor } from './practice'
 import { ApiError, problemResponse } from './problem'
+import { fleetTally, proofFor } from './proof'
+import { pushRoutes } from './push'
 import {
   buildClaims,
   buildTrade,
@@ -81,6 +87,7 @@ import {
   usdcBalanceOf,
 } from './services'
 import { MarketSet, submitSponsored } from './sponsor/submit'
+import { validationHook } from './validation'
 import { etDayRange, etNextDay, etNight, toGame, toGameDetail, toHistory } from './views'
 
 type Env = { Variables: { requestId: string } }
@@ -92,21 +99,6 @@ const json = <T extends z.ZodType>(schema: T, description: string) => ({
 const body = <T extends z.ZodType>(schema: T) => ({
   body: { content: { 'application/json': { schema } }, required: true },
 })
-
-/** Where an input lives, in the words of the API docs. */
-const TARGET_LABEL: Readonly<Record<string, string>> = {
-  json: 'body',
-  query: 'query',
-  param: 'params',
-}
-
-function zodDetail(error: z.ZodError, target: string): string {
-  const label = TARGET_LABEL[target] ?? target
-  return error.issues
-    .slice(0, 3)
-    .map((i) => `${[label, ...i.path].join('.')}: ${i.message}`)
-    .join('; ')
-}
 
 /** Hono's own 4xx (bad JSON, wrong content type), told in words that echo nothing back. */
 function httpProblem(err: HTTPException): ApiError {
@@ -142,16 +134,7 @@ export function createApp(deps: ApiDeps) {
   const haltTimes = haltTimeReader(deps)
   // The ops numbers of /health: chain and backlog reads kept 45 s (health-ops.ts).
   const healthOps = healthOpsReader(deps)
-  const app = new OpenAPIHono<Env>({
-    defaultHook: (result, c) => {
-      if (!result.success) {
-        return problemResponse(
-          new ApiError('INVALID_INPUT', zodDetail(result.error, result.target)),
-          c.get('requestId'),
-        )
-      }
-    },
-  }).basePath('/api/v1')
+  const app = new OpenAPIHono<Env>({ defaultHook: validationHook }).basePath('/api/v1')
 
   app.use('*', requestId())
   // Read lazily: a route that never asks costs no query (packages/api/src/flags.ts).
@@ -290,18 +273,24 @@ export function createApp(deps: ApiDeps) {
       const keys = g.markets.map((m) => m.pubkey)
       // The window is read on chain only while a result is proposed (kept 600 s, null on failure).
       const proposed = g.markets.some((m) => m.status === 'proposed')
-      const [prices, trades, windowSecs] = await Promise.all([
+      // The agent trades the winner market only: its cap is counted there (activity.ts agentCap).
+      // The Clutch Window's reserve, too, lives on the winner market alone.
+      const winner = g.markets.find((m) => m.kind === 0)
+      const [prices, trades, windowSecs, clutchRows] = await Promise.all([
         latestPrices(deps.db, keys),
         listMarketTrades(deps.db, keys),
         proposed ? disputeWindow() : Promise.resolve(null),
+        clutchForMarkets(deps.db, winner ? [winner.pubkey] : []),
       ])
+      const clutchRow = clutchRows[0] ?? null
+      // The halt's block time, read only when a withdrawn reserve can be measured against it.
+      const haltSig = clutchRow?.withdrawnAt ? winner?.haltSig : null
       const wallets = [...new Set(trades.map((t) => t.wallet))]
-      const [memo, names] = await Promise.all([
+      const [memo, names, haltTs] = await Promise.all([
         walletsWithBotMemo(deps.db, wallets),
         walletAgentNames(deps.db, wallets),
+        haltSig ? haltTimes([haltSig]).then((m) => m.get(haltSig) ?? null) : null,
       ])
-      // The agent trades the winner market only: its cap is counted there (activity.ts agentCap).
-      const winner = g.markets.find((m) => m.kind === 0)
       const activity = gameActivity(
         trades,
         memo,
@@ -313,8 +302,15 @@ export function createApp(deps: ApiDeps) {
         },
         names,
       )
+      // Horagon's fleet agents, a part of `others` (docs/fleet-and-proof.md 4.8): absent when none
+      // traded the game.
+      const fleet = fleetTally(trades)
+      if (fleet) activity.fleet = fleet
       c.header('cache-control', cacheShort)
-      return c.json(toGameDetail(g, prices, deps.publicUrl, activity, windowSecs), 200)
+      return c.json(
+        toGameDetail(g, prices, deps.publicUrl, activity, windowSecs, { row: clutchRow, haltTs }),
+        200,
+      )
     },
   )
 
@@ -614,6 +610,35 @@ export function createApp(deps: ApiDeps) {
   app.openapi(
     createRoute({
       method: 'get',
+      path: '/proof',
+      description:
+        "What Horagon has put on chain on NBA markets: markets created and final, nights run, transactions, swaps split by who sent them (the reference agent, Horagon's fleet agents, other team wallets, outside agents, other bots, fans), mUSDC volume, agents trading, and the newest transactions. A live display: scripts/count-fans.mjs is the official count.",
+      responses: { 200: json(ProofSchema, 'On-chain counts and the newest transactions') },
+    }),
+    async (c) => {
+      // The home page's proof strip: counts that move a few times a minute on a game night.
+      c.header('cache-control', 's-maxage=60, stale-while-revalidate=60')
+      return c.json(await proofFor(deps.db, deps.now()), 200)
+    },
+  )
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/agents',
+      description:
+        "Every agent that trades Horagon's NBA markets, in a fixed order (the reference agent, the fleet, then outside agents by first swap), with its swaps and a calibration measurement: the Brier score of the market price just before and just after its swaps, against the final result. Never a ranking and never a profit board.",
+      responses: { 200: json(AgentsBoardSchema, 'The agents board') },
+    }),
+    async (c) => {
+      c.header('cache-control', 's-maxage=300, stale-while-revalidate=300')
+      return c.json(await agentsBoardFor(deps.db, deps.now()), 200)
+    },
+  )
+
+  app.openapi(
+    createRoute({
+      method: 'get',
       path: '/nights/{date}',
       request: { params: z.object({ date: z.iso.date() }) },
       responses: {
@@ -633,6 +658,9 @@ export function createApp(deps: ApiDeps) {
       return c.json(night, 200)
     },
   )
+
+  // Web Push for followed teams (Clutch Window): same-origin JSON only, `no-store`.
+  app.route('/push', pushRoutes(deps, clientIp))
 
   app.openapi(
     createRoute({

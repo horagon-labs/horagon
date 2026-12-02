@@ -19,6 +19,9 @@ import {
   LAMPORTS_PER_MARKET,
   SPONSOR_MIN_LAMPORTS,
   type TreasuryDeps,
+  topUpNeed,
+  topUpTarget,
+  transferAmount,
   treasuryTick,
   upcomingSeeds,
 } from '../src/treasury'
@@ -368,6 +371,23 @@ describe('treasury', () => {
     await expect(treasuryTick(f.deps(h.db))).resolves.toEqual({ moved: 0n, target: 0n })
     expect(f.alerts).toEqual([])
     expect(f.logs.some(([l, m]) => l === 'warn' && m.includes('SOL balance check'))).toBe(true)
+  })
+})
+
+describe('topUpNeed', () => {
+  it('is the transfer arithmetic before the cap of what the keeper holds', () => {
+    const target = topUpTarget([1_000n * MUSDC, 300n * MUSDC])
+    expect(topUpNeed(0n, target)).toBe(target)
+    expect(topUpNeed(target, target)).toBe(0n)
+    expect(topUpNeed(target + 5n, target)).toBe(0n)
+    for (const treasury of [0n, 100n * MUSDC, target - 1n, target, target + 1n]) {
+      for (const keeper of [0n, 1n, 10_000n * MUSDC]) {
+        const need = topUpNeed(treasury, target)
+        const moved = transferAmount(treasury, keeper, target)
+        expect(moved <= need && moved <= keeper).toBe(true)
+        expect(moved === need || moved === keeper).toBe(true)
+      }
+    }
   })
 })
 

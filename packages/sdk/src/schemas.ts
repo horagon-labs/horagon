@@ -177,17 +177,45 @@ export const GameActivitySchema = z.object({
   others: TradeTallySchema,
   /** Present when an outside agent traded the game; absent otherwise, and on older API builds. */
   outsideAgents: OutsideAgentsSchema.optional(),
+  /**
+   * Horagon's fleet agents (the team wallets docs/fleet-wallets.json names, docs/fleet-and-proof.md) on this
+   * game: a part of `others`, never added to the total a second time. Present when one traded the
+   * game; absent otherwise, and on older API builds.
+   */
+  fleet: TradeTallySchema.optional(),
   lastFanTradeTs: UnixSecondsSchema.nullable(),
   lastAgentTradeTs: UnixSecondsSchema.nullable(),
   /**
    * Every swap on the winner market, oldest first: its block time and who sent it, classed as the
    * tallies are (`agent` the reference agent, `fan`, `other` for team wallets and bots). The game
    * page draws one tick per move on its Tape. Absent when the API had no winner market to read.
+   * `fleet` is true on an `other` move sent by one of Horagon's fleet agents (docs/fleet-wallets.json),
+   * so the Tape names it as ours; absent otherwise. A key, not a new `by`, so older readers of
+   * this enum keep parsing. At most GAME_MOVES_MAX, the newest: older ones are counted in
+   * `movesOmitted`. No `.max()` here, so a reader still parses an older API's longer list.
    */
   moves: z
-    .array(z.object({ ts: UnixSecondsSchema, by: z.enum(['agent', 'fan', 'other']) }))
+    .array(
+      z.object({
+        ts: UnixSecondsSchema,
+        by: z.enum(['agent', 'fan', 'other']),
+        fleet: z.literal(true).optional(),
+      }),
+    )
     .optional(),
+  /**
+   * How many older winner-market swaps `moves` leaves out (the list keeps the newest
+   * GAME_MOVES_MAX). Present only when some were left out; the tallies still count every swap.
+   */
+  movesOmitted: z.number().int().positive().optional(),
 })
+
+/**
+ * The most moves `GameActivity.moves` lists, the newest: about 24 times the reference agent's
+ * swaps on a game (40 and 42 on the ET 11-30 and 12-01 story games, their share cards), and 29
+ * to 44 bytes of JSON a move, so a game a bot floods keeps its answer under about 44 kB of moves.
+ */
+export const GAME_MOVES_MAX = 1_000
 
 /**
  * Who sent one swap, in this order: the reference agent (its wallet exactly), another team
@@ -233,12 +261,135 @@ export const GameSwapsQuerySchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
+/** How the Clutch Window's team liquidity left the pool (docs/clutch-window.md sections 5, 6). */
+export const ClutchWithdrawPathSchema = z.enum([
+  'halt',
+  'cli',
+  'ops',
+  'horn',
+  'watcher',
+  'split',
+  'late',
+])
+
+/**
+ * The Clutch Window on a game's winner market (docs/clutch-window.md 8.1): team liquidity added
+ * once when the game got close late, withdrawn when the market halted. Never counted as a fan.
+ */
+export const ClutchEventSchema = z.object({
+  state: z.enum(['active', 'withdrawn', 'collected', 'skipped', 'failed']),
+  skipReason: z.enum(['balance', 'sol', 'dry-run']).nullable(),
+  /** The trigger: when the detector fired. */
+  detectedAt: UnixSecondsSchema,
+  period: z.number().int().min(4),
+  clockSecs: z.number().int().nonnegative(),
+  homeScore: z.number().int(),
+  awayScore: z.number().int(),
+  amountUsdc: AmountSchema,
+  /** Deposit + guard swap, from the transaction meta. */
+  spentUsdc: AmountSchema.nullable(),
+  lpWallet: PubkeySchema,
+  depositSig: SignatureSchema.nullable(),
+  depositedAt: UnixSecondsSchema.nullable(),
+  /** Measured, never guessed: null when the after-read failed. */
+  depth: z
+    .object({
+      /** The fixed swap the measure quotes, e.g. "10". */
+      probeUsdc: AmountSchema,
+      impactBeforeBps: z.number().int().nonnegative(),
+      impactAfterBps: z.number().int().nonnegative(),
+      /** False: other trades landed between the reads; the after figure is then simulated at the same price. */
+      clean: z.boolean(),
+      measuredAt: UnixSecondsSchema,
+    })
+    .nullable(),
+  withdrawSig: SignatureSchema.nullable(),
+  withdrawnAt: UnixSecondsSchema.nullable(),
+  withdrawPath: ClutchWithdrawPathSchema.nullable(),
+  /** Seconds from the market's halt to the withdraw; null when no halt is known or it came first. */
+  withdrawLagSecs: z.number().int().nonnegative().nullable(),
+  withdrawRefused: z.boolean(),
+  collectSig: SignatureSchema.nullable(),
+  collectedUsdc: AmountSchema.nullable(),
+})
+
 export const GameDetailSchema = GameSchema.extend({
   /** The "Market rules" text, one rule per item (spec section 6.2). */
   rules: z.array(z.string()),
   resolutions: z.array(ResolutionSchema),
   activity: GameActivitySchema,
+  /** The Clutch Window on the winner market; null when none fired; absent on older builds. */
+  clutch: ClutchEventSchema.nullable().optional(),
 })
+
+export const TeamCodeSchema = z.string().regex(/^[A-Z]{2,5}$/, 'a team code such as MEM')
+
+/** The push services Horagon will POST to. The keeper never sends to any other host (SSRF). */
+const PUSH_HOSTS: ReadonlySet<string> = new Set([
+  'fcm.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+])
+const PUSH_HOST_SUFFIXES = ['.push.apple.com', '.notify.windows.com'] as const
+
+/**
+ * True for an `https:` URL on a known push service: no user info, no port but 443, and a host
+ * that is one of the allowed names or ends in an allowed suffix.
+ */
+export function isPushServiceUrl(raw: string): boolean {
+  if (raw.length > 1024) return false
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return false
+  if (url.port !== '' && url.port !== '443') return false
+  const host = url.hostname.toLowerCase()
+  return PUSH_HOSTS.has(host) || PUSH_HOST_SUFFIXES.some((s) => host.endsWith(s))
+}
+
+export const PushKeysSchema = z.strictObject({
+  p256dh: z.string().regex(/^[A-Za-z0-9_-]{86,88}={0,2}$/, 'a P-256 public key, base64url'),
+  auth: z.string().regex(/^[A-Za-z0-9_-]{21,24}={0,2}$/, 'a push auth secret, base64url'),
+})
+export const PushEndpointSchema = z
+  .url()
+  .max(1024)
+  .refine(isPushServiceUrl, 'not a known push service')
+/** Followed team codes, 1 to 30, deduplicated in order. */
+export const PushTeamsSchema = z
+  .array(TeamCodeSchema)
+  .min(1)
+  .max(30)
+  .transform((t) => [...new Set(t)])
+
+export const PushSubscribeRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  keys: PushKeysSchema,
+  teams: PushTeamsSchema,
+})
+export const PushTeamsRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  auth: PushKeysSchema.shape.auth,
+  teams: PushTeamsSchema,
+})
+export const PushUnsubscribeRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  auth: PushKeysSchema.shape.auth,
+})
+export const PushRotateRequestSchema = z.strictObject({
+  old: PushUnsubscribeRequestSchema,
+  endpoint: PushEndpointSchema,
+  keys: PushKeysSchema,
+})
+export const PushKeyResponseSchema = z.object({
+  /** The VAPID public key, base64url (an uncompressed P-256 point, 65 bytes). */
+  publicKey: z.string().regex(/^[A-Za-z0-9_-]{86,88}$/, 'a VAPID public key, base64url'),
+})
+export const PushStateResponseSchema = z.object({ teams: z.array(TeamCodeSchema) })
+export const PushRemovedResponseSchema = z.object({ removed: z.boolean() })
 
 export const GamesQuerySchema = z.strictObject({
   /**
@@ -672,6 +823,8 @@ export const NightGameSchema = z.object({
     fanWallets: CountSchema,
     agent: CountSchema,
     others: CountSchema,
+    /** Of `others`, the swaps of Horagon's fleet agents; absent on older API builds. */
+    fleet: CountSchema.optional(),
   }),
   /**
    * The reference agent on the winner market (R2b `gameActivity`): its swaps, volume, last block
@@ -719,6 +872,152 @@ export const NightSchema = z.object({
   games: z.array(NightGameSchema),
 })
 
+/** Who sent a transaction on the proof tape (docs/fleet-and-proof.md section 4.2). */
+export const ProofActorKindSchema = z.enum([
+  'fan',
+  'reference-agent',
+  'fleet-agent',
+  'outside-agent',
+  'bot',
+  'team',
+  'keeper',
+])
+
+/** One transaction on the home page's chain tape, newest first. */
+export const ProofEventSchema = z.object({
+  sig: SignatureSchema,
+  ts: UnixSecondsSchema,
+  gameId: GameIdSchema,
+  home: z.string(),
+  away: z.string(),
+  kind: z.enum(['swap', 'propose', 'finalize']),
+  actor: z.object({
+    kind: ProofActorKindSchema,
+    /** horagon:bot, a fleet agent's name, or an outside agent's self-chosen name; else null. */
+    name: z.string().nullable(),
+    /** The signer of a swap; null for the keeper's result transactions. */
+    wallet: PubkeySchema.nullable(),
+  }),
+  /** Swaps: the team whose shares were bought or sold (home = YES). */
+  side: z.enum(['home', 'away']).nullable(),
+  action: z.enum(['bought', 'sold', 'swapped']).nullable(),
+  /** Swaps: the absolute USDC leg. */
+  usdc: AmountSchema.nullable(),
+  /** Proposals and finals: who won. */
+  outcome: z.enum(['home', 'away']).nullable(),
+})
+
+/**
+ * `GET /api/v1/proof` (the home page's proof strip and chain tape): what Horagon has put on chain
+ * on NBA markets, read from the indexer's copy of the chain. Swaps are split by who sent them,
+ * each wallet classed once: the reference agent, a fleet agent, another team wallet, an outside
+ * agent, another bot, then a fan. A live display: `node scripts/count-fans.mjs` is the official
+ * count. Practice never counts.
+ */
+export const ProofSchema = z
+  .object({
+    asOf: UnixSecondsSchema,
+    /** NBA winner markets created on chain, and those whose result is final on chain (/record). */
+    markets: z.object({ created: CountSchema, final: CountSchema }),
+    /** ET game dates with a market created on chain; `last` is the newest with a final result. */
+    nights: z.object({
+      count: CountSchema,
+      first: z.iso.date().nullable(),
+      last: z.iso.date().nullable(),
+    }),
+    txs: z.object({
+      /** creates + halts + proposals + finals + recycles + swaps. */
+      total: CountSchema,
+      creates: CountSchema,
+      halts: CountSchema,
+      proposals: CountSchema,
+      finals: CountSchema,
+      recycles: CountSchema,
+      swaps: CountSchema,
+    }),
+    /** Swap transactions by who sent them; sums to `txs.swaps`. */
+    swaps: z.object({
+      referenceAgent: CountSchema,
+      fleet: CountSchema,
+      outsideAgents: CountSchema,
+      otherTeam: CountSchema,
+      bots: CountSchema,
+      fans: CountSchema,
+    }),
+    /** mUSDC volume: all swaps, the disclosed agents' (reference, fleet, outside), and fans'. */
+    volumeUsdc: z.object({ total: AmountSchema, agents: AmountSchema, fans: AmountSchema }),
+    /** Wallets with a swap that class as a fan here. */
+    fans: z.object({ wallets: CountSchema }),
+    /**
+     * Agent wallets with a swap in the last 7 days (`trading`: reference, fleet and outside), and
+     * of those, the fleet's and the outside agents'.
+     */
+    agents: z.object({ trading: CountSchema, fleet: CountSchema, outside: CountSchema }),
+    tape: z.array(ProofEventSchema).max(40),
+  })
+  .refine(
+    (p) =>
+      p.swaps.referenceAgent +
+        p.swaps.fleet +
+        p.swaps.outsideAgents +
+        p.swaps.otherTeam +
+        p.swaps.bots +
+        p.swaps.fans ===
+      p.txs.swaps,
+    { message: 'swaps by sender do not sum to the swap count' },
+  )
+  .refine((p) => p.markets.final <= p.markets.created, {
+    message: 'more final results than markets',
+  })
+
+/** The calibration measure of the /agent board (docs/fleet-and-proof.md section 4.5). */
+export const CALIBRATION_METHOD = 'brier-before-after-v1'
+
+/** One agent on the /agent board. */
+export const AgentBoardRowSchema = z.object({
+  /** Null only for a fleet agent with no swap yet: its swaps name its wallet. */
+  wallet: PubkeySchema.nullable(),
+  /** horagon:bot, a fleet agent's name, or the outside agent's self-chosen memo name. */
+  name: z.string(),
+  kind: z.enum(['reference-agent', 'fleet-agent', 'outside-agent']),
+  /** The fleet's title and one-liner, or the reference agent's; null for outside agents. */
+  title: z.string().nullable(),
+  strategy: z.string().nullable(),
+  swaps: CountSchema,
+  games: CountSchema,
+  volumeUsdc: AmountSchema,
+  /** First and newest swap; null for a fleet agent with no swap yet. */
+  firstTs: UnixSecondsSchema.nullable(),
+  lastTs: UnixSecondsSchema.nullable(),
+  /**
+   * Brier score of the sampled price just before and just after each scored swap, against the
+   * final result, averaged; null while nothing is scored. A measurement, never a rank.
+   */
+  calibration: z.object({
+    scored: CountSchema,
+    brierBefore: z.number().min(0).max(1).nullable(),
+    brierAfter: z.number().min(0).max(1).nullable(),
+  }),
+})
+
+/**
+ * `GET /api/v1/agents` (the /agent board): every agent that trades Horagon's NBA markets, in a
+ * fixed order (the reference agent, the fleet in roster order, then outside agents by first
+ * swap). Never sorted by a score: no prize, no ranking, no profit board.
+ */
+export const AgentsBoardSchema = z.object({
+  asOf: UnixSecondsSchema,
+  method: z.literal(CALIBRATION_METHOD),
+  agents: z.array(AgentBoardRowSchema),
+  /**
+   * Every wallet docs/fleet-wallets.json names that docs/metrics-wallets.json lists as a team
+   * wallet, in fleet-file order, as this API build knows them: the fleet's disclosure before its first swap, and the list the fleet
+   * checks before it sends (a fleet wallet this list lacks would be shown as an outside agent).
+   * Absent on older API builds.
+   */
+  fleetWallets: z.array(PubkeySchema).optional(),
+})
+
 export type GameStatus = z.infer<typeof GameStatusSchema>
 export type MarketKind = z.infer<typeof MarketKindSchema>
 export type MarketStatus = z.infer<typeof MarketStatusSchema>
@@ -728,6 +1027,15 @@ export type Outcome = z.infer<typeof OutcomeSchema>
 export type MarketSummary = z.infer<typeof MarketSummarySchema>
 export type Game = z.infer<typeof GameSchema>
 export type GameDetail = z.infer<typeof GameDetailSchema>
+export type ClutchEvent = z.infer<typeof ClutchEventSchema>
+export type ClutchWithdrawPath = z.infer<typeof ClutchWithdrawPathSchema>
+export type PushSubscribeRequest = z.infer<typeof PushSubscribeRequestSchema>
+export type PushTeamsRequest = z.infer<typeof PushTeamsRequestSchema>
+export type PushUnsubscribeRequest = z.infer<typeof PushUnsubscribeRequestSchema>
+export type PushRotateRequest = z.infer<typeof PushRotateRequestSchema>
+export type PushKeyResponse = z.infer<typeof PushKeyResponseSchema>
+export type PushStateResponse = z.infer<typeof PushStateResponseSchema>
+export type PushRemovedResponse = z.infer<typeof PushRemovedResponseSchema>
 export type GameActivity = z.infer<typeof GameActivitySchema>
 /** One swap on a game's winner market and who sent it (`GameActivity.moves`). */
 export type GameMove = NonNullable<GameActivity['moves']>[number]
@@ -765,6 +1073,11 @@ export type NightMoment = z.infer<typeof NightMomentSchema>
 export type NightMoments = z.infer<typeof NightMomentsSchema>
 export type NightGame = z.infer<typeof NightGameSchema>
 export type Night = z.infer<typeof NightSchema>
+export type ProofActorKind = z.infer<typeof ProofActorKindSchema>
+export type ProofEvent = z.infer<typeof ProofEventSchema>
+export type Proof = z.infer<typeof ProofSchema>
+export type AgentBoardRow = z.infer<typeof AgentBoardRowSchema>
+export type AgentsBoard = z.infer<typeof AgentsBoardSchema>
 
 /** On-chain `GameMarket.kind` <-> API name. */
 export const MARKET_KIND_CODE: Readonly<Record<MarketKind, 0 | 1>> = { winner: 0, 'second-half': 1 }

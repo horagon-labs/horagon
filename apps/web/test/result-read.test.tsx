@@ -155,6 +155,37 @@ describe('the sentence matrix (§6.1)', () => {
     expect(checked).toBeGreaterThan(60)
   })
 
+  it('ends a run that could not finish on one sentence, its reason in the error box', () => {
+    // r-polish: the reasons made these the longest sentences, and the H1's box held the longest
+    // from the first paint (about 85 px of nothing under the 7 of 7 sentence at 375 px).
+    const base = { ...FACTS, passed: 0, failure: null }
+    const stops = [
+      [null, true],
+      ['the evidence did not load, so nothing was hashed', false],
+      ['the Config account could not be read, so the proposer was not compared', false],
+    ] as const
+    for (const chain of ['finalized', 'proposed', 'halted'] as const) {
+      const words = stops.map(([stopped]) =>
+        openingSentence(chain, 'failed', 'unchecked', { ...base, stopped }),
+      )
+      expect(new Set(words).size, chain).toBe(1)
+      expect(words[0], chain).toMatch(/Your browser could not finish the check\.$/)
+    }
+    // Each reason a run can stop for has its box, which says why.
+    const box = (id: Check['id']) =>
+      errorBoxOf(
+        { checks: [{ id, state: 'unchecked', label: id, values: [] }] } as unknown as VerifyResult,
+        false,
+      )?.code
+    expect([errorBoxOf(null, true)?.code, box('hash'), box('proposer')]).toEqual([
+      'RPC_UNREACHABLE',
+      'EVIDENCE_UNREACHABLE',
+      'CONFIG_UNREADABLE',
+    ])
+    // A final result's set: the not-run, running, 7 of 7, seven mismatches and one stop.
+    expect(openingSentences('finalized', { status: 'final' }, base)).toHaveLength(11)
+  })
+
   it('keeps the words rules: no "!", no wager words, no "anyone" for a challenge', () => {
     for (const [c, r, v] of cells) {
       if (!reachable(c, r, v)) continue
@@ -173,7 +204,8 @@ describe('the sentence matrix (§6.1)', () => {
       'Our record says ATL won 87–86, but your browser found a mismatch: the evidence does not hash to the hash on chain.',
     )
     expect(openingSentence('recycled', 'failed', 'unchecked', FACTS)).toBe(
-      'Our record says ATL won 87–86, final on chain. Your browser could not finish the check: the evidence did not load, so nothing was hashed.',
+      // Why it stopped is the error box's (EVIDENCE_UNREACHABLE), not the H1's.
+      'Our record says ATL won 87–86, final on chain. Your browser could not finish the check.',
     )
     expect(openingSentence('recycled', 'running', 'unchecked', FACTS)).toBe(
       'Our record says ATL won 87–86, and the result is final on chain. Your browser is checking that now.',

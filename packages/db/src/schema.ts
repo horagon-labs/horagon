@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm'
 import {
   bigint,
   boolean,
+  check,
   doublePrecision,
   index,
   integer,
@@ -329,3 +330,178 @@ export const flags = pgTable('flags', {
   /** Who set it: `ops` for horagon-ops. */
   updatedBy: text('updated_by').notNull(),
 })
+
+/** States of a Clutch Window reserve row (docs/clutch-window.md section 7). */
+export const CLUTCH_STATES = [
+  'pending',
+  'active',
+  'withdrawn',
+  'collected',
+  'skipped',
+  'failed',
+] as const
+export type ClutchState = (typeof CLUTCH_STATES)[number]
+export const CLUTCH_SKIP_REASONS = ['balance', 'sol', 'dry-run'] as const
+export type ClutchSkipReason = (typeof CLUTCH_SKIP_REASONS)[number]
+/** How the reserve left the pool (docs/clutch-window.md sections 5 and 6). */
+export const CLUTCH_WITHDRAW_PATHS = [
+  'halt',
+  'cli',
+  'ops',
+  'horn',
+  'watcher',
+  'split',
+  'late',
+] as const
+export type ClutchWithdrawPath = (typeof CLUTCH_WITHDRAW_PATHS)[number]
+
+/**
+ * The Clutch Window's team liquidity: at most one row per winner market, inserted before any
+ * send (`reserveClutch`). The LP is the attestor key; amounts are raw mUSDC (6 decimals).
+ */
+export const clutchDeposits = pgTable(
+  'clutch_deposits',
+  {
+    market: text('market')
+      .primaryKey()
+      .references(() => markets.pubkey),
+    gameId: text('game_id')
+      .notNull()
+      .references(() => games.id),
+    /** pending | active | withdrawn | collected | skipped | failed */
+    state: text('state').$type<ClutchState>().notNull(),
+    /** balance | sol | dry-run, set exactly when `state` is skipped. */
+    skipReason: text('skip_reason').$type<ClutchSkipReason>(),
+    /** The reserve's LP and signer: the attestor key. */
+    lpWallet: text('lp_wallet').notNull(),
+    detectedAt: ts('detected_at').notNull().defaultNow(),
+    /** The trigger: period, clock and score when the detector fired. */
+    period: smallint('period').notNull(),
+    clockSecs: integer('clock_secs').notNull(),
+    homeScore: integer('home_score').notNull(),
+    awayScore: integer('away_score').notNull(),
+    /** Raw mUSDC the reserve deposits. */
+    amount: raw('amount').notNull(),
+    /** LP shares minted, u128 as a decimal string. */
+    shares: text('shares'),
+    sentAt: ts('sent_at'),
+    /** Every signed deposit attempt, written before its send (at most 8). */
+    attemptSigs: text('attempt_sigs').array().notNull().default(sql`'{}'::text[]`),
+    /** The highest `lastValidBlockHeight` among the attempts. */
+    lastValidHeight: raw('last_valid_height'),
+    depositSig: text('deposit_sig'),
+    /** The slot the deposit landed in. */
+    depositSlot: raw('deposit_slot'),
+    /** The slot a read last saw the reserve's LpPosition: a confirmed absence read must reach it. */
+    lpSeenSlot: raw('lp_seen_slot'),
+    depositedAt: ts('deposited_at'),
+    /** Deposit + guard swap, raw mUSDC, from the transaction meta. */
+    spentUsdc: raw('spent_usdc'),
+    priceAtDeposit: doublePrecision('price_at_deposit'),
+    lEffBefore: doublePrecision('l_eff_before'),
+    lEffAfter: doublePrecision('l_eff_after'),
+    /** Price impact of the depth probe swap before and after the deposit, at one `now`. */
+    impactBeforeBps: integer('impact_before_bps'),
+    impactAfterBps: integer('impact_after_bps'),
+    /** The after figure simulated at the same price (used when the reads were not clean). */
+    impactAfterSimBps: integer('impact_after_sim_bps'),
+    /** False: other trades landed between the before and after reads. */
+    depthClean: boolean('depth_clean'),
+    depthAt: ts('depth_at'),
+    withdrawSig: text('withdraw_sig'),
+    /** halt | cli | ops | horn | watcher | split | late */
+    withdrawPath: text('withdraw_path').$type<ClutchWithdrawPath>(),
+    withdrawnAt: ts('withdrawn_at'),
+    /** The program refused the withdraw (after end_ts); the shares wait for residuals. */
+    withdrawRefused: boolean('withdraw_refused').notNull().default(false),
+    redeemSig: text('redeem_sig'),
+    collectSig: text('collect_sig'),
+    collectedUsdc: raw('collected_usdc'),
+    collectedAt: ts('collected_at'),
+    /** Set when nothing is left to watch or collect: the watcher skips the row from then on. */
+    settledAt: ts('settled_at'),
+    pushTargets: integer('push_targets'),
+    pushSent: integer('push_sent'),
+    pushGone: integer('push_gone'),
+    error: text('error'),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    index('clutch_deposits_game_idx').on(t.gameId),
+    index('clutch_deposits_unsettled_idx').on(t.market).where(sql`${t.settledAt} is null`),
+    check(
+      'clutch_deposits_state_check',
+      sql`${t.state} in ('pending','active','withdrawn','collected','skipped','failed')`,
+    ),
+    check(
+      'clutch_deposits_skip_check',
+      sql`(${t.state} = 'skipped') = (${t.skipReason} is not null)`,
+    ),
+    check(
+      'clutch_deposits_skip_reason_check',
+      sql`${t.skipReason} is null or ${t.skipReason} in ('balance','sol','dry-run')`,
+    ),
+    check(
+      'clutch_deposits_withdraw_path_check',
+      sql`${t.withdrawPath} is null or ${t.withdrawPath} in ('halt','cli','ops','horn','watcher','split','late')`,
+    ),
+    check(
+      'clutch_deposits_trigger_check',
+      sql`${t.period} >= 4 and ${t.clockSecs} >= 0 and ${t.amount} >= 0`,
+    ),
+    check(
+      'clutch_deposits_shares_check',
+      sql`${t.shares} is null or ${t.shares} ~ '^[0-9]{1,39}$'`,
+    ),
+    check('clutch_deposits_sigs_check', sql`cardinality(${t.attemptSigs}) <= 8`),
+    check(
+      'clutch_deposits_withdrawn_check',
+      sql`${t.state} not in ('withdrawn','collected') or ${t.withdrawnAt} is not null or ${t.withdrawRefused}`,
+    ),
+    check(
+      'clutch_deposits_settled_check',
+      sql`${t.settledAt} is null or ${t.state} in ('collected','skipped','failed')`,
+    ),
+  ],
+)
+
+/**
+ * Web Push subscriptions for followed teams. No IP, wallet, user agent or name: the endpoint is
+ * an unguessable capability, and `auth` must match to change or delete a row.
+ */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: serial('id').primaryKey(),
+    endpoint: text('endpoint').notNull(),
+    /** sha256(endpoint), hex: the key rows are looked up by, and the only form ever logged. */
+    endpointHash: text('endpoint_hash').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    /** Followed team codes, 1 to 30. */
+    teams: text('teams').array().notNull(),
+    /** Markets already pushed to this subscription: the 16 newest. */
+    pushedMarkets: text('pushed_markets').array().notNull().default(sql`'{}'::text[]`),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+    lastPushAt: ts('last_push_at'),
+  },
+  (t) => [
+    index('push_subscriptions_teams_idx').using('gin', t.teams),
+    index('push_subscriptions_touched_idx').using(
+      'btree',
+      sql`greatest(${t.updatedAt}, coalesce(${t.lastPushAt}, ${t.updatedAt}))`,
+    ),
+    check(
+      'push_subscriptions_endpoint_check',
+      sql`char_length(${t.endpoint}) between 20 and 1024 and ${t.endpoint} like 'https://%'`,
+    ),
+    check('push_subscriptions_hash_check', sql`${t.endpointHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'push_subscriptions_keys_check',
+      sql`char_length(${t.p256dh}) between 86 and 90 and char_length(${t.auth}) between 21 and 26`,
+    ),
+    check('push_subscriptions_teams_check', sql`cardinality(${t.teams}) between 1 and 30`),
+    check('push_subscriptions_pushed_check', sql`cardinality(${t.pushedMarkets}) <= 16`),
+  ],
+)

@@ -43,6 +43,13 @@
       "when": 1796022231924,
       "tag": "0005_trades_agent_name",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796178246050,
+      "tag": "0006_clutch_window",
+      "breakpoints": true
     }
   ]
 }

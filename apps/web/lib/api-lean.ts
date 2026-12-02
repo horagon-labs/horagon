@@ -36,6 +36,8 @@ export const str: Guard<string> = (v, p) =>
   typeof v === 'string' ? v : fail(p, 'expected a string')
 export const bool: Guard<boolean> = (v, p) =>
   typeof v === 'boolean' ? v : fail(p, 'expected a boolean')
+/** `true` only (a zod `z.literal(true)`). */
+export const isTrue: Guard<true> = (v, p) => (v === true ? true : fail(p, 'expected true'))
 
 export const num =
   (min = -Infinity, max = Infinity, int = false): Guard<number> =>

@@ -11,7 +11,11 @@ vi.mock('node:fs/promises', async (orig) => ({
   ...(await orig<typeof import('node:fs/promises')>()),
   readFile: read,
 }))
-const server = vi.hoisted(() => ({ initialGame: vi.fn(), initialStory: vi.fn() }))
+const server = vi.hoisted(() => ({
+  initialGame: vi.fn(),
+  initialStory: vi.fn(),
+  nightStory: vi.fn(),
+}))
 vi.mock('../lib/server/api', () => server)
 
 const { ogFonts } = await import('../lib/server/og-fonts')
@@ -42,7 +46,7 @@ describe('the share images with no font files', () => {
         fonts,
       }),
     )
-    server.initialStory.mockResolvedValue(null)
+    server.nightStory.mockResolvedValue({ kind: 'unknown' })
     await isCard(
       (await nightImage({ params: Promise.resolve({ date: '2026-11-27' }) })) as Response,
     )

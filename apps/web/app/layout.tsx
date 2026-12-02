@@ -19,9 +19,11 @@ import './globals.css'
 
 // Self-hosted (first screen v2 §8.2, S10): the committed OFL latin subsets in app/fonts, served
 // from /_next/static/media, so no font host is reached at build or at runtime. Both are variable
-// fonts: one file per family, preloaded. adjustFontFallback (the default, Arial) computes the
-// metric-adjusted fallback from the files themselves, so the swap moves nothing
-// (test/fonts.test.ts).
+// fonts: one file per family, preloaded. For Space Grotesk, adjustFontFallback (Arial) computes the
+// metric-adjusted fallback from the file itself. JetBrains Mono falls back to a monospace face
+// instead ('Horagon Mono Fallback' in globals.css, every glyph 0.6 em like the font's): an Arial
+// stand-in is proportional, so each mono line changed width at the swap (CLS up to 0.015).
+// Both pinned by test/fonts.test.ts, so the swap moves nothing.
 const grotesk = localFont({
   src: './fonts/space-grotesk-latin.woff2',
   weight: '300 700',
@@ -34,7 +36,8 @@ const mono = localFont({
   weight: '100 800',
   variable: '--font-jetbrains',
   display: 'swap',
-  adjustFontFallback: 'Arial',
+  adjustFontFallback: false,
+  fallback: ["'Horagon Mono Fallback'"],
 })
 
 export const metadata: Metadata = {

@@ -11,7 +11,9 @@
 //      wallet with no sponsored trade that landed on an earlier UTC day reserves under the cap
 //      less its reserve slice (RATE_LIMITED, reason RESERVE_ONLY), so new wallets cannot use the
 //      whole day up; the first such refusal of a UTC day logs `sponsor-reserve-only` (paged)
-//   9. simulate with sigVerify; release on failure   -> SLIPPAGE_EXCEEDED, ... PROGRAM_ERROR
+//   9. every swapped market still has its Authority LpPosition (a halt closes it; Clutch Window
+//      9.2), then simulate with sigVerify; release on failure -> MARKET_HALTED, SLIPPAGE_EXCEEDED,
+//      ... PROGRAM_ERROR
 //  10. take the daily ATA budget (wallet and hashed IP); release if it is used up
 //  11. send with skipPreflight and return the signature at once. A send error may come after
 //      the node took the transaction, so the reservation and the ATA budget stay spent and the
@@ -33,14 +35,21 @@ import {
   sponsorReserve,
   sponsorSpentSince,
 } from '@horagon/db'
-import { assertNotMainnetGenesis, errorSummary, fromProgramError, PROTOCOL_DAO } from '@horagon/sdk'
+import {
+  assertNotMainnetGenesis,
+  decodeLpPosition,
+  errorSummary,
+  fromProgramError,
+  lpPositionAddress,
+  PROTOCOL_DAO,
+} from '@horagon/sdk'
 import { ComputeBudgetProgram, PublicKey, VersionedTransaction } from '@solana/web3.js'
 import bs58 from 'bs58'
 import { RPC_DOWN_HINT, rawProgramFailure, rpc } from '../chain'
 import type { ApiDeps, SponsorConfig } from '../deps'
 import { ApiError } from '../problem'
 import { DEFAULT_SPONSOR_LIMITS, type SponsorPolicy, type SponsorVerdict } from './policy'
-import { validateSponsoredTransaction } from './validate'
+import { swappedMarkets, validateSponsoredTransaction } from './validate'
 
 const LAMPORTS_PER_SIGNATURE = 5_000n
 /** Rent-exempt minimum of a 165-byte SPL token account; read once from the RPC, then kept. */
@@ -279,6 +288,7 @@ export async function submitSponsored(
   }
 
   try {
+    await assertSwapMarketsTrade(deps, tx)
     const sim = await deps.connection.simulateTransaction(tx, {
       sigVerify: true,
       commitment: 'confirmed',
@@ -425,6 +435,27 @@ async function takeAtaBudget(
       })
     }
     taken.push([key, capacity])
+  }
+}
+
+/**
+ * The sponsor never co-signs a swap on a market whose Authority LpPosition is gone: a halt
+ * withdraws it in the same instruction, so only another LP's liquidity (the Clutch Window's
+ * reserve, in the seconds before it leaves) could still fill the swap.
+ */
+async function assertSwapMarketsTrade(deps: ApiDeps, tx: VersionedTransaction): Promise<void> {
+  const markets = swappedMarkets(tx)
+  if (markets.length === 0) return
+  const infos = await rpc('getMultipleAccountsInfo', () =>
+    deps.connection.getMultipleAccountsInfo(
+      markets.map((m) => lpPositionAddress(m, deps.program.authority)),
+      'confirmed',
+    ),
+  )
+  if (infos.some((info) => !info || decodeLpPosition(info.data).shares === 0n)) {
+    throw new ApiError('MARKET_HALTED', 'Trading on this market is halted', {
+      reason: 'SPONSOR_MARKET_CLOSED',
+    })
   }
 }
 

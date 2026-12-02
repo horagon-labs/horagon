@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { TradeRow } from '@horagon/db'
-import { GameActivitySchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
+import { GAME_MOVES_MAX, GameActivitySchema, REFERENCE_AGENT_WALLET } from '@horagon/sdk'
 import { Keypair } from '@solana/web3.js'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
@@ -9,9 +9,10 @@ import {
   isRateBot as countFansIsRateBot,
 } from '../../../scripts/count-fans.mjs'
 import { BOT_RATE, counterpartyOf, gameActivity, isRateBot, TEAM_WALLETS } from '../src/activity'
+import { FLEET_WALLETS, TEAM_WALLET_ROLES } from '../src/team-wallets'
 
 const AGENT = REFERENCE_AGENT_WALLET
-/** The other team-burner of docs/metrics-wallets.json. */
+/** Another team-burner of docs/metrics-wallets.json. */
 const TEAM = '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN'
 const T0 = 1_795_000_000
 
@@ -352,6 +353,33 @@ describe('gameActivity moves (M4): one per swap on the winner market, by who sen
     expect(a.moves).toHaveLength(20)
   })
 
+  it('keeps the newest GAME_MOVES_MAX moves and counts the rest, the tallies whole', () => {
+    const n = GAME_MOVES_MAX + 25
+    // A fan's swap every 30 s (never 20 within 300 s, so a fan), and the agent's last.
+    const fans = Array.from({ length: n - 1 }, (_, i) =>
+      row(`Fan${String(i).padStart(40, '1')}`, { secs: i * 30 }),
+    )
+    const rows = [...fans, row(AGENT, { secs: n * 30 })]
+    const a = gameActivity(rows, new Set(), undefined, cap)
+    expect(a.moves).toHaveLength(GAME_MOVES_MAX)
+    expect(a.movesOmitted).toBe(25)
+    // Oldest first, from the 26th swap on; the newest (the agent's) last, so who moved it last holds.
+    expect(a.moves?.[0]).toEqual({ ts: T0 + 25 * 30, by: 'fan' })
+    expect(a.moves?.at(-1)).toEqual({ ts: T0 + n * 30, by: 'agent' })
+    expect(a.fans.swaps + a.agent.swaps).toBe(n)
+    expect(GameActivitySchema.parse(a)).toEqual(a)
+  })
+
+  it("names no omitted count at or under the cap, and reads an older API's longer list", () => {
+    const rows = Array.from({ length: GAME_MOVES_MAX }, (_, i) => row(AGENT, { secs: i * 30 }))
+    const a = gameActivity(rows, new Set(), undefined, cap)
+    expect(a.moves).toHaveLength(GAME_MOVES_MAX)
+    expect('movesOmitted' in a).toBe(false)
+    // Backward compatible both ways: no length bound in the schema, the new key optional.
+    const older = { ...a, moves: [...(a.moves ?? []), { ts: T0 + 99_999, by: 'fan' as const }] }
+    expect(GameActivitySchema.parse(older).moves).toHaveLength(GAME_MOVES_MAX + 1)
+  })
+
   it('lists none without a winner market to read', () => {
     expect(gameActivity([row(AGENT)], new Set()).moves).toBeUndefined()
     expect(gameActivity([], new Set(), undefined, cap).moves).toEqual([])
@@ -391,13 +419,25 @@ describe('isRateBot: the same answer as scripts/count-fans.mjs', () => {
   })
 })
 
-describe('TEAM_WALLETS: the copy of docs/metrics-wallets.json', () => {
+describe('TEAM_WALLETS: docs/metrics-wallets.json, imported at build time', () => {
   const file = JSON.parse(
     readFileSync(new URL('../../../docs/metrics-wallets.json', import.meta.url), 'utf8'),
   ) as { teamWallets: Array<{ pubkey: string; role: string }> }
 
   it('holds exactly the listed team wallets', () => {
     expect(new Set(TEAM_WALLETS)).toEqual(new Set(file.teamWallets.map((w) => w.pubkey)))
+  })
+
+  it('holds every role, and the fleet as exactly the pubkeys of docs/fleet-wallets.json', () => {
+    expect(new Map(TEAM_WALLET_ROLES)).toEqual(
+      new Map(file.teamWallets.map((w) => [w.pubkey, w.role])),
+    )
+    const fleet = JSON.parse(
+      readFileSync(new URL('../../../docs/fleet-wallets.json', import.meta.url), 'utf8'),
+    ) as { agents: Array<{ pubkey: string }> }
+    expect([...FLEET_WALLETS]).toEqual(fleet.agents.map((a) => a.pubkey))
+    expect(FLEET_WALLETS.size).toBeGreaterThan(0)
+    for (const w of FLEET_WALLETS) expect(TEAM_WALLETS.has(w)).toBe(true)
   })
 
   it('lists the reference agent as team-burner', () => {

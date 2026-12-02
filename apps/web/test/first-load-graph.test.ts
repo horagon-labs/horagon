@@ -123,8 +123,9 @@ function clientGraph(entries: readonly string[] = ENTRIES) {
     for (const spec of parsed.values) {
       const next = resolveLocal(file, spec)
       if (next) visit(next, isClient)
-      // A stylesheet loads no script; any other miss would be a module the walk skipped.
-      else if ((spec.startsWith('.') && !spec.endsWith('.css')) || mustResolve(spec)) {
+      // A stylesheet loads no script, and a JSON file imports nothing (packages/api reads
+      // docs/metrics-wallets.json so); any other miss would be a module the walk skipped.
+      else if ((spec.startsWith('.') && !/\.(css|json)$/.test(spec)) || mustResolve(spec)) {
         unresolved.push(`${file}: ${spec}`)
       }
     }
@@ -369,6 +370,29 @@ describe('the first load of / reaches no zod (S3)', () => {
     expect(files).not.toContain('packages/sdk/src/schemas.ts')
     expect(files.filter((f) => f.startsWith('packages/sdk/src/client/'))).toEqual([])
     expect([...home].filter(([, v]) => v.includes('@horagon/sdk/client'))).toEqual([])
+  })
+
+  it('the ping switch ships its first-load half only; the push client loads with import()', () => {
+    // docs/clutch-window.md 11.1, 11.4: the switch, its state machine and its words are on `/`,
+    // with no @horagon/sdk value; the client (key, worker, routes) is a chunk of its own.
+    for (const f of ['ping-toggle.tsx', 'push/state.ts', 'push/copy.ts']) {
+      expect(
+        files.some((x) => x.endsWith(f)),
+        f,
+      ).toBe(true)
+    }
+    expect(files).not.toContain('apps/web/lib/push/client.ts')
+    const push = [...home].filter(([f]) => /ping-toggle|[\\/]push[\\/]/.test(f))
+    expect(push.length).toBe(3)
+    for (const [f, values] of push) {
+      expect(
+        values.filter((v) => v.startsWith('@horagon/')),
+        name(f),
+      ).toEqual([])
+    }
+    expect(readFileSync(join(WEB, 'components/chrono/ping-toggle.tsx'), 'utf8')).toContain(
+      "import('../../lib/push/client')",
+    )
   })
 
   it('the built SDK entries / uses import no zod, chunks included', () => {

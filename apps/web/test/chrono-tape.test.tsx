@@ -2,10 +2,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Scorebug } from '../components/chrono/scorebug'
 import { scrollKey, stillPoints, stillSlots, Tape } from '../components/chrono/tape'
+import { chartSeries } from '../lib/chart'
 import { game, history, market, NOW } from '../lib/chrono/fixtures'
 import { findRuns } from '../lib/chrono/runs'
-import { periodLabel, periodStarts, runMarkers, tapePercent, tapeTime } from '../lib/chrono/tape'
-import { COLORS } from '../lib/chrono/tokens'
+import {
+  CLUTCH_MARK,
+  clutchSlot,
+  periodLabel,
+  periodStarts,
+  runMarkers,
+  tapePercent,
+  tapeTime,
+} from '../lib/chrono/tape'
+import { COLORS, contrast } from '../lib/chrono/tokens'
 
 const MKT = market().pubkey
 const TEAMS = { home: 'CLE', away: 'MEM' }
@@ -124,6 +133,25 @@ describe('the Tape on intent (first-screen v2 S4, spec 11.3)', () => {
     expect(h).not.toContain('NaN')
   })
 
+  it('says the ticks are the newest moves when the API left older ones out', () => {
+    const moves = Array.from({ length: 1_000 }, (_, i) => ({ ts: 1_000 + i, by: 'fan' as const }))
+    const capped = renderToStaticMarkup(
+      <Tape
+        history={history()}
+        market={MKT}
+        home="CLE"
+        away="MEM"
+        moves={moves}
+        movesOmitted={25}
+      />,
+    )
+    expect(capped).toMatch(/data-tape-omitted[^>]*>Ticks: the newest 1,000 moves</)
+    const whole = renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" moves={moves} />,
+    )
+    expect(whole).not.toContain('data-tape-omitted')
+  })
+
   it('counts a scroll key on the page as a real scroll, never one inside a control', () => {
     expect(scrollKey('PageDown', null)).toBe(true)
     expect(scrollKey(' ', null)).toBe(true)
@@ -151,5 +179,65 @@ describe('Scorebug (spec 3.2)', () => {
     expect(html.match(/>–<\/bdi><\/p>/g)).toHaveLength(2)
     expect(html).not.toContain('data-live')
     expect(html).not.toContain('data-run')
+  })
+})
+
+describe('the team-liquidity mark (docs/clutch-window.md 11.3)', () => {
+  const slots = stillSlots(...Object.values(chartSeriesOf()))
+  function chartSeriesOf() {
+    const s = chartSeries(history(), MKT)
+    return { market: s.market, model: s.model }
+  }
+
+  it('stands on the last Tape time at or before the deposit', () => {
+    const first = slots[0] as number
+    const mid = slots[2] as number
+    expect(clutchSlot(mid, slots)).toBe(mid)
+    expect(clutchSlot(mid + 1, slots)).toBe(mid)
+    expect(clutchSlot(first - 100, slots)).toBe(first)
+    expect(clutchSlot(null, slots)).toBeNull()
+    expect(clutchSlot(mid, [])).toBeNull()
+  })
+
+  it('is one 8 px diamond in brass, outlined, at the slot of the deposit, still', () => {
+    const at = slots[2] as number
+    const html = renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" clutchAt={at} />,
+    )
+    expect(html.match(/data-tape-clutch="/g)).toHaveLength(1)
+    expect(html).toContain(`width="${CLUTCH_MARK.px}" height="${CLUTCH_MARK.px}"`)
+    expect(html).toContain(`stroke="${COLORS['brass-700']}"`)
+    const left = (((2 + 0.5) / slots.length) * 100).toFixed(2)
+    expect(html).toContain(`left:${left}%`)
+    // Shape, not motion: no animation class on the mark.
+    expect(html).not.toMatch(/data-tape-clutch="[^>]*animate/)
+  })
+
+  it('holds 3:1 against the Tape and its surfaces (WCAG 1.4.11)', () => {
+    for (const bg of [COLORS['enamel-950'], COLORS['enamel-900']]) {
+      expect(contrast(CLUTCH_MARK.stroke, bg)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('names the diamond in the legend only when one is drawn', () => {
+    const at = slots[2] as number
+    const legend = 'data-tape-clutch-legend'
+    const shown = renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" clutchAt={at} />,
+    )
+    expect(shown).toContain(legend)
+    expect(shown).toContain('/glyphs.svg#clutch')
+    expect(shown).toContain('Team liquidity')
+    for (const props of [{ clutchAt: null }, { clutchAt: undefined }]) {
+      const none = renderToStaticMarkup(
+        <Tape history={history()} market={MKT} home="CLE" away="MEM" {...props} />,
+      )
+      expect(none).not.toContain(legend)
+      expect(none).not.toContain('data-tape-clutch')
+    }
+    const loading = renderToStaticMarkup(
+      <Tape history={undefined} market={MKT} home="CLE" away="MEM" clutchAt={at} />,
+    )
+    expect(loading).not.toContain(legend)
   })
 })

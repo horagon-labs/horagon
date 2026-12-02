@@ -77,7 +77,10 @@ export interface SentenceFacts {
   passed: number
   /** Why the run found a mismatch: "the evidence does not hash to the hash on chain". */
   failure: string | null
-  /** Why the run could not finish: "the evidence did not load, so nothing was hashed". */
+  /**
+   * Why the run could not finish: "the evidence did not load, so nothing was hashed". Not in the
+   * sentence (the error box says it); kept so a run's facts stay whole.
+   */
   stopped: string | null
   /** A postponed or canceled game. */
   voidWord: 'postponed' | 'canceled' | null
@@ -94,6 +97,7 @@ export const bothClocks = (ts: number): string => `${etClock(ts)} · ${utcSecond
 
 const NOW_CHECKING = 'Your browser is checking that now.'
 const NOT_YET_RUN = 'The check below runs in your browser.'
+const COULD_NOT_FINISH = 'Your browser could not finish the check.'
 
 /** When a result can first go on chain: "11:00 PM ET, 3 h after the scheduled tip-off". */
 function earliest(f: SentenceFacts): string {
@@ -103,12 +107,15 @@ function earliest(f: SentenceFacts): string {
   return `from ${etClock(f.endTs)}${after}`
 }
 
-/** The run's tail for a sentence that only reports our record. */
-function tail(run: RunState, f: SentenceFacts): string {
+/**
+ * The run's tail for a sentence that only reports our record. A run that could not finish says
+ * so and no more: why it stopped is the error box's (ERROR_BOXES), in the rows' place right under
+ * the H1. With the reason in it, this was the longest sentence a page can end on, and the H1's box
+ * held it from the first paint: about 85 px of nothing under the 7 of 7 sentence at 375 px.
+ */
+function tail(run: RunState): string {
   if (run === 'running') return NOW_CHECKING
-  if (run === 'failed') {
-    return `Your browser could not finish the check: ${f.stopped ?? 'the chain did not answer'}.`
-  }
+  if (run === 'failed') return COULD_NOT_FINISH
   return NOT_YET_RUN
 }
 
@@ -138,7 +145,7 @@ export function openingSentence(
       const what = `This game was ${f.voidWord ?? 'postponed'}, and no result is on chain yet.`
       if (done && verdict === 'mismatch') return `Our record says ${lower(what)} But ${mismatch(f)}`
       if (done) return `${what} Your browser read the market on chain, and it is this market.`
-      return `Our record says ${lower(what)} ${tail(run, f)}`
+      return `Our record says ${lower(what)} ${tail(run)}`
     }
     case 'open': {
       const head = `this market is still open, and no result can go on chain until ${earliest(f).replace(/^from /, '')}.`
@@ -146,7 +153,7 @@ export function openingSentence(
         return `Our record says this market is still open, but ${mismatch(f)}`
       }
       if (done) return `Your browser read this market on chain: ${head}`
-      return `Our record says ${head} ${tail(run, f)}`
+      return `Our record says ${head} ${tail(run)}`
     }
     case 'halted': {
       const head = `Trading stopped on chain. No result is proposed yet. One can go on chain ${earliest(f)}.`
@@ -154,7 +161,7 @@ export function openingSentence(
         return `Our record says trading stopped on chain, but ${mismatch(f)}`
       }
       if (done) return head
-      return `Our record says trading stopped on chain. No result is proposed yet; one can go on chain ${earliest(f)}. ${tail(run, f)}`
+      return `Our record says trading stopped on chain. No result is proposed yet; one can go on chain ${earliest(f)}. ${tail(run)}`
     }
     case 'challenged': {
       const head =
@@ -163,7 +170,7 @@ export function openingSentence(
         return `Our record says this result is under review, but ${mismatch(f)}`
       }
       if (done) return head
-      return `Our record says this result is under review. Nothing is settled until a guardian proposes again. ${tail(run, f)}`
+      return `Our record says this result is under review. Nothing is settled until a guardian proposes again. ${tail(run)}`
     }
     case 'proposed': {
       const by = f.byHand ? 'by hand' : 'by the keeper'
@@ -175,7 +182,7 @@ export function openingSentence(
         return `A result has been proposed ${by}: ${r}, and your browser just checked it: ${count}. ${until}`
       }
       if (done) return `Our record says a result has been proposed: ${r}, but ${mismatch(f)}`
-      return `Our record says a result has been proposed ${by}: ${r}. ${until} ${tail(run, f)}`
+      return `Our record says a result has been proposed ${by}: ${r}. ${until} ${tail(run)}`
     }
     case 'window-ended': {
       const by = f.byHand ? 'by hand' : 'by the keeper'
@@ -187,7 +194,7 @@ export function openingSentence(
         return `${r}, proposed ${by}, and your browser just checked it: ${count}. ${ended}`
       }
       if (done) return `Our record says ${r}, proposed ${by}, but ${mismatch(f)}`
-      return `Our record says ${r}, proposed ${by}. ${ended} ${tail(run, f)}`
+      return `Our record says ${r}, proposed ${by}. ${ended} ${tail(run)}`
     }
     case 'finalized':
     case 'recycled': {
@@ -196,8 +203,8 @@ export function openingSentence(
         return `${r}. The result is final on chain, and your browser just checked it: ${count}.`
       }
       if (done) return `Our record says ${r}, but ${mismatch(f)}`
-      if (run === 'failed') return `Our record says ${r}, final on chain. ${tail(run, f)}`
-      return `Our record says ${r}, and the result is final on chain. ${tail(run, f)}`
+      if (run === 'failed') return `Our record says ${r}, final on chain. ${tail(run)}`
+      return `Our record says ${r}, and the result is final on chain. ${tail(run)}`
     }
   }
 }

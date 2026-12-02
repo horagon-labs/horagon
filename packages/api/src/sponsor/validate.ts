@@ -189,6 +189,22 @@ function validate(
 }
 
 /**
+ * The markets the transaction's pm-AMM swaps trade, deduplicated. The sponsor co-signs a swap
+ * only while its market trades (Clutch Window 9.2); claims and redeems are no swaps and pass.
+ */
+export function swappedMarkets(tx: VersionedTransaction): PublicKey[] {
+  const keys = tx.message.staticAccountKeys
+  const out = new Map<string, PublicKey>()
+  for (const ix of tx.message.compiledInstructions) {
+    if (!same(keys[ix.programIdIndex], PM_AMM_PROGRAM_ID)) continue
+    if (pmAmmInstructionName(ix.data) !== 'swap') continue
+    const market = keys[ix.accountKeyIndexes[1] ?? -1]
+    if (market) out.set(market.toBase58(), market)
+  }
+  return [...out.values()]
+}
+
+/**
  * Decide whether the sponsor may co-sign `tx` (spec section 9). Every top-level instruction
  * must match the allowlist; anything else, or any odd use of the sponsor key, is rejected.
  */

@@ -10,6 +10,8 @@
 import type { z } from 'zod'
 import { HORAGON_ERROR_CODES, HoragonError, type HoragonErrorCode, isHoragonError } from '../errors'
 import {
+  type AgentsBoard,
+  AgentsBoardSchema,
   BuiltTxWireSchema,
   type ClaimBuildResponse,
   ClaimBuildResponseSchema,
@@ -39,6 +41,8 @@ import {
   type PracticeResponse,
   PracticeResponseSchema,
   ProblemSchema,
+  type Proof,
+  ProofSchema,
   type Quote,
   type QuoteRequest,
   QuoteSchema,
@@ -268,6 +272,22 @@ export class HoragonClient {
   /** The NBA winner markets created on chain and the results final on chain (proof rail). */
   record(): Promise<RecordResponse> {
     return this.get('/record', {}, RecordSchema)
+  }
+
+  /**
+   * What Horagon has put on chain on NBA markets (the home page's proof strip and chain tape):
+   * markets, nights, transactions, swaps by who sent them, volume, agents, and the newest events.
+   */
+  proof(): Promise<Proof> {
+    return this.get('/proof', {}, ProofSchema)
+  }
+
+  /**
+   * Every agent that trades Horagon's NBA markets (the /agent board), in a fixed order, with its
+   * swaps and a calibration measure. Never a ranking.
+   */
+  agents(): Promise<AgentsBoard> {
+    return this.get('/agents', {}, AgentsBoardSchema)
   }
 
   /**

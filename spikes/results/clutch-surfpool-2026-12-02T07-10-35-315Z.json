@@ -1,0 +1,3012 @@
+{
+  "spike": "clutch-surfpool",
+  "spec": "docs/clutch-window.md section 16 step 2",
+  "startedAt": "2026-12-02T07:10:35.315Z",
+  "finishedAt": "2026-12-02T07:13:31.577Z",
+  "chain": "local: solana-test-validator (pm-AMM and Metaplex cloned from devnet) + Surfpool fork",
+  "soSha256": "4e7ee249025f40e2108dcd499388565ec5ba61951938e10732473e27f1655a08",
+  "programs": {
+    "horagon": "HtDJ3vfx8vtFSmskm2Ks39kBMuDmFZH3H2B173BB9qHF",
+    "pmAmm": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+  },
+  "limits": {
+    "txBytes": 1232,
+    "txCu": 1400000,
+    "deposit": 400000,
+    "withdraw": 400000,
+    "heavy": 1400000
+  },
+  "settings": {
+    "amountUsdc": 1000,
+    "guardSwapUsdc": 1,
+    "maxClockSecs": 300,
+    "minClockSecs": 60,
+    "maxMargin": 6,
+    "minPrice": 0.1,
+    "maxPrice": 0.9,
+    "endGuardSecs": 180,
+    "feedFreshSecs": 30,
+    "depthProbeUsdc": 10,
+    "leagues": [
+      "NBA"
+    ]
+  },
+  "markets": {
+    "A": {
+      "purpose": "(a) deposit at 0.5; (b) bundle at 0.5; (e) claim after a full withdraw; (a) guard on the emptied pool",
+      "market": "DDEteC3K4aos9BVTLNGMFJohXST32urCLWJNVNoEgKsV",
+      "marketId": "9019621899098643723",
+      "endTs": 1796199053
+    },
+    "B": {
+      "purpose": "(b) deposit at 0.5, price to 0.02, bundle",
+      "market": "3vPVg8LJBauXCw7PPUpvSqZ4sQ8h46A2MPL6LzdEdfWH",
+      "marketId": "2988777540676308215",
+      "endTs": 1796199053
+    },
+    "C": {
+      "purpose": "(b) deposit at 0.5, price to 0.98, bundle",
+      "market": "HZtuLdy6864LsnTrqFYtM3fdrczRUFGvNw43fvYM2dgU",
+      "marketId": "11548331843675004221",
+      "endTs": 1796199053
+    },
+    "D": {
+      "purpose": "(c) split path: the bundle carries stale shares and fails",
+      "market": "C8mzVGQFL8UZX12cvVbAT4pTHN1CgkhjBjXdvwjbyixw",
+      "marketId": "487987338465483586",
+      "endTs": 1796199053
+    },
+    "E": {
+      "purpose": "(d) plain halt from outside the keeper, then the watcher withdraws",
+      "market": "E78hX3x6EZVnQSCcC5YvLP9x2eyzXaPQA3Q2SnKfyBaS",
+      "marketId": "17144652272439961402",
+      "endTs": 1796199053
+    },
+    "G": {
+      "purpose": "(e) excess: deposit at 0.30, claim_lp_residuals twice, withdraw while open",
+      "market": "EKYQ56qpHdCFRPiivANMdKXQPguGgqhW6GRNgi9GDbom",
+      "marketId": "3584990121053470280",
+      "endTs": 1796199053
+    },
+    "F1": {
+      "purpose": "(e) withdraw after end_ts, before resolve",
+      "market": "3WLmozEFXPVkrxp6bkvzVJEWES58GvhPidXnmhXYi6M5",
+      "marketId": "1000544214852018745",
+      "endTs": 1796199053
+    },
+    "F2": {
+      "purpose": "(e) deposit at 0.70; the reserve stays in until after resolve",
+      "market": "7yX2vNSZUmtXfSiftQZxtg2GpqMJXRJYt2bQ3ZcEB8Cn",
+      "marketId": "1307085408538474991",
+      "endTs": 1796199053
+    },
+    "H": {
+      "purpose": "(e) after resolve: collect step 'residuals' tx, then the watcher",
+      "market": "DAArXrZ9zELYf3FMNSxWVDDtJc8mFThqTZguj9WBNYq2",
+      "marketId": "4239253271311062583",
+      "endTs": 1796199053
+    },
+    "I": {
+      "purpose": "(a) the deposit tx after end_ts (no reserve)",
+      "market": "8mg2Y8C7JHTaHt1Ho6hrpKV6RQphbxvWiX89MMGBk6T3",
+      "marketId": "18056426154236257952",
+      "endTs": 1796199053
+    }
+  },
+  "steps": [
+    {
+      "scenario": "G",
+      "step": "trader moves YES to 0.30",
+      "outcome": 0.300066055376763,
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "F2",
+      "step": "trader moves YES to 0.70",
+      "outcome": 0.6999557272050003,
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "A",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "A",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "2DDwou1VuCPVrZn1MEJRGFoR5RdWWVw5FZdTv3gaZ8sgWrNkaD3wnAuCE1ccBVoVUvST3ujoLM6teFWiptSmU9mP",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "B",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "B",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "2BFd6sdHiwjMdEecoWhCMDdWRrZV3yqLrDUVLpEcxfKKsZQLZmK3rpLQnDPaWUkke67ucu7Sa6oGhNriCTGmuHCG",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "C",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "C",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "4beytJHm6ybgShV7fsawQNmkLeUGy6dVxE54sqqWr1KMhxgWT3bk14gVYCMFDP9MQwvpJyqFZf1Rn9RTw9iBpGs7",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "D",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "D",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "3PGhBSjcBGekS1j9h1cK6RTJgnQDHQ4Agr82MNKyQcQ1RUmpesuNfAHH1LBEUNWUCuVogJoMCksMV8q1yqp33ADy",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "E",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "E",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "25Qf1apcYdVVBV41RBksaF274u5MeKXtAtwexR2CVqFazV8GJnEdBQM2x6AxYaLmm9To13bcTafLvvHRt1vp9yQX",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "G",
+      "step": "depositReserve at YES 0.300",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "G",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "5bbpv3SzT2CxUgsFwy6HtvXWxTMWg6vUVTDyK6H8paKR2LP9PyKd7PrZCjgMdPJu3eNQgQRC3vqMp4GpaC9WUBBJ",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "F1",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "F1",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "5Mhvbq9heXcpAvDBVGQnGxMVFBxAmynr2HeBAi1vQUVmADUqTXexAMsR7WHXwMkpGEVdJqbCziZ12iBbh196FbJ",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "F2",
+      "step": "depositReserve at YES 0.700",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "F2",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "4uv7jDkQedbMZX2sCJsgcRiwuGXfyQmDFiMC727Hu5t3pLgrTi1L8wVEjpYX54ek3Dtob4DwSVDVLYTak7q9F6Gy",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "H",
+      "step": "depositReserve at YES 0.500",
+      "outcome": "failed",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "H",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "5CNWd94FRBzm6QFdonnGePKscy6vacugHbonAqYwtNjv2LcGgKBFKwoyecuNx4Mw6vX9Q1rBLSPE9QkqEkn1Kua7",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "runtime",
+            "code": null,
+            "name": null,
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,\"ProgramFailedToComplete\"]}"
+          },
+          "computeUnits": 400000,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "A",
+      "step": "Keeper.halt with the reserve (YES about 0.5)",
+      "outcome": "plain",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "A",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "horagon:halt"
+          ],
+          "signature": "2tHw6wVe9maWcBoBxNfusWWiUUARKVJZRMi34DQTFvpuMhT92Kebo8RwJeNUuyjDS6mxWvqSDJWKeKdy5DqXTo3t",
+          "computeLimit": 1400000,
+          "sizeBytes": 712,
+          "via": "sender",
+          "ok": true,
+          "error": null,
+          "computeUnits": 393819,
+          "feeLamports": 285000,
+          "deltas": {
+            "authority YES:A": "999999999",
+            "authority NO:A": "999999999"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "B",
+      "step": "trader moves YES to 0.02",
+      "outcome": 0.02002318314964365,
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "B",
+      "step": "Keeper.halt with the reserve (YES about 0.02)",
+      "outcome": "plain",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "B",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "horagon:halt"
+          ],
+          "signature": "36g7qzwYHpM7UeeVnkP8tVvx8wzeURpLzemGv94n5SYnGCE4UZmfYb2Za913Uf1JbZKkZ9cZgydDy1p1sJNLiidc",
+          "computeLimit": 1400000,
+          "sizeBytes": 712,
+          "via": "sender",
+          "ok": true,
+          "error": null,
+          "computeUnits": 631348,
+          "feeLamports": 285000,
+          "deltas": {
+            "authority YES:B": "5136748510",
+            "authority NO:B": "25139194"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "C",
+      "step": "trader moves YES to 0.98",
+      "outcome": 0.9799767317768285,
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "C",
+      "step": "Keeper.halt with the reserve (YES about 0.98)",
+      "outcome": "plain",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "C",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "horagon:halt"
+          ],
+          "signature": "284LLtMbjPgJWdnkAA5eHD3JesR21ggqZ2ieXFb1HwpeLAEp6Bmbc3prREDcjfyxshMGYZQvZyQoz5Uic5b6jo9d",
+          "computeLimit": 1400000,
+          "sizeBytes": 712,
+          "via": "sender",
+          "ok": true,
+          "error": null,
+          "computeUnits": 628395,
+          "feeLamports": 285000,
+          "deltas": {
+            "authority YES:C": "26103573",
+            "authority NO:C": "5132652343"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "A",
+      "step": "claim_lp_residuals after the bundle closed the LpPosition",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "claim residuals nba-c5sebiha: pm-amm error 3012",
+        "program": "pm-amm",
+        "code": 3012,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "A",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "pm-amm:claimLpResiduals"
+          ],
+          "signature": "AfsoKgyv6Y6Mdrxf2MtY5Eq6vbjMS3MArApa85QyR7Hz6Ytkqc95bi6iSs2qAMputgW1CVr5Q3T5zDxk2VYmaUy",
+          "computeLimit": 200000,
+          "sizeBytes": 463,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 3012,
+            "name": null,
+            "ixIndex": 2,
+            "ix": "pm-amm:claimLpResiduals",
+            "raw": "{\"InstructionError\":[2,{\"Custom\":3012}]}"
+          },
+          "computeUnits": 5901,
+          "feeLamports": 7000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "A",
+      "step": "deposit tx (guard swap) on the emptied pool",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "clutch-deposit nba-c5sebiha: pm-amm error 6004",
+        "program": "pm-amm",
+        "code": 6004,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "A",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "54vcHTMw97mctqsPgb9gNDyC7PY8eUCHtMh4ZG1NGfwGwvsPXU6zbv5XGk9hKDzDZAF1HfWE6XAQp4trziD8rKUG",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 6004,
+            "name": "InsufficientLiquidity",
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,{\"Custom\":6004}]}"
+          },
+          "computeUnits": 51906,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "A",
+      "step": "depositReserve on the halted market (precheck)",
+      "outcome": "aborted",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "D",
+      "step": "Keeper.halt with stale shares (+1): split",
+      "outcome": "plain",
+      "thrown": null,
+      "txs": [
+        {
+          "market": "D",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "horagon:halt"
+          ],
+          "signature": "3vWUGcPMVB15RhRud5HRg2TBpXNgiNcSo4k46Mv5X5qDrb6NAgNXEisFCKpnNQNmPYLmXUW74ue9JXYSJMfkGue7",
+          "computeLimit": 1400000,
+          "sizeBytes": 712,
+          "via": "sender",
+          "ok": true,
+          "error": null,
+          "computeUnits": 393825,
+          "feeLamports": 285000,
+          "deltas": {
+            "authority YES:D": "999999999",
+            "authority NO:D": "999999999"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "G",
+      "step": "claim_lp_residuals (shares held, open pool)",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "claim residuals nba-c5sebihg: pm-amm error 3012",
+        "program": "pm-amm",
+        "code": 3012,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "G",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "pm-amm:claimLpResiduals"
+          ],
+          "signature": "2sNbqM6tFdMUvpCp3fhY9oBC4SRkCHFDrhC42i9L5wY8AafwBZTXsogVcY5crJaeP18vmBMMDf37ijvRpLNXgrkN",
+          "computeLimit": 200000,
+          "sizeBytes": 463,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 3012,
+            "name": null,
+            "ixIndex": 2,
+            "ix": "pm-amm:claimLpResiduals",
+            "raw": "{\"InstructionError\":[2,{\"Custom\":3012}]}"
+          },
+          "computeUnits": 5901,
+          "feeLamports": 7000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "G",
+      "step": "claim_lp_residuals again at once",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "claim residuals nba-c5sebihg: pm-amm error 3012",
+        "program": "pm-amm",
+        "code": 3012,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "G",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "pm-amm:claimLpResiduals"
+          ],
+          "signature": "4rTUc9L9SsTBaFmnjqiRj6SPJU5V2cYXrnfrX2FHzRvFUN1GVD1bAmK9QD5xLur2MU1gFJ1mNiy1hHK5dqnRdmGx",
+          "computeLimit": 200000,
+          "sizeBytes": 463,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 3012,
+            "name": null,
+            "ixIndex": 2,
+            "ix": "pm-amm:claimLpResiduals",
+            "raw": "{\"InstructionError\":[2,{\"Custom\":3012}]}"
+          },
+          "computeUnits": 5901,
+          "feeLamports": 7000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "G",
+      "step": "withdrawReserve while open (path watcher)",
+      "outcome": "none",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "E",
+      "step": "plain halt from outside the keeper (H4)",
+      "outcome": {
+        "signature": "4BUdtuLP3K742r94BR4bEWVmRcMmVxsCErojdhP51vBpycTs6e3QGDcfuno5SwraDKLuou22W9shkR88byUYBztG",
+        "attempts": 1,
+        "alreadyDone": false,
+        "slot": 673
+      },
+      "thrown": null,
+      "txs": [
+        {
+          "market": "E",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "horagon:halt"
+          ],
+          "signature": "4BUdtuLP3K742r94BR4bEWVmRcMmVxsCErojdhP51vBpycTs6e3QGDcfuno5SwraDKLuou22W9shkR88byUYBztG",
+          "computeLimit": 1400000,
+          "sizeBytes": 712,
+          "via": "sender",
+          "ok": true,
+          "error": null,
+          "computeUnits": 392328,
+          "feeLamports": 285000,
+          "deltas": {
+            "authority YES:E": "999999999",
+            "authority NO:E": "999999999"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "E",
+      "step": "watcher pass 1 (W2 withdraw)",
+      "outcome": "watched",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "*",
+      "step": "watcher pass 2 (collect: redeem_pair)",
+      "outcome": "watched",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "I",
+      "step": "deposit tx (guard swap) after end_ts",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "clutch-deposit nba-c5sebihi: pm-amm error 6002",
+        "program": "pm-amm",
+        "code": 6002,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "I",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:swap",
+            "pm-amm:depositLiquidity"
+          ],
+          "signature": "3Ltem4WryfY3sa5UsQPuG1rBr9d9rfkLzhZaerBjqiKGsAFVDVH69Jjbh11azBXVCstjtBMFCZ75DUkEfh2vgWNj",
+          "computeLimit": 400000,
+          "sizeBytes": 765,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 6002,
+            "name": "MarketExpired",
+            "ixIndex": 5,
+            "ix": "pm-amm:swap",
+            "raw": "{\"InstructionError\":[5,{\"Custom\":6002}]}"
+          },
+          "computeUnits": 68384,
+          "feeLamports": 9000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "I",
+      "step": "depositReserve after end_ts (precheck)",
+      "outcome": "aborted",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "F1",
+      "step": "withdrawReserve after end_ts, before resolve",
+      "outcome": "none",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "H",
+      "step": "collect tx, step 'residuals' (claim_lp_residuals + claim_winnings)",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "clutch-collect nba-c5sebihh: pm-amm error 6006",
+        "program": "pm-amm",
+        "code": 6006,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "H",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:claimWinnings"
+          ],
+          "signature": "5WRfDXGbrL9YTtQDM9dHAfjW9QL3JmrLgLDEBztWvfDT9xx7x6nPLNRoBaUiK8dms3yJHTLAspdvzzdqVn2MhoAi",
+          "computeLimit": 1400000,
+          "sizeBytes": 631,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 6006,
+            "name": "InsufficientBalance",
+            "ixIndex": 5,
+            "ix": "pm-amm:claimWinnings",
+            "raw": "{\"InstructionError\":[5,{\"Custom\":6006}]}"
+          },
+          "computeUnits": 48748,
+          "feeLamports": 19000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "H",
+      "step": "claim_lp_residuals again after resolve (nothing pending)",
+      "outcome": null,
+      "thrown": {
+        "kind": "ProgramFailure",
+        "message": "claim residuals nba-c5sebihh: pm-amm error 3012",
+        "program": "pm-amm",
+        "code": 3012,
+        "name": null
+      },
+      "txs": [
+        {
+          "market": "H",
+          "ixs": [
+            "cu-limit",
+            "cu-price",
+            "pm-amm:claimLpResiduals"
+          ],
+          "signature": "3Eywgyp99ymc7KfSFexkrNqYtoGDmvBAd6JRkok8gmncqAB3c1jEZZKe6GkZ3tsYMpU7hkLP5k18CJBvpGdEMdc",
+          "computeLimit": 200000,
+          "sizeBytes": 463,
+          "via": "landed",
+          "ok": false,
+          "error": {
+            "program": "pm-amm",
+            "code": 3012,
+            "name": null,
+            "ixIndex": 2,
+            "ix": "pm-amm:claimLpResiduals",
+            "raw": "{\"InstructionError\":[2,{\"Custom\":3012}]}"
+          },
+          "computeUnits": 5900,
+          "feeLamports": 7000,
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "scenario": "*",
+      "step": "watcher pass 3 after resolve",
+      "outcome": "watched",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "*",
+      "step": "watcher pass 4 after resolve",
+      "outcome": "watched",
+      "thrown": null,
+      "txs": []
+    },
+    {
+      "scenario": "*",
+      "step": "watcher pass 5 after resolve (+601 s)",
+      "outcome": "watched",
+      "thrown": null,
+      "txs": []
+    }
+  ],
+  "observations": {
+    "A.priceAtDeposit": 0.5000000005000063,
+    "B.priceAtDeposit": 0.5000000005000063,
+    "C.priceAtDeposit": 0.5000000005000063,
+    "D.priceAtDeposit": 0.5000000005000063,
+    "E.priceAtDeposit": 0.5000000005000063,
+    "G.priceAtDeposit": 0.3000660553767631,
+    "F1.priceAtDeposit": 0.5000000005000063,
+    "F2.priceAtDeposit": 0.6999557272050003,
+    "H.priceAtDeposit": 0.5000000005000063,
+    "A.afterDeposit": {
+      "chainTime": 1796195489,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995263934.592994,
+      "reserveNoAtT": 995263937.7197471,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "B.afterDeposit": {
+      "chainTime": 1796195490,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995262614.7892898,
+      "reserveNoAtT": 995262617.9160388,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "C.afterDeposit": {
+      "chainTime": 1796195491,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995261294.2497939,
+      "reserveNoAtT": 995261297.3765386,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "D.afterDeposit": {
+      "chainTime": 1796195492,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995121579.0396929,
+      "reserveNoAtT": 995121582.1659987,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "E.afterDeposit": {
+      "chainTime": 1796195493,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995120218.7117441,
+      "reserveNoAtT": 995120221.8380456,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.afterDeposit": {
+      "chainTime": 1796195494,
+      "yesPrice": 0.3000660553767631,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1782841106.629675,
+      "reserveNoAtT": 475072018.29565245,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F1.afterDeposit": {
+      "chainTime": 1796195495,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995256004.7215755,
+      "reserveNoAtT": 995256007.8483036,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F2.afterDeposit": {
+      "chainTime": 1796195496,
+      "yesPrice": 0.6999557272050003,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 475023861.9841224,
+      "reserveNoAtT": 1782945750.6843052,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "H.afterDeposit": {
+      "chainTime": 1796195497,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 995253355.5266823,
+      "reserveNoAtT": 995253358.653402,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "A.beforeHalt": {
+      "chainTime": 1796195498,
+      "yesPrice": 0.5000000005000063,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 994006493.8702973,
+      "reserveNoAtT": 994006496.9930999,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "A.haltPlan": null,
+    "A.afterHalt": {
+      "chainTime": 1796195503,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "B.beforeHalt": {
+      "chainTime": 1796195506,
+      "yesPrice": 0.02002318314964365,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 5129190939.183687,
+      "reserveNoAtT": 18302027.645730626,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "B.haltPlan": null,
+    "B.afterHalt": {
+      "chainTime": 1796195511,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "C.beforeHalt": {
+      "chainTime": 1796195514,
+      "yesPrice": 0.9799767317768285,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 18284005.678210143,
+      "reserveNoAtT": 5124111464.098189,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "C.haltPlan": null,
+    "C.afterHalt": {
+      "chainTime": 1796195520,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "twoSignerBundleBytes": 940,
+    "D.haltPlan": null,
+    "D.row": {
+      "market": "C8mzVGQFL8UZX12cvVbAT4pTHN1CgkhjBjXdvwjbyixw",
+      "gameId": "nba-c5sebihd",
+      "state": "failed",
+      "skipReason": null,
+      "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+      "detectedAt": "2026-12-02T07:11:17.742Z",
+      "period": 4,
+      "clockSecs": 180,
+      "homeScore": 101,
+      "awayScore": 99,
+      "amount": "1000000000",
+      "shares": null,
+      "sentAt": "2026-12-02T07:11:17.741Z",
+      "attemptSigs": [],
+      "lastValidHeight": null,
+      "depositSig": null,
+      "depositSlot": null,
+      "lpSeenSlot": null,
+      "depositedAt": null,
+      "spentUsdc": null,
+      "priceAtDeposit": null,
+      "lEffBefore": null,
+      "lEffAfter": null,
+      "impactBeforeBps": null,
+      "impactAfterBps": null,
+      "impactAfterSimBps": null,
+      "depthClean": null,
+      "depthAt": null,
+      "withdrawSig": null,
+      "withdrawPath": null,
+      "withdrawnAt": null,
+      "withdrawRefused": false,
+      "redeemSig": null,
+      "collectSig": null,
+      "collectedUsdc": null,
+      "collectedAt": null,
+      "settledAt": null,
+      "pushTargets": null,
+      "pushSent": null,
+      "pushGone": null,
+      "error": "clutch-deposit nba-c5sebihd: runtime error unknown",
+      "updatedAt": "2026-12-02T07:11:18.642Z"
+    },
+    "G.beforeClaim": {
+      "chainTime": 1796195529,
+      "yesPrice": 0.300066055376763,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1774053018.6488554,
+      "reserveNoAtT": 472730264.6315246,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.afterClaim1": {
+      "chainTime": 1796195532,
+      "yesPrice": 0.3000660553767631,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1773297727.469239,
+      "reserveNoAtT": 472529002.890494,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.beforeWithdraw": {
+      "chainTime": 1796195534,
+      "yesPrice": 0.300066055376763,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1772794021.2447698,
+      "reserveNoAtT": 472394780.7594264,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.afterWithdraw": {
+      "chainTime": 1796195535,
+      "yesPrice": 0.300066055376763,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1772542114.4553993,
+      "reserveNoAtT": 472327655.3905959,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "E.afterHalt": {
+      "chainTime": 1796195539,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "E.afterWatch1": {
+      "chainTime": 1796195542,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "A.afterRedeem": {
+      "chainTime": 1796195544,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "B.afterRedeem": {
+      "chainTime": 1796195544,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "C.afterRedeem": {
+      "chainTime": 1796195545,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "D.afterRedeem": {
+      "chainTime": 1796195546,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "E.afterRedeem": {
+      "chainTime": 1796195547,
+      "yesPrice": null,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.afterRedeem": {
+      "chainTime": 1796195548,
+      "yesPrice": 0.300066055376763,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 1769264062.359443,
+      "reserveNoAtT": 471454155.8849399,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "chainTimeAfterEnd": 1796199054,
+    "F1.beforeWithdraw": {
+      "chainTime": 1796199056,
+      "yesPrice": null,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F1.afterWithdraw": {
+      "chainTime": 1796199058,
+      "yesPrice": null,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": false,
+      "winningSide": 0,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F1.row": {
+      "market": "3WLmozEFXPVkrxp6bkvzVJEWES58GvhPidXnmhXYi6M5",
+      "gameId": "nba-c5sebihf1",
+      "state": "failed",
+      "skipReason": null,
+      "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+      "detectedAt": "2026-12-02T07:11:24.823Z",
+      "period": 4,
+      "clockSecs": 180,
+      "homeScore": 101,
+      "awayScore": 99,
+      "amount": "1000000000",
+      "shares": null,
+      "sentAt": "2026-12-02T07:11:24.822Z",
+      "attemptSigs": [],
+      "lastValidHeight": null,
+      "depositSig": null,
+      "depositSlot": null,
+      "lpSeenSlot": null,
+      "depositedAt": null,
+      "spentUsdc": null,
+      "priceAtDeposit": null,
+      "lEffBefore": null,
+      "lEffAfter": null,
+      "impactBeforeBps": null,
+      "impactAfterBps": null,
+      "impactAfterSimBps": null,
+      "depthClean": null,
+      "depthAt": null,
+      "withdrawSig": null,
+      "withdrawPath": null,
+      "withdrawnAt": null,
+      "withdrawRefused": false,
+      "redeemSig": null,
+      "collectSig": null,
+      "collectedUsdc": null,
+      "collectedAt": null,
+      "settledAt": null,
+      "pushTargets": null,
+      "pushSent": null,
+      "pushGone": null,
+      "error": "clutch-deposit nba-c5sebihf1: runtime error unknown",
+      "updatedAt": "2026-12-02T07:11:25.715Z"
+    },
+    "A.resolved": {
+      "chainTime": 1796199139,
+      "yesPrice": 1,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "B.resolved": {
+      "chainTime": 1796199140,
+      "yesPrice": 0,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 2,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "C.resolved": {
+      "chainTime": 1796199141,
+      "yesPrice": 1,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "D.resolved": {
+      "chainTime": 1796199142,
+      "yesPrice": 0,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 2,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "E.resolved": {
+      "chainTime": 1796199143,
+      "yesPrice": 0,
+      "totalLpShares": "0",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "0",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 2,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "G.resolved": {
+      "chainTime": 1796199144,
+      "yesPrice": 0,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 2,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F1.resolved": {
+      "chainTime": 1796199145,
+      "yesPrice": 1,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "F2.resolved": {
+      "chainTime": 1796199146,
+      "yesPrice": 1,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "H.resolved": {
+      "chainTime": 1796199147,
+      "yesPrice": 1,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "I.resolved": {
+      "chainTime": 1796199148,
+      "yesPrice": 0,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 2,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    },
+    "H.afterResidualsStep": {
+      "chainTime": 1796199150,
+      "yesPrice": 1,
+      "totalLpShares": "281474976710656000000000",
+      "reserveYesAtT": 0,
+      "reserveNoAtT": 0,
+      "unclaimedExcessYes": "3",
+      "unclaimedExcessNo": "0",
+      "resolved": true,
+      "winningSide": 1,
+      "reserveLp": null,
+      "attestor": {
+        "mUSDC": "20000000000",
+        "yes": "0",
+        "no": "0"
+      }
+    }
+  },
+  "answers": {
+    "a": {
+      "depositOnOpenPool": [
+        {
+          "market": "A",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "2DDwou1VuCPVrZn1MEJRGFoR5RdWWVw5FZdTv3gaZ8sgWrNkaD3wnAuCE1ccBVoVUvST3ujoLM6teFWiptSmU9mP",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "B",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "2BFd6sdHiwjMdEecoWhCMDdWRrZV3yqLrDUVLpEcxfKKsZQLZmK3rpLQnDPaWUkke67ucu7Sa6oGhNriCTGmuHCG",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "C",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "4beytJHm6ybgShV7fsawQNmkLeUGy6dVxE54sqqWr1KMhxgWT3bk14gVYCMFDP9MQwvpJyqFZf1Rn9RTw9iBpGs7",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "D",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "3PGhBSjcBGekS1j9h1cK6RTJgnQDHQ4Agr82MNKyQcQ1RUmpesuNfAHH1LBEUNWUCuVogJoMCksMV8q1yqp33ADy",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "E",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "25Qf1apcYdVVBV41RBksaF274u5MeKXtAtwexR2CVqFazV8GJnEdBQM2x6AxYaLmm9To13bcTafLvvHRt1vp9yQX",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "G",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "5bbpv3SzT2CxUgsFwy6HtvXWxTMWg6vUVTDyK6H8paKR2LP9PyKd7PrZCjgMdPJu3eNQgQRC3vqMp4GpaC9WUBBJ",
+          "price": 0.3000660553767631,
+          "spent": null
+        },
+        {
+          "market": "F1",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "5Mhvbq9heXcpAvDBVGQnGxMVFBxAmynr2HeBAi1vQUVmADUqTXexAMsR7WHXwMkpGEVdJqbCziZ12iBbh196FbJ",
+          "price": 0.5000000005000063,
+          "spent": null
+        },
+        {
+          "market": "F2",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "4uv7jDkQedbMZX2sCJsgcRiwuGXfyQmDFiMC727Hu5t3pLgrTi1L8wVEjpYX54ek3Dtob4DwSVDVLYTak7q9F6Gy",
+          "price": 0.6999557272050003,
+          "spent": null
+        },
+        {
+          "market": "H",
+          "ok": false,
+          "error": "runtime null",
+          "via": "landed",
+          "cu": 400000,
+          "limit": 400000,
+          "bytes": 765,
+          "signature": "5CNWd94FRBzm6QFdonnGePKscy6vacugHbonAqYwtNjv2LcGgKBFKwoyecuNx4Mw6vX9Q1rBLSPE9QkqEkn1Kua7",
+          "price": 0.5000000005000063,
+          "spent": null
+        }
+      ],
+      "guardOnEmptiedPool": {
+        "market": "A",
+        "ok": false,
+        "error": "pm-amm 6004 InsufficientLiquidity",
+        "via": "landed",
+        "cu": 51906,
+        "limit": 400000,
+        "bytes": 765,
+        "signature": "54vcHTMw97mctqsPgb9gNDyC7PY8eUCHtMh4ZG1NGfwGwvsPXU6zbv5XGk9hKDzDZAF1HfWE6XAQp4trziD8rKUG"
+      },
+      "guardAfterEnd": {
+        "market": "I",
+        "ok": false,
+        "error": "pm-amm 6002 MarketExpired",
+        "via": "landed",
+        "cu": 68384,
+        "limit": 400000,
+        "bytes": 765,
+        "signature": "3Ltem4WryfY3sa5UsQPuG1rBr9d9rfkLzhZaerBjqiKGsAFVDVH69Jjbh11azBXVCstjtBMFCZ75DUkEfh2vgWNj"
+      },
+      "depositReserveOnHalted": "aborted",
+      "depositReserveAfterEnd": "aborted"
+    },
+    "b": {
+      "bundles": [],
+      "haltOutcomes": {
+        "A": "plain",
+        "B": "plain",
+        "C": "plain",
+        "D": "plain"
+      },
+      "plainHalts": [
+        {
+          "market": "A",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 393819,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "2tHw6wVe9maWcBoBxNfusWWiUUARKVJZRMi34DQTFvpuMhT92Kebo8RwJeNUuyjDS6mxWvqSDJWKeKdy5DqXTo3t"
+        },
+        {
+          "market": "B",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 631348,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "36g7qzwYHpM7UeeVnkP8tVvx8wzeURpLzemGv94n5SYnGCE4UZmfYb2Za913Uf1JbZKkZ9cZgydDy1p1sJNLiidc"
+        },
+        {
+          "market": "C",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 628395,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "284LLtMbjPgJWdnkAA5eHD3JesR21ggqZ2ieXFb1HwpeLAEp6Bmbc3prREDcjfyxshMGYZQvZyQoz5Uic5b6jo9d"
+        },
+        {
+          "market": "D",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 393825,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "3vWUGcPMVB15RhRud5HRg2TBpXNgiNcSo4k46Mv5X5qDrb6NAgNXEisFCKpnNQNmPYLmXUW74ue9JXYSJMfkGue7"
+        },
+        {
+          "market": "E",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 392328,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "4BUdtuLP3K742r94BR4bEWVmRcMmVxsCErojdhP51vBpycTs6e3QGDcfuno5SwraDKLuou22W9shkR88byUYBztG"
+        }
+      ],
+      "twoSignerBundleBytes": 940,
+      "computeBudgetSetting": 1400000
+    },
+    "c": {
+      "bundleFailure": null,
+      "txs": [
+        {
+          "market": "D",
+          "ok": true,
+          "error": null,
+          "via": "sender",
+          "cu": 393825,
+          "limit": 1400000,
+          "bytes": 712,
+          "signature": "3vWUGcPMVB15RhRud5HRg2TBpXNgiNcSo4k46Mv5X5qDrb6NAgNXEisFCKpnNQNmPYLmXUW74ue9JXYSJMfkGue7"
+        }
+      ],
+      "row": {
+        "market": "C8mzVGQFL8UZX12cvVbAT4pTHN1CgkhjBjXdvwjbyixw",
+        "gameId": "nba-c5sebihd",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:17.742Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:17.741Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": null,
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihd: runtime error unknown",
+        "updatedAt": "2026-12-02T07:11:18.642Z"
+      }
+    },
+    "d": {
+      "txs": [],
+      "rowAfter": {
+        "market": "E78hX3x6EZVnQSCcC5YvLP9x2eyzXaPQA3Q2SnKfyBaS",
+        "gameId": "nba-c5sebihe",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:19.956Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:19.955Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.317Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihe: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.317Z"
+      }
+    },
+    "e": {
+      "withdrawAfterEndBeforeResolve": {
+        "outcome": "none",
+        "thrown": null,
+        "txs": []
+      },
+      "withdrawAfterResolve": [],
+      "collectWithdrawStepAfterResolve": [],
+      "excess": {
+        "measured": false
+      },
+      "claimAfterFullWithdraw": {
+        "market": "A",
+        "ok": false,
+        "error": "pm-amm 3012",
+        "via": "landed",
+        "cu": 5901,
+        "limit": 200000,
+        "bytes": 463,
+        "signature": "AfsoKgyv6Y6Mdrxf2MtY5Eq6vbjMS3MArApa85QyR7Hz6Ytkqc95bi6iSs2qAMputgW1CVr5Q3T5zDxk2VYmaUy"
+      },
+      "claimNothingOpenPool": [
+        {
+          "market": "G",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5901,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "2sNbqM6tFdMUvpCp3fhY9oBC4SRkCHFDrhC42i9L5wY8AafwBZTXsogVcY5crJaeP18vmBMMDf37ijvRpLNXgrkN"
+        },
+        {
+          "market": "G",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5901,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "4rTUc9L9SsTBaFmnjqiRj6SPJU5V2cYXrnfrX2FHzRvFUN1GVD1bAmK9QD5xLur2MU1gFJ1mNiy1hHK5dqnRdmGx"
+        }
+      ],
+      "claimNothingAfterResolve": {
+        "market": "H",
+        "ok": false,
+        "error": "pm-amm 3012",
+        "via": "landed",
+        "cu": 5900,
+        "limit": 200000,
+        "bytes": 463,
+        "signature": "3Eywgyp99ymc7KfSFexkrNqYtoGDmvBAd6JRkok8gmncqAB3c1jEZZKe6GkZ3tsYMpU7hkLP5k18CJBvpGdEMdc"
+      },
+      "claims": [
+        {
+          "market": "A",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5901,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "AfsoKgyv6Y6Mdrxf2MtY5Eq6vbjMS3MArApa85QyR7Hz6Ytkqc95bi6iSs2qAMputgW1CVr5Q3T5zDxk2VYmaUy"
+        },
+        {
+          "market": "G",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5901,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "2sNbqM6tFdMUvpCp3fhY9oBC4SRkCHFDrhC42i9L5wY8AafwBZTXsogVcY5crJaeP18vmBMMDf37ijvRpLNXgrkN"
+        },
+        {
+          "market": "G",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5901,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "4rTUc9L9SsTBaFmnjqiRj6SPJU5V2cYXrnfrX2FHzRvFUN1GVD1bAmK9QD5xLur2MU1gFJ1mNiy1hHK5dqnRdmGx"
+        },
+        {
+          "market": "H",
+          "ok": false,
+          "error": "pm-amm 3012",
+          "via": "landed",
+          "cu": 5900,
+          "limit": 200000,
+          "bytes": 463,
+          "signature": "3Eywgyp99ymc7KfSFexkrNqYtoGDmvBAd6JRkok8gmncqAB3c1jEZZKe6GkZ3tsYMpU7hkLP5k18CJBvpGdEMdc"
+        }
+      ],
+      "redeems": [],
+      "collects": [
+        {
+          "market": "H",
+          "ok": false,
+          "error": "pm-amm 6006 InsufficientBalance",
+          "via": "landed",
+          "cu": 48748,
+          "limit": 1400000,
+          "bytes": 631,
+          "signature": "5WRfDXGbrL9YTtQDM9dHAfjW9QL3JmrLgLDEBztWvfDT9xx7x6nPLNRoBaUiK8dms3yJHTLAspdvzzdqVn2MhoAi",
+          "step": "collect tx, step 'residuals' (claim_lp_residuals + claim_winnings)",
+          "ixs": [
+            "ata",
+            "ata",
+            "ata",
+            "pm-amm:claimWinnings"
+          ],
+          "mUSDC": null
+        }
+      ],
+      "perMarket": {
+        "A": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebiha: runtime error unknown"
+        },
+        "B": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihb: runtime error unknown"
+        },
+        "C": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihc: runtime error unknown"
+        },
+        "D": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihd: runtime error unknown"
+        },
+        "E": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihe: runtime error unknown"
+        },
+        "G": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihg: runtime error unknown"
+        },
+        "F1": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihf1: runtime error unknown"
+        },
+        "F2": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihf2: runtime error unknown"
+        },
+        "H": {
+          "state": "failed",
+          "withdrawPath": null,
+          "withdrawRefused": false,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": "clutch-deposit nba-c5sebihh: runtime error unknown"
+        },
+        "I": {
+          "state": null,
+          "withdrawPath": null,
+          "withdrawRefused": null,
+          "spentUsdc": null,
+          "collectedUsdc": null,
+          "redeemAndCollectUsdcFromMeta": "0",
+          "attestorUsdcNetFromMeta": "0",
+          "attestorTokensLeft": {
+            "mUSDC": "20000000000",
+            "yes": "0",
+            "no": "0"
+          },
+          "reserveLpLeft": null,
+          "error": null
+        }
+      }
+    },
+    "budgets": {
+      "deposit": {
+        "limit": 400000,
+        "max": null
+      },
+      "standaloneWithdraw": {
+        "limit": 400000,
+        "max": null
+      },
+      "redeem": {
+        "limit": 200000,
+        "max": null
+      },
+      "bundle": {
+        "limit": 1400000,
+        "max": null
+      },
+      "collect": {
+        "limit": 1400000,
+        "max": null
+      },
+      "largestTx": {
+        "market": "A",
+        "ok": false,
+        "error": "runtime null",
+        "via": "landed",
+        "cu": 400000,
+        "limit": 400000,
+        "bytes": 765,
+        "signature": "2DDwou1VuCPVrZn1MEJRGFoR5RdWWVw5FZdTv3gaZ8sgWrNkaD3wnAuCE1ccBVoVUvST3ujoLM6teFWiptSmU9mP"
+      }
+    }
+  },
+  "finalRows": {
+    "A": {
+      "row": {
+        "market": "DDEteC3K4aos9BVTLNGMFJohXST32urCLWJNVNoEgKsV",
+        "gameId": "nba-c5sebiha",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:10.775Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:10.773Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.308Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebiha: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.309Z"
+      },
+      "chain": {
+        "chainTime": 1796199759,
+        "yesPrice": 1,
+        "totalLpShares": "0",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "0",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 1,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "B": {
+      "row": {
+        "market": "3vPVg8LJBauXCw7PPUpvSqZ4sQ8h46A2MPL6LzdEdfWH",
+        "gameId": "nba-c5sebihb",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:13.143Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:13.142Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.310Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihb: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.312Z"
+      },
+      "chain": {
+        "chainTime": 1796199760,
+        "yesPrice": 0,
+        "totalLpShares": "0",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "0",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 2,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "C": {
+      "row": {
+        "market": "HZtuLdy6864LsnTrqFYtM3fdrczRUFGvNw43fvYM2dgU",
+        "gameId": "nba-c5sebihc",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:15.345Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:15.341Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.313Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihc: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.313Z"
+      },
+      "chain": {
+        "chainTime": 1796199761,
+        "yesPrice": 1,
+        "totalLpShares": "0",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "0",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 1,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "D": {
+      "row": {
+        "market": "C8mzVGQFL8UZX12cvVbAT4pTHN1CgkhjBjXdvwjbyixw",
+        "gameId": "nba-c5sebihd",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:17.742Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:17.741Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.315Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihd: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.315Z"
+      },
+      "chain": {
+        "chainTime": 1796199762,
+        "yesPrice": 0,
+        "totalLpShares": "0",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "0",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 2,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "E": {
+      "row": {
+        "market": "E78hX3x6EZVnQSCcC5YvLP9x2eyzXaPQA3Q2SnKfyBaS",
+        "gameId": "nba-c5sebihe",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:19.956Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:19.955Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.317Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihe: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.317Z"
+      },
+      "chain": {
+        "chainTime": 1796199763,
+        "yesPrice": 0,
+        "totalLpShares": "0",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "0",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 2,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "G": {
+      "row": {
+        "market": "EKYQ56qpHdCFRPiivANMdKXQPguGgqhW6GRNgi9GDbom",
+        "gameId": "nba-c5sebihg",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:22.227Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:22.226Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.319Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihg: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.320Z"
+      },
+      "chain": {
+        "chainTime": 1796199764,
+        "yesPrice": 0,
+        "totalLpShares": "281474976710656000000000",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "3",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 2,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "F1": {
+      "row": {
+        "market": "3WLmozEFXPVkrxp6bkvzVJEWES58GvhPidXnmhXYi6M5",
+        "gameId": "nba-c5sebihf1",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:24.823Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:24.822Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.323Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihf1: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.324Z"
+      },
+      "chain": {
+        "chainTime": 1796199764,
+        "yesPrice": 1,
+        "totalLpShares": "281474976710656000000000",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "3",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 1,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "F2": {
+      "row": {
+        "market": "7yX2vNSZUmtXfSiftQZxtg2GpqMJXRJYt2bQ3ZcEB8Cn",
+        "gameId": "nba-c5sebihf2",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:27.225Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:27.224Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.325Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihf2: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.325Z"
+      },
+      "chain": {
+        "chainTime": 1796199765,
+        "yesPrice": 1,
+        "totalLpShares": "281474976710656000000000",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "3",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 1,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "H": {
+      "row": {
+        "market": "DAArXrZ9zELYf3FMNSxWVDDtJc8mFThqTZguj9WBNYq2",
+        "gameId": "nba-c5sebihh",
+        "state": "failed",
+        "skipReason": null,
+        "lpWallet": "zkz3WaTQZnkv4PmL5cJsxLK5FNnLgGvCvKT46Xmm8UN",
+        "detectedAt": "2026-12-02T07:11:29.914Z",
+        "period": 4,
+        "clockSecs": 180,
+        "homeScore": 101,
+        "awayScore": 99,
+        "amount": "1000000000",
+        "shares": null,
+        "sentAt": "2026-12-02T07:11:29.914Z",
+        "attemptSigs": [],
+        "lastValidHeight": null,
+        "depositSig": null,
+        "depositSlot": null,
+        "lpSeenSlot": null,
+        "depositedAt": null,
+        "spentUsdc": null,
+        "priceAtDeposit": null,
+        "lEffBefore": null,
+        "lEffAfter": null,
+        "impactBeforeBps": null,
+        "impactAfterBps": null,
+        "impactAfterSimBps": null,
+        "depthClean": null,
+        "depthAt": null,
+        "withdrawSig": null,
+        "withdrawPath": null,
+        "withdrawnAt": null,
+        "withdrawRefused": false,
+        "redeemSig": null,
+        "collectSig": null,
+        "collectedUsdc": null,
+        "collectedAt": null,
+        "settledAt": "2026-12-02T07:13:18.327Z",
+        "pushTargets": null,
+        "pushSent": null,
+        "pushGone": null,
+        "error": "clutch-deposit nba-c5sebihh: runtime error unknown",
+        "updatedAt": "2026-12-02T07:13:18.328Z"
+      },
+      "chain": {
+        "chainTime": 1796199766,
+        "yesPrice": 1,
+        "totalLpShares": "281474976710656000000000",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "3",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 1,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    },
+    "I": {
+      "row": null,
+      "chain": {
+        "chainTime": 1796199767,
+        "yesPrice": 0,
+        "totalLpShares": "281474976710656000000000",
+        "reserveYesAtT": 0,
+        "reserveNoAtT": 0,
+        "unclaimedExcessYes": "3",
+        "unclaimedExcessNo": "0",
+        "resolved": true,
+        "winningSide": 2,
+        "reserveLp": null,
+        "attestor": {
+          "mUSDC": "20000000000",
+          "yes": "0",
+          "no": "0"
+        }
+      }
+    }
+  },
+  "alerts": [
+    {
+      "key": "clutch-failed:nba-c5sebiha",
+      "text": "Team liquidity deposit for nba-c5sebiha was rejected: clutch-deposit nba-c5sebiha: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihb",
+      "text": "Team liquidity deposit for nba-c5sebihb was rejected: clutch-deposit nba-c5sebihb: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihc",
+      "text": "Team liquidity deposit for nba-c5sebihc was rejected: clutch-deposit nba-c5sebihc: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihd",
+      "text": "Team liquidity deposit for nba-c5sebihd was rejected: clutch-deposit nba-c5sebihd: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihe",
+      "text": "Team liquidity deposit for nba-c5sebihe was rejected: clutch-deposit nba-c5sebihe: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihg",
+      "text": "Team liquidity deposit for nba-c5sebihg was rejected: clutch-deposit nba-c5sebihg: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihf1",
+      "text": "Team liquidity deposit for nba-c5sebihf1 was rejected: clutch-deposit nba-c5sebihf1: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihf2",
+      "text": "Team liquidity deposit for nba-c5sebihf2 was rejected: clutch-deposit nba-c5sebihf2: runtime error unknown"
+    },
+    {
+      "key": "clutch-failed:nba-c5sebihh",
+      "text": "Team liquidity deposit for nba-c5sebihh was rejected: clutch-deposit nba-c5sebihh: runtime error unknown"
+    }
+  ],
+  "pushes": [
+    {
+      "gameId": "nba-c5sebiha",
+      "market": "DDEteC3K4aos9BVTLNGMFJohXST32urCLWJNVNoEgKsV"
+    },
+    {
+      "gameId": "nba-c5sebihb",
+      "market": "3vPVg8LJBauXCw7PPUpvSqZ4sQ8h46A2MPL6LzdEdfWH"
+    },
+    {
+      "gameId": "nba-c5sebihc",
+      "market": "HZtuLdy6864LsnTrqFYtM3fdrczRUFGvNw43fvYM2dgU"
+    },
+    {
+      "gameId": "nba-c5sebihd",
+      "market": "C8mzVGQFL8UZX12cvVbAT4pTHN1CgkhjBjXdvwjbyixw"
+    },
+    {
+      "gameId": "nba-c5sebihe",
+      "market": "E78hX3x6EZVnQSCcC5YvLP9x2eyzXaPQA3Q2SnKfyBaS"
+    },
+    {
+      "gameId": "nba-c5sebihg",
+      "market": "EKYQ56qpHdCFRPiivANMdKXQPguGgqhW6GRNgi9GDbom"
+    },
+    {
+      "gameId": "nba-c5sebihf1",
+      "market": "3WLmozEFXPVkrxp6bkvzVJEWES58GvhPidXnmhXYi6M5"
+    },
+    {
+      "gameId": "nba-c5sebihf2",
+      "market": "7yX2vNSZUmtXfSiftQZxtg2GpqMJXRJYt2bQ3ZcEB8Cn"
+    },
+    {
+      "gameId": "nba-c5sebihh",
+      "market": "DAArXrZ9zELYf3FMNSxWVDDtJc8mFThqTZguj9WBNYq2"
+    }
+  ],
+  "warnings": []
+}

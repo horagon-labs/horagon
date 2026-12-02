@@ -35,6 +35,7 @@ import { isUpset, winnerOpened } from '@horagon/sdk/study'
 import { gameActivity } from './activity'
 import { challengeEndsAt } from './dispute-window'
 import type { HaltTimes } from './halt-time'
+import { fleetTally } from './proof'
 
 export { NIGHT_POINTS }
 
@@ -248,11 +249,14 @@ export function nightGame(i: NightInput): NightGame | null {
     tipoff: secs(g.scheduledTipoff),
     period: g.period,
   })
+  // Horagon's fleet agents, a part of `others`: present only when one traded this market.
+  const fleet = fleetTally(i.trades)
   const calls = {
     fans: activity.fans.swaps,
     fanWallets: activity.fans.wallets,
     agent: activity.agent.swaps,
     others: activity.others.swaps,
+    ...(fleet ? { fleet: fleet.swaps } : {}),
   }
   const total = calls.fans + calls.agent + calls.others
   const openedBps = winnerOpened(m.initialPriceBps, homeWon)

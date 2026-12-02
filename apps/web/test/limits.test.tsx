@@ -143,6 +143,16 @@ describe('/limits (§5.2)', () => {
     expect(html).toContain('It has no real value, and there are no prizes.')
   })
 
+  it("counts Horagon's fleet agents' swaps apart from the bot's", () => {
+    const games = REAL.games.map((g, i) =>
+      i === 0 ? { ...g, calls: { ...g.calls, others: g.calls.others + 7, fleet: 7 } } : g,
+    )
+    const bot = botFacts({ ...REAL, games })
+    expect(bot?.fleetSwaps).toBe(7)
+    expect(bot?.allSwaps).toBe((botFacts(REAL)?.allSwaps ?? 0) + 7)
+    expect(botFacts(REAL)?.fleetSwaps).toBe(0)
+  })
+
   it('links each result to /verify by its market with a plain <a>, or says there is none', async () => {
     const html = await page(null)
     expect(html).toContain(`<a href="/verify/${TOLD.rows[0]?.market}"`)

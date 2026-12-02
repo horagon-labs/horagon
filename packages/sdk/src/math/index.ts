@@ -1,4 +1,5 @@
 export * from './curve'
+export * from './depth'
 export * from './fees'
 export * from './normal'
 export * from './quote'

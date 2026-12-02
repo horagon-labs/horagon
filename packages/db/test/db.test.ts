@@ -63,7 +63,7 @@ beforeAll(async () => {
 // Every test starts from empty tables, so each one is self-contained (run alone with -t, or reordered).
 beforeEach(async () => {
   await h.db.execute(
-    sql`truncate table evidence, game_snapshots, resolution_drafts, markets, market_id_reservations, games, trades, price_points, redeems_claims, wallets, sponsor_log, sponsored_atas, rate_limits, keeper_heartbeats, ops_events restart identity`,
+    sql`truncate table clutch_deposits, push_subscriptions, evidence, game_snapshots, resolution_drafts, markets, market_id_reservations, games, trades, price_points, redeems_claims, wallets, sponsor_log, sponsored_atas, rate_limits, keeper_heartbeats, ops_events restart identity`,
   )
 })
 afterAll(async () => {
@@ -109,6 +109,7 @@ const seedGames = async (...ids: string[]) =>
   )
 
 const TABLES = [
+  'clutch_deposits',
   'evidence',
   'flags',
   'game_snapshots',
@@ -118,6 +119,7 @@ const TABLES = [
   'markets',
   'ops_events',
   'price_points',
+  'push_subscriptions',
   'rate_limits',
   'redeems_claims',
   'resolution_drafts',

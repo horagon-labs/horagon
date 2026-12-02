@@ -1010,6 +1010,22 @@ describe('countFans', () => {
     })
   })
 
+  it('keeps a fleet agent (a listed team-burner) in the team class across nights, never a fan', () => {
+    const report = count({
+      team: [{ wallet: 'fleet-1', role: 'team-burner' }],
+      markets: [G1, G3],
+      swaps: [
+        ['fleet-1', 'g1', at(0), { repeat: 3, every: 200, memo: 'exact' }],
+        ['fleet-1', 'g3', '2026-11-30T00:30:00Z', { repeat: 3, every: 200, memo: 'exact' }],
+        ['fan', 'g1', at(1)],
+      ],
+    })
+    expect(report.classes.team.wallets).toBe(1)
+    expect(report.classes.human.wallets).toBe(1)
+    expect(report.classes.bot).toEqual(zero)
+    expect(report.threeNightFans).toBe(0)
+  })
+
   it('keeps a team wallet in the team class even when it acts like a bot', () => {
     const report = count({
       team: [{ wallet: 'burner', role: 'team-burner' }],

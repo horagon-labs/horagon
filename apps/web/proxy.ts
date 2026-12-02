@@ -25,9 +25,10 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     {
-      // Not the API (JSON), static chunks, images, the glyph sprite or the icon and manifest files.
+      // Not the API (JSON), static chunks, images, the glyph sprite, the icon and manifest files or
+      // the ping worker (its own headers are in next.config.ts).
       source:
-        '/((?!api/|_next/static|_next/image|favicon\\.ico|icons/|icon\\.svg|glyphs\\.svg|apple-icon|manifest\\.webmanifest).*)',
+        '/((?!api/|_next/static|_next/image|favicon\\.ico|icons/|icon\\.svg|glyphs\\.svg|sw\\.js|apple-icon|manifest\\.webmanifest).*)',
       // A router prefetch carries no HTML, so it needs no nonce.
       missing: [
         { type: 'header', key: 'next-router-prefetch' },

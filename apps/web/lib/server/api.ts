@@ -6,12 +6,14 @@
 import 'server-only'
 import { createApp, depsFromEnv } from '@horagon/api'
 import {
+  type AgentsBoard,
   etNight,
   type Game,
   type Night,
   type NightGame,
   NightSchema,
   type PracticeResponse,
+  type Proof,
   type RecordResponse,
 } from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
@@ -21,15 +23,26 @@ import type { AgentBeat } from '../agent'
 import { lookupTarget, type VerifyTarget } from '../verify-target'
 import { storyNight } from './first-screen'
 import {
+  AGENTS_FAIL_MS,
+  AGENTS_READ_MS,
+  AGENTS_STALE_MS,
+  AGENTS_TTL_MS,
   INITIAL_TIMEOUT_MS,
   INITIAL_TTL_MS,
   type InitialBoard,
   type InitialGame,
+  loadAgents,
   loadBoard,
   loadGame,
   loadNight,
   loadPractice,
+  loadProof,
   loadRecord,
+  PROOF_CAP_MS,
+  PROOF_FAIL_MS,
+  PROOF_READ_MS,
+  PROOF_STALE_MS,
+  PROOF_TTL_MS,
   type PracticeRead,
   RECORD_FAIL_MS,
   RECORD_STALE_MS,
@@ -108,14 +121,17 @@ export function initialBoard(): Promise<InitialBoard> {
   )
 }
 
-/** A game page's first frame. Never throws. */
-export function initialGame(id: string): Promise<InitialGame> {
+/**
+ * A game page's first frame. A share image waits longer (OG_READ_MS) under a key of its own, so
+ * it never shares a page's shorter wait. Never throws.
+ */
+export function initialGame(id: string, timeoutMs = INITIAL_TIMEOUT_MS): Promise<InitialGame> {
   const now = Math.floor(Date.now() / 1000)
   return games(
-    `game:${id}`,
+    timeoutMs === INITIAL_TIMEOUT_MS ? `game:${id}` : `game:${id}@${timeoutMs}`,
     async () => {
       try {
-        return await loadGame(serverClient(), id, now)
+        return await loadGame(serverClient(), id, now, timeoutMs)
       } catch {
         return { game: undefined, missing: false, now }
       }
@@ -242,6 +258,87 @@ export function peekRecord(): RecordResponse | null {
 /** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
 export function warmRecord(): Promise<void> {
   return records.warm()
+}
+
+/**
+ * GET /proof for the home page's proof strip and chain tape (docs/fleet-and-proof.md 4.6). A count
+ * up to 6 h old is served (its read line says when, with the date off today's); past 60 s a
+ * background read starts; a failed read is remembered for 30 s. Held on globalThis so
+ * instrumentation.ts's warm-up fills the pages' cache.
+ */
+const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Proof> }
+sharedProof.__horagonProof ??= peekCache<Proof>(
+  async () => {
+    try {
+      // Its own generous bound, not the page's: a read that lands after the page stopped
+      // waiting (proofWithin) is still kept for the next visitor.
+      return await loadProof(serverClient(), PROOF_READ_MS)
+    } catch {
+      // depsFromEnv throws without its environment (a local build): no counts.
+      return null
+    }
+  },
+  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS },
+)
+const proofs = sharedProof.__horagonProof
+
+/** The proof this process holds, or null (cold, or the last read failed). Never waits. */
+export function peekProof(): Proof | null {
+  return proofs.peek()
+}
+
+/** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
+export function warmProof(): Promise<void> {
+  return proofs.warm()
+}
+
+/**
+ * The proof for one page: the held counts at once, else one read (or the one in flight) within
+ * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers. Null when the
+ * read is late or failed: the strip then says it was not read in time. Never throws.
+ */
+export async function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
+  const held = proofs.peek()
+  if (held) return held
+  return (
+    (await within(
+      proofs.warm().then(() => proofs.peek()),
+      capMs,
+    )) ?? null
+  )
+}
+
+/**
+ * GET /agents for /agent: one read at a time per instance, bounded by AGENTS_READ_MS, never by a
+ * page's wait, so a read that lands after a page stopped waiting fills the cache for the next
+ * visitor. A failed read is remembered for AGENTS_FAIL_MS.
+ */
+const boardsOfAgents = peekCache<AgentsBoard>(
+  async () => {
+    try {
+      return (await loadAgents(serverClient(), AGENTS_READ_MS)) ?? null
+    } catch {
+      return null
+    }
+  },
+  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS },
+)
+
+/**
+ * The /agent board: the held board at once, else the read (or the one in flight) within the first
+ * frame's budget. Undefined when the read failed or was late (the page says so). Never throws.
+ */
+export async function initialAgents(
+  capMs: number = INITIAL_TIMEOUT_MS,
+): Promise<AgentsBoard | undefined> {
+  const held = boardsOfAgents.peek()
+  if (held) return held
+  return (
+    (await within(
+      boardsOfAgents.warm().then(() => boardsOfAgents.peek()),
+      capMs,
+    )) ?? undefined
+  )
 }
 
 type Story = { night: Night; game: NightGame } | null
@@ -406,16 +503,20 @@ export async function latestStory(): Promise<{
 /**
  * A night's page and share image (M6): its story, `none` only when GET /nights/{date} answered
  * with no final game to tell, and `unknown` when the read failed or was late, so a page never
- * says a night has no final game from a read that did not answer (first-screen §10).
+ * says a night has no final game from a read that did not answer (first-screen §10). Both reads
+ * share one `timeoutMs` budget: the second waits only what the first left.
  */
 export async function nightStory(
   date: string,
+  timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<{ kind: 'found'; story: NonNullable<Story> } | { kind: 'none' } | { kind: 'unknown' }> {
-  const story = await initialStory(date)
+  const deadline = Date.now() + timeoutMs
+  const story = await initialStory(date, timeoutMs)
   if (story) return { kind: 'found', story }
   let night: Night | null = null
   try {
-    night = await loadNight(serverClient(), date)
+    const left = deadline - Date.now()
+    night = left > 0 ? await loadNight(serverClient(), date, left) : null
   } catch {
     // depsFromEnv throws without its environment (a local build): nothing is known.
   }

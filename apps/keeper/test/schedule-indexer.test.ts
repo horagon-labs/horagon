@@ -479,13 +479,13 @@ describe('indexOnce does not skip past a transaction it could not read', () => {
       },
       meta: { err: null, preTokenBalances: [], postTokenBalances: [] },
     }) as unknown as VersionedTransactionResponse
-  const depositTx = (sig: string, who: PublicKey) =>
+  const depositTx = (sig: string, who: PublicKey, payer: PublicKey = who) =>
     ({
       slot: 1,
       blockTime: 1_795_000_001,
       transaction: {
         message: new TransactionMessage({
-          payerKey: who,
+          payerKey: payer,
           recentBlockhash: 'EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N',
           instructions: [
             new TransactionInstruction({
@@ -863,6 +863,21 @@ describe('indexOnce does not skip past a transaction it could not read', () => {
     chain.set('s2', depositTx('s2', user))
     order = ['s1', 's2']
     await indexOnce(deps())
+    expect(sent).toEqual([`external-lp:${market.toBase58()}`])
+  })
+
+  it('does not flag the Clutch Window reserve, but flags a stranger it pays for', async () => {
+    const reserveLp = Keypair.generate().publicKey
+    chain = new Map([['s1', depositTx('s1', reserveLp)]])
+    order = ['s1']
+    await indexOnce({ ...deps(), reserveLp })
+    expect((await getMarket(h.db, market.toBase58()))?.externalLp).toBe(false)
+    expect(sent).toEqual([])
+    // Two signers: the reserve wallet pays the fee, a stranger signs the deposit.
+    chain.set('s2', depositTx('s2', user, reserveLp))
+    order = ['s1', 's2']
+    await indexOnce({ ...deps(), reserveLp })
+    expect((await getMarket(h.db, market.toBase58()))?.externalLp).toBe(true)
     expect(sent).toEqual([`external-lp:${market.toBase58()}`])
   })
 

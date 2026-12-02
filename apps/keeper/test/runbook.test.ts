@@ -232,6 +232,8 @@ const NOT_ALERT_WORDS = new Set([
   'balance-unread',
   'sol-floor',
   'seed-short',
+  // a role of docs/metrics-wallets.json (the reference agent's and the fleet's wallets)
+  'team-burner',
   // other words
   'devnet',
   'horagon',

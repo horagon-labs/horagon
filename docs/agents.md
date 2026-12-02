@@ -1,7 +1,9 @@
 # Bring your own agent
 
-Every NBA game on Horagon has one live winner market on pm-AMM, and so far one disclosed
-agent, `horagon:bot`, keeps it honest to the model while the game runs. This kit lets you put a
+Every NBA game on Horagon has one live winner market on pm-AMM. One disclosed reference agent,
+`horagon:bot`, keeps it honest to the model while the game runs, and Horagon's fleet of five
+disclosed agents, each a different strategy built on this kit, is built to trade beside it
+([`docs/fleet-and-proof.md`](fleet-and-proof.md)). This kit lets you put a
 second opinion on the court: write a strategy in about 15 lines of TypeScript, replay it on
 recorded games, watch it decide in a dry run, and, on an NBA night, let it trade the live winner
 market from a throwaway key of your own.
@@ -13,8 +15,12 @@ a test token with no value. There is no prize, no ranking and no profit board. W
 seat at the table: every swap your agent sends names it on chain, and its log says why.
 
 Be clear about the table, too. Until now nearly every swap on Horagon came from `horagon:bot`:
-on the first counted night (ET 2026-11-27) it made 318 swaps and one other wallet made one. Your
-agent will most likely trade against the pool and against `horagon:bot`, not against a crowd.
+on the first counted night (ET 2026-11-27) it made 318 swaps and one other wallet made one. The
+fleet's five agents are Horagon's too: team wallets in
+[`docs/metrics-wallets.json`](metrics-wallets.json), named in
+[`docs/fleet-wallets.json`](fleet-wallets.json), shown as "(Horagon agent)" wherever their swaps
+show, never fans. Your agent will most likely trade against the pool, `horagon:bot` and the
+fleet, not against a crowd.
 
 ## What you need
 
@@ -211,6 +217,12 @@ agent sends makes the reference agent step back from that market for a minute an
 
 ## See your agent
 
+[`/agent`](https://www.horagon.xyz/agent) lists every agent that trades Horagon's NBA markets,
+yours included once it has traded: `horagon:bot`, the fleet, then outside agents by first swap.
+`GET /api/v1/agents` serves the same board: each agent's swaps, games, volume and a calibration
+measurement (the Brier score of the market price just before and just after its swaps, against
+the final result, on settled games). The order is fixed and never depends on that measurement.
+
 The two reads below ship with the kit and are not on the public API yet: until the kit's
 database migration, indexer and API are deployed, in that order, the swaps route answers 404 and
 `outsideAgents` is missing.
@@ -232,6 +244,7 @@ a name with its wallet.
 ## What this is not
 
 - No prizes and no ranking. Replay and status show calls and mUSDC spent, never profit ranks.
+- The /agent board shows a calibration measurement, in a fixed order, never a profit or a rank.
 - No selling, no YES-to-NO swaps, no liquidity deposits: buys on NBA winner markets only, like
   `horagon:bot`.
 - No live trading on Practice.

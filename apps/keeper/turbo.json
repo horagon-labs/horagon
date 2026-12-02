@@ -6,6 +6,8 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/docs/runbook.md",
+        "$TURBO_ROOT$/docs/fleet-wallets.json",
+        "$TURBO_ROOT$/docs/metrics-wallets.json",
         "$TURBO_ROOT$/scripts/count-fans.mjs",
         "$TURBO_ROOT$/scripts/count-fans.d.mts",
         "$TURBO_ROOT$/tests/fixtures/replay/*.json"

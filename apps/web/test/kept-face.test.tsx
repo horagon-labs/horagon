@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { Dial } from '../components/chrono/dial'
 import { KeptFace } from '../components/chrono/kept-face'
 import {
+  AGENTS_SET_PRICE,
   BOT_SETS_PRICE,
   CHALLENGED_RIM_PX,
   FACE_DENSITY,
@@ -38,7 +39,7 @@ import {
   nightModelAt,
 } from '../lib/chrono/face-data'
 import { faceSamples, type SampleKey } from '../lib/chrono/face-samples'
-import { game, market, NOW } from '../lib/chrono/fixtures'
+import { activity, game, market, NOW } from '../lib/chrono/fixtures'
 import { priceToAngle } from '../lib/chrono/geometry'
 import { DIAL_STATES, type DialState } from '../lib/chrono/state'
 import { PRE_OPEN_SECS } from '../lib/chrono/tracks'
@@ -161,6 +162,33 @@ describe('the map, one row at a time (§2.3): its signature and its words', () =
     const { m, lines } = row('who-moved')
     expect(m.filter((x) => x.startsWith('needle'))).toEqual(['needle'])
     expect(lines[1]).toBe(`${BOT_SETS_PRICE} Calls so far: 12 by our bot · 0 by fans`)
+  })
+
+  it("6 who moved the price: Horagon's fleet agents are named as ours, never as other bots", () => {
+    const t = (swaps: number) => ({ swaps, wallets: 1, volumeUsdc: '1' })
+    const face = (fans: number) =>
+      linesOf(
+        render(
+          faceFromGame({
+            game: game(),
+            market: market(),
+            now: NOW,
+            activity: activity({
+              agent: { ...t(40), wallet: '7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z' },
+              fans: t(fans),
+              others: t(14),
+              fleet: t(12),
+            }),
+          }),
+        ),
+      )
+    expect(face(0)[1]).toBe(
+      `${AGENTS_SET_PRICE} Calls so far: 40 by our bot · 12 by our fleet agents · 0 by fans · 2 by other bots`,
+    )
+    expect(face(3)[1]).toBe(
+      'Calls so far: 40 by our bot · 12 by our fleet agents · 3 by fans · 2 by other bots',
+    )
+    expect(face(0)[1]).not.toContain('14 by other bots')
   })
 
   it('7 stood still: the stop-pin at the tip and the hollow wedge to ▲ past 4 points', () => {

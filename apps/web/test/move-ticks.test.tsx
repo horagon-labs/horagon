@@ -108,6 +108,24 @@ describe('the ticks on the Tape: shaped by who moved the price', () => {
       expect(none).not.toContain('data-move-glyph')
     }
   })
+
+  it("draws Horagon's fleet agents' moves as ours, apart from others, and names them", () => {
+    const fleet = [
+      { ts: t + 100, by: 'other' as const, fleet: true as const },
+      { ts: t + 230, by: 'other' as const },
+    ]
+    expect(tapeMoves(fleet, SLOTS).map((m) => m.by)).toEqual(['fleet', 'other'])
+    expect(lastMover([fleet[0] as (typeof fleet)[0]])).toBe('fleet')
+    const html = renderToStaticMarkup(
+      <Tape history={history()} market={MKT} home="CLE" away="MEM" moves={fleet} />,
+    )
+    expect([count(html, 'fleet'), count(html, 'other')]).toEqual([1, 1])
+    expect(html).toMatch(
+      /class="[^"]*border border-ink-muted bg-surface-raised" [^>]*data-tape-move="fleet"/,
+    )
+    expect(html).toMatch(/data-move-glyph="fleet"><\/span>Our fleet/)
+    expect(html).toMatch(/data-move-glyph="other"><\/span>Others/)
+  })
 })
 
 describe('the dial draws no who-moved mark (v2 §2.1, §2.2)', () => {

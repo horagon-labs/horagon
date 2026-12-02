@@ -67,6 +67,9 @@ export function contentSecurityPolicy({ nonce, dev, apiBase, pathname }: PolicyI
     // /verify reaches the viewer's RPC and the evidence host; a page's policy is fixed when its
     // document loads, so links into /verify are plain <a> (docs/security.md).
     ['connect-src', ...connectSources(apiBase), ...(isVerifyPage(pathname) ? ['https:'] : [])],
+    // The ping worker (public/sw.js, docs/clutch-window.md 11.2): same origin only, named here so
+    // script-src's 'strict-dynamic' does not decide it.
+    ['worker-src', "'self'"],
     ['object-src', "'none'"],
     ['base-uri', "'self'"],
     ['form-action', "'self'"],

@@ -14,6 +14,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { winnerOf } from '../../lib/chrono/board'
 import { clutchLine, isClutch, runFlashes } from '../../lib/chrono/clutch'
+import { clutchView } from '../../lib/chrono/clutch-reserve'
 import { faceCaption, liveNumber } from '../../lib/chrono/copy'
 import { useFeel, useMotionReduced } from '../../lib/chrono/feel'
 import { canTrade, type GameDial } from '../../lib/chrono/game'
@@ -33,6 +34,7 @@ import {
 import { storyOf } from '../../lib/chrono/story'
 import { AgentLine, WhoMoved } from './agent-line'
 import { useBuzzerStop, useMoveChip } from './buzzer-index'
+import { ClutchBrief, ClutchLine } from './clutch-line'
 import { Dial } from './dial'
 import { dialName, runKeyOf, stateLine } from './dial-look'
 import { ResolutionCard } from './resolution-card'
@@ -137,6 +139,9 @@ export function GameScreen(p: GameScreenProps) {
   const held = winner && isPractice(game) && p.counterparty == null && !p.counterpartyMissed
   const who = (part: ReactNode) =>
     disclosed ? part : held ? <div className="invisible">{part}</div> : null
+  // Team liquidity (docs/clutch-window.md 11.3): the brief near the state line, the detail after
+  // who trades, the diamond on the Tape and the transactions on the resolution card.
+  const reserve = clutchView(game.clutch)
   return (
     <div
       className="space-y-6"
@@ -199,12 +204,14 @@ export function GameScreen(p: GameScreenProps) {
             </p>
           </div>
           {who(<WhoMoved activity={game.activity} trading={trading} />)}
+          <ClutchBrief view={reserve} />
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1" data-column="right">
           {p.crown}
         </div>
         <div className="space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:pt-2">
           {who(<AgentLine activity={game.activity} />)}
+          <ClutchLine view={reserve} />
           {winner && (
             <Tape
               history={p.history}
@@ -213,12 +220,14 @@ export function GameScreen(p: GameScreenProps) {
               away={game.away}
               // Who moved the price, one tick per swap (M4), only where the words say who trades.
               moves={disclosed ? game.activity.moves : undefined}
+              movesOmitted={disclosed ? game.activity.movesOmitted : undefined}
+              clutchAt={reserve?.mark ?? null}
             />
           )}
         </div>
         <div className="space-y-6 lg:col-start-2 lg:row-start-3 lg:pt-2" data-column="cards">
           {p.positionCard}
-          <ResolutionCard game={game} state={dial.state} now={p.now} />
+          <ResolutionCard game={game} state={dial.state} now={p.now} clutch={reserve} />
         </div>
       </div>
       <details className="rounded-card border border-line p-4 text-13" data-rule>

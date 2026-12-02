@@ -184,7 +184,9 @@ export function ctaOf(d: CtaData): Cta {
       sub: `${inMinutes(next - d.now)} · ${REPLAYED} · about ${PRACTICE_MINUTES}${NB}min of play`,
     }
   }
-  const tonight = games.filter((g) => isTonight(g, d.now * 1000) && g.league !== 'PRACTICE')
+  // The board's headed list (model.list: tonight's ET night, or the next night's when tonight
+  // has none), so the CTA's count is the one the board heads, not every night the window touches.
+  const tonight = model.list.map((i) => i.game).filter((g) => g.league !== 'PRACTICE')
   const opens = firstOpening(games, d.now)
   if (tonight.length > 0 && d.state === 'later' && opens !== null) {
     const n = tonight.length
@@ -311,6 +313,8 @@ export function faceLabel(g: NightGame, when: string): string {
  */
 export function disclosure(g: Pick<NightGame, 'calls'>, short = false): string {
   const { agent, fans, others } = g.calls
+  // Horagon's fleet agents, a part of `others` (docs/fleet-and-proof.md 4.8): named, never "bots".
+  const fleet = Math.min(g.calls.fleet ?? 0, others)
   const until = short ? '' : ' until fans arrive'
   if (agent + fans + others === 0) {
     return `No call moved this market, so its price stayed at our win model's opening chance. Our disclosed bot (horagon:bot) trades toward that model${until}.`
@@ -318,8 +322,10 @@ export function disclosure(g: Pick<NightGame, 'calls'>, short = false): string {
   if (fans === 0 && others === 0) {
     return `Every move on this dial was our disclosed bot's (horagon:bot), trading toward our win model${until}. It never counts as a fan.`
   }
-  const rest = others > 0 ? `, other bots ${others}` : ''
-  return `Our disclosed bot (horagon:bot) made ${agent} of the ${agent + fans + others} calls on this dial, trading toward our win model; fans made ${fans}${rest}. It never counts as a fan.`
+  const rest = others - fleet > 0 ? `, other bots ${others - fleet}` : ''
+  const ours = fleet > 0 ? `; Horagon's fleet agents made ${fleet}` : ''
+  const never = fleet > 0 ? 'None of them counts as a fan.' : 'It never counts as a fan.'
+  return `Our disclosed bot (horagon:bot) made ${agent} of the ${agent + fans + others} calls on this dial, trading toward our win model${ours}; fans made ${fans}${rest}. ${never}`
 }
 
 /**
