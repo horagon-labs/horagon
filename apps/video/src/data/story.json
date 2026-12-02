@@ -5399,10 +5399,10 @@
         "ts": 1795836276,
         "prob": 0.694800511738644,
         "period": 4,
-        "clockSecs": 720,
+        "clockSecs": 0,
         "winnerScore": 87,
         "loserScore": 86,
-        "clock": "Q4 12:00",
+        "clock": "End Q4",
         "pct": "69%",
         "model": 1
       }

@@ -29,6 +29,7 @@ import {
 } from '../../film/components'
 import type { FilmCut } from '../../film/timeline'
 import { pathOf, story } from '../../story'
+import { steadyClock } from '../../story/clock'
 import { C, FONT, MACHINE } from '../../theme'
 import { toFrame } from '../../timeline'
 import { pitchCut } from './cut'
@@ -45,34 +46,13 @@ function spanOf(cut: FilmCut, id: string): readonly [number, number] {
   throw new Error(`no shot ${id}`)
 }
 
-function Question() {
-  const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
-  const a = enter(frame, 6, fps, 720)
-  return (
-    <Card width={1500}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 56 }}>
-        {/* The brass index of the dial, alone. */}
-        <div style={{ width: 8, height: 64, background: C.brass, borderRadius: 2 }} />
-        <div
-          style={{
-            ...big,
-            fontSize: 104,
-            lineHeight: 1.06,
-            textAlign: 'center',
-            textWrap: 'balance',
-            opacity: a,
-          }}
-        >
-          {QUESTION}
-        </div>
-      </div>
-    </Card>
-  )
-}
-
-/** ATL @ BOS from the open to the low (P1-02) and on to Final (P1-03): one face, real points. */
+/**
+ * ATL @ BOS from the open to the low (P1-02) and on to Final (P1-03): one face, real points. From
+ * frame 0 the question sits over it while the needle starts to fall (draft 4: motion and a number
+ * on screen in the first second).
+ */
 function AtlBos(p: { cut: FilmCut }) {
+  const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const fall = spanOf(p.cut, 'P1-02')
   const fin = spanOf(p.cut, 'P1-03')
@@ -89,11 +69,34 @@ function AtlBos(p: { cut: FilmCut }) {
     pin: final + Math.round(fps * 0.3),
   }
   const g = ATL_BOS.game
+  // The question holds until the voice moves on to the market (the scene's second sentence).
+  const askedUntil = toFrame((s1?.subtitles[1]?.span[0] ?? fall[0] + 4000) - fall[0])
+  const q = Math.min(
+    enter(frame, 0, fps, 360),
+    interpolate(frame, [askedUntil - 8, askedUntil + 4], [1, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  )
   return (
     <AbsoluteFill>
-      <Card width={1560}>
+      <Card width={1560} style={{ marginTop: 60 }}>
         <HeroFace game={g} path={pathOf(g.id)} timing={timing} size={660} s={1} direction="row" />
       </Card>
+      <div
+        style={{
+          position: 'absolute',
+          top: 92,
+          left: 0,
+          right: 0,
+          textAlign: 'center',
+          ...big,
+          fontSize: 64,
+          opacity: q,
+        }}
+      >
+        {QUESTION}
+      </div>
       <Strip
         text={`Redrawn from /api/v1/games/${g.id}/history · saved ${utc(g.sources.history.fetchedAt)}`}
       />
@@ -106,8 +109,10 @@ export function Capped() {
   const frame = useCurrentFrame()
   const { durationInFrames } = useVideoConfig()
   const g = ATL_BOS.game
-  const snaps = ATL_BOS.history.snapshots.filter((s) => s.ts >= ATL_BOS.cappedAt)
-  const capSnap = [...ATL_BOS.history.snapshots].reverse().find((s) => s.ts <= ATL_BOS.cappedAt)
+  // A read whose clock runs back up (a post-game "Q4 12:00") is a feed glitch, never drawn.
+  const steady = steadyClock(ATL_BOS.history.snapshots)
+  const snaps = steady.filter((s) => s.ts >= ATL_BOS.cappedAt)
+  const capSnap = [...steady].reverse().find((s) => s.ts <= ATL_BOS.cappedAt)
   const run = capSnap ? [capSnap, ...snaps] : snaps
   const k = Math.min(
     run.length - 1,
@@ -212,11 +217,16 @@ function OkcMil() {
   )
 }
 
-function TitleCard(p: { end?: boolean }) {
+/** "2:01" for a film time in ms. */
+const mmss = (ms: number) =>
+  `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`
+
+function TitleCard(p: { end?: boolean; builtAtMs?: number }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const a = enter(frame, 0, fps, 720)
   const b = enter(frame, Math.round(fps * 0.35), fps, 720)
+  const c = enter(frame, Math.round(fps * 0.6), fps, 520)
   return (
     <AbsoluteFill
       style={{
@@ -266,6 +276,26 @@ function TitleCard(p: { end?: boolean }) {
           </div>
         )}
       </div>
+      {p.builtAtMs !== undefined && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            bottom: 70,
+            transform: `translateX(-50%) translateY(${(1 - c) * 10}px)`,
+            opacity: c,
+            ...MACHINE,
+            fontSize: 24,
+            whiteSpace: 'nowrap',
+            border: `1.5px solid ${C.ink}`,
+            borderRadius: 999,
+            padding: '8px 22px',
+            background: C.raised,
+          }}
+        >
+          {`New this hackathon (from ${F.windowFrom.value}): proof strip · /agent · Clutch Window · ${F.fleetCount.value} fleet agents → ${mmss(p.builtAtMs)}`}
+        </div>
+      )}
     </AbsoluteFill>
   )
 }
@@ -508,11 +538,11 @@ export function Counterfactual() {
   )
 }
 
-function FanCall() {
+export function FanCall() {
   return (
     <AbsoluteFill>
       <ChainCard
-        head={`The first fan call on a counted market · ${F.fanGame.value} · ET 2026-11-27`}
+        head={`The only fan call so far, on a counted market · ${F.fanGame.value} · ET 2026-11-27`}
         sig={F.fanSig.value}
         rows={[
           ['Time', F.fanTime.value],
@@ -664,7 +694,7 @@ function AgentKit() {
         <div style={{ ...big, fontSize: 60, lineHeight: 1.15, textWrap: 'balance' }}>
           Agent kit · every swap says horagon:bot + agent:&lt;name&gt; · dry run by default
         </div>
-        <div style={{ ...MACHINE, fontSize: 24, color: C.muted, marginTop: 34, lineHeight: 1.5 }}>
+        <div style={{ ...MACHINE, fontSize: 32, color: C.ink, marginTop: 34, lineHeight: 1.45 }}>
           {F.agentKit.value}
         </div>
       </Card>
@@ -673,8 +703,8 @@ function AgentKit() {
   )
 }
 
-/** P6-07: what was built during the hackathon window, each with what production shows of it. */
-function Built() {
+/** P6-07 (and TB-01): what was built during the hackathon window, each with what production shows of it. */
+export function Built() {
   const frame = useCurrentFrame()
   const rows: Array<[string, string]> = [
     ['Proof strip and chain tape on the home page', 'live'],
@@ -725,6 +755,54 @@ function Built() {
   )
 }
 
+/** P6-08: the two pieces deployed and held back, and what holds each, as production reads now. */
+function Held() {
+  const frame = useCurrentFrame()
+  const rows: Array<[string, string, string]> = [
+    [
+      'Clutch Window',
+      `deployed · FLAG_CLUTCH ${F.clutchFlag.value}`,
+      'until its deposit is simulated on a live game',
+    ],
+    [
+      `${F.fleetCount.value} fleet agents`,
+      `deployed in dry run · ${F.fleetSol.value} SOL · ${F.fleetSwaps.value} swaps`,
+      'until their wallets are funded',
+    ],
+  ]
+  return (
+    <AbsoluteFill>
+      <Card width={1500}>
+        <div style={{ ...MACHINE, fontSize: 26, color: C.muted, letterSpacing: '0.06em' }}>
+          DEPLOYED AND HELD BACK
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
+          {rows.map(([what, state, until], i) => (
+            <div
+              key={what}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                padding: '28px 0',
+                borderTop: `1.5px solid ${C.rule}`,
+                opacity: enter(frame, 6 + i * 8, 30),
+              }}
+            >
+              <div style={{ ...big, fontSize: 56 }}>{what}</div>
+              <div style={{ ...MACHINE, fontSize: 32 }}>{state}</div>
+              <div style={{ fontSize: 32, color: C.muted }}>{until}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Strip
+        text={`Read ${F.clutchFlag.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/agents, devnet getBalance of the fleet wallets`}
+      />
+    </AbsoluteFill>
+  )
+}
+
 function Code() {
   return (
     <AbsoluteFill>
@@ -747,7 +825,7 @@ function Sources() {
           Sources for every number: the video description and pitch-sources.srt
         </div>
         <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginTop: 30, lineHeight: 1.6 }}>
-          {`API reads ${F.apiRead.value} and ${F.proofAt.value} · devnet getTransaction · code at ${F.codeCommit.value}`}
+          {`API reads ${F.apiRead.value} and ${F.proofAt.value} · devnet getTransaction · code at ${F.codeCommit.value} and afc48a6`}
           <br />
           {`Upgrade key: ${F.upgradeKey.value}, read ${F.upgradeKey.readAt?.slice(0, 10)}`}
         </div>
@@ -756,15 +834,13 @@ function Sources() {
   )
 }
 
-function Draw(p: { id: string; d: PitchDraw }) {
+function Draw(p: { id: string; d: PitchDraw; builtAtMs?: number }) {
   switch (p.d.draw) {
-    case 'question':
-      return <Question />
     case 'hero':
     case 'heroFinal':
       return null // drawn once across both spans (AtlBos)
     case 'title':
-      return <TitleCard />
+      return <TitleCard builtAtMs={p.builtAtMs} />
     case 'capped':
       return <Capped />
     case 'okc':
@@ -793,6 +869,8 @@ function Draw(p: { id: string; d: PitchDraw }) {
       return <AgentKit />
     case 'built':
       return <Built />
+    case 'held':
+      return <Held />
     case 'code':
       return <Code />
     case 'sources':
@@ -806,11 +884,12 @@ export function Pitch(p: PitchProps) {
   const cut = pitchCut()
   const shots = PITCH.scenes.flatMap((s) => s.shots)
   const heroSpan = [spanOf(cut, 'P1-02')[0], spanOf(cut, 'P1-03')[1]] as const
+  const builtAt = cut.scenes.find((x) => x.id === 'S6')?.span[0]
   return (
     <FilmFrame audio={p.audio} cut={cut} cornerTag={CORNER_TAG}>
       {shots.map((s) => (
         <ShotSpan key={s.id} span={spanOf(cut, s.id)}>
-          <Draw id={s.id} d={s.props} />
+          <Draw id={s.id} d={s.props} builtAtMs={builtAt} />
         </ShotSpan>
       ))}
       <Sequence

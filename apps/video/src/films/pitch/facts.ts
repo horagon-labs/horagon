@@ -9,6 +9,7 @@ import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
 import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
 import agentsRead from '../../../data/films/api/agents.json'
 import flagsRead from '../../../data/films/api/flags.json'
+import marketsJson from '../../../data/films/api/markets-by-night.json'
 import atlBosApi from '../../../data/films/api/nba-401909330.json'
 import okcMilApi from '../../../data/films/api/nba-401910049.json'
 import bosDalApi from '../../../data/films/api/nba-401910065.json'
@@ -245,6 +246,29 @@ const fleetLamports = fleetBalances.balances.reduce((a, b) => a + b.lamports, 0)
 const clutchFlag = (flagsRead as Saved<{ flags: Record<string, boolean> }>).body.flags.FLAG_CLUTCH
 if (clutchFlag === undefined) throw new Error('/flags no longer names FLAG_CLUTCH')
 
+// Every night's markets (film-fetch --only markets): the seed and the halt since ET 11-27, the
+// night the halt and the 1,000 mUSDC seed held on every market (ET 11-25 had 300 mUSDC seeds).
+interface MarketsRead {
+  fetchedAt: string
+  proof: { txs: { creates: number; halts: number } }
+  nights: Array<{
+    date: string
+    markets: Array<{ id: string; seedUsdc: string | null; haltSig: string | null }>
+  }>
+}
+const marketsRead = marketsJson as MarketsRead
+const SINCE = '2026-11-27'
+const since = marketsRead.nights.filter((n) => n.date >= SINCE).flatMap((n) => n.markets)
+const allMarkets = marketsRead.nights.flatMap((n) => n.markets)
+const sinceSeeds = [...new Set(since.map((m) => m.seedUsdc))]
+if (sinceSeeds.length !== 1) throw new Error(`seeds since ET ${SINCE}: ${sinceSeeds.join(', ')}`)
+const sinceHalted = since.filter((m) => m.haltSig).length
+if (sinceHalted !== marketsRead.proof.txs.halts)
+  throw new Error(
+    `halts since ET ${SINCE} ${sinceHalted}, /proof txs.halts ${marketsRead.proof.txs.halts}`,
+  )
+const marketsSrc = `/api/v1/games?date=<ET date> and /games/{id}, ${marketsRead.nights.length} nights, read ${utc(marketsRead.fetchedAt)}`
+
 // ---- the export --------------------------------------------------------------------------------
 
 export const PITCH_FACTS = {
@@ -308,6 +332,18 @@ export const PITCH_FACTS = {
     thousands(Number(atlApi.body.markets[0]?.seedUsdc)),
     `/api/v1/games/* markets[0].seedUsdc; externalLp false on ${markets.filter((g) => !g.externalLp).length} of ${markets.length} counted markets`,
   ),
+  seedSince: fact(
+    thousands(Number(sinceSeeds[0])),
+    `${marketsSrc}: markets[0].seedUsdc on all ${since.length} markets since ET ${SINCE} (${allMarkets.filter((m) => m.seedUsdc !== sinceSeeds[0]).length} earlier markets had other seeds)`,
+    marketsRead.fetchedAt,
+  ),
+  seedSinceDate: fact('11-27', `${marketsSrc}: the first night every market had the same seed`),
+  haltedSince: fact(
+    sinceHalted,
+    `${marketsSrc}: markets since ET ${SINCE} with a resolutions[].haltSig; /proof txs.halts ${marketsRead.proof.txs.halts} of creates ${marketsRead.proof.txs.creates}`,
+    marketsRead.fetchedAt,
+  ),
+  marketsSince: fact(since.length, `${marketsSrc}: markets since ET ${SINCE}`),
   counted: fact(markets.length, 'data/<ET date>/game for ET 11-27, 11-28, 11-29'),
   paper: fact('Paradigm, 2024', `README.md:66 @ ${readme.commit}`),
   studied: fact(

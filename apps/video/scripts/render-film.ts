@@ -110,6 +110,47 @@ console.log(
   `voiced: ${cut.voiced.join(', ') || 'none'}; silent: ${cut.silent.join(', ') || 'none'}`,
 )
 
+/**
+ * The mix mastered to -14 LUFS integrated, -1 dBTP (two-pass loudnorm, linear), the picture copied.
+ */
+function master(input: string, output: string): void {
+  const target = 'I=-14:TP=-1:LRA=11'
+  const probe = spawnSync(
+    'ffmpeg',
+    ['-hide_banner', '-i', input, '-af', `loudnorm=${target}:print_format=json`, '-f', 'null', '-'],
+    { encoding: 'utf8' },
+  )
+  const json = probe.stderr.slice(probe.stderr.lastIndexOf('{'))
+  const m = JSON.parse(json.slice(0, json.indexOf('}') + 1)) as Record<string, string>
+  const measured = [
+    `measured_I=${m.input_i}`,
+    `measured_TP=${m.input_tp}`,
+    `measured_LRA=${m.input_lra}`,
+    `measured_thresh=${m.input_thresh}`,
+    `offset=${m.target_offset}`,
+    'linear=true',
+  ].join(':')
+  run('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    input,
+    '-af',
+    `loudnorm=${target}:${measured},aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo`,
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-movflags',
+    '+faststart',
+    output,
+  ])
+  console.log(`mastered: input ${m.input_i} LUFS, ${m.input_tp} dBTP -> -14 LUFS`)
+}
+
 // 2. Bundle once.
 const cli = join(pkg, 'node_modules', '@remotion', 'cli', 'remotion-cli.js')
 const exe = browser()
@@ -121,24 +162,28 @@ const remotion = (...rest: string[]) => {
   if (r.status !== 0) throw new Error(`remotion ${rest[0]} failed (${r.status})`)
 }
 remotion('bundle', 'src/index.ts', `--out-dir=${bundle}`, `--public-dir=${pub}`)
-const props = `--props=${JSON.stringify({ audio: { ...audio, musicVolume: 0.12 } })}`
+// The bed sits 6 dB over draft 3's (0.12): ducked under the voice (duckAt), it carries the gaps.
+const MUSIC_VOLUME = 0.24
+const props = `--props=${JSON.stringify({ audio: { ...audio, musicVolume: MUSIC_VOLUME } })}`
 
 // 3. The draft and its sidecars.
 if (!noVideo) {
   let n = 1
   while (existsSync(join(out, `${which}-draft-${n}.mp4`))) n += 1
   const file = join(out, `${which}-draft-${n}.mp4`)
+  const raw = join(tmpdir(), `horagon-film-${which}-premaster.mp4`)
   remotion(
     'render',
     bundle,
     composition,
-    file,
+    raw,
     props,
     '--codec=h264',
-    '--crf=18',
+    '--crf=16',
     '--audio-codec=aac',
     ...common,
   )
+  master(raw, file)
   writeFileSync(join(out, `${which}-draft-${n}.srt`), subtitlesSrt(cut))
   writeFileSync(join(out, `${which}-sources-draft-${n}.srt`), sourcesSrt(cut))
   console.log(`rendered ${file} (${(cut.durationMs / 1000).toFixed(1)} s)`)

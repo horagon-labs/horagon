@@ -1,0 +1,324 @@
+{
+  "fetchedAt": "2026-12-02T19:37:20.784Z",
+  "proof": {
+    "url": "https://www.horagon.xyz/api/v1/proof",
+    "txs": {
+      "total": 1865,
+      "creates": 53,
+      "halts": 41,
+      "proposals": 53,
+      "finals": 53,
+      "recycles": 53,
+      "swaps": 1612
+    }
+  },
+  "nights": [
+    {
+      "date": "2026-11-24",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-24",
+      "markets": [
+        {
+          "id": "nba-401909314",
+          "seedUsdc": "1000",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909315",
+          "seedUsdc": "1000",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909316",
+          "seedUsdc": "1000",
+          "haltSig": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-25",
+      "markets": [
+        {
+          "id": "nba-401909317",
+          "seedUsdc": "1000",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909318",
+          "seedUsdc": "300",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909319",
+          "seedUsdc": "1000",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909320",
+          "seedUsdc": "1000",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909321",
+          "seedUsdc": "300",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909322",
+          "seedUsdc": "300",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909323",
+          "seedUsdc": "300",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909324",
+          "seedUsdc": "300",
+          "haltSig": null
+        },
+        {
+          "id": "nba-401909325",
+          "seedUsdc": "1000",
+          "haltSig": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-27",
+      "markets": [
+        {
+          "id": "nba-401909326",
+          "seedUsdc": "1000",
+          "haltSig": "gSQYhZ585NUmmJ6EKUFv2pziNWGW99kHo5SReu68azTonFHMXwizirWGXwYhvMqHp8tZuiFD1Z83JTknLS7H44q"
+        },
+        {
+          "id": "nba-401909327",
+          "seedUsdc": "1000",
+          "haltSig": "38aXTjrVoaX4HGq4gDSGPwiUkLgFV5jmC6MkzBjfPUqmf3vvCz6JvdLL3MaWGP4jzXPz2kkrw4gydfVAciM4EP7c"
+        },
+        {
+          "id": "nba-401909328",
+          "seedUsdc": "1000",
+          "haltSig": "5kivnqtKtmi67ZczdDxUv9U8CV71Bgg2MgjNCmgM8gR83bofkvqeu1qFvVARNARQaWTnTWKLPqVCwJBWXsA4SFSv"
+        },
+        {
+          "id": "nba-401909329",
+          "seedUsdc": "1000",
+          "haltSig": "5YgbWUswrZy82znLVLqoF6xRaHZqSTi7t6cpyqFKS1H76fxxivt7CxrbNEWmZjJCWNZse9WTYT2A4rQfGFXc85Bi"
+        },
+        {
+          "id": "nba-401909330",
+          "seedUsdc": "1000",
+          "haltSig": "4QRnkJmxywDdaLogRVMq5FEVdXxfHyoVzXD5usVfteuVgiHdVi6V6NAbFLvnSthGFuPyy5oi2kKCvQxBD91Cpzge"
+        },
+        {
+          "id": "nba-401909331",
+          "seedUsdc": "1000",
+          "haltSig": "348b6WaenM3QDJgWm3EhiEahQCsjbMWWEKiA2uhjTqe3opZjdS4c6zsriaVY6Nc1Ez2AsFtVtx7ECmwE7fw8H5i5"
+        },
+        {
+          "id": "nba-401909332",
+          "seedUsdc": "1000",
+          "haltSig": "66DkST4XHzwf549PPodzMv6LdQ4997JC4Kk5sZJGJhqhEgXtUQqf4UVDqXuYczg1MxpwPi2d2z34Hkoaze5tR3c"
+        },
+        {
+          "id": "nba-401909333",
+          "seedUsdc": "1000",
+          "haltSig": "4SgvAgjE1JTodYXqxC1L9uo472YuvWJtAApHKA7tvd3NGJhsuYCmtLEZYmz2MGV1Ky4cAYo5657S5PsSg4RX8mam"
+        },
+        {
+          "id": "nba-401909334",
+          "seedUsdc": "1000",
+          "haltSig": "q8ACUajzptCAqEruZvdhu8rAEDdJjRrHstiwaG9oBLYs8Wc683pi1hqiC2keQQjx6gHmLoo5ShQg5jaPR3heBYQ"
+        },
+        {
+          "id": "nba-401909335",
+          "seedUsdc": "1000",
+          "haltSig": "3gYrsjKLLYFC64Ctk9pPi99CVNcaY4359vhep3sxL1cx2jQ6jpSy7rwcmNdZEc6nCmtsijBRcnyUtwVXoyHCSiWV"
+        },
+        {
+          "id": "nba-401909336",
+          "seedUsdc": "1000",
+          "haltSig": "mx9t8p4aYTXd1LkLMvxKM7Ch7DuvbbsdtHjWaLf9z53odm9oqV5DctWfZagBL1dSk91PxTcWhDAEEtXHhJHGrcw"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-28",
+      "markets": [
+        {
+          "id": "nba-401910046",
+          "seedUsdc": "1000",
+          "haltSig": "2pRvTV2fNrAKqpb6Ho8qDQ5RmH8yEwaKvaKLiYtSYouMc3SsEtky6539cATWkJYcxwyeHbDLGECJCHN3GTECZsvm"
+        },
+        {
+          "id": "nba-401910047",
+          "seedUsdc": "1000",
+          "haltSig": "4HwCpzvAXdT4ML3AcuDx1UQhwJgAEKpd8Rbyc1RqdHNuc44gRbqR1HWNttoQSbDGKKS56YDe1xyqgKQHD4zhoQD4"
+        },
+        {
+          "id": "nba-401910048",
+          "seedUsdc": "1000",
+          "haltSig": "3GPBoqbc5HpBgRKBZKz9AZFWyafm7C2JZ2mrWPPYqjgpqnmJ9D4BS9Je1QAMWgdRqrK96pvHUek1rydGonkHyGEZ"
+        },
+        {
+          "id": "nba-401910049",
+          "seedUsdc": "1000",
+          "haltSig": "4YHyCfcCEDTm7CyJMN6E3A4HzuC91xwcR4VZ9qEJmPXUkc6PppoWbVdQWikdkrB6g3L2Fxsm7id1cQquSnkUXoVx"
+        },
+        {
+          "id": "nba-401910050",
+          "seedUsdc": "1000",
+          "haltSig": "5fGX86vA6GvkgVrw3WWvwB2B5rC3D6oLkwrym9yhv8EJqV3CFufttYudZnWfePcsX3nD1iVmsVrh1Zj8r6WSR9y6"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-29",
+      "markets": [
+        {
+          "id": "nba-401910054",
+          "seedUsdc": "1000",
+          "haltSig": "5Wo9KxvP2ieFvDyjvnQNHakLbsxwscPus6uAQ2a3N4DGoav3FMcMJTwVZ9SCXGjvX67CBUnyc56hpJWS7C8iAm8e"
+        },
+        {
+          "id": "nba-401910051",
+          "seedUsdc": "1000",
+          "haltSig": "gSnMAZRDHYUUfQcyE7f83Dx4uE2xEJctek1ZBj7WcbysMdpDwYFNxpBWJ969btG6nGNPFckxKxsU2goTUu7JgwF"
+        },
+        {
+          "id": "nba-401910052",
+          "seedUsdc": "1000",
+          "haltSig": "5bJTAMnKa5iimUaj9vvS1upR67nf8KAdqRZ74JZErH4ari4tJTAeSUdBjDtGZJF3eHUvyT1QkSxpnjXN7HSfpHVU"
+        },
+        {
+          "id": "nba-401910053",
+          "seedUsdc": "1000",
+          "haltSig": "AfY3NbLGS1H3ZYdEZh9hSrhzCH2qxUxq7yGcgTuBC3o9h17sFf2MJACD952wHgkXzP9cZqREqv12KNUaP2RLp6s"
+        },
+        {
+          "id": "nba-401910055",
+          "seedUsdc": "1000",
+          "haltSig": "nvbRHV7WZW47KxFMjHfs4A1TKQCXRzCyvaGexjDQvVLcHDity5Hmc2Xf1vdFo8Wa3FqBEXgcKC9WxjmuUbkiqPq"
+        },
+        {
+          "id": "nba-401910056",
+          "seedUsdc": "1000",
+          "haltSig": "5J3ZYhujgzJg2U4UDctKCVU1VSinJWBgHsBV8zm8uvadr81kw5zWr2NaZK7QR6A8KqZCYxSvkPModaHq31sFg2oy"
+        },
+        {
+          "id": "nba-401910057",
+          "seedUsdc": "1000",
+          "haltSig": "5nYaXpFy6qAasvvYh2twfDXmbpSsUR2o5P2wTzrAqAu4gjAdqKnFjXEpwpL4yuj9F8Zag13VXcWZS5NfCcE4dKwM"
+        },
+        {
+          "id": "nba-401910058",
+          "seedUsdc": "1000",
+          "haltSig": "5BufaDwTZXCigtdRgiA921nJjH9Skjw51xegb2bRZXPNoXsnHzus3akyeqDj1Ja3DnxbHwiyahDKd7K9MwXxovb8"
+        },
+        {
+          "id": "nba-401910059",
+          "seedUsdc": "1000",
+          "haltSig": "2VjWvrxbdrn69wrFVE6mnDP8wzYfpPKzkXXRUezv6sYz8BkQ3N97Wu5SS84L3BD6cPyRoAYE9TSy2Fmh9EnShR39"
+        },
+        {
+          "id": "nba-401910060",
+          "seedUsdc": "1000",
+          "haltSig": "56uLvhgLn6ZmWqNg1f4ckZvsRFo7oVMLhpVUninea1Vwb6WnTQFVC3QajnhxGJAM4QyAMu5KAKz4Wk4BSBf5EPyx"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-11-30",
+      "markets": [
+        {
+          "id": "nba-401910061",
+          "seedUsdc": "1000",
+          "haltSig": "3jWpkhpoCTGwxKFZLsYWmZddQwJe7AXJmhYCuXiYyBgR66B7A8sJgZvMgTmHzhjQeTAXDRLR8yrmCAa3jhdMpEYL"
+        },
+        {
+          "id": "nba-401910062",
+          "seedUsdc": "1000",
+          "haltSig": "Cf8o9DiCU6fKxSiFSR17RojdffstVWbxQFvPLQeC66EwuXj2SF6nQhE8ZPfvrRc7YPafTphMCiS6mygN6oVBWme"
+        },
+        {
+          "id": "nba-401910063",
+          "seedUsdc": "1000",
+          "haltSig": "5tT1dSr6eDfBFmJHz42cTGTzb5Fmk4uauA5tT3pcMCzbbZHNY6MAh13VKsxNnHfeTrAfwTnFXy94vPDchwbEHhZW"
+        },
+        {
+          "id": "nba-401910064",
+          "seedUsdc": "1000",
+          "haltSig": "3F6kxX4jmsjKXyVzk7ToDAwvgSEPzWchcoUbd1UeBCjbu8prD5ycnHE9UqSr2DCYtRR31ZgYnmbDtGweWbz9g1Hh"
+        },
+        {
+          "id": "nba-401910065",
+          "seedUsdc": "1000",
+          "haltSig": "4HM1piPif7axZrfRwm4sTrZwF4a87rA1y5426MtXr8LjJ3YtFYcGi4W7EARELG89N3Cj5AdciN1GkAVBY2jLpoXy"
+        },
+        {
+          "id": "nba-401910066",
+          "seedUsdc": "1000",
+          "haltSig": "5PujS8rrNDVbnuSMtb3cyWL3p7G8Q5LtSBHbGyLKDFzXEvZ5gxs9GuFTDUTfH4GahJs1eenriQT6N5kx3uNN4zvN"
+        },
+        {
+          "id": "nba-401910067",
+          "seedUsdc": "1000",
+          "haltSig": "4rBJQWWKgH8skUdEMaVYbTnK2P3FCXTppHtsHxZPSw8nA3MZ7HwNDiDfjbZiNLmJAe2MqADgdUzKGSgJx3cdjW2A"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "url": "https://www.horagon.xyz/api/v1/games?date=2026-12-01",
+      "markets": [
+        {
+          "id": "nba-401910068",
+          "seedUsdc": "1000",
+          "haltSig": "5KHGuKzrG7pdoLqwhykpHewRuAQptV42CcroJwTBDU15E95nVrq1xyFnLhPWDPTQsrHyVxUgEVEuLJAEgom878KT"
+        },
+        {
+          "id": "nba-401910069",
+          "seedUsdc": "1000",
+          "haltSig": "4RpzHXye9cQsWuKQTxMik1ZGqGRhnJZamra2k9y6utsaQABDaogU9XNuiMSgr4xX8soi42fUdKnB7rm8d9TcztoY"
+        },
+        {
+          "id": "nba-401910070",
+          "seedUsdc": "1000",
+          "haltSig": "4XewyT17hMJBLwe2sSsmbpJhN4C2o9gETCSgGDsqvKfocxmWRgscd53F9D4DEQyVfLBPZxGxTEw9L5eagNxXWrez"
+        },
+        {
+          "id": "nba-401910071",
+          "seedUsdc": "1000",
+          "haltSig": "58HQ58Vh8U7zYEaGimzjjSGNhzVJrgHc6CQcvvVEpfr3vqCQpHLZDYLtgBfxtu3tMfFYChpbcvXEgbrbDYHLMGpw"
+        },
+        {
+          "id": "nba-401910072",
+          "seedUsdc": "1000",
+          "haltSig": "41p4jHhvuaAcsHzohsrAe5wdEfgpbqxMDcbXevu5DNXgMiYN7RYtwoJXBFPmHoLGum3KbTih5TPV8pEKLYCNqBtY"
+        },
+        {
+          "id": "nba-401910073",
+          "seedUsdc": "1000",
+          "haltSig": "2H4BeMZqKVLhv8BUFEDSRbYXHGMCf3HgxXuFTy5ebbmaoYiDfVtnmvzaQG4yS5qcBkwNXLZKif7XA5WR2SjaS6V9"
+        },
+        {
+          "id": "nba-401910075",
+          "seedUsdc": "1000",
+          "haltSig": "2pukGhfEVaMJhDCpAcvnTcCZ2tfF1ywaUYwdSec8WtJpqTf2s6N73SjA4ob2iPnVbmLrotRHDWumeGZyYPVzGZvW"
+        },
+        {
+          "id": "nba-401910074",
+          "seedUsdc": "1000",
+          "haltSig": "4Y5eozZsnpoXAyoxksJKnCous541UBH4fiS5Nnh6xNc6wo9fSRBziLAAVZ838jd76UonGdPK3TBafMSJhhK1s1gf"
+        }
+      ]
+    }
+  ]
+}

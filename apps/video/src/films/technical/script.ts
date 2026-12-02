@@ -34,6 +34,7 @@ export type TechDraw =
   | { draw: 'evidence' }
   | { draw: 'capped' }
   | { draw: 'built' }
+  | { draw: 'fanCall' }
   | { draw: 'budgets' }
   | { draw: 'gate' }
   | { draw: 'end' }
@@ -100,20 +101,29 @@ const t1: TechScene = {
     'Horagon gives every NBA game one pm-AMM market, in play money on Solana devnet. The pm-AMM has no pause, no early end and no oracle of its own, and a game ends when it ends.',
   plannedSec: 18,
   beats: [],
-  holdSec: 2.2,
+  holdSec: 0.8,
+  // Draft 4: the film opens on its title, then the home page pushed in onto the dial.
   shots: [
-    shot('T1-01', 'site-clip', 0, 4, {
-      draw: 'clip',
-      clip: {
-        file: 'T1-01.mp4',
-        fromSec: 2,
-        lenSec: 8,
-        url: `${site}/ · captured 2026-12-02 01:28 UTC (site b70f44f)`,
-        burned: 'Price moves: Reference agent (horagon:bot) · play money on Solana devnet',
+    shot('T1-03', 'remotion', 0, 2.5, { draw: 'title' }),
+    shot(
+      'T1-01',
+      'site-clip',
+      3,
+      4,
+      {
+        draw: 'clip',
+        clip: {
+          file: 'T1-01.mp4',
+          fromSec: 2,
+          lenSec: 8,
+          url: `${site}/ · captured 2026-12-02 01:28 UTC (site b70f44f)`,
+          burned: 'Price moves: Reference agent (horagon:bot) · play money on Solana devnet',
+          zoom: { to: 1.6, x: 0.42, y: 0.42 },
+        },
       },
-    }),
+      'in play money',
+    ),
     shot('T1-02', 'remotion', 7, 5, { draw: 'gaps' }, 'The P M A M M has no pause'),
-    shot('T1-03', 'remotion', 15, 2.5, { draw: 'title' }),
   ],
   captions: [
     cap(
@@ -185,9 +195,9 @@ const cpiLines = '153 177 248 360 400 420'
 const t3: TechScene = {
   id: 'T3',
   title: 'Program: one authority, six calls',
-  tts: 'Every call into the P M A M M is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.',
+  tts: 'Every call our program makes into the P M A M M is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.',
   subtitle:
-    'Every call into the pm-AMM is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.',
+    'Every call our program makes into the pm-AMM is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.',
   plannedSec: 22,
   beats: [],
   shots: [
@@ -249,16 +259,20 @@ const t3: TechScene = {
   ],
   captions: [
     cap(
-      'One PDA, seed "authority", signs every pm-AMM call',
+      'One PDA, seed "authority", signs every Horagon CPI into the pm-AMM',
       [],
       0,
       5,
       {},
       `${lib}:1-4, :33 @ ${C}`,
     ),
-    cap(`Seed ${F.seed.value} mUSDC per market, from the treasury`, [F.seed], 5, 10, {
-      anchor: 'then deposit the seed',
-    }),
+    cap(
+      `Seed ${P.seedSince.value} mUSDC per market since ET ${P.seedSinceDate.value}, from the treasury`,
+      [P.seedSince, P.seedSinceDate],
+      5,
+      10,
+      { anchor: 'then deposit the seed' },
+    ),
     cap(
       "Halt leaves an outside LP's share; with none, swaps fail",
       [],
@@ -332,7 +346,7 @@ const t4: TechScene = {
       `packages/sdk/src/math/rescale.ts:39-43 @ ${C}`,
     ),
     cap(
-      '6 of 6 devnet swaps within 0.1% · 4 to the unit · worst 0.0011%',
+      'Worst of 6 devnet swaps: off by 0.0011% · all 6 inside the test bound of 0.1% · 4 to the unit',
       [
         {
           value: '6 of 6, 0.1%, 4 of 6 match to the unit, worst 0.0011%',
@@ -472,8 +486,8 @@ const t5: TechScene = {
       `${planner}:485 @ ${C}`,
     ),
     cap(
-      `end_ts trades three things: games cut off (${F.playing245.value} at ${F.at245.value} · ${F.playing3h.value} at ${F.at3h.value}), depth left at the final, and the wait to propose`,
-      [F.playing245, F.at245, F.playing3h, F.at3h],
+      'A later end_ts: fewer games cut off, less depth at the final, a later result',
+      [],
       8,
       13,
       { anchor: 'The program refuses' },
@@ -630,7 +644,7 @@ const t7: TechScene = {
       'packages/mcp/scripts/smoke.mjs; https://api.devnet.solana.com',
     ),
     cap(
-      'Change one byte of the evidence and the hash check fails',
+      'It hashes the evidence it downloaded and compares it with the hash on chain',
       [],
       10,
       16,
@@ -668,19 +682,27 @@ const t8: TechScene = {
     'Players trade from a wallet holding 0 SOL. The sponsor pays the fee only after the API decodes every instruction: capped compute, 3 pm-AMM instructions on a Horagon market, one memo at most. Hold to call never runs ahead of the chain: the receipt waits for confirmation.',
   plannedSec: 22,
   beats: [],
+  // Draft 4: the one fan swap opens the scene (a wallet holding 0 SOL), validate.ts follows under
+  // its line, and the local take ends on "Recording your call": its mocked receipt is never shown.
   shots: [
-    code('T8-01', 0, [
-      panel(
-        'packages/api/src/sponsor/validate.ts',
-        [
-          [20, 21],
-          [40, 45],
-          [176, 180],
-        ],
-        [21, 44, 176, 180],
-        'horagon:bot',
-      ),
-    ]),
+    shot('T8-00', 'remotion', 0, 4, { draw: 'fanCall' }),
+    code(
+      'T8-01',
+      5,
+      [
+        panel(
+          'packages/api/src/sponsor/validate.ts',
+          [
+            [20, 21],
+            [40, 45],
+            [176, 180],
+          ],
+          [21, 44, 176, 180],
+          'horagon:bot',
+        ),
+      ],
+      'The sponsor pays',
+    ),
     shot(
       'T8-02B',
       'site-clip',
@@ -691,9 +713,10 @@ const t8: TechScene = {
         clip: {
           file: 'P4-01B.mp4',
           fromSec: 0,
-          lenSec: 12.1,
+          lenSec: 7.9,
           url: 'http://127.0.0.1:3100/game/nba-e2e0001 · local build, test data',
-          burned: `Local build of ${TAKE_COMMIT}, mocked upstreams: no chain, no wallet`,
+          burned: `Local build of ${TAKE_COMMIT}, mocked upstreams: no chain, no wallet. The hold, sending and recording states, as the button shows them.`,
+          crop: { x: 940, y: 0, w: 412, h: 882 },
         },
       },
       'Hold to call',
@@ -701,16 +724,17 @@ const t8: TechScene = {
   ],
   captions: [
     cap(
-      `Allowed: CU limit ≤ ${F.cuLimit.value} · ≤ ${F.tokenAccounts.value} token accounts · swap, redeem_pair, claim_winnings`,
-      [F.cuLimit, F.tokenAccounts],
-      0,
-      6,
-    ),
-    cap(
       `The one fan swap so far: sponsor fee payer, wallet ${F.fanSolAfter.value} SOL (tx ${short(F.fanSig.value)})`,
       [F.fanSolAfter, F.fanSig, F.proofFans],
-      6,
+      0,
+      5,
+    ),
+    cap(
+      `Allowed: CU limit ≤ ${F.cuLimit.value} · ≤ ${F.tokenAccounts.value} token accounts · swap, redeem_pair, claim_winnings`,
+      [F.cuLimit, F.tokenAccounts],
+      5,
       12,
+      { anchor: 'The sponsor pays' },
     ),
     cap(
       `Hold ${F.holdSec.value} s to call · an end-to-end test fails if a receipt word shows early`,
@@ -721,12 +745,12 @@ const t8: TechScene = {
       'apps/web/test/e2e/phases.spec.ts; apps/web/lib/chrono/call-words.ts:1-4',
     ),
     cap(
-      'A mainnet RPC URL or genesis hash stops the keeper and the sponsor',
+      'The receipt waits for confirmation: this local take stops before it',
       [],
       18,
       22,
       { anchor: 'the receipt waits' },
-      `README.md:319 @ ${C}`,
+      'apps/web/lib/chrono/call-words.ts (recordedHeading); the take: apps/web/test/e2e/film-take.spec.ts',
     ),
   ],
 }
@@ -888,7 +912,7 @@ const tb: TechScene = {
       { anchor: 'the halt withdraws it' },
     ),
     cap(
-      `Deposit simulated on devnet, ${F.simReads.value} reads: at most ${F.bandMax.value} of ${F.cuMax.value} CU inside ${F.clutchMin.value}–${F.clutchMax.value}`,
+      `Deposit simulated on devnet against two Practice pools, ${F.simReads.value} reads: at most ${F.bandMax.value} of ${F.cuMax.value} CU inside ${F.clutchMin.value}–${F.clutchMax.value}`,
       [F.simReads, F.bandMax, F.cuMax, F.clutchMin, F.clutchMax],
       18,
       27,
@@ -953,7 +977,7 @@ const t10: TechScene = {
   ],
   captions: [
     cap(
-      `pnpm test, r-films ${F.gateCommit.value} (main ${F.codeCommit.value} + the film package): ${F.testsPassed.value} passed, ${F.testsSkipped.value} skipped`,
+      `turbo test, r-films ${F.gateCommit.value} (main ${F.codeCommit.value} + the film package): ${F.testsPassed.value} passed, ${F.testsSkipped.value} skipped`,
       [F.gateCommit, F.codeCommit, F.testsPassed, F.testsSkipped],
       0,
       6,

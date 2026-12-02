@@ -73,13 +73,34 @@ export function phraseTime(v: LineVoice, phrase: string): number {
   return best ? best[1] : guess
 }
 
+/**
+ * Where `phrase` starts in the scene's recording: the scene's measured mark for it (a mark whose
+ * phrase starts it, or that it starts), else phraseTime's estimate.
+ */
+export function markedTime(scene: FilmScene, v: LineVoice, phrase: string): number {
+  const marks = Object.entries(scene.marks ?? {})
+  const m = marks.find(([k]) => phrase.startsWith(k) || k.startsWith(phrase))
+  if (!m) return phraseTime(v, phrase)
+  if (!(v.pausesMs ?? []).some((p) => p[1] === m[1])) {
+    throw new Error(
+      `${scene.id}: the mark of "${m[0]}" (${m[1]} ms) ends no pause of the recording`,
+    )
+  }
+  return m[1]
+}
+
 /** Where in the scene's file each beat cuts: inside the pause before its phrase. */
 export function beatCuts(scene: FilmScene, v: LineVoice): Array<{ cutMs: number; ms: number }> {
   return scene.beats
     .map((b) => {
       if (!scene.tts.includes(b.before)) throw new Error(`${scene.id}: no phrase "${b.before}"`)
-      const t = phraseTime(v, b.before)
+      const t = markedTime(scene, v, b.before)
       const pause = (v.pausesMs ?? []).find((p) => p[1] === t)
+      if (b.ms < 0 && (!pause || pause[1] - pause[0] + b.ms < 200)) {
+        throw new Error(
+          `${scene.id}: a ${b.ms} ms trim before "${b.before}" needs a pause 200 ms longer`,
+        )
+      }
       return {
         cutMs: pause ? Math.round((pause[0] + pause[1]) / 2) : Math.max(0, t - 30),
         ms: b.ms,
@@ -110,16 +131,14 @@ function cutScene(
     const clock = voiceClock(start, cuts)
     const beats = cuts.reduce((a, c) => a + c.ms, 0)
     length = Math.max(minMs, LEAD_MS + v.speechMs + beats + BREATH_MS + (scene.holdSec ?? 0) * 1000)
-    at = (phrase) => (scene.tts.includes(phrase) ? clock(phraseTime(v, phrase)) : null)
-    const edges = [0, ...cuts.map((c) => c.cutMs), v.speechMs]
-    for (let i = 0; i < edges.length - 1; i++) {
-      const from = edges[i] as number
-      segments.push({
-        scene: scene.id,
-        fromMs: from,
-        toMs: edges[i + 1] as number,
-        atMs: clock(from),
-      })
+    at = (phrase) => (scene.tts.includes(phrase) ? clock(markedTime(scene, v, phrase)) : null)
+    // A beat of negative ms trims that much of the pause's middle: the piece before ends half
+    // of it early, the next starts half of it late, and the clock closes the gap.
+    let from = 0
+    for (const c of [...cuts, { cutMs: v.speechMs, ms: 0 }]) {
+      const trim = Math.max(0, -c.ms) / 2
+      segments.push({ scene: scene.id, fromMs: from, toMs: c.cutMs - trim, atMs: clock(from) })
+      from = c.cutMs + trim
     }
     speechEnd = clock(v.speechMs)
   } else {

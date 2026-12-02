@@ -105,6 +105,40 @@ if (!only || only === 'proof') {
   }
   await save('chain/fleet-balances.json', { fetchedAt: new Date().toISOString(), balances })
 }
+// Every night's markets as the API serves them now: each one's seed and whether it has a halt
+// transaction (the S3 seed and halt captions: /proof counts 41 halts for 53 creates, because the
+// markets of ET 11-24 and 11-25 predate the halt).
+if (!only || only === 'markets') {
+  const proofNow = await api('/proof')
+  const { first, last } = (proofNow.body as { nights: { first: string; last: string } }).nights
+  const nights = []
+  for (let d = new Date(`${first}T12:00:00Z`); d <= new Date(`${last}T12:00:00Z`); ) {
+    const date = d.toISOString().slice(0, 10)
+    const list = await api(`/games?date=${date}`)
+    const games = (list.body as { games: Array<{ id: string }> }).games
+    const markets = []
+    for (const g of games) {
+      const one = await api(`/games/${g.id}`)
+      const body = one.body as {
+        markets: Array<{ seedUsdc: string }>
+        resolutions?: Array<{ haltSig?: string | null }>
+      }
+      if (!body.markets?.length) continue
+      markets.push({
+        id: g.id,
+        seedUsdc: body.markets[0]?.seedUsdc ?? null,
+        haltSig: body.resolutions?.find((r) => r.haltSig)?.haltSig ?? null,
+      })
+    }
+    if (markets.length > 0) nights.push({ date, url: list.url, markets })
+    d = new Date(d.getTime() + 86_400_000)
+  }
+  await save('api/markets-by-night.json', {
+    fetchedAt: new Date().toISOString(),
+    proof: { url: proofNow.url, txs: (proofNow.body as { txs: unknown }).txs },
+    nights,
+  })
+}
 if (live) {
   // A live game a clip was recorded on: its answer, its history and its halt transaction, for
   // the halt latency (devnet blockTime of the halt minus the first Final frame in /history).

@@ -17,7 +17,7 @@ import { bedVolume, srcOf } from '../components/Frame'
 import { enter, leave } from '../components/motion'
 import { C, FONT, MACHINE } from '../theme'
 import { toFrame } from '../timeline'
-import { type ClipSpec, stagedClip } from './clip'
+import { type ClipSpec, stagedClip, zoomView } from './clip'
 import type { FilmCut, VoiceSegment } from './timeline'
 import type { Token } from './types'
 
@@ -211,11 +211,13 @@ function Fade(p: { children: ReactNode; length: number }) {
 /** A captured clip, framed on ivory with the URL it loaded under it. */
 export function ClipShot(p: { id: string; clip: ClipSpec }) {
   const frame = useCurrentFrame()
-  const { durationInFrames } = useVideoConfig()
+  const { durationInFrames, fps } = useVideoConfig()
+  if (p.clip.crop) return <PhoneClip id={p.id} clip={p.clip} />
   const push = p.clip.push ?? 0
-  const z = 1 + push * Math.min(1, frame / Math.max(1, durationInFrames))
   const w = 1568
   const h = 882
+  const view = p.clip.zoom ? zoomView(p.clip.zoom, Math.min(1, frame / (fps * 3)), w, h) : null
+  const z = 1 + push * Math.min(1, frame / Math.max(1, durationInFrames))
   return (
     <AbsoluteFill>
       <div
@@ -234,7 +236,16 @@ export function ClipShot(p: { id: string; clip: ClipSpec }) {
         <OffthreadVideo
           src={staticFile(stagedClip(p.id))}
           muted
-          style={{ width: w, height: h, transform: `scale(${z})`, transformOrigin: '50% 40%' }}
+          style={
+            view
+              ? {
+                  width: w,
+                  height: h,
+                  transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`,
+                  transformOrigin: '0 0',
+                }
+              : { width: w, height: h, transform: `scale(${z})`, transformOrigin: '50% 40%' }
+          }
         />
         {p.clip.burned && (
           <div
@@ -254,7 +265,79 @@ export function ClipShot(p: { id: string; clip: ClipSpec }) {
           </div>
         )}
       </div>
-      <Strip text={p.clip.url} />
+      <Strip text={p.clip.captured ? `${p.clip.url} · ${p.clip.captured}` : p.clip.url} />
+    </AbsoluteFill>
+  )
+}
+
+/** A phone-size take: its region of the staged clip alone, tall, with its note beside it. */
+function PhoneClip(p: { id: string; clip: ClipSpec }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const crop = p.clip.crop as NonNullable<ClipSpec['crop']>
+  const H = 900
+  const s = H / crop.h
+  const W = Math.round(crop.w * s)
+  const view = p.clip.zoom
+    ? zoomView(p.clip.zoom, Math.min(1, frame / (fps * 3)), W, H)
+    : { z: 1, tx: 0, ty: 0 }
+  const left = 700 - W / 2
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: 'absolute',
+          left,
+          top: 36,
+          width: W,
+          height: H,
+          overflow: 'hidden',
+          borderRadius: 22,
+          border: `2px solid ${C.ink}`,
+          background: C.raised,
+        }}
+      >
+        <div
+          style={{
+            width: W,
+            height: H,
+            transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`,
+            transformOrigin: '0 0',
+          }}
+        >
+          <OffthreadVideo
+            src={staticFile(stagedClip(p.id))}
+            muted
+            style={{
+              position: 'absolute',
+              left: -crop.x * s,
+              top: -crop.y * s,
+              width: 1568 * s,
+              height: 882 * s,
+              maxWidth: 'none',
+            }}
+          />
+        </div>
+      </div>
+      {p.clip.burned && (
+        <div
+          style={{
+            position: 'absolute',
+            left: left + W + 70,
+            top: 300,
+            width: 1920 - (left + W + 70) - 120,
+            ...MACHINE,
+            fontSize: 26,
+            lineHeight: 1.5,
+            color: C.muted,
+            borderLeft: `4px solid ${C.brass}`,
+            paddingLeft: 26,
+          }}
+        >
+          {p.clip.burned}
+        </div>
+      )}
+      <Strip text={p.clip.captured ? `${p.clip.url} · ${p.clip.captured}` : p.clip.url} />
     </AbsoluteFill>
   )
 }

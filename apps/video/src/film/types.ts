@@ -36,7 +36,7 @@ export interface FilmCaption {
   tokens?: Token[]
 }
 
-/** A beat: a silence of `ms` inserted in the edit just before `before` is said. */
+/** A beat: a silence of `ms` inserted in the edit just before `before` is said (negative: that much of the pause there is trimmed). */
 export interface Beat {
   before: string
   ms: number
@@ -71,6 +71,12 @@ export interface FilmScene<P = unknown> {
   captions: FilmCaption[]
   /** Not voiced yet, and why (a take or a read it waits for). */
   blocked?: string
+  /**
+   * Where a phrase starts in the recording, in ms, read from its waveform: for a phrase the
+   * proportional estimate snaps to the wrong pause (S1: "The market on that game" after the
+   * question's pause, not after "that game,"). Valid only for the recording it was read from.
+   */
+  marks?: Record<string, number>
   /** Seconds the scene holds after its last word (the end card's hold). */
   holdSec?: number
 }

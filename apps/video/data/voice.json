@@ -339,19 +339,17 @@
         ]
       },
       "T3": {
-        "text": "Every call into the P M A M M is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.",
-        "speechMs": 21159,
+        "text": "Every call our program makes into the P M A M M is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.",
+        "speechMs": 21108,
         "pausesMs": [
-          [4895, 5605],
-          [6032, 6290],
-          [6915, 7665],
-          [9401, 9907],
-          [11269, 11951],
-          [12327, 12535],
-          [13885, 14259],
-          [15381, 15965],
-          [17956, 18243],
-          [20061, 20299]
+          [3077, 3276],
+          [5877, 6686],
+          [7137, 7329],
+          [8025, 8704],
+          [12001, 12753],
+          [14380, 14678],
+          [15703, 16243],
+          [18195, 18396]
         ]
       },
       "T4": {

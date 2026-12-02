@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { zoomView } from '../src/film/clip'
 import { sourcesSrt, srtOf, subtitlesSrt } from '../src/film/srt'
-import { beatCuts, filmTimeline, sentences } from '../src/film/timeline'
+import { beatCuts, filmTimeline, markedTime, sentences } from '../src/film/timeline'
 import type { Film, FilmScene } from '../src/film/types'
 import { filmSpeech, filmStale, filmWords } from '../src/film/voice'
 import { pitchCut } from '../src/films/pitch/cut'
 import { PITCH_FACTS, PITCH_TOKENS } from '../src/films/pitch/facts'
 import { CORNER_TAG, PITCH, PITCH_MAX_SEC, QUESTION } from '../src/films/pitch/script'
 import { spoken } from '../src/spoken'
+import { steadyClock } from '../src/story/clock'
 import { BREATH_MS, LEAD_MS, type LineVoice } from '../src/timeline'
 import type { VoiceData } from '../src/voice'
 import { problems, timeProblems } from './wording'
@@ -106,11 +108,15 @@ describe('the pitch script', () => {
 
   it('never shows the local take as production: its clip carries the burned caption', () => {
     const take = scenes.flatMap((s) => s.shots).find((x) => x.id === 'P4-01B')
-    const clip = (take?.props as { clip?: { burned?: string; url: string } } | undefined)?.clip
+    const clip = (
+      take?.props as { clip?: { burned?: string; url: string; lenSec: number } } | undefined
+    )?.clip
     expect(clip?.burned).toMatch(
-      /^Local build of [0-9a-f]{7}, mocked upstreams: no chain, no wallet$/,
+      /^Local build of [0-9a-f]{7}, mocked upstreams: no chain, no wallet\./,
     )
     expect(clip?.url).not.toMatch(/horagon\.xyz/)
+    // It ends on "Recording your call" (7.9 s into the take): its mocked receipt is never shown.
+    expect(clip?.lenSec).toBeLessThan(8)
   })
 })
 
@@ -177,6 +183,29 @@ describe('filmTimeline', () => {
     }
   })
 
+  it('trims a pause for a negative beat, the voice laid without a gap', () => {
+    const f: Film = {
+      ...film,
+      scenes: [scene('A', { beats: [{ before: 'Four five', ms: -100 }] })],
+    }
+    const wide: LineVoice = { ...voice, pausesMs: [[1300, 1600]] }
+    const cut = filmTimeline(f, { A: wide })
+    expect(cut.segments).toEqual([
+      { scene: 'A', fromMs: 0, toMs: 1400, atMs: LEAD_MS },
+      { scene: 'A', fromMs: 1500, toMs: 3000, atMs: LEAD_MS + 1400 },
+    ])
+    expect(cut.scenes[0]?.shots[1]?.span[0]).toBe(LEAD_MS + 1600 - 100)
+    // A trim that would leave less than 200 ms of the pause is refused.
+    const bad = scene('A', { beats: [{ before: 'Four five', ms: -150 }] })
+    expect(() => beatCuts(bad, wide)).toThrow(/needs a pause/)
+  })
+
+  it('reads a phrase from its measured mark, which must end a pause', () => {
+    const s = scene('A', { marks: { 'Four five': 1600 } })
+    expect(markedTime(s, voice, 'Four five six')).toBe(1600)
+    expect(() => markedTime(scene('A', { marks: { Four: 1500 } }), voice, 'Four')).toThrow()
+  })
+
   it('finds no beat phrase that the text lacks', () => {
     expect(() => beatCuts({ ...scene('C'), beats: [{ before: 'nope', ms: 1 }] }, voice)).toThrow()
   })
@@ -203,5 +232,30 @@ describe('film voice and sidecars', () => {
     const cut = filmTimeline(film, {})
     expect(subtitlesSrt(cut)).toContain('1 2 3.')
     expect(sourcesSrt(cut)).toContain('Source: s')
+  })
+})
+
+describe('clip zoom', () => {
+  it('starts at the full frame and ends centred on its point, never past an edge', () => {
+    expect(zoomView({ to: 2, x: 0.3, y: 0.5 }, 0, 1000, 500)).toEqual({ z: 1, tx: 0, ty: 0 })
+    const end = zoomView({ to: 2, x: 0.3, y: 0.5 }, 1, 1000, 500)
+    expect(end).toEqual({ z: 2, tx: 500 - 0.3 * 1000 * 2, ty: 250 - 0.5 * 500 * 2 })
+    // A point near the edge is clamped so the view stays inside the frame.
+    const edge = zoomView({ to: 2, x: 0.95, y: 0.5 }, 1, 1000, 500)
+    expect(edge.tx).toBe(500 - 0.75 * 1000 * 2)
+  })
+})
+
+describe('steadyClock', () => {
+  const snap = (period: number, clockSecs: number | null) => ({ period, clockSecs })
+  it('drops a post-game read that restarts the clock before Final', () => {
+    const reads = [snap(4, 3), snap(4, 0), snap(4, 720), snap(4, null)]
+    expect(steadyClock(reads)).toEqual([snap(4, 3), snap(4, 0), snap(4, null)])
+  })
+  it('keeps a period that really restarts, and every earlier period as served', () => {
+    const ot = [snap(4, 0), snap(5, 300), snap(5, 0), snap(5, null)]
+    expect(steadyClock(ot)).toEqual(ot)
+    const early = [snap(3, 0), snap(3, 720), snap(3, 600)]
+    expect(steadyClock(early)).toEqual(early)
   })
 })

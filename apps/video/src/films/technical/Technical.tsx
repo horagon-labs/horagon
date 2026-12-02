@@ -29,7 +29,7 @@ import {
 } from '../../film/components'
 import type { FilmCut } from '../../film/timeline'
 import { C, FONT, MACHINE } from '../../theme'
-import { Capped, Counterfactual, EndTimes, Keeper } from '../pitch/Pitch'
+import { Built, Capped, Counterfactual, EndTimes, FanCall, Keeper } from '../pitch/Pitch'
 import { codeOf } from './code'
 import { techCut } from './cut'
 import { TECH_FACTS as F, SEED_RETURNS } from './facts'
@@ -491,51 +491,6 @@ function Mcp(p: { session: keyof typeof SESSIONS }) {
 
 // ---- TB ------------------------------------------------------------------------------------------
 
-function Built() {
-  const frame = useCurrentFrame()
-  const rows: Array<[string, string]> = [
-    [
-      "Clutch Window: team liquidity for a close game's last minutes, out with the halt",
-      `deployed · FLAG_CLUTCH ${F.clutchFlag.value}`,
-    ],
-    [
-      `${F.fleetCount.value} fleet agents on the open agent kit, listed as team`,
-      `dry run · ${F.fleetSol.value} SOL · ${F.fleetSwaps.value} swaps`,
-    ],
-  ]
-  return (
-    <AbsoluteFill>
-      <Card width={1600}>
-        <div style={{ ...MACHINE, fontSize: 26, color: C.muted, letterSpacing: '0.06em' }}>
-          {`BUILT DURING THE HACKATHON · FROM ${F.windowFrom.value}`}
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
-          {rows.map(([what, state], i) => (
-            <div
-              key={what}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                gap: 40,
-                padding: '22px 0',
-                borderTop: `1.5px solid ${C.rule}`,
-                opacity: enter(frame, 6 + i * 8, 30),
-              }}
-            >
-              <div style={{ ...big, fontSize: 44, lineHeight: 1.2 }}>{what}</div>
-              <div style={{ ...MACHINE, fontSize: 28, whiteSpace: 'nowrap' }}>{state}</div>
-            </div>
-          ))}
-        </div>
-      </Card>
-      <Strip
-        text={`Read ${F.flagsAt.value}: /api/v1/flags, /api/v1/agents, devnet getBalance of the fleet wallets`}
-      />
-    </AbsoluteFill>
-  )
-}
-
 /** "1,265k" → 1_265_000, "1.4M" → 1_400_000. */
 const units = (s: string) => {
   const n = Number(s.replace(/,/g, '').replace(/[kM]$/, ''))
@@ -607,15 +562,31 @@ function Budgets() {
 
 // ---- T10 -----------------------------------------------------------------------------------------
 
+/**
+ * The gate's printed Tests lines (one per package) and its Tasks line, then their sum: the "Test
+ * Files" lines are left out so every package fits on screen; the sum is drawn as ours, not output.
+ */
+export const gateLines = (lines: readonly string[]) => {
+  const tests = lines.filter((l) => /:\s+Tests\s/.test(l))
+  const n = (re: RegExp) =>
+    tests.reduce((a, l) => a + Number(l.match(re)?.[1] ?? 0), 0).toLocaleString('en-US')
+  return [
+    ...tests,
+    ...lines.filter((l) => /Tasks:/.test(l)),
+    '',
+    `# sum of the ${tests.length} Tests lines: ${n(/(\d+) passed/)} passed, ${n(/(\d+) skipped/)} skipped`,
+  ]
+}
+
 function Gate() {
   return (
     <AbsoluteFill>
       <TerminalShot
         command={gate.command}
-        lines={gate.lines}
+        lines={gateLines(gate.lines)}
         label={`r-films ${gate.commit} = main ${F.codeCommit.value} + the film package · ${gate.startedAt.replace('T', ' ')} to ${gate.endedAt.replace('T', ' ')} · exit ${gate.exit}`}
-        perLineMs={90}
-        size={22}
+        perLineMs={120}
+        size={26}
       />
     </AbsoluteFill>
   )
@@ -720,6 +691,8 @@ function Draw(p: { id: string; d: TechDraw }) {
       return <Capped />
     case 'built':
       return <Built />
+    case 'fanCall':
+      return <FanCall />
     case 'budgets':
       return <Budgets />
     case 'gate':

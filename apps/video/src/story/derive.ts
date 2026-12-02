@@ -13,6 +13,7 @@ import {
 } from '../../../../packages/api/src/nights'
 import { gameClock, percent } from '../../../web/lib/format'
 import { verifyMarket } from '../../../web/lib/verify'
+import { steadyClock } from './clock'
 import type { SavedChain, SavedGame, SavedNight, Snapshot } from './load'
 import { isUpset, pickHero } from './rules'
 import type { PathPoint, Story, StoryGame, StoryMoment, StoryNight, StoryResult } from './types'
@@ -61,7 +62,9 @@ export function momentInput(saved: SavedGame): {
   if (!m || g.status !== 'final' || g.homeScore === g.awayScore) return null
   const homeWon = g.homeScore > g.awayScore
   const side = (p: number) => (homeWon ? p : 1 - p)
-  const played = saved.history.body.snapshots.filter((s) => s.period >= 1 && s.modelProb !== null)
+  const played = steadyClock(
+    saved.history.body.snapshots.filter((s) => s.period >= 1 && s.modelProb !== null),
+  )
   const finalAt = played.find((s) => s.clockSecs === null && s.period >= 4)
   const cut = finalAt ? finalAt.ts : Number.POSITIVE_INFINITY
   const kept = played.filter((s) => s.ts <= cut)
@@ -252,8 +255,10 @@ export function heroPath(saved: SavedGame, game: StoryGame): PathPoint[] {
   // Our model at each point: the last snapshot's, from the winner's side.
   const homeWon = game.winner === game.home
   const modelAt = (ts: number): number | null => {
-    const s = saved.history.body.snapshots
-      .filter((x) => x.ts <= ts && x.period >= 1 && x.modelProb !== null)
+    const s = steadyClock(
+      saved.history.body.snapshots.filter((x) => x.period >= 1 && x.modelProb !== null),
+    )
+      .filter((x) => x.ts <= ts)
       .at(-1)
     return s?.modelProb == null ? null : homeWon ? s.modelProb : 1 - s.modelProb
   }

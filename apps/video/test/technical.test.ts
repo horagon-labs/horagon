@@ -123,11 +123,15 @@ describe('the technical script', () => {
 
   it('never shows the local take as production: its clip carries the burned caption', () => {
     const take = scenes.flatMap((s) => s.shots).find((x) => x.id === 'T8-02B')
-    const clip = (take?.props as { clip?: { burned?: string; url: string } } | undefined)?.clip
+    const clip = (
+      take?.props as { clip?: { burned?: string; url: string; lenSec: number } } | undefined
+    )?.clip
     expect(clip?.burned).toMatch(
-      /^Local build of [0-9a-f]{7}, mocked upstreams: no chain, no wallet$/,
+      /^Local build of [0-9a-f]{7}, mocked upstreams: no chain, no wallet\./,
     )
     expect(clip?.url).not.toMatch(/horagon\.xyz/)
+    // It ends on "Recording your call" (7.9 s into the take): its mocked receipt is never shown.
+    expect(clip?.lenSec).toBeLessThan(8)
   })
 
   it('plans at most 5:00, and cuts to at most 5:00 on the voice recorded now', () => {

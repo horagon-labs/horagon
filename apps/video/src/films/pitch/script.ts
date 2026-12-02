@@ -7,7 +7,6 @@ import type { Fact, Film, FilmCaption, FilmScene, FilmShot, Token } from '../../
 import { PITCH_FACTS as F } from './facts'
 
 export type PitchDraw =
-  | { draw: 'question' }
   | { draw: 'hero' }
   | { draw: 'heroFinal' }
   | { draw: 'title' }
@@ -25,6 +24,7 @@ export type PitchDraw =
   | { draw: 'quote' }
   | { draw: 'agentKit' }
   | { draw: 'built' }
+  | { draw: 'held' }
   | { draw: 'code' }
   | { draw: 'sources' }
   | { draw: 'end' }
@@ -77,13 +77,17 @@ const s1: PitchScene = {
   tts: "Down twelve in the third: what was your team's chance? The market on that game, priced by our own disclosed trading bot, not by a fan, fell to six percent. They won by one. This is Horagon: play money on Solana devnet, one P M A M M pool for every NBA game, one deposit, no market maker.",
   subtitle: `Down ${F.lowMargin.value} in the third: what was your team's chance? The market on that game, priced by our own disclosed trading bot, not by a fan, fell to ${F.lowPct.value}. They won by ${Number(F.finalWinner.value) - Number(F.finalLoser.value)}. This is Horagon: play money on Solana devnet, one pm-AMM pool for every NBA game, one deposit, no market maker.`,
   plannedSec: 26,
+  // Draft 4: the dial moves from frame 0 under the question, and the two pauses in the question
+  // are trimmed (673 and 795 ms in the recording) so the hook keeps moving.
+  // The pause after "chance?" (3238-4033 ms of the recording, voice.json pausesMs).
+  marks: { 'The market on that game': 4033 },
   beats: [
-    { before: 'The market on that game', ms: 800 },
+    { before: "what was your team's chance", ms: -370 },
+    { before: 'The market on that game', ms: -400 },
     { before: 'This is Horagon', ms: 500 },
   ],
   shots: [
-    shot('P1-01', 'remotion', 0, 3, { draw: 'question' }),
-    shot('P1-02', 'remotion', 5, 6, { draw: 'hero' }, 'The market on that game'),
+    shot('P1-02', 'remotion', 0, 6, { draw: 'hero' }),
     shot('P1-03', 'remotion', 13, 2.5, { draw: 'heroFinal' }, 'They won by one'),
     shot(
       'P1-04',
@@ -92,13 +96,27 @@ const s1: PitchScene = {
       2.5,
       {
         draw: 'clip',
-        clip: { file: 'P1-04.mp4', fromSec: 0, lenSec: 3, url: `${site}/game/nba-401909330` },
+        clip: {
+          file: 'P1-04.mp4',
+          fromSec: 0,
+          lenSec: 3,
+          url: `${site}/game/nba-401909330`,
+          captured: 'captured 2026-12-01 03:32 UTC (site b70f44f)',
+          zoom: { to: 1.7, x: 0.34, y: 0.6 },
+        },
       },
       'This is Horagon',
     ),
     shot('P1-05', 'site-clip', 19, 2.5, {
       draw: 'clip',
-      clip: { file: 'P1-05.mp4', fromSec: 0, lenSec: 3, url: `${site}/` },
+      clip: {
+        file: 'P1-05.mp4',
+        fromSec: 0,
+        lenSec: 3,
+        url: `${site}/`,
+        captured: 'captured 2026-12-01 03:32 UTC (site b70f44f)',
+        zoom: { to: 1.1, x: 0.5, y: 0.55 },
+      },
     }),
     shot('P1-06', 'remotion', 22, 3, { draw: 'title' }, 'one deposit, no market maker'),
   ],
@@ -190,13 +208,20 @@ const s3: PitchScene = {
           fromSec: 657,
           lenSec: 10,
           url: `${site}/game/${F.liveGameId.value}`,
+          captured: 'recorded live from 2026-12-01 03:16 UTC (site b70f44f)',
+          zoom: { to: 1.35, x: 0.4, y: 0.56 },
         },
       },
       'At our first read',
     ),
   ],
   captions: [
-    cap(`One ${F.seed.value} mUSDC seed per game, the only liquidity it gets`, [F.seed], 0, 6),
+    cap(
+      `One seed per game, ${F.seedSince.value} mUSDC on every market since ET ${F.seedSinceDate.value}, the only liquidity it gets`,
+      [F.seedSince, F.seedSinceDate],
+      0,
+      6,
+    ),
     cap(`pm-AMM (${F.paper.value}): liquidity ∝ √(time left)`, [F.paper], 6, 12, {
       anchor: 'Its liquidity shrinks',
     }),
@@ -218,8 +243,8 @@ const s3: PitchScene = {
       `${F.haltLines.source}`,
     ),
     cap(
-      `Closed ${F.haltLatency.value} s after our first read of the final`,
-      [F.haltLatency, F.liveGame],
+      `Closed ${F.haltLatency.value} s after our first read of the final · halted at the final on every market since ET ${F.seedSinceDate.value}: ${F.haltedSince.value} of ${F.marketsSince.value}`,
+      [F.haltLatency, F.liveGame, F.haltedSince, F.marketsSince, F.seedSinceDate],
       30,
       33,
       { anchor: 'and trading stops' },
@@ -241,17 +266,20 @@ const s4: PitchScene = {
   plannedSec: 20,
   beats: [{ before: 'The button only says', ms: 400 }],
   shots: [
-    shot('P4-01B', 'site-clip', 0, 10, {
+    // Draft 4: the take ends on "Recording your call" (7.9 s): its mocked receipt is never shown.
+    // The receipt the voice names is the real one, on devnet (P4-03), from "then a receipt".
+    shot('P4-01B', 'site-clip', 0, 8, {
       draw: 'clip',
       clip: {
         file: 'P4-01B.mp4',
         fromSec: 0,
-        lenSec: 12.1,
+        lenSec: 7.9,
         url: 'http://127.0.0.1:3100/game/nba-e2e0001 · local build, test data',
-        burned: `Local build of ${TAKE_COMMIT}, mocked upstreams: no chain, no wallet`,
+        burned: `Local build of ${TAKE_COMMIT}, mocked upstreams: no chain, no wallet. The hold, sending and recording states, as the button shows them.`,
+        crop: { x: 940, y: 0, w: 412, h: 882 },
       },
     }),
-    shot('P4-03', 'remotion', 14, 4, { draw: 'fanCall' }, 'On Solana, our sponsor'),
+    shot('P4-03', 'remotion', 12, 6, { draw: 'fanCall' }, 'then a receipt'),
   ],
   captions: [
     withSource(
@@ -268,13 +296,13 @@ const s4: PitchScene = {
       },
     ),
     withSource(
-      cap('"Call recorded" appears only after the chain confirms', [], 8, 14, {
+      cap('The receipt waits for the chain: here, a real fan call on devnet', [], 8, 14, {
         anchor: 'then a receipt',
       }),
-      'apps/web/lib/chrono/call-words.ts (recordedHeading); apps/web/test/e2e/phases.spec.ts',
+      `apps/web/lib/chrono/call-words.ts (recordedHeading); apps/web/test/e2e/phases.spec.ts; ${F.fanSig.source}`,
     ),
     cap(
-      `The first fan call on a counted market · fee paid by the sponsor · wallet ${F.fanSolAfter.value} SOL`,
+      `The only fan call so far, on a counted market · fee paid by the sponsor · wallet ${F.fanSolAfter.value} SOL`,
       [F.fanSolBefore, F.fanSolAfter, F.fanSig],
       14,
       20,
@@ -301,6 +329,8 @@ const s5: PitchScene = {
         fromSec: 23,
         lenSec: 12,
         url: `${site}/game/nba-401910064`,
+        captured: 'recorded live from 2026-12-01 03:22 UTC (site b70f44f)',
+        zoom: { to: 1.8, x: 0.79, y: 0.58 },
       },
     }),
     shot('P5-01', 'remotion', 7, 6, { draw: 'keeper' }, 'On its first two nights'),
@@ -316,6 +346,7 @@ const s5: PitchScene = {
           fromSec: 0,
           lenSec: 8,
           url: `${site}/verify/BS4JKTcyA7K2CuT6bVXwZppusiUJUvniZ4R3bM9E89L9`,
+          captured: 'captured 2026-12-01 03:44 UTC (site b70f44f)',
         },
       },
       'Check it yourself',
@@ -353,9 +384,16 @@ const s5: PitchScene = {
       cap('It proves the chain holds this evidence; the evidence names its sources', [], 19, 23),
       '/limits copy; apps/web/lib/verify.ts:136',
     ),
-    cap(`Real MCP session, recorded ${F.mcpAt.value} · public devnet RPC`, [F.mcpAt], 23, 30, {
-      anchor: 'or with any AI agent',
-    }),
+    withSource(
+      cap(
+        `Real MCP session, recorded ${F.mcpAt.value} · MCP server: built, run from a clone, not on npm yet`,
+        [F.mcpAt],
+        23,
+        30,
+        { anchor: 'or with any AI agent' },
+      ),
+      'README.md:219 @ afc48a6 (MCP server: "Built, not on npm yet; run it from a clone")',
+    ),
   ],
 }
 
@@ -368,26 +406,53 @@ const s6: PitchScene = {
   subtitle: `Built during this hackathon: our home page opens on counts read from the chain. Of ${F.proofSwaps.value} swaps, ${F.proofFans.value} came from a fan; our pre-registered metric stands at ${F.fans3.value} of ${F.target.value}, so far. Also new: ${F.fleetCount.value} more disclosed agents, and a Clutch Window that adds team liquidity when a close game reaches its last minutes. Both are deployed and held back: the agents until their wallets are funded, the reserve until its deposit is simulated on a live game. The next move can be yours, or your agent's. No agent counts as a fan.`,
   plannedSec: 35,
   beats: [{ before: 'The next move', ms: 400 }],
+  // Draft 4: the card of what was built opens the scene, under its line; the proof strip and
+  // /agent follow as its evidence, each pushed in onto the row the caption names.
   shots: [
-    shot('P6-05', 'site-clip', 0, 6, {
-      draw: 'clip',
-      clip: { file: 'P6-05.mp4', fromSec: 0, lenSec: 6, url: `${site}/` },
-    }),
+    shot('P6-07', 'remotion', 0, 4, { draw: 'built' }),
+    shot(
+      'P6-05',
+      'site-clip',
+      5,
+      5,
+      {
+        draw: 'clip',
+        clip: {
+          file: 'P6-05.mp4',
+          fromSec: 0,
+          lenSec: 6,
+          url: `${site}/`,
+          captured: 'captured 2026-12-02 17:37 UTC (site afc48a6)',
+          zoom: { to: 1.667, x: 0.345, y: 0.5 },
+        },
+      },
+      'Of one thousand',
+    ),
     shot('P6-02', 'remotion', 9, 4, { draw: 'quote' }, 'our pre-registered metric'),
     shot(
       'P6-06',
       'site-clip',
       14,
       4,
-      { draw: 'clip', clip: { file: 'P6-06.mp4', fromSec: 0, lenSec: 6, url: `${site}/agent` } },
+      {
+        draw: 'clip',
+        clip: {
+          file: 'P6-06.mp4',
+          fromSec: 0,
+          lenSec: 6,
+          url: `${site}/agent`,
+          captured: 'captured 2026-12-02 17:38 UTC (site afc48a6)',
+          zoom: { to: 1.3, x: 0.48, y: 0.5 },
+        },
+      },
       'Also new',
     ),
-    shot('P6-07', 'remotion', 22, 6, { draw: 'built' }, 'Both are deployed'),
+    shot('P6-08', 'remotion', 22, 5, { draw: 'held' }, 'Both are deployed'),
     shot('P6-04', 'remotion', 32, 3, { draw: 'agentKit' }, 'The next move'),
   ],
   captions: [
     cap(
-      `Built during the hackathon, from ${F.windowFrom.value}: this strip and the chain tape`,
+      `Built during the hackathon, from ${F.windowFrom.value}: what production shows of each`,
       [F.windowFrom],
       0,
       5,
@@ -448,6 +513,8 @@ const s7: PitchScene = {
         fromSec: 24,
         lenSec: 8,
         url: `${site}/game/${F.liveGameId.value}`,
+        captured: 'recorded live from 2026-12-01 03:16 UTC (site b70f44f)',
+        zoom: { to: 1.1, x: 0.5, y: 0.55 },
       },
     }),
     shot('P7-01', 'code', 4, 4, { draw: 'code' }, 'One builder'),
