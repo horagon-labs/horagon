@@ -106,6 +106,24 @@ describe('the night read is shared, and outlives a caller that stops waiting', (
   })
 })
 
+describe("a night's page and share image read under one budget (nightStory)", () => {
+  it('a read later than the whole budget is unknown, never a second full wait', async () => {
+    const { nightStory } = await instance()
+    fake.delayMs = 400
+    const t0 = Date.now()
+    expect(await nightStory('2026-11-08', 100)).toEqual({ kind: 'unknown' })
+    // The second read waits only what the first left, so the call ends near the budget.
+    expect(Date.now() - t0).toBeLessThan(350)
+  })
+
+  it('a read inside the budget is found', async () => {
+    const { nightStory } = await instance()
+    fake.delayMs = 100
+    const read = await nightStory('2026-11-09', 2_000)
+    expect(read.kind).toBe('found')
+  })
+})
+
 describe('a settled night is kept across server instances (Next data cache)', () => {
   it('only a settled night that answered, under one versioned key, for 10 min', async () => {
     vi.stubEnv('NEXT_RUNTIME', 'nodejs')

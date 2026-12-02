@@ -33,7 +33,11 @@ import {
 import { OG_FONT_FILES, ogFonts } from '../lib/server/og-fonts'
 import { pickStory } from '../lib/server/story'
 
-const server = vi.hoisted(() => ({ initialGame: vi.fn(), initialStory: vi.fn() }))
+const server = vi.hoisted(() => ({
+  initialGame: vi.fn(),
+  initialStory: vi.fn(),
+  nightStory: vi.fn(),
+}))
 vi.mock('../lib/server/api', () => server)
 
 const gameImage = (await import('../app/game/[id]/opengraph-image')).default
@@ -159,6 +163,7 @@ function expectDisclosureAfterPrice(card: KeptCard) {
 beforeEach(() => {
   server.initialGame.mockReset()
   server.initialStory.mockReset()
+  server.nightStory.mockReset()
 })
 
 describe('a capped night (ET 11-27): its story game at the Final frame', () => {
@@ -194,11 +199,11 @@ describe('a capped night (ET 11-27): its story game at the Final frame', () => {
   })
 
   it('is drawn by next/og at 1200 × 630 from GET /nights/{date}, cached as settled', async () => {
-    server.initialStory.mockResolvedValue({ night: NIGHT, game: story })
+    server.nightStory.mockResolvedValue({ kind: 'found', story: { night: NIGHT, game: story } })
     const res = (await nightImage({
       params: Promise.resolve({ date: '2026-11-27' }),
     })) as Response
-    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27', OG_READ_MS)
+    expect(server.nightStory).toHaveBeenCalledWith('2026-11-27', OG_READ_MS)
     await png(res, 'night-2026-11-27-capped')
     expect(res.headers.get('cache-control')).toContain('immutable')
   })
@@ -276,9 +281,12 @@ describe('an uncapped final game (MIL @ DET, ET 11-27)', () => {
     server.initialGame.mockResolvedValue({ game: g, missing: false, now: MORNING })
     server.initialStory.mockResolvedValue({ night: NIGHT, game: pickStory(NIGHT) })
     const res = (await gameImage({ params: Promise.resolve({ id: MIL_DET }) })) as Response
-    // The night is the ET date of tip-off; both reads wait as long as a share image may.
+    // The night is the ET date of tip-off; both reads share one share-image budget.
     expect(server.initialGame).toHaveBeenCalledWith(MIL_DET, OG_READ_MS)
-    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27', OG_READ_MS)
+    expect(server.initialStory).toHaveBeenCalledWith('2026-11-27', expect.any(Number))
+    const left = server.initialStory.mock.calls[0]?.[1] as number
+    expect(left).toBeLessThanOrEqual(OG_READ_MS)
+    expect(left).toBeGreaterThan(OG_READ_MS - 2_000)
     await png(res, 'game-mil-det-final-uncapped')
     expect(res.headers.get('cache-control')).toBe(
       'public, immutable, no-transform, max-age=31536000',
@@ -368,17 +376,63 @@ describe('no data: the brand card, never a guessed face', () => {
     expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
   })
 
-  it('a night with no story, and a date that is no date: kept by nobody', async () => {
-    server.initialStory.mockResolvedValue(null)
+  it('a night whose read failed or was late: the brand card, kept by nobody', async () => {
+    server.nightStory.mockResolvedValue({ kind: 'unknown' })
     const res = (await nightImage({ params: Promise.resolve({ date: '2026-11-29' }) })) as Response
     await png(res, 'night-empty')
     // The production finding (12-01): the URL the page names (with its ?<hash>) had been asked
     // first, while the read was cold, and its brand card was kept; the bare path, asked later,
     // drew the night. A brand card standing in for a read is never kept.
     expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
+    expect(server.nightStory).toHaveBeenCalledWith('2026-11-29', OG_READ_MS)
+  })
+
+  it('a night that answered with no final game, and a date that is no date: kept a minute', async () => {
+    server.nightStory.mockResolvedValue({ kind: 'none' })
+    const none = (await nightImage({ params: Promise.resolve({ date: '2026-12-02' }) })) as Response
+    expect(none.headers.get('cache-control')).toBe('public, no-transform, max-age=60')
     const bad = (await nightImage({ params: Promise.resolve({ date: 'not-a-date' }) })) as Response
-    expect(bad.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
-    expect(server.initialStory).toHaveBeenCalledTimes(1)
+    expect(bad.headers.get('cache-control')).toBe('public, no-transform, max-age=60')
+    // A date that is no date is never read.
+    expect(server.nightStory).toHaveBeenCalledTimes(1)
+  })
+
+  it('a final game whose found night does not list it yet: its game face, kept by nobody', async () => {
+    server.initialGame.mockResolvedValue({
+      game: finalDetail(ATL_BOS),
+      missing: false,
+      now: MORNING,
+    })
+    // A found night is kept 10 min per instance, so a game that just went final can be missing.
+    const without = { ...NIGHT, games: NIGHT.games.filter((x) => x.id !== ATL_BOS) }
+    server.initialStory.mockResolvedValue({ night: without, game: pickStory(without) })
+    const res = (await gameImage({ params: Promise.resolve({ id: ATL_BOS }) })) as Response
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
+  })
+
+  it('a final game: both reads share one OG_READ_MS budget, not one each', async () => {
+    let clock = Date.parse('2026-11-28T15:00:00Z')
+    const spy = vi.spyOn(Date, 'now').mockImplementation(() => clock)
+    try {
+      server.initialGame.mockImplementation(async () => {
+        clock += 6_000
+        return { game: finalDetail(MIL_DET), missing: false, now: MORNING }
+      })
+      server.initialStory.mockResolvedValue(null)
+      await gameImage({ params: Promise.resolve({ id: MIL_DET }) })
+      expect(server.initialStory).toHaveBeenLastCalledWith('2026-11-27', OG_READ_MS - 6_000)
+      // A game read that used the whole budget leaves the night none.
+      server.initialGame.mockImplementation(async () => {
+        clock += OG_READ_MS + 1_000
+        return { game: finalDetail(MIL_DET), missing: false, now: MORNING }
+      })
+      const res = (await gameImage({ params: Promise.resolve({ id: MIL_DET }) })) as Response
+      expect(server.initialStory).toHaveBeenLastCalledWith('2026-11-27', 0)
+      expect(res.headers.get('cache-control')).toBe(UNREAD_CACHE_CONTROL)
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it("waits past a cold read (2-5 s), not a first frame's 1.5 s, and under the shared read cap", () => {

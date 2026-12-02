@@ -503,16 +503,20 @@ export async function latestStory(): Promise<{
 /**
  * A night's page and share image (M6): its story, `none` only when GET /nights/{date} answered
  * with no final game to tell, and `unknown` when the read failed or was late, so a page never
- * says a night has no final game from a read that did not answer (first-screen §10).
+ * says a night has no final game from a read that did not answer (first-screen §10). Both reads
+ * share one `timeoutMs` budget: the second waits only what the first left.
  */
 export async function nightStory(
   date: string,
+  timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<{ kind: 'found'; story: NonNullable<Story> } | { kind: 'none' } | { kind: 'unknown' }> {
-  const story = await initialStory(date)
+  const deadline = Date.now() + timeoutMs
+  const story = await initialStory(date, timeoutMs)
   if (story) return { kind: 'found', story }
   let night: Night | null = null
   try {
-    night = await loadNight(serverClient(), date)
+    const left = deadline - Date.now()
+    night = left > 0 ? await loadNight(serverClient(), date, left) : null
   } catch {
     // depsFromEnv throws without its environment (a local build): nothing is known.
   }

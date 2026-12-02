@@ -216,13 +216,14 @@ export function gameCardOf(g: GameDetail, night: Night | null, now: number): Kep
   return gameKeptCard(g, now)
 }
 
-/** The unfurl's cache: a settled card for a year, anything that can still change for a minute. */
 /**
- * The brand card served because the API failed or was late: nobody keeps it, so the next request
- * for the same URL (the unfurler's retry, the CDN's next miss) draws the card it stands in for.
+ * A card served because a read failed or was late (the brand card, or a final game without its
+ * Final frame): nobody keeps it, so the next request for the same URL (the unfurler's retry, the
+ * CDN's next miss) draws the card it stands in for.
  */
 export const UNREAD_CACHE_CONTROL = 'no-store'
 
+/** The unfurl's cache: a settled card for a year, anything that can still change for a minute. */
 export const cardCacheControl = (card: Pick<KeptCard, 'settled'>): string =>
   card.settled
     ? 'public, immutable, no-transform, max-age=31536000'
