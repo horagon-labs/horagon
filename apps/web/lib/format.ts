@@ -1,5 +1,6 @@
 // Display helpers. Prices are the home team's win probability (YES); AWAY shows 1 - price.
 import type { Game } from '@horagon/sdk'
+import { etToday } from '@horagon/sdk/et'
 
 /**
  * The cluster the explorer links point at. `NEXT_PUBLIC_HORAGON_CLUSTER` is HORAGON_CLUSTER, made
@@ -91,6 +92,25 @@ export function isTonight(g: Pick<Game, 'status' | 'scheduledTipoff'>, nowMs: nu
   if (g.status === 'live') return true
   const t = Date.parse(g.scheduledTipoff)
   return t >= nowMs - 4 * HOUR_MS && t <= nowMs + 24 * HOUR_MS
+}
+
+/** The ET date of a game's tip-off: the night GET /games?date= lists it under. */
+const tipNight = (g: Pick<Game, 'scheduledTipoff'>): string =>
+  etToday(Math.floor(Date.parse(g.scheduledTipoff) / 1000))
+
+/**
+ * Tonight's list: the games `isTonight` keeps, and every other game of an ET night one of them
+ * belongs to, so each night is listed whole, as GET /games lists it, or not at all. The window's
+ * edges cut nights in two: at 10:30 PM ET on 11-30 the 24 h edge left out the 12-01 night's
+ * last tip-off (04:00Z), so its heading said 7 games while GET /games listed the night's 8; late
+ * in a night the 4 h edge drops its first games the same way.
+ */
+export function tonightGames<T extends Pick<Game, 'status' | 'scheduledTipoff'>>(
+  games: readonly T[],
+  nowMs: number,
+): T[] {
+  const nights = new Set(games.filter((g) => isTonight(g, nowMs)).map(tipNight))
+  return games.filter((g) => isTonight(g, nowMs) || nights.has(tipNight(g)))
 }
 
 export const shortKey = (k: string) => `${k.slice(0, 4)}…${k.slice(-4)}`
