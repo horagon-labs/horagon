@@ -22,7 +22,7 @@ export interface PanelSpec {
 export type TechDraw =
   | { draw: 'clip'; clip: ClipSpec }
   | { draw: 'code'; panels: PanelSpec[] }
-  | { draw: 'mcp'; session: 'T1-04' | 'T7-02' | 'T7-03' }
+  | { draw: 'mcp'; session: 'T7-02' | 'T7-03' }
   | { draw: 'gaps' }
   | { draw: 'title' }
   | { draw: 'arch' }
@@ -113,14 +113,6 @@ const t1: TechScene = {
       },
     }),
     shot('T1-02', 'remotion', 7, 5, { draw: 'gaps' }, 'The P M A M M has no pause'),
-    shot(
-      'T1-04',
-      'mcp',
-      12,
-      2.5,
-      { draw: 'mcp', session: 'T1-04' },
-      'and a game ends when it ends',
-    ),
     shot('T1-03', 'remotion', 15, 2.5, { draw: 'title' }),
   ],
   captions: [
@@ -148,9 +140,6 @@ const t1: TechScene = {
       { anchor: 'no oracle of its own' },
       `idls/pm_amm.json resolve_market; ${lib}:347-361 @ ${C}`,
     ),
-    cap(`Real MCP session, recorded ${F.mcpAt.value} · in full later`, [F.mcpAt], 12, 15, {
-      anchor: 'and a game ends when it ends',
-    }),
   ],
 }
 
@@ -362,8 +351,8 @@ const t4: TechScene = {
       { anchor: 'The end time cannot move' },
     ),
     cap(
-      `End at ${F.at245.value} after tip-off: ${P.miaGame.value} closes at ${P.miaAltClock.value}, ${P.miaAltScore.value}`,
-      [F.at245, P.miaAltClock, P.miaAltScore, P.miaGame],
+      `Redrawn from the game's saved history: the last read before tip-off + ${F.at245.value}`,
+      [F.at245, P.miaAltClock],
       22,
       28,
       { anchor: 'An end at two forty-five' },
@@ -405,13 +394,16 @@ const t5: TechScene = {
         [626, 627],
         'halts first',
       ),
+      panel(
+        planner,
+        [
+          [477, 477],
+          [484, 485],
+        ],
+        [485],
+        "'final-before-end'",
+      ),
     ]),
-    code(
-      'T5-02',
-      4,
-      [panel(planner, [[477, 494]], [485], "'final-before-end'")],
-      'on the first read of a final',
-    ),
     code(
       'T5-06',
       8,
@@ -454,7 +446,7 @@ const t5: TechScene = {
         draw: 'clip',
         clip: {
           file: 'T5-05-nba-401910064-2026-12-01T0322.mp4',
-          fromSec: 29,
+          fromSec: 33.5,
           lenSec: 10,
           url: `${site}/game/nba-401910064 · captured 2026-12-01 03:22 UTC (site b70f44f)`,
         },
@@ -606,8 +598,16 @@ const t7: TechScene = {
   beats: [],
   shots: [
     code('T7-01', 0, [
-      panel('skills/horagon/SKILL.md', [[1, 4]], [2, 3], 'horagon'),
-      panel('packages/mcp/README.md', [[16, 24]], [20, 21, 23], 'verify_resolution'),
+      panel('skills/horagon/SKILL.md', [[2, 2]], [2], 'horagon'),
+      panel(
+        'packages/mcp/README.md',
+        [
+          [20, 21],
+          [23, 23],
+        ],
+        [20, 21, 23],
+        'verify_resolution',
+      ),
     ]),
     shot('T7-02', 'mcp', 4, 8, { draw: 'mcp', session: 'T7-02' }, 'Verify resolution reads'),
     shot('T7-03', 'mcp', 16, 7, { draw: 'mcp', session: 'T7-03' }, 'Why did the price move'),
@@ -753,22 +753,6 @@ const t9: TechScene = {
       'Paced by',
       3,
     ),
-    shot(
-      'T9-04',
-      'site-clip',
-      19,
-      3,
-      {
-        draw: 'clip',
-        clip: {
-          file: 'T9-04.mp4',
-          fromSec: 0,
-          lenSec: 5,
-          url: `${site}/agent · captured 2026-12-01 03:39 UTC (site b70f44f)`,
-        },
-      },
-      'it capped in none',
-    ),
   ],
   captions: [
     cap(
@@ -837,7 +821,18 @@ const tb: TechScene = {
     code(
       'TB-03',
       12,
-      [panel('apps/keeper/src/clutch/halt-bundle.ts', [[52, 75]], [53, 66, 67, 73], 'halt')],
+      [
+        panel(
+          'apps/keeper/src/clutch/halt-bundle.ts',
+          [
+            [53, 54],
+            [64, 67],
+            [73, 75],
+          ],
+          [53, 66, 67, 73],
+          'halt',
+        ),
+      ],
       'the halt withdraws it',
     ),
     shot('TB-04', 'remotion', 18, 7, { draw: 'budgets' }, 'Measured first'),
@@ -852,12 +847,21 @@ const tb: TechScene = {
       'TB-06',
       31,
       [
-        panel('scripts/count-fans.mjs', [[27, 38]], [36], 'team-burner', 'd09f50b'),
+        panel(
+          'scripts/count-fans.mjs',
+          [
+            [27, 27],
+            [35, 38],
+          ],
+          [36],
+          'team-burner',
+          'd09f50b',
+        ),
         panel(
           'docs/metrics-wallets.json',
           [
-            [59, 63],
-            [79, 83],
+            [60, 61],
+            [80, 81],
           ],
           [60, 61, 80, 81],
           '',
@@ -865,22 +869,6 @@ const tb: TechScene = {
         ),
       ],
       'Also new',
-    ),
-    shot(
-      'TB-07',
-      'site-clip',
-      37,
-      3,
-      {
-        draw: 'clip',
-        clip: {
-          file: 'P6-06.mp4',
-          fromSec: 0,
-          lenSec: 6,
-          url: `${site}/agent · captured 2026-12-02 17:38 UTC (site afc48a6)`,
-        },
-      },
-      'so they count as team',
     ),
   ],
   captions: [

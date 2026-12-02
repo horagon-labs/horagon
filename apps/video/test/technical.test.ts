@@ -134,5 +134,7 @@ describe('the technical script', () => {
     expect(scenes.reduce((a, s) => a + s.plannedSec, 0)).toBeLessThanOrEqual(TECH_MAX_SEC)
     expect(techCut().durationMs).toBeLessThanOrEqual(TECH_MAX_SEC * 1000)
     expect(filmWords(TECHNICAL).map((w) => w.id)).toContain('TB')
+    // Every scene's recording says its text now: none falls back to silence.
+    expect(techCut().silent).toEqual([])
   })
 })

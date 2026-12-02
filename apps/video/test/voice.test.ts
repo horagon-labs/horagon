@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bedVolume } from '../src/components/Frame'
 import { PITCH_ID } from '../src/films/pitch/script'
+import { TECH_ID } from '../src/films/technical/script'
 import {
   PROMO_ID,
   promoScript,
@@ -114,9 +115,9 @@ describe('recorded voice', () => {
     for (const c of all.filter((x) => voiceData.lines[x.id])) {
       expect(voiceProblems(c.id, c.words), c.id).toEqual([])
     }
-    // The films' lines are checked against their scripts in film.test.ts.
+    // The films' lines are checked against their scripts in film.test.ts and technical.test.ts.
     expect(voicedScripts().map((s) => s.composition)).toEqual(
-      Object.keys(voiceData.lines).filter((k) => k !== PITCH_ID),
+      Object.keys(voiceData.lines).filter((k) => k !== PITCH_ID && k !== TECH_ID),
     )
     for (const s of voicedScripts()) expect(s.voiced, s.composition).toBe(true)
   })

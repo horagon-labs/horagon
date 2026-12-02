@@ -305,6 +305,198 @@
           [13474, 14008]
         ]
       }
+    },
+    "Technical": {
+      "T1": {
+        "text": "Horagon gives every NBA game one P M A M M market, in play money on Solana devnet. The P M A M M has no pause, no early end and no oracle of its own, and a game ends when it ends.",
+        "speechMs": 15977,
+        "pausesMs": [
+          [2663, 2838],
+          [4603, 5303],
+          [6186, 6375],
+          [7396, 8263],
+          [10338, 10817],
+          [13428, 14106],
+          [15146, 15333]
+        ]
+      },
+      "T2": {
+        "text": "Five parts: a browser wallet holding zero SOL; a web app and API whose sponsor co-signs allowed trades; the P M A M M program, not ours; the Horagon program, which owns every pool; and a keeper reading the scoreboard every fifteen seconds.",
+        "speechMs": 19064,
+        "pausesMs": [
+          [780, 1525],
+          [3508, 3940],
+          [3940, 4072],
+          [4072, 4344],
+          [7262, 7579],
+          [8585, 9116],
+          [9269, 9425],
+          [11226, 11438],
+          [12013, 12671],
+          [13858, 14099],
+          [15330, 15964],
+          [17596, 17842]
+        ]
+      },
+      "T3": {
+        "text": "Every call into the P M A M M is signed by one program-derived authority. Create makes two: initialize at our opening price, then deposit the seed. Halt withdraws that liquidity, and trading stops. Finalize resolves the pool, and recycle returns what is left to the treasury.",
+        "speechMs": 21159,
+        "pausesMs": [
+          [4895, 5605],
+          [6032, 6290],
+          [6915, 7665],
+          [9401, 9907],
+          [11269, 11951],
+          [12327, 12535],
+          [13885, 14259],
+          [15381, 15965],
+          [17956, 18243],
+          [20061, 20299]
+        ]
+      },
+      "T4": {
+        "text": "The S D K ports the pool math. Our quotes match six recorded devnet swaps within about one thousandth of a percent. The end time cannot move, so we measured two hundred sixty-eight games. Two hours forty-five after tip-off, thirty-six were still playing; at three hours, five. An end at two forty-five would have closed one market with ten seconds left in a one-point game. So the end is a three-hour backstop. Liquidity has a cost: the card shows what each counted seed came back with.",
+        "speechMs": 33646,
+        "pausesMs": [
+          [2108, 2796],
+          [7407, 8184],
+          [12027, 12729],
+          [14644, 15095],
+          [16394, 16992],
+          [17846, 18294],
+          [18753, 19482],
+          [23489, 23666],
+          [24691, 25400],
+          [26138, 26379],
+          [27815, 28632],
+          [29979, 30509]
+        ]
+      },
+      "T5": {
+        "text": "The keeper ticks every five seconds and halts first, on the first read of a final. The program refuses a result before the end time, so a later end means a later result. From the end time it asks a second score source: a match proposes with the evidence hash, a mismatch holds and pages a guardian. On its first two nights: fifteen of fifteen, all matching the box score. A guardian has fifteen minutes to challenge.",
+        "speechMs": 29806,
+        "pausesMs": [
+          [2842, 3237],
+          [4542, 5430],
+          [7811, 8334],
+          [8780, 8923],
+          [10154, 10297],
+          [11068, 11997],
+          [14935, 15565],
+          [17856, 18364],
+          [20544, 21960],
+          [23099, 23746],
+          [24938, 25289],
+          [26675, 27473]
+        ]
+      },
+      "T6": {
+        "text": "The evidence is canonical JSON; its SHA two fifty-six goes on chain with the proposal. The verify page runs seven checks in your browser. It proves the chain holds this evidence from an allowed key. It does not prove the score; the evidence names its sources.",
+        "speechMs": 18791,
+        "pausesMs": [
+          [1954, 2508],
+          [5435, 5750],
+          [6528, 7221],
+          [7287, 7546],
+          [10657, 11279],
+          [14234, 14458],
+          [14543, 14825],
+          [16149, 16663],
+          [17860, 17987]
+        ]
+      },
+      "T7": {
+        "text": "Agents can check us too, through our M C P server. Verify resolution reads the game market account, downloads the evidence from the address on chain, hashes it, and finds the propose and finalize instructions. Why did the price move reads each swap's signer on chain: here, the reference agent caused seven of nine moves, and no fan traded. Prepare call simulates, never sends.",
+        "speechMs": 27622,
+        "pausesMs": [
+          [1612, 1820],
+          [3132, 3940],
+          [5399, 5529],
+          [6925, 7572],
+          [9701, 10165],
+          [10755, 11376],
+          [14423, 15168],
+          [18588, 19202],
+          [19592, 19761],
+          [22735, 23350],
+          [24451, 25213],
+          [26552, 26867]
+        ]
+      },
+      "T8": {
+        "text": "Players trade from a wallet holding zero SOL. The sponsor pays the fee only after the API decodes every instruction: capped compute, three P M A M M instructions on a Horagon market, one memo at most. Hold to call never runs ahead of the chain: the receipt waits for confirmation.",
+        "speechMs": 21394,
+        "pausesMs": [
+          [2629, 3420],
+          [6566, 6710],
+          [7763, 8536],
+          [9414, 10399],
+          [13887, 14636],
+          [15649, 15813],
+          [16439, 16983],
+          [18974, 19753]
+        ]
+      },
+      "T9": {
+        "text": "Until fans arrive, one disclosed team wallet, the reference agent, trades toward our model. It waits ninety seconds after any other wallet's swap. On the first counted night it hit a cap in seven of eleven games. Paced by the game clock, it capped in none of the next fifteen.",
+        "speechMs": 18286,
+        "pausesMs": [
+          [2630, 2823],
+          [3581, 3713],
+          [3826, 4048],
+          [5463, 5775],
+          [5955, 6143],
+          [8903, 9784],
+          [11708, 11856],
+          [13670, 14446],
+          [16264, 16389]
+        ]
+      },
+      "TB": {
+        "text": "Built during this hackathon: the Clutch Window. When a game within six points reaches its last five minutes, priced between forty and sixty percent, the keeper adds one thousand m U S D C of team liquidity, once; the halt withdraws it in the same transaction. Measured first: in that band, the deposit simulated on devnet used at most about ninety percent of the compute limit. A runtime flag keeps it off for now. Also new: five fleet agents, listed under a pre-registered team role before any swap, so they count as team.",
+        "speechMs": 40202,
+        "pausesMs": [
+          [1494, 2215],
+          [3078, 4158],
+          [7025, 7557],
+          [9846, 10503],
+          [11422, 11576],
+          [12887, 13012],
+          [14142, 14625],
+          [15601, 15926],
+          [16401, 16777],
+          [16794, 17125],
+          [18250, 18423],
+          [19609, 20611],
+          [21471, 21809],
+          [22516, 23265],
+          [27862, 28675],
+          [30646, 31606],
+          [32302, 33002],
+          [34343, 34576],
+          [34607, 34876],
+          [38312, 38806],
+          [39444, 39607]
+        ]
+      },
+      "T10": {
+        "text": "The full gate runs more than four thousand tests, and the program's own suite runs against the real P M A M M on Surfpool. The limits, stated: not audited, one guardian, a hot upgrade key, and bytecode not yet verified. Game time, kept.",
+        "speechMs": 19409,
+        "pausesMs": [
+          [3142, 3702],
+          [7249, 7525],
+          [8299, 9114],
+          [9684, 9806],
+          [10353, 10924],
+          [11667, 12161],
+          [12903, 13389],
+          [14588, 14952],
+          [15810, 15973],
+          [17148, 18038],
+          [18688, 18951],
+          [19178, 19300]
+        ]
+      }
     }
   }
 }

@@ -7,8 +7,6 @@ import type { ReactNode } from 'react'
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion'
 import { PLAY_MONEY_NOTICE } from '../../../../../packages/sdk/src/notice'
 import { DialMark } from '../../../../web/components/chrono/dial-mark'
-import mcpT1 from '../../../data/films/mcp/T1-04.json'
-import outT1 from '../../../data/films/mcp/T1-04-stdout.json'
 import mcpT7 from '../../../data/films/mcp/T7-02.json'
 import outT7 from '../../../data/films/mcp/T7-02-stdout.json'
 import mcpT7b from '../../../data/films/mcp/T7-03.json'
@@ -141,13 +139,13 @@ function Title() {
 function Arch() {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
-  const W = 470
+  const W = 430
   const H = 170
   const boxes: Array<{ id: string; x: number; y: number; title: string; sub: string; at: number }> =
     [
       {
         id: 'wallet',
-        x: 330,
+        x: 280,
         y: 250,
         title: 'Browser wallet',
         sub: 'holds 0 SOL · signs',
@@ -155,7 +153,7 @@ function Arch() {
       },
       {
         id: 'api',
-        x: 330,
+        x: 280,
         y: 640,
         title: 'Web app + API',
         sub: 'sponsor co-signs allowed trades',
@@ -171,7 +169,7 @@ function Arch() {
       },
       {
         id: 'hor',
-        x: 1590,
+        x: 1640,
         y: 640,
         title: 'Horagon program',
         sub: `owns every pool · ${short(F.horagonId.value)}`,
@@ -179,10 +177,10 @@ function Arch() {
       },
       {
         id: 'keeper',
-        x: 1590,
+        x: 1640,
         y: 250,
         title: 'Keeper',
-        sub: `reads the scoreboard every ${F.espnSec.value} s`,
+        sub: `scoreboard every ${F.espnSec.value} s`,
         at: 4.6,
       },
     ]
@@ -195,10 +193,10 @@ function Arch() {
     label: string
     at: number
   }> = [
-    { x1: 330, y1: 335, x2: 330, y2: 555, label: 'a signed swap', at: 1.0 },
-    { x1: 565, y1: 640, x2: 725, y2: 640, label: 'sponsor pays', at: 2.2 },
-    { x1: 1355, y1: 640, x2: 1195, y2: 640, label: 'CPI, one PDA', at: 3.2 },
-    { x1: 1590, y1: 335, x2: 1590, y2: 555, label: 'halt · propose', at: 4.4 },
+    { x1: 280, y1: 335, x2: 280, y2: 555, label: 'a signed swap', at: 1.0 },
+    { x1: 495, y1: 640, x2: 745, y2: 640, label: 'sponsor pays', at: 2.2 },
+    { x1: 1425, y1: 640, x2: 1175, y2: 640, label: 'CPI, one PDA', at: 3.2 },
+    { x1: 1640, y1: 335, x2: 1640, y2: 555, label: 'halt · propose', at: 4.4 },
   ]
   return (
     <AbsoluteFill>
@@ -390,8 +388,8 @@ function Seeds() {
           <div
             style={{
               position: 'absolute',
-              right: -10,
-              top: y(seed) - 38,
+              right: -190,
+              top: y(seed) - 16,
               ...MACHINE,
               fontSize: 24,
               color: C.muted,
@@ -470,7 +468,6 @@ function Evidence() {
 // ---- T7 / T1 -------------------------------------------------------------------------------------
 
 const SESSIONS = {
-  'T1-04': { run: mcpT1, out: outT1, perLineMs: 70, size: 19 },
   'T7-02': { run: mcpT7, out: outT7, perLineMs: 220, size: 19 },
   'T7-03': { run: mcpT7b, out: outT7b, perLineMs: 260, size: 18 },
 } as const
@@ -670,7 +667,7 @@ function End() {
             lineHeight: 1.5,
           }}
         >
-          Sources for every number: technical-sources.srt and the video description
+          Sources for every number: the sources subtitle file and the video description
           <br />
           Built with an AI coding agent · not audited · one key holder · Voice and music: ElevenLabs
         </div>
