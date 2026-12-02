@@ -20,11 +20,14 @@ import {
 } from '../lib/agent'
 import { activity } from '../lib/chrono/fixtures'
 import { explorerAddress } from '../lib/format'
-import { initialAgent } from '../lib/server/api'
+import { initialAgent, initialAgents } from '../lib/server/api'
 
 // The page reads the agent's heartbeat through the in-process API (server only) and waits for
 // the request: both stand in here, so the page renders as a function of the heartbeat.
-vi.mock('../lib/server/api', () => ({ initialAgent: vi.fn() }))
+vi.mock('../lib/server/api', () => ({
+  initialAgent: vi.fn(),
+  initialAgents: vi.fn(async () => undefined),
+}))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
 
 const WEB = join(import.meta.dirname, '..')
@@ -312,12 +315,14 @@ describe('/agent: how the reference agent works (R2b)', () => {
   const heldAtQ4 = (1 - p.paceHead) * 0.25 ** p.paceGamma
 
   it('has its title and description, in its share preview too', () => {
+    // The page is the agents board now (docs/fleet-and-proof.md 4.7); this view sits under it.
     const description =
-      "How Horagon's disclosed reference agent trades, and why it never counts as a fan."
-    expect(metadata.title).toBe('Reference agent')
+      "Every agent that trades Horagon's markets: Horagon's reference bot, its fleet, and outside agents. What each does, and how close its trades moved prices to the result."
+    expect(metadata.title).toBe('Agents')
     expect(metadata.description).toBe(description)
-    expect(metadata.openGraph).toMatchObject({ title: 'Reference agent · Horagon', description })
-    expect(metadata.twitter).toMatchObject({ title: 'Reference agent · Horagon', description })
+    expect(metadata.openGraph).toMatchObject({ title: 'Agents · Horagon', description })
+    expect(metadata.twitter).toMatchObject({ title: 'Agents · Horagon', description })
+    expect(text).toContain('How horagon:bot works')
   })
 
   it("keeps the site's share image, which its own preview would otherwise drop", () => {
@@ -400,11 +405,48 @@ describe('/agent: how the reference agent works (R2b)', () => {
     }
   })
 
+  it('leads with the agents board, and keeps the page when the board is late', async () => {
+    vi.mocked(initialAgent).mockResolvedValue(null)
+    vi.mocked(initialAgents).mockResolvedValue(undefined)
+    const late = textOf(renderToStaticMarkup(await AgentPage()))
+    expect(late).toContain('Agents')
+    expect(late).toContain('The board did not load in time. Reload to try again.')
+    expect(late).toContain('How horagon:bot works')
+    vi.mocked(initialAgents).mockResolvedValue({
+      asOf: 1,
+      method: 'brier-before-after-v1',
+      agents: [
+        {
+          wallet: REFERENCE_AGENT_WALLET,
+          name: 'horagon:bot',
+          kind: 'reference-agent',
+          title: 'Win model',
+          strategy: 'Trades toward our win model.',
+          swaps: 3,
+          games: 1,
+          volumeUsdc: '60',
+          firstTs: 1,
+          lastTs: 1,
+          calibration: { scored: 0, brierBefore: null, brierAfter: null },
+        },
+      ],
+    })
+    const ok = textOf(renderToStaticMarkup(await AgentPage()))
+    expect(ok).not.toContain('did not load')
+    expect(ok).toContain('Calibration is a measurement, not a ranking')
+    expect(ok.indexOf('Calibration is a measurement')).toBeLessThan(
+      ok.indexOf('How horagon:bot works'),
+    )
+  })
+
   it('renders per request through the API, with no client module', () => {
     const src = read(WEB, 'app', 'agent', 'page.tsx')
     expect(src).toContain('await connection()')
-    expect(src).toMatch(/^import \{ initialAgent \} from '\.\.\/\.\.\/lib\/server\/api'$/m)
-    expect(src).toContain('<AgentView beat={await initialAgent()} />')
+    expect(src).toMatch(
+      /^import \{ initialAgent, initialAgents \} from '\.\.\/\.\.\/lib\/server\/api'$/m,
+    )
+    expect(src).toContain('Promise.all([initialAgents(), initialAgent()])')
+    expect(src).toContain('<AgentView beat={beat} />')
     const view = read(WEB, 'components', 'agent-view.tsx')
     for (const s of [src, view]) expect(s).not.toContain("'use client'")
     expect(view).toMatch(/^import \{ REFERENCE_AGENT_WALLET \} from '@horagon\/sdk'$/m)

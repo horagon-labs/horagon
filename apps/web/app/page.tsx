@@ -7,7 +7,9 @@
 // is open (S3, S4) the open tense and the count lead, and the board's live faces are the hero
 // (§7.7). Below: the board with the story card as its idle face (its tape, its tally and the
 // night's other games), the mechanism rail, and the reference agent's note while its claim shows
-// (W9). The record's count is the proof line's, in the layout (first screen v2 §5.1, S10).
+// (W9). The record's count is the proof line's, in the layout (first screen v2 §5.1, S10). Right
+// under the first screen, in every state: the proof strip and the chain tape, from one peeked
+// GET /proof (docs/fleet-and-proof.md 4.6).
 // Which layout shows is one pure decision, `firstScreen` (lib/server/first-screen.ts); the first
 // screen's words are lib/server/hero.ts. Every loader starts at once, side by side. A slot says
 // "none" only from an answer that said so: a late or failed read keeps its fallback (§10). The
@@ -19,6 +21,7 @@ import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { boardGlyphs } from '../components/board-glyphs'
+import { ChainTape } from '../components/chain-tape'
 import { AgentNote } from '../components/chrono/agent-line'
 import { HowItWorks } from '../components/chrono/hero'
 import { PracticeCard } from '../components/chrono/practice-card'
@@ -36,11 +39,18 @@ import {
 } from '../components/first-screen'
 import { LastNightStrip } from '../components/last-night'
 import { ProofRail } from '../components/proof-rail'
+import { ProofStrip } from '../components/proof-strip'
 import { IdleFoot, StoryCard } from '../components/story-card'
 import { TonightBoard } from '../components/tonight-board'
 import { practiceStrip } from '../lib/chrono/practice'
 import { HOME_TITLE, SITE_DESCRIPTION } from '../lib/meta'
-import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
+import {
+  initialBoard,
+  initialLastNight,
+  initialPractice,
+  initialStory,
+  peekProof,
+} from '../lib/server/api'
 import {
   agentNoteHolds,
   firstScreen,
@@ -267,6 +277,8 @@ export default async function TonightPage() {
   const early = await within(loads.board, CTA_CAP_MS)
   const state = screenState(early?.games, early?.now ?? Math.floor(Date.now() / 1000))
   const open = isOpenState(state)
+  // The first-glance proof (docs/fleet-and-proof.md 4.6): peeked, never awaited, in every state.
+  const proof = peekProof()
   return (
     <>
       <FirstScreenFrame
@@ -289,6 +301,8 @@ export default async function TonightPage() {
           )
         }
       />
+      <ProofStrip proof={proof} />
+      <ChainTape proof={proof} />
       {/* "#tonight": the CTA's target in S1, S2 and S5, clear of the sticky header. */}
       <div id="tonight" className="scroll-mt-20">
         <Suspense fallback={null}>

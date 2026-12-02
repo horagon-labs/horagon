@@ -69,6 +69,8 @@ const callsOf = (g: Pick<NightGame, 'calls'>): MoveCounts => ({
   agent: { swaps: g.calls.agent },
   fans: { swaps: g.calls.fans },
   others: { swaps: g.calls.others },
+  // Horagon's fleet agents, a part of others (docs/fleet-and-proof.md 4.8).
+  ...(g.calls.fleet ? { fleet: { swaps: g.calls.fleet } } : {}),
 })
 
 /**

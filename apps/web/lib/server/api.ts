@@ -6,12 +6,14 @@
 import 'server-only'
 import { createApp, depsFromEnv } from '@horagon/api'
 import {
+  type AgentsBoard,
   etNight,
   type Game,
   type Night,
   type NightGame,
   NightSchema,
   type PracticeResponse,
+  type Proof,
   type RecordResponse,
 } from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
@@ -21,15 +23,21 @@ import type { AgentBeat } from '../agent'
 import { lookupTarget, type VerifyTarget } from '../verify-target'
 import { storyNight } from './first-screen'
 import {
+  AGENTS_TTL_MS,
   INITIAL_TIMEOUT_MS,
   INITIAL_TTL_MS,
   type InitialBoard,
   type InitialGame,
+  loadAgents,
   loadBoard,
   loadGame,
   loadNight,
   loadPractice,
+  loadProof,
   loadRecord,
+  PROOF_FAIL_MS,
+  PROOF_STALE_MS,
+  PROOF_TTL_MS,
   type PracticeRead,
   RECORD_FAIL_MS,
   RECORD_STALE_MS,
@@ -242,6 +250,56 @@ export function peekRecord(): RecordResponse | null {
 /** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
 export function warmRecord(): Promise<void> {
   return records.warm()
+}
+
+/**
+ * GET /proof for the home page's proof strip and chain tape (docs/fleet-and-proof.md 4.6): peeked,
+ * never awaited, like the record. A count up to 10 min old is served; past 60 s a background read
+ * starts; a failed read is remembered for 30 s. A cold process renders the cold line, and the next
+ * load has numbers. Held on globalThis so instrumentation.ts's warm-up fills the pages' cache.
+ */
+const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Proof> }
+sharedProof.__horagonProof ??= peekCache<Proof>(
+  async () => {
+    try {
+      return await loadProof(serverClient())
+    } catch {
+      // depsFromEnv throws without its environment (a local build): no counts.
+      return null
+    }
+  },
+  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS },
+)
+const proofs = sharedProof.__horagonProof
+
+/** The proof this process holds, or null (cold, or the last read failed). Never waits. */
+export function peekProof(): Proof | null {
+  return proofs.peek()
+}
+
+/** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
+export function warmProof(): Promise<void> {
+  return proofs.warm()
+}
+
+const boardsOfAgents = ttlCache<AgentsBoard | undefined>(AGENTS_TTL_MS)
+
+/**
+ * The /agent board: GET /agents within the first frame's budget. Undefined when the API failed or
+ * was late (the page says so); only an answer is kept. Never throws.
+ */
+export function initialAgents(): Promise<AgentsBoard | undefined> {
+  return boardsOfAgents(
+    'agents',
+    async () => {
+      try {
+        return await loadAgents(serverClient())
+      } catch {
+        return undefined
+      }
+    },
+    (b) => b !== undefined,
+  )
 }
 
 type Story = { night: Night; game: NightGame } | null

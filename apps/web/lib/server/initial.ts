@@ -3,11 +3,13 @@
 // crawler sees real content. Everything here is best effort: a slow or failing API leaves the
 // value out, and the page's own poll loads it in the browser as before.
 import type {
+  AgentsBoard,
   Game,
   GameDetail,
   HoragonClient,
   Night,
   PracticeResponse,
+  Proof,
   RecordResponse,
 } from '@horagon/sdk'
 import { etNextDay, etNight, isHoragonError } from '@horagon/sdk'
@@ -195,6 +197,38 @@ export async function loadRecord(
   timeoutMs = INITIAL_TIMEOUT_MS,
 ): Promise<RecordResponse | null> {
   return (await within(client.record(), timeoutMs)) ?? null
+}
+
+/** How long a peeked proof is fresh: GET /proof's own edge cache (s-maxage=60). */
+export const PROOF_TTL_MS = 60_000
+/** How long a peeked proof is still served while a newer read is on its way. */
+export const PROOF_STALE_MS = 600_000
+/** How long a failed /proof read is remembered before it is asked again. */
+export const PROOF_FAIL_MS = 30_000
+
+/**
+ * The proof strip's counts and the chain tape (docs/fleet-and-proof.md 4.6): GET /proof under the
+ * first frame's cap. Null when the API failed or was late. Never throws.
+ */
+export async function loadProof(
+  client: Pick<HoragonClient, 'proof'>,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<Proof | null> {
+  return (await within(client.proof(), timeoutMs)) ?? null
+}
+
+/** How long /agent keeps the board per instance: GET /agents is cached 300 s at the edge. */
+export const AGENTS_TTL_MS = 60_000
+
+/**
+ * The /agent board (4.7): GET /agents within the first frame's budget. Undefined when the API
+ * failed or was late, so the page says the board did not load, never that there is no agent.
+ */
+export async function loadAgents(
+  client: Pick<HoragonClient, 'agents'>,
+  timeoutMs = INITIAL_TIMEOUT_MS,
+): Promise<AgentsBoard | undefined> {
+  return within(client.agents(), timeoutMs)
 }
 
 /** How long / keeps a night's story: GET /nights is cached 10 min at the edge too. */

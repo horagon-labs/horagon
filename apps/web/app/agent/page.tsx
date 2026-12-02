@@ -1,17 +1,20 @@
-// How the reference agent works (R2b), rendered per request: its mode comes from its own
-// heartbeat through API v1 (GET /health's `agent`, lib/server/api.ts), so the page states the
-// mode only when the agent reported one, and never as a fixed sentence. No client module.
+// The agents board (docs/fleet-and-proof.md 4.7), rendered per request: every agent that trades
+// Horagon's markets, from GET /agents within the first frame's budget, then how the reference agent
+// works (R2b). Its mode comes from its own heartbeat through API v1 (GET /health's `agent`), so the
+// page states the mode only when the agent reported one. A late or failed board read says so and
+// keeps the rest of the page. No client module.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { AgentView } from '../../components/agent-view'
+import { AgentsBoard } from '../../components/agents-board'
 import { CARD_SIZE } from '../../components/share-card'
 import { fullTitle, SITE_NAME } from '../../lib/meta'
-import { initialAgent } from '../../lib/server/api'
+import { BOARD_DESCRIPTION, BOARD_TITLE } from '../../lib/proof'
+import { initialAgent, initialAgents } from '../../lib/server/api'
 import { alt as CARD_ALT } from '../opengraph-image'
 
-const TITLE = 'Reference agent'
-const DESCRIPTION =
-  "How Horagon's disclosed reference agent trades, and why it never counts as a fan."
+const TITLE = BOARD_TITLE
+const DESCRIPTION = BOARD_DESCRIPTION
 
 // This page's openGraph and twitter replace the layout's, file images included, so they name the
 // site's card (app/opengraph-image.tsx, app/twitter-image.tsx) themselves: no image route here.
@@ -37,5 +40,19 @@ export const metadata: Metadata = {
 
 export default async function AgentPage() {
   await connection()
-  return <AgentView beat={await initialAgent()} />
+  const [board, beat] = await Promise.all([initialAgents(), initialAgent()])
+  return (
+    <>
+      <section aria-labelledby="agents-title" className="mx-auto max-w-5xl space-y-4 py-4">
+        <header className="max-w-2xl space-y-2">
+          <h1 id="agents-title" className="text-24 font-semibold text-ink">
+            {TITLE}
+          </h1>
+          <p className="text-15 text-ink-muted">{DESCRIPTION}</p>
+        </header>
+        <AgentsBoard board={board} />
+      </section>
+      <AgentView beat={beat} />
+    </>
+  )
 }

@@ -1,4 +1,5 @@
-// How the reference agent works (R2b): what it is, when it trades, and why it never counts as a
+// How the reference agent works (R2b), under the agents board on /agent ("How horagon:bot
+// works", docs/fleet-and-proof.md 4.7): what it is, when it trades, and why it never counts as a
 // fan. A server component with no client module: every number comes from AGENT_PARAMS
 // (lib/agent.ts), the wallet from the SDK, and the mode from the agent's own heartbeat (GET
 // /health's `agent`, read by app/agent/page.tsx), never from a fixed sentence.
@@ -17,7 +18,7 @@ const LIST = 'list-disc space-y-1 pl-5'
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-15 font-semibold text-ink">{title}</h2>
+      <h3 className="text-15 font-semibold text-ink">{title}</h3>
       {children}
     </section>
   )
@@ -35,9 +36,14 @@ const HELD_AT_Q4 = (1 - P.paceHead) * 0.25 ** P.paceGamma
 export function AgentView({ beat }: { beat: AgentBeat | null | undefined }) {
   const mode = agentModeLine(beat)
   return (
-    <article className="mx-auto max-w-2xl space-y-6 py-4 text-15 text-ink-muted">
+    <article
+      aria-labelledby="bot-title"
+      className="mx-auto max-w-2xl space-y-6 py-4 text-15 text-ink-muted"
+    >
       <header className="space-y-2">
-        <h1 className="text-24 font-semibold text-ink">Reference agent</h1>
+        <h2 id="bot-title" className="text-24 font-semibold text-ink">
+          How horagon:bot works
+        </h2>
         <p>
           One disclosed Horagon wallet trades toward the win-probability model, so a market that
           fans leave quiet still has a price beside the score. It works within per-game caps: once

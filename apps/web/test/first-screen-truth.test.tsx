@@ -25,6 +25,8 @@ vi.mock('../lib/server/api', () => ({
   initialLastNight: vi.fn(),
   initialPractice: vi.fn(),
   initialStory: vi.fn(),
+  // The proof strip's peek (docs/fleet-and-proof.md 4.6): cold here, so it shows its cold line.
+  peekProof: vi.fn(() => null),
 }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
 vi.mock('../lib/use-poll', () => ({

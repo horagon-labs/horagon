@@ -85,6 +85,8 @@ const activity = object<Activity>({
       ),
     }),
   ),
+  // Horagon's fleet agents, a part of `others` (docs/fleet-and-proof.md 4.8).
+  fleet: optional(object<NonNullable<Activity['fleet']>>(tally)),
   lastFanTradeTs: nullable(unixSeconds),
   lastAgentTradeTs: nullable(unixSeconds),
   // Who moved the price, one per winner-market swap (M4): the Tape's ticks.

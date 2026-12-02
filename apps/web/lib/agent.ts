@@ -86,14 +86,26 @@ export interface MoveCounts {
   agent: { swaps: number }
   fans: { swaps: number }
   others: { swaps: number }
+  /**
+   * Horagon's fleet agents (docs/fleet-and-proof.md), a part of `others`: a game's
+   * `activity.fleet`, or a night game's `calls.fleet`. Absent when none traded.
+   */
+  fleet?: { swaps: number }
   moves?: GameActivity['moves']
 }
+
+/** The fleet's swaps among `others`, never more than them. */
+const fleetOf = (a: MoveCounts) => Math.min(a.fleet?.swaps ?? 0, a.others.swaps)
 
 /**
  * The game page's tally once a fan has traded (spec 5.3): swap counts by who made them, from the
  * game's `activity`. "Moves: our bot 40 · fans 1 · others 0".
  */
 export function activityLine(a: MoveCounts): string {
+  const fleet = fleetOf(a)
+  if (fleet > 0) {
+    return `Moves: our bot ${a.agent.swaps} · our fleet ${fleet} · fans ${a.fans.swaps} · others ${a.others.swaps - fleet}`
+  }
   return `Moves: our bot ${a.agent.swaps} · fans ${a.fans.swaps} · others ${a.others.swaps}`
 }
 
@@ -102,11 +114,13 @@ export function activityLine(a: MoveCounts): string {
  * listed moves: the same record the dial's ticks draw. Another team or bot wallet, or no list,
  * keeps the plain line. Never longer than that line, so a new mover moves nothing under it.
  */
-export function lastMoveLead(last: MoveBy | null, trading: boolean): string {
+export function lastMoveLead(last: MoveBy | null, trading: boolean, fleet = false): string {
+  // With fleet swaps on the game, "bot" would hide them: the line names the agents.
+  const ours = fleet ? 'our disclosed agents' : 'our disclosed bot'
   if (last === 'fan') {
     return trading
-      ? 'A fan moved this price last. Our disclosed bot trades it too.'
-      : 'A fan made the last move here. Our disclosed bot traded too.'
+      ? `A fan moved this price last. ${fleet ? 'Our disclosed agents trade' : 'Our disclosed bot trades'} it too.`
+      : `A fan made the last move here. ${fleet ? 'Our disclosed agents' : 'Our disclosed bot'} traded too.`
   }
   if (last === 'agent') {
     return trading
@@ -114,8 +128,8 @@ export function lastMoveLead(last: MoveBy | null, trading: boolean): string {
       : 'Our disclosed bot made the last move here. Fans traded too.'
   }
   return trading
-    ? 'Fans and our disclosed bot move this price. Your call moves it too.'
-    : 'Fans and our disclosed bot moved this price.'
+    ? `Fans and ${ours} move this price. Your call moves it too.`
+    : `Fans and ${ours} moved this price.`
 }
 
 /** The two lines right after the game page's price (spec 5.3): who sets it, then the tally. */
@@ -132,10 +146,25 @@ export interface WhoMoved {
  * closed everywhere, so it invites no one.
  */
 export function whoMoved(a: MoveCounts, trading: boolean): WhoMoved {
+  const fleet = fleetOf(a)
   if (a.fans.swaps > 0) {
-    return { lead: lastMoveLead(lastMover(a.moves), trading), tally: activityLine(a) }
+    return { lead: lastMoveLead(lastMover(a.moves), trading, fleet > 0), tally: activityLine(a) }
   }
-  const others = a.others.swaps > 0 ? ` · others ${a.others.swaps}` : ''
+  const rest = a.others.swaps - fleet
+  const others = rest > 0 ? ` · others ${rest}` : ''
+  if (fleet > 0) {
+    // Fleet swaps on the game: the bot alone did not set this price.
+    const counts = `our bot ${a.agent.swaps} · our fleet ${fleet} · fans 0${others}`
+    return trading
+      ? {
+          lead: 'Until fans trade, our disclosed agents set this price. Your call moves it.',
+          tally: `No fan trades yet: be the first to move it · ${counts}`,
+        }
+      : {
+          lead: 'No fan traded here: our disclosed agents set this price.',
+          tally: `No fan trades · ${counts}`,
+        }
+  }
   const counts = `our bot ${a.agent.swaps} · fans 0${others}`
   return trading
     ? {
