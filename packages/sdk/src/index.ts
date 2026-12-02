@@ -22,6 +22,7 @@ export {
   type ResolutionEvidence,
   ResolutionEvidenceSchema,
 } from './evidence'
+export * from './fleet'
 export {
   DEFAULT_SLIPPAGE_BPS,
   DEPTH_PROBE_RAW,

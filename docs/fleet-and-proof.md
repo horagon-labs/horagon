@@ -44,6 +44,11 @@ Small shared changes both lanes build on. Committed with tests in the foundation
 | `packages/api/src/activity.ts`                                    | Re-exports `TEAM_WALLETS` from `team-wallets.ts` (the hand-copied list is gone). `counterpartyOf` gives a `team-agent` wallet `{ kind: 'team', name: <its agent:<name> memo> }`, so `/games/{id}/swaps` names fleet swaps without a schema change. Other team wallets keep `name: null`. |
 | `packages/api/test/activity.test.ts`, `team-agents.test.ts` (new) | The team list equals the file, roles included; a mocked `team-agent` wallet is team, named, never a fan or an outside agent even at a bot rate.                                                                                                                                          |
 
+Also in the foundation: `apps/web/turbo.json` lists `docs/metrics-wallets.json` as a build input
+(the web bundle now carries it), and `apps/web/test/first-load-graph.test.ts` treats a `.json`
+import as a leaf, like a stylesheet. `pnpm build` and `node apps/web/scripts/size.mjs` were run
+green on the foundation commit.
+
 Every other reader of team wallets already treats any listed pubkey as team, whatever its role
 (checked): `scripts/count-fans.mjs` (`countFans`: set of pubkeys), `packages/mcp/src/classify.ts`
 (bundled JSON, pubkeys), `packages/agent-kit/src/team-wallets.ts` (refuses every listed pubkey,
@@ -409,8 +414,8 @@ Exact copy (numbers with thousands separators; `{n}` replaced; singular when 1):
   /verify." with "/verify" a link.
 
 Never shown: a fan wallet count larger than the API's `fans.wallets`, any total that mixes fleet
-swaps into fans, any word from the copy rules (no "!", no bet, wager, odds, gamble, luck; UTC or
-ET only).
+swaps into fans, or anything the copy rules forbid (no exclamation mark, none of the banned
+words the web copy tests already list, times in UTC or ET only).
 
 ### 4.7 `/agent`: the agents board
 
@@ -475,7 +480,7 @@ under `apps/fleet`, `apps/keeper`, `ops/`, `docs/runbook.md`, `docs/deploy.md` o
   `/agents` order and the worked example of 4.5 exactly.
 - web: strip and tape render the exact copy above from a fixture, singular forms, the cold line,
   no client module on `/` (size gate), the board at 375 px as cards, the not-loaded state, and a
-  copy-rules test over the new components (no "!", no banned words).
+  copy-rules test over the new components (no exclamation mark, no banned word).
 
 ## 5. Fan count protection, checked end to end
 

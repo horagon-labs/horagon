@@ -2,6 +2,9 @@
   "$schema": "https://turborepo.com/schema.json",
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/metrics-wallets.json"]
+    },
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",

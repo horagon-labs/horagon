@@ -123,8 +123,9 @@ function clientGraph(entries: readonly string[] = ENTRIES) {
     for (const spec of parsed.values) {
       const next = resolveLocal(file, spec)
       if (next) visit(next, isClient)
-      // A stylesheet loads no script; any other miss would be a module the walk skipped.
-      else if ((spec.startsWith('.') && !spec.endsWith('.css')) || mustResolve(spec)) {
+      // A stylesheet loads no script, and a JSON file imports nothing (packages/api reads
+      // docs/metrics-wallets.json so); any other miss would be a module the walk skipped.
+      else if ((spec.startsWith('.') && !/\.(css|json)$/.test(spec)) || mustResolve(spec)) {
         unresolved.push(`${file}: ${spec}`)
       }
     }

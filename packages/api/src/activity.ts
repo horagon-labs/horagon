@@ -16,25 +16,11 @@ import {
   REFERENCE_AGENT_WALLET,
   type TradeTally,
 } from '@horagon/sdk'
+import { TEAM_AGENT_WALLETS, TEAM_WALLETS } from './team-wallets'
 
-/**
- * Every `teamWallets` pubkey of docs/metrics-wallets.json, which is the source: append here when
- * it grows (test/activity.test.ts keeps the two equal). Not read at runtime, because the API runs
- * inside the apps/web Vercel function.
- */
-export const TEAM_WALLETS: ReadonlySet<string> = new Set([
-  'D6CYaG4YPm52oetuEy5yzXPSWsFv7yCWp2YAHeaodviR',
-  'H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx',
-  '4fPyTjxT2haHHg28M4JRqBjVj4n3dTeEKptgFAz7mY9h',
-  'AmqWjy4iVqK5RKF97YXawW7ZbGJo1U63bWF6Mo9vi9iQ',
-  '32tQ3JDbnnQSqs51BDNzgcy82dW7AKK2EMKDo9ACBnrc',
-  'J8npAeSbcmjiYpjQGkw4oLreJFGKRaMCVbMkCRdXi93G',
-  'BpVRxrimzWvLcYr5tPDReybKKLJdgiJXXRRCZhn3f3dc',
-  'BqwvXe6H4ZgCgg6D2dSDVFkCrN79X8C6ZC6RDXB5soo',
-  '9qbjWVkoA4Z9SSieAcBnzG8K4zj8F3M955w7spAjK2XW',
-  '9v2ZmruntFtM4HmUFNq3Nn3rpXhV3uh8FmyRWafVbcHN',
-  '7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z',
-])
+// The team list comes from docs/metrics-wallets.json itself (team-wallets.ts): appending a wallet
+// there is the only step.
+export { TEAM_WALLETS } from './team-wallets'
 
 /** docs/metrics.md bot rule (b), as `BOT_RATE` in scripts/count-fans.mjs. */
 export const BOT_RATE = { swaps: 20, seconds: 300 } as const
@@ -136,7 +122,7 @@ function byWalletOf(rows: readonly TradeRow[]): Map<string, TradeRow[]> {
 
 /**
  * Who sent a wallet's swaps on this game, in this order: the reference agent (its wallet
- * exactly), another team wallet, an outside agent (a wallet that named itself with an
+ * exactly), another team wallet (named only when it is a fleet agent), an outside agent (a wallet that named itself with an
  * `agent:<name>` memo, beside the `horagon:bot` memo), another bot, then a fan. Whatever its
  * memo, the reference agent or a team wallet is never an outside agent. `swaps` is the wallet's
  * swaps on this game (bot rule (b)).
@@ -149,7 +135,13 @@ export function counterpartyOf(
   agent: string = REFERENCE_AGENT_WALLET,
 ): { kind: CounterpartyKind; name: string | null } {
   if (wallet === agent) return { kind: 'reference-agent', name: null }
-  if (TEAM_WALLETS.has(wallet)) return { kind: 'team', name: null }
+  // A fleet agent (role team-agent) is team, shown with the name its memo carries.
+  if (TEAM_WALLETS.has(wallet)) {
+    return {
+      kind: 'team',
+      name: TEAM_AGENT_WALLETS.has(wallet) ? (names.get(wallet) ?? null) : null,
+    }
+  }
   const name = names.get(wallet)
   if (name !== undefined) return { kind: 'outside-agent', name }
   const bucket = bucketOf(wallet, [...swaps], memoWallets, agent)

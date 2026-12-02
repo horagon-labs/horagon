@@ -97,6 +97,7 @@ export type TeamRole =
   | 'squads-member'
   | 'team-burner'
   | 'spike'
+  | 'team-agent'
 export interface TeamWallet {
   pubkey: string
   role: TeamRole

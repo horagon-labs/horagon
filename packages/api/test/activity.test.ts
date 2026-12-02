@@ -9,6 +9,7 @@ import {
   isRateBot as countFansIsRateBot,
 } from '../../../scripts/count-fans.mjs'
 import { BOT_RATE, counterpartyOf, gameActivity, isRateBot, TEAM_WALLETS } from '../src/activity'
+import { TEAM_AGENT_WALLETS, TEAM_WALLET_ROLES } from '../src/team-wallets'
 
 const AGENT = REFERENCE_AGENT_WALLET
 /** The other team-burner of docs/metrics-wallets.json. */
@@ -391,13 +392,23 @@ describe('isRateBot: the same answer as scripts/count-fans.mjs', () => {
   })
 })
 
-describe('TEAM_WALLETS: the copy of docs/metrics-wallets.json', () => {
+describe('TEAM_WALLETS: docs/metrics-wallets.json, imported at build time', () => {
   const file = JSON.parse(
     readFileSync(new URL('../../../docs/metrics-wallets.json', import.meta.url), 'utf8'),
   ) as { teamWallets: Array<{ pubkey: string; role: string }> }
 
   it('holds exactly the listed team wallets', () => {
     expect(new Set(TEAM_WALLETS)).toEqual(new Set(file.teamWallets.map((w) => w.pubkey)))
+  })
+
+  it('holds every role, and the fleet as exactly the team-agent entries', () => {
+    expect(new Map(TEAM_WALLET_ROLES)).toEqual(
+      new Map(file.teamWallets.map((w) => [w.pubkey, w.role])),
+    )
+    expect(new Set(TEAM_AGENT_WALLETS)).toEqual(
+      new Set(file.teamWallets.filter((w) => w.role === 'team-agent').map((w) => w.pubkey)),
+    )
+    for (const w of TEAM_AGENT_WALLETS) expect(TEAM_WALLETS.has(w)).toBe(true)
   })
 
   it('lists the reference agent as team-burner', () => {
