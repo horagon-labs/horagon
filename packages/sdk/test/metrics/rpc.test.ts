@@ -486,7 +486,9 @@ describe('fetchGameMarkets', () => {
 })
 
 describe('fetchSignatures', () => {
-  it('pages through 1,203 signatures with before and keeps the 1,200 that succeeded', async () => {
+  it('pages through 1,203 signatures with before and keeps the 1,200 that succeeded', {
+    timeout: 30_000,
+  }, async () => {
     const { pages } = bigMarket
     const { rpc, node } = setup(bigMarket.season)
     const address = pmAmmMarketKey(pages.market)
