@@ -92,7 +92,7 @@ export class ClutchChain {
   constructor(
     readonly marketId: bigint,
     clock = END - 1_800,
-    price = 0.45,
+    price = 0.5,
   ) {
     this.clock = clock
     this.pool = poolAt(price, { now: clock, remaining: END - clock, seed: 300 })

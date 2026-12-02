@@ -63,7 +63,9 @@ export const USDC = 1_000_000n
 export const DEPOSIT_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS
 /**
  * The whole transaction maximum. Measured (5.1): a standalone withdraw consumes 339k-356k CU at
- * YES 0.5 and 563k-575k at 0.02/0.98, so 400,000 left a reserve in a halted pool.
+ * YES 0.5 and 563k-575k at 0.02/0.98, so 400,000 left a reserve in a halted pool. Kept at the
+ * maximum: the priority fee on the whole limit is 0.00028 SOL at the halt priority (200,000
+ * micro-lamports per CU) and 0.0028 SOL at the sender's cap, far under the deposit's 0.2 SOL gate.
  */
 export const WITHDRAW_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS
 /** pm-AMM MarketAlreadyResolved: a withdraw after `finalize` (measured, 4.3 and 6.2). */
@@ -178,6 +180,9 @@ export function blocked(
   if (r.authorityShares === null || r.authorityShares <= 0n) return 'Authority LpPosition absent'
   if (!r.pool || r.pool.totalLpShares === 0n) return 'pool empty'
   if (r.pool.resolved) return 'market resolved'
+  // The detector's band, again on this read: the deposit's compute fit depends on it (2.1).
+  const price = liveMarket(r.pool, r.chainTime).price
+  if (price === null || price < s.minPrice || price > s.maxPrice) return 'price outside the band'
   if (r.chainTime > endTs - s.endGuardSecs) return 'too close to end_ts'
   if (!fresh) return 'feed stale'
   return null

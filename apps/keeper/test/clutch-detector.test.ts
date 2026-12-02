@@ -20,7 +20,7 @@ const base = (over: Partial<DetectorInput> = {}): DetectorInput => ({
   feed: { status: 'live', period: 4, clockSecs: 192, homeScore: 99, awayScore: 101 },
   feedSeenAt: NOW - 5,
   now: NOW,
-  price: 0.45,
+  price: 0.5,
   gmStatus: 'open',
   authorityShares: 1_000n,
   haltPlanned: false,
@@ -43,7 +43,7 @@ describe('clutchFires', () => {
       clockSecs: 192,
       homeScore: 99,
       awayScore: 101,
-      price: 0.45,
+      price: 0.5,
     })
   })
 
@@ -59,10 +59,10 @@ describe('clutchFires', () => {
     ['double overtime', feed({ period: 6, clockSecs: 200 }), true],
     ['margin 6', feed({ homeScore: 95, awayScore: 101 }), true],
     ['margin 7', feed({ homeScore: 94, awayScore: 101 }), false],
-    ['price 0.40', { price: 0.4 }, true],
-    ['price 0.39', { price: 0.39 }, false],
-    ['price 0.60', { price: 0.6 }, true],
-    ['price 0.61', { price: 0.61 }, false],
+    ['price 0.47', { price: 0.47 }, true],
+    ['price 0.469', { price: 0.469 }, false],
+    ['price 0.53', { price: 0.53 }, true],
+    ['price 0.531', { price: 0.531 }, false],
     ['price unread', { price: null }, false],
     ['Authority absent', { authorityShares: null }, false],
     ['Authority with no shares', { authorityShares: 0n }, false],

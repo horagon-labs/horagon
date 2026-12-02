@@ -7,6 +7,7 @@ import type { ClutchTrigger } from '../src/clutch/detector'
 import { type DepositJob, depositReserve, withdrawReserve } from '../src/clutch/reserve'
 import { DEPOSIT_BODY, NO_DEPOSIT_BODY } from '../src/clutch/text'
 import { ProgramFailure, UnresolvedAttempt } from '../src/executor'
+import { poolAt } from './agent-fixtures'
 import { END, ID, STATUS, seedGame, seedMarket } from './chain-fixtures'
 import { ClutchChain, clutchDeps, MUSDC, program, RESERVE_SHARES } from './clutch-chain'
 
@@ -15,7 +16,7 @@ const TRIGGER: ClutchTrigger = {
   clockSecs: 192,
   homeScore: 99,
   awayScore: 101,
-  price: 0.45,
+  price: 0.5,
 }
 
 let h: DbHandle
@@ -147,6 +148,14 @@ describe('depositReserve', () => {
         chain.clock = END - 100
       },
     ],
+    [
+      'the price is under the band',
+      () => chain.setPool(poolAt(0.46, { now: chain.clock, remaining: END - chain.clock })),
+    ],
+    [
+      'the price is over the band',
+      () => chain.setPool(poolAt(0.54, { now: chain.clock, remaining: END - chain.clock })),
+    ],
   ]
   for (const [name, set] of blockedCases) {
     it(`writes no row and sends nothing when ${name}`, async () => {
@@ -185,6 +194,30 @@ describe('depositReserve', () => {
     // Its text promises an open market: no push once trading has stopped.
     expect(deps.pushed).toEqual([])
   })
+
+  it('stops at the precheck when the price leaves the band before the send', async () => {
+    const send = chain.sender.send.bind(chain.sender)
+    chain.sender.send = async (spec) => {
+      chain.setPool(poolAt(0.37, { now: chain.clock, remaining: END - chain.clock }))
+      return send(spec)
+    }
+    expect(await depositReserve(deps, job)).toBe('failed')
+    expect(await getClutch(h.db, market)).toMatchObject({
+      state: 'failed',
+      error: 'precondition: price outside the band',
+    })
+    expect(chain.sent).toHaveLength(0)
+    expect(deps.paged).toEqual([])
+    // Trading goes on: the no-deposit text still goes out.
+    expect(deps.pushed[0]?.payload.body).toBe(NO_DEPOSIT_BODY)
+  })
+
+  for (const price of [0.472, 0.528]) {
+    it(`deposits near the band edge at ${price}`, async () => {
+      chain.setPool(poolAt(price, { now: chain.clock, remaining: END - chain.clock }))
+      expect(await depositReserve(deps, job)).toBe('active')
+    })
+  }
 
   it('still pushes the no-deposit text when only the feed went stale before the send', async () => {
     let reads = 0
@@ -348,6 +381,23 @@ describe('withdrawReserve', () => {
       state: 'withdrawn',
       withdrawRefused: true,
     })
+  })
+
+  it('never takes a 6000 from another program for a refusal before end_ts', async () => {
+    await depositReserve(deps, job)
+    chain.clock = END - 30
+    chain.fail = () => new ProgramFailure('w', 'horagon', 6000, undefined, [])
+    await expect(
+      withdrawReserve(deps, {
+        gameId: ID,
+        marketId: job.marketId,
+        endTs: END,
+        path: 'watcher',
+        halted: true,
+      }),
+    ).rejects.toThrow(ProgramFailure)
+    expect(await getClutch(h.db, market)).toMatchObject({ state: 'active', withdrawRefused: false })
+    expect(deps.paged.map(([k]) => k)).toContain(`clutch-stuck:${ID}`)
   })
 
   it('never takes a compute failure for a refusal, even past end_ts: it pages and retries', async () => {

@@ -144,14 +144,71 @@ Limits of these figures:
 - They come from Surfpool's SVM. Devnet's own halt figures (section 2) run 4-20% higher than the
   local plain halt. The cause is not known (the devnet halts' prices were not
   recorded). The bundle and the withdraws keep a wide margin even at +20% (665k becomes 800k). The
-  deposit does not: at 0.40/0.60 it uses 91% of the maximum, so a devnet runtime about 10% heavier
-  fails there. A deposit that runs out of compute is caught by the sender's simulation and never sent
-  (row `failed`, alert `clutch-failed`); nothing is lost, but the reserve is not added.
+  deposit does not: at 0.40/0.60 it uses 91% of the maximum. The devnet simulation below found
+  the deposit about as heavy as here, not heavier. A deposit that runs out of compute is caught
+  by the sender's simulation and never sent (row `failed`, alert `clutch-failed`); nothing is
+  lost, but the reserve is not added.
 - A refusal (`ProgramFailure`) is caught by `TxSender`'s simulation and never sent, so it costs no
   fee. The failed signatures in the records were landed by the driver afterwards with
   `skipPreflight`, only to read their code and compute units from a confirmed transaction.
 - No pool with an outside LP was measured: there the guard swap passes on a halted market and
   the `late` withdraw (now at 1,400,000) takes the reserve out.
+
+**Devnet, simulation only (2026-12-02, 09:27-10:41 UTC).** `apps/keeper/scripts/clutch-devnet-sim.ts`
+(commit 76a0e19) builds the shipped deposit transaction (the sender's 1,400,000 CU limit and
+10,000 micro-lamport price, then `depositInstructions` with 1,000 mUSDC and the 1 mUSDC guard,
+765 B) and runs `simulateTransaction` (`sigVerify` false, `replaceRecentBlockhash` true) against
+the public devnet RPC. Nothing was signed or sent. The payer is the attestor's public key, which
+held about 122.8k mUSDC, so every row is a real compute figure, never a funds failure. No NBA
+market was open, so the pools are two Practice markets on the same pm-AMM program (300 mUSDC
+seed, at most 2,222 s to `end_ts`): 50 reads at 26 distinct prices from 0.06 to 0.66.
+
+| Practice pool, time to `end_ts` | YES price              | Swap + deposit (pm-AMM)   | CU consumed (simulated)     |
+| ------------------------------- | ---------------------- | ------------------------- | --------------------------- |
+| B, 2,222–1,710 s (9 reads)      | 0.5373                 | 528k + 623k               | 1,183.0k–1,184.1k           |
+| B, 1,645 s                      | 0.4578                 | 529k + 623k               | 1,185.0k                    |
+| A, 1,371 s                      | 0.4718                 | 528k + 623k               | 1,185.7k                    |
+| A, 595 s                        | 0.5269                 | 513k + 610k               | 1,158.2k                    |
+| A, 400 s / 270 s                | 0.5156 / 0.5086        | 502k + 585k / 501k + 563k | 1,121.5k / 1,097.8k         |
+| A, 1,566 s                      | 0.4491                 | 542k + 651k               | 1,226.8k                    |
+| A, 2,212 s (10 reads)           | 0.5803                 | 556k + 653k               | 1,242.6k–1,243.2k           |
+| A, 1,307 s / 1,501 s            | 0.4234 / 0.4174        | 543k + 653k / 555k + 676k | 1,230.5k / 1,264.9k         |
+| B, 1,582 s                      | 0.4056                 | 556k + 673k               | 1,261.5k                    |
+| A, 529 s                        | 0.6136                 | 545k + 664k               | 1,243.7k                    |
+| A, 1,243 s / B, 1,517 s         | 0.3696 / 0.3555        | 569k + 703k / 571k + 702k | 1,306.7k / 1,306.2k         |
+| A, 206 s                        | 0.6602                 | 549k + 678k               | 1,262.2k                    |
+| A, 1,179 s / B, 1,453 s         | 0.2652 / 0.2679        | 600k + 757k / 600k + 754k | 1,391.5k / 1,386.9k         |
+| A, 725 s                        | 0.2539                 | 587k + 744k               | 1,365.1k                    |
+| A, 1,114 s                      | 0.2072                 | 628k + 738k and more      | out of compute at 1,400,000 |
+| A and B, 1,389–790 s (12 reads) | 0.17, 0.13, 0.09, 0.06 | guard alone 654k–677k     | out of compute at 1,400,000 |
+
+(A is `practice-401910015p1d`, market `27J7aUzMSbyLvrso63hC4t2WNEmuRrpfe1ckHG2LVRG9`; B is
+`practice-401910011p1e`, market `3uB1hSQfYL4VDjRk4YZEB2pCbrSxBsLSxTnqtPfDAR6u`.)
+
+What the devnet rows show:
+
+- **Devnet is not heavier for the deposit.** Against the Surfpool figure at the same distance
+  from 0.5 (interpolated), the early-market reads give a ratio of 0.988 to 1.03 (median about
+  0.996), and the late ones (under 760 s to `end_ts`) 0.96 to 1.00. The per-instruction split
+  matches too. The 4-20% gap of the devnet halts does not show here.
+- **The cost is a set of plateaus, not a line.** 1,184k–1,186k for YES 0.4578–0.4718 and at
+  0.5373, then a step of about 40k to 1,227k at 0.4491 (Surfpool's 0.45/0.55 sits on the same
+  higher level). It does not depend on the seconds since the last accrual (167-749 s gave the
+  same figures).
+- **Out of compute from about 0.21 down** on devnet (0.2539 still fit at 1,365k); Surfpool ran out
+  at 0.10/0.90.
+- **The band.** The rule: the deposit stays within 85% of the 1.4M maximum, 1,190,000 CU, so a
+  heavier pool or runtime than measured still fits. Inside 0.47–0.53 every read was at most
+  1,186k (0.4718 at 1,185.7k, 0.5269 at 1,158.2k; 0.5373, just outside, at 1,183.7k): the band
+  meets the rule with 4k-6k to spare. 0.45–0.55 does not (1,227k at 0.4491). The earlier
+  0.40–0.60 still fits 1.4M (1,244k–1,265k, about 90%) but not the rule. The default band is now
+  0.47–0.53.
+- **Not measured.** An NBA pool (1,000 mUSDC seed, about 40-60 min to `end_ts` at Q4 5:00):
+  between 1,300 and 2,222 s to `end_ts` the figures did not move with time, and Surfpool at about
+  an hour matched within 1-2%, so an NBA pool is expected within about 3%. That can push the
+  0.47–0.53 plateau a few thousand CU over 1,190,000, still far under 1,400,000. The withdraw,
+  the halt bundle and the collect were not simulated on devnet. To check on an NBA market:
+  `pnpm --filter @horagon/keeper exec tsx scripts/clutch-devnet-sim.ts watch 100 out.jsonl`.
 
 ## 3. The detector
 
@@ -165,7 +222,7 @@ hold at the tick's `now`:
 | 2   | Feed `status === 'live'` and the feed read is fresh: `now - feedSeenAt <= 30`.                                                                            | 30 s            | `feedFreshSecs`                |
 | 3   | `period >= 4` and `minClock <= clockSecs <= maxClock`. `clockSecs` null or 0 never fires (between periods, the horn).                                     | max 300, min 60 | `maxClockSecs`, `minClockSecs` |
 | 4   | `abs(homeScore - awayScore) <= maxMargin`.                                                                                                                | 6               | `maxMargin`                    |
-| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (the deposit's compute, 2.1; at extreme prices most of it becomes entry excess, section 2). | 0.40–0.60       | `minPrice`, `maxPrice`         |
+| 5   | The YES price read this tick is inside `[minPrice, maxPrice]` (the deposit's compute, 2.1; at extreme prices most of it becomes entry excess, section 2). | 0.47–0.53       | `minPrice`, `maxPrice`         |
 | 6   | The GameMarket read this tick is `open`, the Authority LpPosition read this tick has shares > 0, and the planner planned no halt for this game this tick. |                 |                                |
 | 7   | Chain time (the `Clock` sysvar read this tick) `<= endTs - endGuardSecs`.                                                                                 | 180 s           | `endGuardSecs`                 |
 | 8   | No `clutch_deposits` row exists for this market, and no job for it is in the runner (once per market, for ever).                                          |                 |                                |
@@ -177,8 +234,11 @@ Deviations from the brief, and why:
   last game minute the halt can be seconds away, a deposit adds risk and gives almost nothing. A
   keeper that restarts at Q4 0:40 therefore does not fire.
 - The price band (condition 5) is new. The first build mirrored `lib/chrono/clutch.ts` (10–90%);
-  the measurements (2.1) narrowed it to 40–60%: the deposit transaction with its guard swap needs
-  1.27M of the 1.4M CU at 0.40/0.60 and does not fit at 0.10/0.90.
+  the local-chain measurements (2.1) narrowed it to 40–60% (the deposit transaction with its
+  guard swap needs 1.27M of the 1.4M CU at 0.40/0.60 and does not fit at 0.10/0.90), and the
+  devnet simulation to 47–53%, where it stays within 85% of the maximum (at most 1,186k).
+  `depositReserve` checks the band again on its own pre-read and before every attempt (4.3), so
+  a price that drifts out between the tick and the send stops the deposit.
 
 Configuration: `CLUTCH_MODE=off|dry|on` (default `off`), and `KEEPER_CLUTCH`, a JSON object read
 like `KEEPER_TIMINGS` (zod `strictObject`, every field optional) over `CLUTCH_DEFAULTS`:
@@ -191,8 +251,8 @@ export const CLUTCH_DEFAULTS = {
   maxClockSecs: 300, // Q4 5:00
   minClockSecs: 60, // never in the last minute
   maxMargin: 6,
-  minPrice: 0.4, // the deposit's compute (2.1)
-  maxPrice: 0.6,
+  minPrice: 0.47, // the deposit's compute: within 85% of 1.4M CU (2.1)
+  maxPrice: 0.53,
   endGuardSecs: 180, // not within 3 min of end_ts
   feedFreshSecs: 30,
   depthProbeUsdc: 10, // the fixed swap the depth measure quotes
@@ -241,7 +301,8 @@ withdraws).
    LpPosition, pm-AMM `Market`, `SYSVAR_CLOCK`, attestor mUSDC ATA, treasury mUSDC ATA, attestor
    SOL. This is `precheck` (step 4) plus the balances. Abort with no row when the market is not
    open, the Authority LpPosition is absent or has no shares, `total_lp_shares == 0`, the market
-   is resolved, chain time > `end_ts - endGuardSecs`, or the feed is no longer fresh. A read that
+   is resolved, the YES price at chain time is outside `[minPrice, maxPrice]`, chain time >
+   `end_ts - endGuardSecs`, or the feed is no longer fresh. A read that
    fails also aborts with no row; the detector asks again next tick.
 2. **Balances.** If attestor mUSDC − `topUpNeed` is under `amount + guard`, or SOL is under
    `KEEPER_MIN_LAMPORTS`, insert the row as `skipped` (`skip_reason 'balance'` or `'sol'`), log
@@ -262,7 +323,8 @@ withdraws).
    - `buildDepositLiquidityIx({ signer: attestor, market, collateralMint, amount })` (8.2).
 
    Compute 1,400,000 CU (`DEPOSIT_COMPUTE_UNITS = HEAVY_IX_COMPUTE_UNITS`, the per-transaction
-   maximum). Measured (2.1): 1,049k–1,086k at 0.5, 1,226k–1,273k inside the 0.40–0.60 band,
+   maximum). Measured (2.1): 1,049k–1,086k at 0.5 and 1,226k–1,273k at 0.40–0.60 locally, at
+   most 1,186k inside the 0.47–0.53 band in the devnet simulation,
    1,347k–1,388k at 0.30/0.70, out of compute at 0.10/0.90; the first build's 400,000 ran out
    inside the guard swap at every price. 765 bytes. The guard codes are as designed: 6004 on an
    emptied pool and 6002 after `end_ts`, both from the swap.
@@ -429,6 +491,12 @@ outside halt at 0.02 the reserve stayed as the only LP and a swap on the halted 
 through (2.1). Measured now: 339k–356k at 0.5 and 563k–575k at 0.02/0.98, whether the split
 withdraw lands before or after the plain halt (the two are not ordered).
 
+The limit is not lowered to the measurement plus a margin. The priority fee is charged on the
+requested limit, but it is small: at the halt priority (200,000 micro-lamports per CU) 1,400,000
+CU costs 280,000 lamports (0.00028 SOL), and at the sender's 2,000,000 cap 0.0028 SOL per landed
+attempt, against the 0.2 SOL the deposit's SOL gate keeps. The spare compute is worth more than
+that fee: a withdraw that runs out leaves the reserve in a halted pool.
+
 ## 6. The watcher, the runner jobs and the collector
 
 `apps/keeper/src/clutch/watcher.ts`, `ClutchService.watch(states, chain, now, haltedIds)`. It runs
@@ -471,12 +539,18 @@ that fails skips the watcher for this tick, and 12 failed ticks in a row page
      tried it first);
    - `claim_lp_residuals` fails 6011 `NoResidualsToClaim`, or there is no LpPosition: `[ATA
      idempotent x3, claim_winnings]`;
-   - `claim_lp_residuals` fails 6011 and the wallet holds no YES and no NO: there is nothing left
-     (an earlier collect landed but was not recorded; `claim_winnings` with no tokens fails 6006,
-     measured). The row settles as `collected` with nothing sent; the earlier
-     `claim_lp_residuals` signature on the LpPosition, when the chain has it, becomes
-     `collect_sig` and its meta's mUSDC is added. (The first build retried 6000, 6011, 6006 on
-     every pass and paged for ever, reproduced in run 4.)
+   - `claim_lp_residuals` fails 6011 and the wallet holds no YES and no NO, or there is no
+     LpPosition and no YES or NO: there is nothing left to claim (an earlier collect may have
+     landed without being recorded; `claim_winnings` with no tokens fails 6006, measured). The
+     collector then lists the newest 50 signatures on the wallet's YES ATA and keeps every
+     landed transaction with a top-level `claim_winnings` signed by the wallet on this market
+     (every collect carries one, the residuals step too). Their meta's mUSDC is added and the
+     newest becomes `collect_sig`; none found settles with 0. A lookup that fails, or a found
+     transaction whose meta cannot be read, throws: the row stays `withdrawn` and is retried, so
+     a passing RPC error never settles it with the wrong amount. (The first build retried 6000,
+     6011, 6006 on every pass and paged for ever, reproduced in run 4.)
+   - A collect that lands but whose meta cannot be read is not settled at 0 either: the row stays
+     `withdrawn`, and the next pass finds no token left and counts it through the lookup above.
 
    On success the row becomes `collected` with `collect_sig` and `settled_at`. Any other failure
    leaves the row `withdrawn`; the watcher tries again every 10 min and pages
@@ -1394,7 +1468,7 @@ lead, who makes it on top.
 **keeper:**
 
 - `clutch-detector.test.ts`: a table of conditions 1–9, at the edges: clock 300/301/60/59/0/null,
-  margin 6/7, OT, price 0.40/0.39/0.60/0.61, Authority absent, chain-time end guard, stale feed,
+  margin 6/7, OT, price 0.47/0.469/0.53/0.531, Authority absent, chain-time end guard, stale feed,
   halted this tick, existing row, job in flight, flag read failure, bad `KEEPER_CLUTCH`, mode
   off/dry/on, PRACTICE.
 - `clutch-reserve.test.ts`, with a fake chain extending `chain-fixtures.ts` with LpPosition,
@@ -1402,7 +1476,10 @@ lead, who makes it on top.
   - insert-before-send, and every attempt signature on the row before its send;
   - instruction order: compute budget, three ATAs, guard swap, deposit;
   - `precheck` runs before every attempt and aborts on each failing condition (not open, Authority
-    absent, `total_lp_shares == 0`, resolved, chain time, stale feed, balance);
+    absent, `total_lp_shares == 0`, resolved, price outside the band, chain time, stale feed,
+    balance), and a price that leaves the band before the send stops it with the no-deposit push;
+  - a withdraw failure is a refusal only for pm-AMM's 6000/6002 or a program error with the Clock
+    past `end_ts`; a 6000 from another program, or a compute failure, pages and retries;
   - the guard's 6004/6002 gives `failed` with no page;
   - a second tick never sends; the tick does not await the runner;
   - balance short (including under `topUpNeed`) gives `skipped` with no send;
@@ -1436,8 +1513,10 @@ lead, who makes it on top.
   `end_ts`; refused after `end_ts`; a `failed`, `skipped` and `withdrawn` row with shares still
   present), W5 (first horn frame; not on a tie), W3 (confirmed and unconfirmed absence; failed
   signatures filtered out), W6, redeem once, collect after resolve (with and without LpPosition;
-  the 6011 retry; 6011 with no YES or NO settles with nothing sent and counts an unrecorded
-  earlier collect from its meta), `collected_usdc` from meta deltas, and running with `CLUTCH_MODE=off`, the
+  the 6011 retry, only for pm-AMM's 6011; 6011 with no YES or NO, or no LpPosition and no
+  token, settles with nothing sent and counts every unrecorded earlier `claim_winnings` from its
+  meta; a failed lookup, an unread listed transaction or an unread meta leaves the row
+  `withdrawn`), `collected_usdc` from meta deltas, and running with `CLUTCH_MODE=off`, the
   flag off and a bad `KEEPER_CLUTCH`.
 - `clutch-watchdog.test.ts`: `clutchInvariant` pages for attestor shares with the Authority absent
   before `end_ts`, not after `end_ts`, not with the Authority present, and works without the DB.
@@ -1524,9 +1603,10 @@ lead, who makes it on top.
 
    Done on a local chain on 2026-12-02 (2.1). Halt + withdraw fits, so the bundle stays the
    default. The measurements changed the build: deposit and withdraw at 1,400,000 CU, the band
-   0.40–0.60, refusal on 6000, and the collector's plan (6.2). Still open: the same transactions
-   under devnet's runtime (the deposit inside the band has a 9% margin locally), and a pool with
-   an outside LP.
+   0.40–0.60, refusal on 6000, and the collector's plan (6.2). The devnet simulation of the
+   deposit (2.1, 2026-12-02) then narrowed the band to 0.47–0.53. Still open: the deposit on an
+   NBA pool, the withdraw, bundle and collect under devnet's runtime, and a pool with an outside
+   LP.
 3. Generate VAPID keys locally: `npx web-push generate-vapid-keys`. The user puts the private key
    only in the keeper env on the VPS, and the public key in both Vercel and the keeper env.
    `VAPID_SUBJECT` is the site's https URL.
