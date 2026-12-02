@@ -232,7 +232,10 @@ describe('the read cache', () => {
     await c.faucet('w')
     await c.claims.build({ wallet: 'w', sponsored: false })
     await c.practice()
-    await expect(c.games.get('nba-1')).rejects.toThrow()
+    // A game's detail passes through too (the Clutch Window gate reads it fresh).
+    await c.games.get('nba-1')
+    await c.games.get('nba-1')
+    expect(api.reads.get).toBe(2)
   })
 })
 
@@ -263,6 +266,14 @@ describe('fan courtesy reads', () => {
     const w = new FanWatch(api)
     expect(await w.lastFanSwapAt('nba-1', 'm1')).toBe(200)
     expect(await w.lastFanSwapAt('nba-1', 'm3')).toBeNull()
+    // horagon:bot's newest swap there, and the way it pushed the price (usdcToYes: home).
+    expect(await w.lastBotSwap('nba-1', 'm1')).toEqual({ ts: 260, side: 'home' })
+    expect(await w.lastBotSwap('nba-1', 'm3')).toBeNull()
+    expect(await w.clutchActive('nba-1')).toBe(false)
+    api.clutch_ = 'active'
+    expect(await w.clutchActive('nba-1')).toBe(true)
+    api.clutch_ = 'withdrawn'
+    expect(await w.clutchActive('nba-1')).toBe(false)
   })
 })
 

@@ -2,7 +2,7 @@
 
 Every NBA game on Horagon has one live winner market on pm-AMM. One disclosed reference agent,
 `horagon:bot`, keeps it honest to the model while the game runs, and Horagon's fleet of five
-disclosed agents, each a different strategy built on this kit, trades beside it
+disclosed agents, each a different strategy built on this kit, is built to trade beside it
 ([`docs/fleet-and-proof.md`](fleet-and-proof.md)). This kit lets you put a
 second opinion on the court: write a strategy in about 15 lines of TypeScript, replay it on
 recorded games, watch it decide in a dry run, and, on an NBA night, let it trade the live winner

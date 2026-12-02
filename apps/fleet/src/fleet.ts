@@ -56,24 +56,83 @@ export interface Prepared {
   release: () => void
 }
 
-export type PrepareResult = { ok: true; prepared: Prepared } | { ok: false; reason: string }
+/**
+ * A refusal. `retry`: the failure may pass by itself (a network read failed), so the process exits
+ * non-zero and systemd's Restart=on-failure tries again; a refusal without it stays down.
+ */
+export type PrepareResult =
+  | { ok: true; prepared: Prepared }
+  | { ok: false; reason: string; retry?: boolean }
+
+/**
+ * The fleet wallets the public API lists (GET /agents `fleetWallets`), or null when this API build
+ * does not publish the list. Throws when the read fails.
+ */
+export type PublicFleetList = () => Promise<readonly string[] | null>
+
+/**
+ * Whether the public API lists every one of `pubkeys` as a fleet wallet. The site classes swaps by
+ * the wallets file built into the API, not the VPS copy: a wallet it lacks would be shown as an
+ * outside agent, so the fleet never sends until the API knows it.
+ */
+export async function publicListing(
+  list: PublicFleetList,
+  pubkeys: readonly string[],
+): Promise<{ listed: true } | { listed: false; reason: string; retry: boolean }> {
+  let listed: readonly string[] | null
+  try {
+    listed = await list()
+  } catch (err) {
+    return {
+      listed: false,
+      reason: `the public fleet list could not be read: ${(err as Error).message}`,
+      retry: true,
+    }
+  }
+  if (listed === null) {
+    return {
+      listed: false,
+      reason: 'the public API does not publish fleetWallets yet (deploy web first)',
+      retry: false,
+    }
+  }
+  const missing = pubkeys.filter((k) => !listed.includes(k))
+  if (missing.length > 0) {
+    return {
+      listed: false,
+      reason: `the public API does not list ${missing.join(', ')} as a fleet wallet yet (deploy web with the listing first)`,
+      retry: false,
+    }
+  }
+  return { listed: true }
+}
 
 /**
  * The start checks (3.6), in order: the RPC is devnet (URL and genesis hash); every agent's key
  * loads; every agent's wallet is listed as team-agent in the repo's docs/metrics-wallets.json (dry
- * run included); every agent takes its kit lock. Then each agent's ledger: its file live (an
- * unreadable one refuses), a memory copy of it in a dry run. Any failure names itself.
+ * run included); live, the public API lists every one of them too (publicListing); every agent
+ * takes its kit lock. Then each agent's ledger: its file live (an unreadable one refuses), a memory
+ * copy of it in a dry run. Any failure names itself; a network failure asks for a retry.
  */
 export async function prepare(
   config: FleetConfig,
   connection: Pick<Connection, 'getGenesisHash'>,
   walletsFile: string = WALLETS_FILE,
+  publicList?: PublicFleetList,
 ): Promise<PrepareResult> {
   try {
     checkRpcUrl(config.rpcUrl, 'devnet')
-    await checkCluster(connection, 'devnet')
   } catch (err) {
     return { ok: false, reason: `the RPC check failed: ${(err as Error).message}` }
+  }
+  try {
+    await checkCluster(connection, 'devnet')
+  } catch (err) {
+    // A wrong cluster (the kit's GuardError, or the SDK's MAINNET_DISABLED) is a refusal; a read
+    // that failed (a timeout, a 429) may pass on a retry.
+    const e = err as Error & { code?: unknown }
+    const wrongCluster = e.name === 'GuardError' || e.code === 'MAINNET_DISABLED'
+    return { ok: false, reason: `the RPC check failed: ${e.message}`, retry: !wrongCluster }
   }
   const keys = new Map<string, Keypair>()
   for (const name of config.agents) {
@@ -97,6 +156,14 @@ export async function prepare(
       }
     }
     keys.set(name, key)
+  }
+  if (config.live) {
+    if (!publicList) return { ok: false, reason: 'live needs the public fleet list check' }
+    const pub = await publicListing(
+      publicList,
+      [...keys.values()].map((k) => k.publicKey.toBase58()),
+    )
+    if (!pub.listed) return { ok: false, reason: pub.reason, retry: pub.retry }
   }
   const releases: Array<() => void> = []
   const release = () => {
@@ -140,7 +207,12 @@ export interface FleetDeps {
   ending?: () => boolean
   /** Resident set size in bytes. */
   rss?: () => number
+  /** Live: the public fleet list, re-checked hourly; every agent holds while a wallet is off it. */
+  publicList?: PublicFleetList
 }
+
+/** How often a live fleet re-reads the public fleet list. */
+export const LISTING_EVERY_SECS = 3_600
 
 interface Agent {
   name: string
@@ -165,6 +237,8 @@ export class Fleet {
   private lastSummaryAt: number | null = null
   private wasStopped = false
   private wasIdle: boolean | null = null
+  private listingAt: number | null = null
+  private unlisted: string | null = null
   private readonly stopped: () => boolean
 
   constructor(private readonly d: FleetDeps) {
@@ -225,6 +299,7 @@ export class Fleet {
     }
     if (this.wasStopped) this.d.log(`${utc(now)} STOP file removed: the agents trade again`)
     this.wasStopped = false
+    if (await this.offPublicList(now)) return { stopped: true, rounds: 0, calls: 0 }
     try {
       await this.funding.maybe()
     } catch (err) {
@@ -249,6 +324,33 @@ export class Fleet {
     this.calls += calls
     await this.upkeep()
     return { stopped: false, rounds, calls }
+  }
+
+  /**
+   * Live, once an hour: whether the public API still lists every fleet wallet. A wallet off the
+   * list holds every agent (its swaps would show as an outside agent's) until it is back; a read
+   * that fails keeps the last answer.
+   */
+  private async offPublicList(now: number): Promise<boolean> {
+    const list = this.d.publicList
+    if (!this.d.config.live || !list) return false
+    if (this.listingAt === null || now - this.listingAt >= LISTING_EVERY_SECS) {
+      this.listingAt = now
+      const pub = await publicListing(
+        list,
+        [...this.d.keys.values()].map((k) => k.publicKey.toBase58()),
+      )
+      if (pub.listed) {
+        if (this.unlisted !== null) this.d.log(`${utc(now)} public fleet list ok: trading again`)
+        this.unlisted = null
+      } else if (!pub.retry) {
+        if (this.unlisted === null) this.d.log(`${utc(now)} every agent held: ${pub.reason}`)
+        this.unlisted = pub.reason
+      } else {
+        this.d.log(`${utc(now)} ${pub.reason}; keeping the last answer`)
+      }
+    }
+    return this.unlisted !== null
   }
 
   /** Drops the memory of markets that left the live list; logs idle changes and the summary. */

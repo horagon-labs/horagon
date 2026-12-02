@@ -176,6 +176,14 @@ decision whose status is `confirmed`, `unknown`, `sending` or `dry-run` as a fle
 4. **Fan courtesy.** No fleet swap on a market within 90 s of a fan's swap there (the same 90 s
    `horagon:bot` gives fans). Read from `GET /games/{id}/swaps?limit=20` (`by.kind === 'fan'`),
    cached 10 s. A failed read holds the market for that tick.
+   - **4b. Bot courtesy** (added in review). No fleet swap against the way `horagon:bot` last
+     pushed a market's price within 150 s of its swap there, read from the same response
+     (`by.kind === 'reference-agent'`). The bot's anomaly watch disables a market when the gap to
+     the model grows with no other trade stored within 120 s; this keeps fleet trades out of that
+     window. A swap the same way as the bot's passes.
+   - **4c. Clutch reserve** (added in review). No fleet swap while the Clutch Window's team
+     reserve is in the pool (`clutch.state === 'active'` in `GET /games/{id}`): a team agent never
+     trades against team liquidity, and the reserve's figures carry no fleet trade.
 5. **Fleet per-game cap.** All fleet agents together: at most 30 swaps and 900 mUSDC per market.
 6. **Per-agent night cap.** Per ET night (`etNight` of the send time, from the ledger): at most 40
    swaps and 800 mUSDC per agent.
@@ -228,17 +236,23 @@ never starts, dry run included, exactly like `apps/keeper/src/agent/listing.ts`)
 takes its kit lock (`lockAgent`). Keys are read from disk and never printed; only public keys
 are logged.
 
+Added in review: live (`FLEET_LIVE=1`), every fleet pubkey must also be in GET /agents
+`fleetWallets`, the list the public API was built with, or the fleet refuses; it re-reads that list
+hourly and holds every agent while a key is off it, since the site would show such a wallet as an
+outside agent. A start check that failed on a network read (the genesis read, the public list)
+exits 75 instead of 0, so `Restart=on-failure` tries again.
+
 ### 3.7 Environment (`.env.fleet` on the VPS, read by the unit)
 
-| Var                     | Default                          | Meaning                                                     |
-| ----------------------- | -------------------------------- | ----------------------------------------------------------- |
-| `FLEET_ENABLED`         | unset                            | `1` to run at all                                           |
-| `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is dry run               |
-| `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks, STOP                                 |
-| `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's RPC (the lead may point it at the keeper's RPC) |
-| `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` |                                                             |
-| `FLEET_AGENTS`          | all five                         | comma list, to run a subset                                 |
-| `FLEET_MARKET_GAP_SECS` | 180                              | gate 2                                                      |
+| Var                     | Default                          | Meaning                                       |
+| ----------------------- | -------------------------------- | --------------------------------------------- |
+| `FLEET_ENABLED`         | unset                            | `1` to run at all                             |
+| `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is dry run |
+| `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks, STOP                   |
+| `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's own RPC, never the keeper's       |
+| `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` |                                               |
+| `FLEET_AGENTS`          | all five                         | comma list, to run a subset                   |
+| `FLEET_MARKET_GAP_SECS` | 180                              | gate 2                                        |
 
 ### 3.8 Lane A tests
 

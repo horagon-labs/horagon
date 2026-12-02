@@ -1,6 +1,7 @@
 // The fleet process (systemd user unit horagon-fleet, docs/runbook.md "Fleet"). Start checks first
-// (docs/fleet-and-proof.md 3.6): any failure logs one line naming it and exits 0, so systemd's
-// Restart=on-failure leaves a clean refusal down. Then one tick every 20 s until SIGTERM, which
+// (docs/fleet-and-proof.md 3.6): any failure logs one line naming it. A refusal exits 0, so
+// systemd's Restart=on-failure leaves it down; a failure that may pass by itself (an RPC or API
+// read) exits 75, so systemd tries again. Then one tick every 20 s until SIGTERM, which
 // ends the process after the round in flight. Keys are read from disk and never printed: only
 // public keys are logged.
 import { HoragonClient, PLAY_MONEY_NOTICE } from '@horagon/sdk'
@@ -9,6 +10,9 @@ import { cachedApi } from './api-cache'
 import { FLEET_RUN, loadConfig } from './config'
 import { Fleet, prepare } from './fleet'
 import { utc } from './utc'
+
+/** The exit code of a start check that may pass on a retry (EX_TEMPFAIL). */
+export const RETRY_EXIT = 75
 
 const log = (line: string) => console.log(line)
 const now = () => Math.floor(Date.now() / 1000)
@@ -27,10 +31,12 @@ async function main(): Promise<number> {
     return 0
   }
   const connection = new Connection(config.rpcUrl, 'confirmed')
-  const ready = await prepare(config, connection)
+  const client = new HoragonClient({ baseUrl: config.apiUrl })
+  const publicList = async () => (await client.agents()).fleetWallets ?? null
+  const ready = await prepare(config, connection, undefined, publicList)
   if (!ready.ok) {
-    log(`fleet refused to start: ${ready.reason}`)
-    return 0
+    log(`fleet ${ready.retry ? 'could not start, retrying' : 'refused to start'}: ${ready.reason}`)
+    return ready.retry ? RETRY_EXIT : 0
   }
   const { keys, ledgers, release } = ready.prepared
   let ending = false
@@ -42,7 +48,7 @@ async function main(): Promise<number> {
   process.once('SIGTERM', end)
   process.once('SIGINT', end)
   try {
-    const api = cachedApi(new HoragonClient({ baseUrl: config.apiUrl }))
+    const api = cachedApi(client)
     const fleet = new Fleet({
       config,
       api,
@@ -52,6 +58,7 @@ async function main(): Promise<number> {
       now,
       log,
       ending: () => ending,
+      publicList,
     })
     log(
       `${utc(now())} fleet ${config.live ? 'LIVE' : 'dry run (nothing is sent)'}: ${config.agents.length} agents, caps ${FLEET_RUN.caps.perSwap} mUSDC per swap, ${FLEET_RUN.caps.perGame} mUSDC and ${FLEET_RUN.caps.swapsPerGame} swaps per game each, one fleet swap per market per ${config.marketGapSecs} s`,

@@ -268,8 +268,23 @@ Five disclosed team agents on the agent kit (`docs/fleet-and-proof.md`; runbook,
 Every step waits for the user's word; the order matters, because a fleet wallet must be listed as
 `team-agent` in a public commit before its first swap. No migration.
 
-1. **Deploy** the web and the keeper from the same commit (above). The keeper deploy installs the
-   fleet, builds the kit and copies `horagon-fleet.service`; it starts nothing new.
+Two copies of the wallet list matter, and the fleet checks both:
+
+- the VPS copy, `~/horagon/docs/metrics-wallets.json`: the fleet refuses to start, dry run
+  included, until it lists every fleet key as `team-agent`;
+- the copy built into the public API (the web deploy): GET /agents publishes it as
+  `fleetWallets`, and the fleet refuses to go live, and holds every agent at its hourly re-check,
+  until it lists every fleet key. A fleet wallet the API does not know would be shown as an
+  outside agent.
+
+`ops/deploy-keeper.sh` refuses from tip-off - 60 min until the markets close, so the first
+keeper deploy must land before that. The listing then reaches the VPS with
+`ops/push-fleet-listing.sh`, which ships that one file and restarts nothing, so it is safe inside
+the live window.
+
+1. **Deploy** the web and the keeper from the same commit (above), before tip-off - 60 min. The
+   keeper deploy installs the fleet, builds the kit and copies `horagon-fleet.service`; it starts
+   nothing new.
 2. **Keys**, on the VPS only, so no secret ever leaves it. In a login shell there:
 
    ```bash
@@ -280,10 +295,9 @@ Every step waits for the user's word; the order matters, because a fleet wallet 
    `~/.horagon-fleet/keys/<name>.json` (mode 0600). Run again, it never overwrites a key and prints
    the same lines. Never copy a key off the VPS.
 3. **Disclosure**, on your machine: append five entries to the END of
-   `docs/metrics-wallets.json`, one per printed public key,
-   `{ "pubkey": "<pubkey>", "role": "team-agent", "addedAt": "<UTC date-time>" }`; never change
-   or remove an earlier entry. Check it is append-only against the previous file, then commit and
-   deploy the web and the keeper again, so the API names the fleet and the VPS repo lists it:
+   `docs/metrics-wallets.json`, one per printed public key, in the printed order,
+   `{ "pubkey": "<pubkey>", "role": "team-agent", "addedAt": "<YYYY-MM-DD, UTC>" }`; never change
+   or remove an earlier entry. Check it is append-only against the previous file, then commit:
 
    ```bash
    git show HEAD:docs/metrics-wallets.json > /tmp/metrics-wallets.previous.json
@@ -291,29 +305,41 @@ Every step waits for the user's word; the order matters, because a fleet wallet 
    ```
 
    Commit message: "docs(metrics): list the five fleet agents as team-agent". This commit must be
-   public before step 6. Optionally mark them in the database too:
+   on main, public, before step 7. Optionally mark them in the database too:
    `horagon-ops team <pubkey> <pubkey> <pubkey> <pubkey> <pubkey>`.
-4. **Variables**: `~/horagon/.env.fleet` on the VPS (`chmod 600`), with `FLEET_ENABLED=1` and no
+4. **The VPS copy**: `bash ops/push-fleet-listing.sh`. It checks the file, ships HEAD's copy and
+   prints how many `team-agent` entries the VPS now has (five). Any time, live window included.
+5. **Variables**: `~/horagon/.env.fleet` on the VPS (`chmod 600`), with `FLEET_ENABLED=1` and no
    `FLEET_LIVE` line for the dry run:
 
-   | Variable                | Default                          | What it does                                                    |
-   | ----------------------- | -------------------------------- | --------------------------------------------------------------- |
-   | `FLEET_ENABLED`         | unset                            | `1` to run at all; otherwise it logs `fleet disabled` and exits |
-   | `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is a dry run                 |
-   | `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks and the STOP file                         |
-   | `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's RPC (devnet only; it may be the keeper's RPC)       |
-   | `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` | the public API                                                  |
-   | `FLEET_AGENTS`          | all five                         | a comma list, to run a subset                                   |
-   | `FLEET_MARKET_GAP_SECS` | `180`                            | one fleet swap per market per this many seconds (180 or more)   |
-   | `FLEET_VERBOSE`         | unset                            | `1` keeps the kit's routine skip lines in the log               |
+   | Variable                | Default                          | What it does                                                                                           |
+   | ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+   | `FLEET_ENABLED`         | unset                            | `1` to run at all; otherwise it logs `fleet disabled` and exits                                        |
+   | `FLEET_LIVE`            | unset                            | `1` to send; otherwise every agent is a dry run                                                        |
+   | `FLEET_HOME`            | `~/.horagon-fleet`               | keys/, ledgers, locks and the STOP file                                                                |
+   | `FLEET_RPC_URL`         | `https://api.devnet.solana.com`  | the fleet's own devnet RPC: the public default or a separate key, never the keeper's `HORAGON_RPC_URL` |
+   | `FLEET_API_URL`         | `https://www.horagon.xyz/api/v1` | the public API                                                                                         |
+   | `FLEET_AGENTS`          | all five                         | a comma list, to run a subset                                                                          |
+   | `FLEET_MARKET_GAP_SECS` | `180`                            | one fleet swap per market per this many seconds (180 or more)                                          |
+   | `FLEET_VERBOSE`         | unset                            | `1` keeps the kit's routine skip lines in the log                                                      |
 
-5. **Dry run** through at least one live game: `systemctl --user start horagon-fleet`, then
+   The fleet never shares the keeper's RPC: during live games the keeper needs its provider's
+   budget for halts, proposals and finals.
+6. **Dry run** through at least one live game: `systemctl --user start horagon-fleet`, then
    `journalctl --user -u horagon-fleet -f -o cat`. The start funds the wallets (devnet airdrop for
    SOL, the app's faucet for mUSDC); if the airdrop refuses, the operator funds them by hand
    (runbook, procedure P). Look for each agent's calls ending `[dry run: not sent]`, the `held`
    lines, and the summary's RSS under 200 MB.
-6. **Live**: add `FLEET_LIVE=1` to `.env.fleet`, then `systemctl --user restart horagon-fleet`.
-   Watch the first swaps on `/agent` and on a game page, named as a Horagon agent, and compare
-   `horagon:bot`'s swap count with the night before (runbook, procedure P).
-7. **Kill switch**: `touch ~/.horagon-fleet/STOP` holds every agent at the next tick;
+7. **The API copy**: run the gate on the listing commit and deploy the web from it (the keeper
+   needs no second deploy: step 4 already put the file on the VPS). Then check
+   `curl -s https://www.horagon.xyz/api/v1/agents` lists the five keys under `fleetWallets`.
+8. **Live**: add `FLEET_LIVE=1` to `.env.fleet`, then `systemctl --user restart horagon-fleet`. It
+   refuses, with one line, while the public API lacks a fleet key. Watch the first swaps on
+   `/agent` and on a game page, named as a Horagon agent, and compare `horagon:bot`'s swap count
+   with the night before (runbook, procedure P). Then update the README's "Agent fleet" status row
+   and switch its fleet paragraph to the present tense.
+9. **Kill switch**: `touch ~/.horagon-fleet/STOP` holds every agent at the next tick;
    `systemctl --user stop horagon-fleet` ends the process.
+
+On the night the fleet is first deployed, steps 1 and 2 must land before tip-off - 60 min; steps
+3 to 6 can follow inside the live window, and steps 7 and 8 the next day, after the dry run.

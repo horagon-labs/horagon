@@ -8,6 +8,7 @@ import {
   decodeMarket,
   deriveMarketPda,
   type Game,
+  type GameDetail,
   type GameHistory,
   type GameSwaps,
   PM_AMM_PROGRAM_ID,
@@ -140,7 +141,9 @@ export class FakeApi implements FleetApi {
   games_: Game[] = [liveGame()]
   swaps_: GameSwaps['swaps'] = []
   swapsFail = false
-  reads = { list: 0, history: 0, swaps: 0, portfolio: 0, faucet: 0, claims: 0 }
+  /** The Clutch Window's state on every game, as GET /games/{id} sends it. */
+  clutch_: 'active' | 'withdrawn' | null = null
+  reads = { list: 0, history: 0, swaps: 0, portfolio: 0, faucet: 0, claims: 0, get: 0 }
   balance: string | null = '1000'
   faucetFails = false
   /** Model snapshot age, seconds before the fake clock. */
@@ -151,8 +154,13 @@ export class FakeApi implements FleetApi {
       this.reads.list++
       return this.games_
     },
-    get: async (): Promise<never> => {
-      throw new Error('not used')
+    get: async (id: string): Promise<GameDetail> => {
+      this.reads.get++
+      const g = this.games_.find((x) => x.id === id)
+      return {
+        ...g,
+        clutch: this.clutch_ === null ? null : { state: this.clutch_ },
+      } as unknown as GameDetail
     },
     history: async (id: string): Promise<GameHistory> => {
       this.reads.history++

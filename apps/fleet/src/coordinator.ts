@@ -17,6 +17,7 @@ import {
   sidePrice,
 } from '@horagon/agent-kit'
 import { etNight } from '@horagon/sdk'
+import type { BotSwap } from './fans'
 import { utc } from './utc'
 
 export const GATES = {
@@ -24,6 +25,12 @@ export const GATES = {
   pingPongSecs: 600,
   /** Gate 4: no fleet swap on a market within this many seconds of a fan's swap there. */
   fanCourtesySecs: 90,
+  /**
+   * Gate 4b: no fleet swap against the way horagon:bot just pushed a market's price within this
+   * many seconds of its swap. The bot's anomaly watch disables a market when the gap to the model
+   * grows with no other trade stored within 120 s; this keeps the fleet out of that window.
+   */
+  botCourtesySecs: 150,
   /** Gate 5: all fleet agents together, per market. */
   gameSwaps: 30,
   gameUsdc: 900,
@@ -47,6 +54,8 @@ export type HoldReason =
   | 'night-cap'
   | 'fan-read-failed'
   | 'fan-courtesy'
+  | 'bot-courtesy'
+  | 'clutch-reserve'
   | 'too-small'
   | 'max-price'
 
@@ -65,7 +74,11 @@ export interface FleetSwap {
 export interface CoordinatorDeps {
   /** Every fleet agent's kit ledger, by name: the same objects the runners write. */
   ledgers: ReadonlyMap<string, Ledger>
-  fans: { lastFanSwapAt(gameId: string, market: string): Promise<number | null> }
+  fans: {
+    lastFanSwapAt(gameId: string, market: string): Promise<number | null>
+    lastBotSwap(gameId: string, market: string): Promise<BotSwap | null>
+    clutchActive(gameId: string): Promise<boolean>
+  }
   /** Whether the STOP file is there now. */
   stopped: () => boolean
   /** Gate 2: at most one fleet swap per market in this many seconds. */
@@ -149,16 +162,28 @@ export class Coordinator {
         detail: `${mine.length} swaps, ${floorUsdc(nightSpent)} mUSDC on ${night}`,
       }
     }
-    // 4. Fan courtesy, last: the one gate that reads the network.
+    // 4 and 4b. Fan and bot courtesy, last: the gates that read the network (one cached read).
     let fanAt: number | null
+    let bot: BotSwap | null
+    let clutch: boolean
     try {
       fanAt = await this.d.fans.lastFanSwapAt(input.game.id, market)
+      bot = await this.d.fans.lastBotSwap(input.game.id, market)
+      clutch = await this.d.fans.clutchActive(input.game.id)
     } catch (err) {
       return { hold: 'fan-read-failed', detail: (err as Error).message }
     }
     if (fanAt !== null && now - fanAt < GATES.fanCourtesySecs) {
       return { hold: 'fan-courtesy', detail: `a fan swapped ${now - fanAt} s ago` }
     }
+    if (bot !== null && bot.side !== call.side && now - bot.ts < GATES.botCourtesySecs) {
+      return {
+        hold: 'bot-courtesy',
+        detail: `horagon:bot pushed ${bot.side ?? 'the price'} ${now - bot.ts} s ago`,
+      }
+    }
+    // 4c. Not while the Clutch Window's team reserve is in the pool: team agent against team money.
+    if (clutch) return { hold: 'clutch-reserve' }
     // 7. The clamp: depth share, the caps left, and a 3-point price step at most.
     const usdc = floorUsdc(
       Math.min(

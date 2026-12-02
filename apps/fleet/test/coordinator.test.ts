@@ -33,7 +33,15 @@ function send(
   }
 }
 
-function setup(opts: { fanAt?: number | null; fanFails?: boolean; stopped?: boolean } = {}) {
+function setup(
+  opts: {
+    fanAt?: number | null
+    fanFails?: boolean
+    stopped?: boolean
+    bot?: { ts: number; side: 'home' | 'away' | null } | null
+    clutch?: boolean
+  } = {},
+) {
   const ledgers = new Map<string, Ledger>([
     ['fleet-steady', memoryLedger()],
     ['fleet-fade', memoryLedger()],
@@ -49,6 +57,8 @@ function setup(opts: { fanAt?: number | null; fanFails?: boolean; stopped?: bool
         if (opts.fanFails) throw new Error('read failed')
         return opts.fanAt ?? null
       },
+      lastBotSwap: async () => opts.bot ?? null,
+      clutchActive: async () => opts.clutch ?? false,
     },
     stopped: () => stopped,
     marketGapSecs: 180,
@@ -127,6 +137,36 @@ describe('gates', () => {
     const s = setup()
     await s.c.gate('fleet-steady', at(), CALL)
     expect(s.fanReads).toEqual(['nba-1/market-1'])
+  })
+
+  it("4b. not against horagon:bot's push within 150 s; with it, or later, passes", async () => {
+    const against = setup({ bot: { ts: T - 30, side: 'away' } })
+    expect(await against.c.gate('fleet-steady', at(), CALL)).toMatchObject({
+      hold: 'bot-courtesy',
+      detail: 'horagon:bot pushed away 30 s ago',
+    })
+    // The same way as the bot: the gap to the model does not grow, so no hold.
+    expect(
+      await setup({ bot: { ts: T - 30, side: 'home' } }).c.gate('fleet-steady', at(), CALL),
+    ).toHaveProperty('call')
+    expect(
+      await setup({ bot: { ts: T - GATES.botCourtesySecs, side: 'away' } }).c.gate(
+        'fleet-steady',
+        at(),
+        CALL,
+      ),
+    ).toHaveProperty('call')
+    // A direction not known here holds too (fail closed).
+    expect(
+      await setup({ bot: { ts: T - 30, side: null } }).c.gate('fleet-steady', at(), CALL),
+    ).toMatchObject({ hold: 'bot-courtesy' })
+  })
+
+  it("4c. never while the Clutch Window's team reserve is in the pool", async () => {
+    expect(await setup({ clutch: true }).c.gate('fleet-steady', at(), CALL)).toEqual({
+      hold: 'clutch-reserve',
+    })
+    expect(await setup({ clutch: false }).c.gate('fleet-steady', at(), CALL)).toHaveProperty('call')
   })
 
   it('5. the fleet together: at most 30 swaps and 900 mUSDC per market', async () => {

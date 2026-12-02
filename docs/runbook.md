@@ -784,8 +784,8 @@ web lane so browsers drop their subscriptions. The team liquidity is not affecte
 
 ### P. The agent fleet
 
-Five disclosed team agents trade the live NBA winner markets, each a different strategy on the
-open agent kit, each from its own devnet key (`docs/fleet-and-proof.md`): fleet-steady,
+Five disclosed team agents are built to trade the live NBA winner markets, each a different
+strategy on the open agent kit, each from its own devnet key (`docs/fleet-and-proof.md`): fleet-steady,
 fleet-momentum, fleet-fade, fleet-closer and fleet-anchor. They run in one process,
 `apps/fleet/src/main.ts` as the unit `horagon-fleet.service`, with their keys in
 `~/.horagon-fleet/keys` and their ledgers and locks in `~/.horagon-fleet`, and read
@@ -794,8 +794,14 @@ fleet-momentum, fleet-fade, fleet-closer and fleet-anchor. They run in one proce
 in the team class, and no fan number can grow from fleet activity. The fleet checks that listing
 itself when it starts, in a dry run too: a key that the shipped file does not list as team-agent
 logs `fleet refused to start: <name> <pubkey> is not listed as team-agent in
-docs/metrics-wallets.json (...)` and the process exits 0. Every fleet swap carries the
-`horagon:bot` memo and an agent memo with its name (agent:fleet-steady, say); the site names it a Horagon agent.
+docs/metrics-wallets.json (...)` and the process exits 0. Live, it also reads the list the public
+API was built with (GET /agents, its `fleetWallets` field) and refuses while a fleet key is
+missing from it, since the site would then show that wallet as an outside agent; it re-reads that
+list every hour and holds every agent while a key is off it (one line, "every agent held: the
+public API does not list ..."). The VPS copy ships with `bash ops/push-fleet-listing.sh` (that
+one file, no restart, safe in the live window); the API copy ships with a web deploy. Every fleet
+swap carries the `horagon:bot` memo and an agent memo with its name (agent:fleet-steady, say);
+the site names it a Horagon agent.
 
 A deploy installs the unit, builds the kit and the fleet's dependencies, but never enables,
 starts or restarts it. A running fleet keeps the previous revision, and the deploy prints
@@ -833,7 +839,9 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-fleet
   | `held market-gap`      | another fleet swap on that market is under `FLEET_MARKET_GAP_SECS` old (180 s)          |
   | `held ping-pong`       | another fleet agent bought the other side of that market in the last 600 s              |
   | `held fan-courtesy`    | a fan swapped on that market in the last 90 s                                           |
-  | `held fan-read-failed` | the read of the game's newest swaps failed (the market waits for the next tick)         |
+  | `held bot-courtesy`    | horagon:bot swapped on that market in the last 150 s and the call goes the other way    |
+  | `held clutch-reserve`  | the Clutch Window's team reserve is in that market's pool (no team agent against it)    |
+  | `held fan-read-failed` | the read of the game's newest swaps or of the game failed (the market waits)            |
   | `held fleet-game-cap`  | the fleet together sent 30 swaps or 900 mUSDC on that market                            |
   | `held night-cap`       | that agent sent 40 swaps or 800 mUSDC in this ET night                                  |
   | `held too-small`       | under 1 mUSDC is left after the clamp to 3% of the pool's depth and the caps            |
@@ -845,7 +853,12 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-fleet
   the last 120 s before `end_ts`, and nothing on a model over 120 s old. Never Practice.
 - **horagon:bot.** It steps back 90 s after any other wallet's swap (`AGENT_FAN_LAG_SECS`), fleet
   swaps included, so on a market the fleet trades it trades in the gaps the 180 s market gap
-  leaves. Compare its swap count on the first fleet night with the night before: if it fell by
+  leaves. The rule runs both ways: for 150 s after a horagon:bot swap no fleet agent trades that
+  market the other way (held bot-courtesy), which keeps fleet trades out of the bot's 120 s
+  anomaly window (a growing gap to the model with no other trade stored disables a market until
+  a restart by hand). Nor does the fleet trade while the Clutch Window's reserve is in a pool
+  (held clutch-reserve), so fleet-closer never trades against team liquidity and the reserve's
+  spent and collected figures carry no fleet trade. Compare its swap count on the first fleet night with the night before: if it fell by
   more than half, set `FLEET_MARKET_GAP_SECS=240` in `.env.fleet` and restart the fleet. Never
   lower the bot's lag for this.
 - **Funding.** At start and every hour, an agent under 0.1 SOL asks the devnet airdrop for 1 SOL;
@@ -872,7 +885,16 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-fleet
   in `~/.horagon-fleet/<name>.lock` refuses a second one, and a lock left by a process that is
   gone is taken over.
 - **Memory.** The budget is under 200 MB RSS (the summary line), `MemoryMax=256M` in the unit.
-  A crash restarts it after 30 s, up to 5 starts in 10 min.
+  A crash or an OOM kill restarts it after 60 s, up to 30 starts an hour. A start check that
+  failed on a network read (the RPC's genesis read, or the public fleet list) logs "fleet could
+  not start, retrying" and exits 75, so systemd starts it again; a refusal (disabled, a key not
+  listed, a wrong cluster, a lock held) exits 0 and stays down.
+- **Its own RPC.** `FLEET_RPC_URL` is the public devnet default or a separate provider key, never
+  the keeper's `HORAGON_RPC_URL`: the fleet's reads and sends during live games must not spend the
+  budget the keeper's halts, proposals and finals need.
+- **Is it up?** The fleet sends no alert. On a game night, check it once before the first tip-off
+  and once mid-window: `systemctl --user is-active horagon-fleet` says active, and the newest
+  summary line in the journal is under 10 min old.
 
 ## Alerts
 

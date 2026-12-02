@@ -7,7 +7,15 @@ import { type Keypair, VersionedTransaction } from '@solana/web3.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cachedApi } from '../src/api-cache'
 import { type FleetConfig, loadConfig } from '../src/config'
-import { Fleet, isRoutine, type Prepared, prepare } from '../src/fleet'
+import {
+  Fleet,
+  isRoutine,
+  LISTING_EVERY_SECS,
+  type Prepared,
+  type PublicFleetList,
+  prepare,
+  publicListing,
+} from '../src/fleet'
 import { fleetKeygen } from '../src/keygen'
 import { MEMORY_SECS } from '../src/strategies/memory'
 import { FakeApi, FakeConnection, liveGame, marketDataEnding, NOW } from './helpers'
@@ -44,8 +52,12 @@ afterEach(() => {
   for (const r of releases.splice(0)) r()
 })
 
-async function prepared(cfg: FleetConfig, wallets: string): Promise<Prepared> {
-  const r = await prepare(cfg, new FakeConnection(), wallets)
+async function prepared(
+  cfg: FleetConfig,
+  wallets: string,
+  publicList?: PublicFleetList,
+): Promise<Prepared> {
+  const r = await prepare(cfg, new FakeConnection(), wallets, publicList)
   if (!r.ok) throw new Error(r.reason)
   releases.push(r.prepared.release)
   return r.prepared
@@ -93,19 +105,75 @@ describe('start checks', () => {
     expect(await prepare(config(h.dir), other, h.wallets)).toMatchObject({
       ok: false,
       reason: expect.stringMatching(/RPC check failed/),
+      retry: false,
+    })
+  })
+
+  it('asks for a retry (exit 75) when the RPC read itself fails', async () => {
+    const h = home()
+    const down = new FakeConnection()
+    down.getGenesisHash = async () => {
+      throw new Error('429 Too Many Requests')
+    }
+    expect(await prepare(config(h.dir), down, h.wallets)).toEqual({
+      ok: false,
+      reason: 'the RPC check failed: 429 Too Many Requests',
+      retry: true,
     })
   })
 
   it('runs a subset (FLEET_AGENTS), and live mode reads the ledger files', async () => {
     const h = home()
-    const p = await prepared(config(h.dir, { agents: ['fleet-closer'], live: true }), h.wallets)
+    const p = await prepared(
+      config(h.dir, { agents: ['fleet-closer'], live: true }),
+      h.wallets,
+      async () => [...h.pubkeys.values()],
+    )
     expect([...p.keys.keys()]).toEqual(['fleet-closer'])
+  })
+
+  it('live, refuses until the public API lists every fleet wallet; a dry run does not ask', async () => {
+    const h = home()
+    const live = config(h.dir, { live: true })
+    const anchor = h.pubkeys.get('fleet-anchor') as string
+    const lacking = async () => [...h.pubkeys.values()].filter((k) => k !== anchor)
+    expect(await prepare(live, new FakeConnection(), h.wallets, lacking)).toEqual({
+      ok: false,
+      reason: `the public API does not list ${anchor} as a fleet wallet yet (deploy web with the listing first)`,
+      retry: false,
+    })
+    expect(await prepare(live, new FakeConnection(), h.wallets, async () => null)).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/does not publish fleetWallets/),
+      retry: false,
+    })
+    const failing = async () => {
+      throw new Error('fetch failed')
+    }
+    expect(await prepare(live, new FakeConnection(), h.wallets, failing)).toMatchObject({
+      ok: false,
+      retry: true,
+    })
+    expect(await prepare(live, new FakeConnection(), h.wallets)).toMatchObject({ ok: false })
+    let asked = 0
+    const counting = async () => {
+      asked++
+      return []
+    }
+    const dry = await prepared(config(h.dir), h.wallets, counting)
+    expect(dry.keys.size).toBe(5)
+    expect(asked).toBe(0)
+    expect(await publicListing(async () => ['a', 'b'], ['a'])).toEqual({ listed: true })
   })
 })
 
 function fleet(
   over: Partial<FleetConfig> = {},
-  opts: { stopped?: () => boolean; keys?: Map<string, Keypair> } = {},
+  opts: {
+    stopped?: () => boolean
+    keys?: Map<string, Keypair>
+    publicList?: (pubkeys: string[]) => PublicFleetList
+  } = {},
 ) {
   const h = home()
   const api = new FakeApi()
@@ -115,8 +183,11 @@ function fleet(
   const lines: string[] = []
   const ledgers = new Map<string, Ledger>(NAMES.map((n) => [n, memoryLedger()]))
   return (async () => {
-    const p = await prepared(config(h.dir, over), h.wallets)
+    const all = [...h.pubkeys.values()]
+    const publicList = opts.publicList?.(all) ?? (async () => all)
+    const p = await prepared(config(h.dir, over), h.wallets, publicList)
     const f = new Fleet({
+      publicList,
       config: config(h.dir, over),
       api: cachedApi(api, () => ms),
       connection,
@@ -190,6 +261,31 @@ describe('a tick', () => {
     stop = false
     expect((await s.f.tick()).rounds).toBe(5)
     expect(s.lines.some((l) => l.includes('STOP file removed'))).toBe(true)
+  })
+
+  it('live, holds every agent while the public list lacks a fleet wallet, re-read hourly', async () => {
+    let listed = true
+    const s = await fleet(
+      { live: true },
+      {
+        publicList: (all) => async () => (listed ? all : all.slice(1)),
+      },
+    )
+    // Listed at start: the first tick trades.
+    expect((await s.f.tick()).stopped).toBe(false)
+    listed = false
+    // Not re-read within the hour.
+    s.at(NOW + 60)
+    expect((await s.f.tick()).stopped).toBe(false)
+    s.at(NOW + LISTING_EVERY_SECS)
+    expect(await s.f.tick()).toEqual({ stopped: true, rounds: 0, calls: 0 })
+    s.at(NOW + LISTING_EVERY_SECS + 20)
+    expect((await s.f.tick()).stopped).toBe(true)
+    expect(s.lines.filter((l) => l.includes('every agent held: the public API'))).toHaveLength(1)
+    listed = true
+    s.at(NOW + 2 * LISTING_EVERY_SECS)
+    expect((await s.f.tick()).stopped).toBe(false)
+    expect(s.lines.some((l) => l.includes('public fleet list ok'))).toBe(true)
   })
 
   it('reads the STOP file under FLEET_HOME by default', async () => {
