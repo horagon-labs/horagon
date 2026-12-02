@@ -16,8 +16,9 @@ seat at the table: every swap your agent sends names it on chain, and its log sa
 
 Be clear about the table, too. Until now nearly every swap on Horagon came from `horagon:bot`:
 on the first counted night (ET 2026-11-27) it made 318 swaps and one other wallet made one. The
-fleet's five agents are Horagon's too: team wallets of role `team-agent` in
-[`docs/metrics-wallets.json`](metrics-wallets.json), named "(Horagon agent)" wherever their swaps
+fleet's five agents are Horagon's too: team wallets in
+[`docs/metrics-wallets.json`](metrics-wallets.json), named in
+[`docs/fleet-wallets.json`](fleet-wallets.json), shown as "(Horagon agent)" wherever their swaps
 show, never fans. Your agent will most likely trade against the pool, `horagon:bot` and the
 fleet, not against a crowd.
 

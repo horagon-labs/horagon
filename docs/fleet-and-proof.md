@@ -24,9 +24,13 @@ parts:
    never a ranking and never a profit board.
 
 The line: every number shown is read from the chain or the indexer's copy of it and says what it
-counts. Every fleet wallet is appended to `docs/metrics-wallets.json` with role `team-agent` in a
-public commit before its first swap, so `scripts/count-fans.mjs` (the official count, rules
-frozen in `docs/metrics.md`) puts it in the team class. Fleet swaps also carry the `horagon:bot`
+counts. Every fleet wallet is appended to `docs/metrics-wallets.json` with role `team-burner` (one
+of the pre-registered roles) in a public commit before its first swap, so `scripts/count-fans.mjs`
+(the official count, rules frozen in `docs/metrics.md`) puts it in the team class: it classes by
+pubkey, whatever the role. Which team wallet is which fleet agent is in a separate file,
+`docs/fleet-wallets.json` (`{ "version": 1, "agents": [{ "name", "pubkey" }] }`, names from
+`FLEET_AGENTS`), and every pubkey there must also be a team wallet of `docs/metrics-wallets.json`
+(`scripts/check-fleet-wallets.mjs`; the fleet refuses to start otherwise). Fleet swaps also carry the `horagon:bot`
 memo (bot rule (a)) and an `agent:<name>` memo. No fan count, fan wallet count or "3-Night Fans"
 number can grow from fleet activity, and every screen that shows a fleet swap says it is a
 Horagon agent. If a fan count is 1, the page says 1.
@@ -35,17 +39,18 @@ Horagon agent. If a fan count is 1, the page says 1.
 
 Small shared changes both lanes build on. Committed with tests in the foundation commit.
 
-| File                                                              | Change                                                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/count-fans.mjs`, `scripts/count-fans.d.mts`              | `team-agent` joins `TEAM_ROLES` and the `TeamRole` type. Classification is unchanged: any listed pubkey is team, whatever its role; the role only has to be known for the file to validate.                                                                                              |
-| `packages/sdk/test/metrics/core.test.ts`                          | `accepts every team role` lists `team-agent`; a `team-agent` wallet with the bot memo over three nights stays team and adds no 3-Night Fan.                                                                                                                                              |
-| `packages/sdk/src/fleet.ts` (new), `src/index.ts`                 | `TEAM_AGENT_ROLE = 'team-agent'`, `FLEET_AGENTS` (name, title, one-liner per agent, section 3.2), `fleetAgent(name)`. The names pass `isValidAgentName`. Test: `packages/sdk/test/fleet.test.ts`.                                                                                        |
-| `packages/api/src/team-wallets.ts` (new)                          | `TEAM_WALLETS`, `TEAM_WALLET_ROLES` and `TEAM_AGENT_WALLETS`, built from `docs/metrics-wallets.json` imported at build time (as `packages/mcp` and `packages/agent-kit` already do). Appending a wallet to the file is now the only step: no hand copy to keep in step.                  |
-| `packages/api/src/activity.ts`                                    | Re-exports `TEAM_WALLETS` from `team-wallets.ts` (the hand-copied list is gone). `counterpartyOf` gives a `team-agent` wallet `{ kind: 'team', name: <its agent:<name> memo> }`, so `/games/{id}/swaps` names fleet swaps without a schema change. Other team wallets keep `name: null`. |
-| `packages/api/test/activity.test.ts`, `team-agents.test.ts` (new) | The team list equals the file, roles included; a mocked `team-agent` wallet is team, named, never a fan or an outside agent even at a bot rate.                                                                                                                                          |
+| File                                                               | Change                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/count-fans.mjs`, `scripts/count-fans.d.mts`               | Unchanged: the roles stay exactly the pre-registered ones. (A first draft added a new role for the fleet; it was reverted, because `ops/prepush-check.sh` checks every change to the wallets file with the pre-registration commit's own script, which rejects an unknown role.)  |
+| `packages/sdk/test/metrics/core.test.ts`, `wallets-file.test.ts`   | A `team-burner` fleet wallet with the bot memo over three nights stays team and adds no 3-Night Fan. Every role in the repo's `docs/metrics-wallets.json` is one of the pre-registered ten.                                                                                       |
+| `docs/fleet-wallets.json` (new), `scripts/check-fleet-wallets.mjs` | Which team wallet is which fleet agent. The check: every pubkey is a team wallet of `docs/metrics-wallets.json` (any role), names and pubkeys unique. Node built-ins only, run by the fleet at start and by `ops/push-fleet-listing.sh`.                                          |
+| `packages/sdk/src/fleet.ts` (new), `src/index.ts`                  | `FLEET_AGENTS` (name, title, one-liner per agent, section 3.2), `fleetAgent(name)`. The names pass `isValidAgentName`. Test: `packages/sdk/test/fleet.test.ts`.                                                                                                                   |
+| `packages/api/src/team-wallets.ts` (new)                           | `TEAM_WALLETS`, `TEAM_WALLET_ROLES` and `FLEET_WALLETS`, built from `docs/metrics-wallets.json` and `docs/fleet-wallets.json` imported at build time (as `packages/mcp` and `packages/agent-kit` already do). `FLEET_WALLETS` is the fleet file's pubkeys that are team wallets.  |
+| `packages/api/src/activity.ts`                                     | Re-exports `TEAM_WALLETS` from `team-wallets.ts` (the hand-copied list is gone). `counterpartyOf` gives a fleet wallet `{ kind: 'team', name: <its agent:<name> memo> }`, so `/games/{id}/swaps` names fleet swaps without a schema change. Other team wallets keep `name: null`. |
+| `packages/api/test/activity.test.ts`, `fleet-agents.test.ts` (new) | The team list equals the file, roles included, and the fleet equals the fleet file; a mocked fleet wallet is team, named, never a fan or an outside agent even at a bot rate.                                                                                                     |
 
-Also in the foundation: `apps/web/turbo.json` lists `docs/metrics-wallets.json` as a build input
-(the web bundle now carries it), and `apps/web/test/first-load-graph.test.ts` treats a `.json`
+Also in the foundation: `apps/web/turbo.json` lists `docs/metrics-wallets.json` and
+`docs/fleet-wallets.json` as build inputs (the web bundle now carries them), and `apps/web/test/first-load-graph.test.ts` treats a `.json`
 import as a leaf, like a stylesheet. `pnpm build` and `node apps/web/scripts/size.mjs` were run
 green on the foundation commit.
 
@@ -85,11 +90,12 @@ apps/fleet/package.json          @horagon/fleet; deps: @horagon/agent-kit, @hora
                                  scripts: typecheck, test, start (tsx src/main.ts), keygen
 apps/fleet/tsconfig.json         extends ../../tsconfig.base.json
 apps/fleet/vitest.config.ts
-apps/fleet/turbo.json            test/typecheck inputs + docs/metrics-wallets.json; dependsOn
+apps/fleet/turbo.json            test/typecheck inputs + both wallet files and the check; dependsOn
                                  the kit's build (it resolves to dist)
 apps/fleet/src/main.ts           env, start checks (3.6), the tick loop, SIGTERM
 apps/fleet/src/config.ts         zod env schema (3.7)
-apps/fleet/src/listing.ts        "is this pubkey listed as team-agent" (reads the repo file)
+apps/fleet/src/listing.ts        "does docs/fleet-wallets.json name this pubkey for this agent,
+                                 and is every fleet pubkey a team wallet" (reads the repo files)
 apps/fleet/src/coordinator.ts    fleet-wide gates and the call clamp (3.4)
 apps/fleet/src/fans.ts           fan courtesy: newest swaps per live game via /games/{id}/swaps
 apps/fleet/src/funding.ts        SOL airdrop and mUSDC faucet top-ups (3.5)
@@ -236,9 +242,10 @@ the fleet never uses it.
 
 In order, any failure logs one line naming it and exits 0 (systemd `Restart=on-failure` leaves a
 clean exit down): `FLEET_ENABLED=1`; the RPC passes `checkRpcUrl` and `checkCluster` (devnet
-genesis); every key in `FLEET_HOME/keys` loads; every fleet pubkey is listed in the repo's
-`docs/metrics-wallets.json` with role `team-agent` (`listing.ts`; an agent that is not listed
-never starts, dry run included, exactly like `apps/keeper/src/agent/listing.ts`); each name
+genesis); every key in `FLEET_HOME/keys` loads; the repo's `docs/fleet-wallets.json` names every
+fleet pubkey for its agent, and every pubkey it names is a team wallet of
+`docs/metrics-wallets.json` (`listing.ts`; an agent that is not listed never starts, dry run
+included, exactly like `apps/keeper/src/agent/listing.ts`); each name
 takes its kit lock (`lockAgent`). Keys are read from disk and never printed; only public keys
 are logged.
 
@@ -269,7 +276,8 @@ exits 75 instead of 0, so `Restart=on-failure` tries again.
   and stays within its caps.
 - Coordinator: each gate (spacing, ping-pong, fan courtesy, both caps, clamp, STOP file, dry run
   without `FLEET_LIVE`), with an in-memory ledger and fake clock.
-- Listing: listed as team-agent, listed with another role, not listed, unreadable file.
+- Listing: named and a team wallet (any role), not named, named as another agent, a fleet file
+  naming a pubkey that is not a team wallet (lists nobody), unreadable or broken files.
 - Funding: the per-agent and fleet-wide faucet limits; the airdrop refusal is logged, not fatal.
 - Main: a full tick with fake API and connection, dry run, five agents, sends nothing.
 - Memory: a 500-tick fake run whose retained state does not grow (memories trimmed).
@@ -306,7 +314,7 @@ Tests: `packages/db/test/proof.test.ts` on the pglite harness (`test/support`).
 ### 4.2 Classification (`packages/api/src/proof.ts`, new)
 
 Each wallet once, in this order (the count's order with the agents picked out of team and bot):
-reference agent (`REFERENCE_AGENT_WALLET`) → fleet agent (`TEAM_AGENT_WALLETS`) → other team
+reference agent (`REFERENCE_AGENT_WALLET`) → fleet agent (`FLEET_WALLETS`) → other team
 (`TEAM_WALLETS`) → outside agent (a bot-memo wallet with an agent name) → bot (bot memo, or 20
 swaps within 300 s over all NBA markets, `isRateBot`) → fan. Labelled everywhere as a live
 display; `node scripts/count-fans.mjs` is the official count.
@@ -516,14 +524,14 @@ under `apps/fleet`, `apps/keeper`, `ops/`, `docs/runbook.md`, `docs/deploy.md` o
 
 ## 5. Fan count protection, checked end to end
 
-| Reader                              | How a fleet wallet is treated                               |
-| ----------------------------------- | ----------------------------------------------------------- |
-| `scripts/count-fans.mjs` (official) | Team (listed pubkey); file validates with role `team-agent` |
-| `packages/api` game activity, swaps | Team (others); named via its memo; never in `fans`          |
-| `packages/api` `/proof`, `/agents`  | Fleet agent; never fan                                      |
-| `packages/mcp` classify             | Team (bundled JSON)                                         |
-| `packages/agent-kit` CLI            | Refused as a key: the kit is for outside agents             |
-| Bot memo on every fleet swap        | Bot rule (a) as well, should a listing ever be missed       |
+| Reader                              | How a fleet wallet is treated                                                |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| `scripts/count-fans.mjs` (official) | Team (listed pubkey); role `team-burner`, so the pre-registered check passes |
+| `packages/api` game activity, swaps | Team (others); named via its memo; never in `fans`                           |
+| `packages/api` `/proof`, `/agents`  | Fleet agent (`docs/fleet-wallets.json`); never fan                           |
+| `packages/mcp` classify             | Team (bundled JSON)                                                          |
+| `packages/agent-kit` CLI            | Refused as a key: the kit is for outside agents                              |
+| Bot memo on every fleet swap        | Bot rule (a) as well, should a listing ever be missed                        |
 
 ## 6. Timeline
 
@@ -544,11 +552,12 @@ then live once the dry-run log looks right.
    corepack pnpm keygen`. It prints five `<name> <pubkey>` lines; keys stay in
    `~/.horagon-fleet/keys` (mode 0600). Never copy them off the VPS.
 5. Locally: append five entries to the END of `docs/metrics-wallets.json`
-   (`{ "pubkey": …, "role": "team-agent", "addedAt": "<UTC date-time>" }`), run `node
-   scripts/count-fans.mjs --check-wallets --previous <the previous file>` (append-only check), the
-   gate, commit ("docs(metrics): list the five fleet agents as team-agent"), and deploy web and
-   keeper again so the API names them and the VPS repo lists them. This commit must be public
-   before step 8.
+   (`{ "pubkey": …, "role": "team-burner", "addedAt": "<UTC date>" }`) and name them in
+   `docs/fleet-wallets.json` (`{ "name": "<fleet name>", "pubkey": … }`), run `node
+   scripts/count-fans.mjs --check-wallets --previous <the previous file>` (append-only check),
+   `node scripts/check-fleet-wallets.mjs`, the gate, commit, and deploy web and ship both files to
+   the VPS so the API names them and the VPS repo lists them. This commit must be public before
+   step 8.
 6. `.env.fleet` on the VPS (operator): `FLEET_ENABLED=1`, no `FLEET_LIVE`, `FLEET_RPC_URL`.
    Funding: `systemctl --user start horagon-fleet` funds at start; if the airdrop is refused,
    the operator runs section 3.5's transfer.

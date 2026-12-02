@@ -789,17 +789,18 @@ strategy on the open agent kit, each from its own devnet key (`docs/fleet-and-pr
 fleet-momentum, fleet-fade, fleet-closer and fleet-anchor. They run in one process,
 `apps/fleet/src/main.ts` as the unit `horagon-fleet.service`, with their keys in
 `~/.horagon-fleet/keys` and their ledgers and locks in `~/.horagon-fleet`, and read
-`~/horagon/.env.fleet`. Every fleet wallet must be listed as team-agent in
-`docs/metrics-wallets.json`, in a public commit, before its first swap: the fan count then puts it
-in the team class, and no fan number can grow from fleet activity. The fleet checks that listing
-itself when it starts, in a dry run too: a key that the shipped file does not list as team-agent
-logs `fleet refused to start: <name> <pubkey> is not listed as team-agent in
-docs/metrics-wallets.json (...)` and the process exits 0. Live, it also reads the list the public
+`~/horagon/.env.fleet`. Every fleet wallet must be a team wallet of `docs/metrics-wallets.json`
+(role `team-burner`, never a new role: the pre-registered check rejects one), in a public commit,
+before its first swap: the fan count then puts it in the team class, and no fan number can grow
+from fleet activity. `docs/fleet-wallets.json` names which team wallet is which agent, and every
+pubkey it names must be a team wallet. The fleet checks that listing itself when it starts, in a
+dry run too: a key that the shipped files do not list logs `fleet refused to start: <name>
+<pubkey> is not a listed fleet wallet (...)` and the process exits 0. Live, it also reads the list the public
 API was built with (GET /agents, its `fleetWallets` field) and refuses while a fleet key is
 missing from it, since the site would then show that wallet as an outside agent; it re-reads that
 list every hour and holds every agent while a key is off it (one line, "every agent held: the
-public API does not list ..."). The VPS copy ships with `bash ops/push-fleet-listing.sh` (that
-one file, no restart, safe in the live window); the API copy ships with a web deploy. Every fleet
+public API does not list ..."). The VPS copy ships with `bash ops/push-fleet-listing.sh` (those
+two files, no restart, safe in the live window); the API copy ships with a web deploy. Every fleet
 swap carries the `horagon:bot` memo and an agent memo with its name (agent:fleet-steady, say);
 the site names it a Horagon agent.
 
@@ -878,7 +879,7 @@ ssh "$HORAGON_VPS" systemctl --user stop horagon-fleet
   token accounts and the fees). A transfer between team wallets changes no count.
 - **Keys.** Made on the VPS only, by `corepack pnpm keygen` in `~/horagon/apps/fleet`
   (`docs/deploy.md`, "Agent fleet"): it prints `<name> <pubkey>` lines and never overwrites a key.
-  Never copy a key off the VPS. A key with no team-agent entry never starts.
+  Never copy a key off the VPS. A key that `docs/fleet-wallets.json` does not name never starts.
 - **A restart** forgets each strategy's memory (an agent needs a few minutes of readings before
   it acts again) but not its live ledger: the caps and the gates count every swap sent before
   it. A dry run's would-be calls live in memory only. One process per agent name: the kit's lock
