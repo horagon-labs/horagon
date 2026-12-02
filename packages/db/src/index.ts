@@ -1,5 +1,6 @@
 export * from './agent'
 export * from './client'
+export * from './clutch'
 export * from './flags'
 export * from './games'
 export * from './markets'

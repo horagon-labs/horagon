@@ -1,6 +1,8 @@
 // DB rows -> API v1 shapes (the zod schemas in @horagon/sdk/schemas). Pure functions.
-import type { GameWithMarkets, MarketRow, SnapshotRow } from '@horagon/db'
+import type { ClutchRow, GameWithMarkets, MarketRow, SnapshotRow } from '@horagon/db'
 import {
+  CLUTCH_DEFAULTS,
+  type ClutchEvent,
   etDayRange,
   etNextDay,
   etNight,
@@ -140,6 +142,66 @@ export function marketRules(
   return rules
 }
 
+/** The rule line of the Clutch Window's team liquidity, from the detector's defaults. */
+export function clutchRule(): string {
+  const minutes = CLUTCH_DEFAULTS.maxClockSecs / 60
+  return `Team liquidity: when a game is within ${CLUTCH_DEFAULTS.maxMargin} points with ${minutes} minutes or less left in Q4 or overtime, the team may add liquidity once, to keep the pool deep. It is withdrawn when the market halts, or at the final horn, and it is never counted as a fan.`
+}
+
+/** A reserve that went in, or is in: the rule line shows only for these. */
+const LIVE_OR_PAST: ReadonlySet<string> = new Set(['active', 'withdrawn', 'collected'])
+
+/** The depth probe as the keeper quotes it, in whole mUSDC ("10"). */
+const PROBE_USDC = formatAmount(BigInt(CLUTCH_DEFAULTS.depthProbeUsdc) * 1_000_000n)
+
+function clutchDepth(row: ClutchRow): ClutchEvent['depth'] {
+  if (row.impactBeforeBps === null || row.depthAt === null) return null
+  const clean = row.depthClean !== false
+  const after = clean ? row.impactAfterBps : row.impactAfterSimBps
+  if (after === null) return null
+  return {
+    probeUsdc: PROBE_USDC,
+    impactBeforeBps: row.impactBeforeBps,
+    impactAfterBps: after,
+    clean,
+    measuredAt: secs(row.depthAt),
+  }
+}
+
+/**
+ * A `clutch_deposits` row as the game detail shows it: null while `pending` (nothing is known
+ * yet). `haltTs` is the halt's block time, when known: the lag is from the halt to the withdraw,
+ * and null when the withdraw came first.
+ */
+export function toClutch(row: ClutchRow | null, haltTs: number | null): ClutchEvent | null {
+  if (!row || row.state === 'pending') return null
+  const withdrawnAt = row.withdrawnAt ? secs(row.withdrawnAt) : null
+  const lag =
+    withdrawnAt !== null && haltTs !== null && withdrawnAt >= haltTs ? withdrawnAt - haltTs : null
+  return {
+    state: row.state,
+    skipReason: row.skipReason ?? null,
+    detectedAt: secs(row.detectedAt),
+    period: row.period,
+    clockSecs: row.clockSecs,
+    homeScore: row.homeScore,
+    awayScore: row.awayScore,
+    amountUsdc: formatAmount(row.amount),
+    spentUsdc: row.spentUsdc === null ? null : formatAmount(row.spentUsdc),
+    lpWallet: row.lpWallet,
+    depositSig: row.depositSig,
+    depositedAt: row.depositedAt ? secs(row.depositedAt) : null,
+    depth: clutchDepth(row),
+    withdrawSig: row.withdrawSig,
+    withdrawnAt,
+    withdrawPath: row.withdrawPath ?? null,
+    withdrawLagSecs: lag,
+    withdrawRefused: row.withdrawRefused,
+    collectSig: row.collectSig,
+    collectedUsdc: row.collectedUsdc === null ? null : formatAmount(row.collectedUsdc),
+  }
+}
+
 export function toResolution(
   m: MarketRow,
   publicUrl: string,
@@ -171,12 +233,19 @@ export function toGameDetail(
   publicUrl: string,
   activity: GameActivity,
   disputeWindowSecs: number | null,
+  clutch: { row: ClutchRow | null; haltTs: number | null } = { row: null, haltTs: null },
 ): GameDetail {
+  const rules = marketRules(g, g.markets, disputeWindowSecs)
+  if (clutch.row && LIVE_OR_PAST.has(clutch.row.state)) {
+    // After the halt rule: the reserve leaves with the halt.
+    rules.splice(rules.length - 2, 0, clutchRule())
+  }
   return {
     ...toGame(g, prices),
-    rules: marketRules(g, g.markets, disputeWindowSecs),
+    rules,
     resolutions: g.markets.map((m) => toResolution(m, publicUrl, disputeWindowSecs)),
     activity,
+    clutch: toClutch(clutch.row, clutch.haltTs),
   }
 }
 

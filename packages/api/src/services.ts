@@ -54,11 +54,21 @@ export async function horagonMarket(
   return { row, account: await ctx.chain.market(new PublicKey(pubkey)) }
 }
 
-function assertTradable(row: MarketRow, account: MarketAccount, now: number): void {
+/**
+ * `authorityShares`: the LP shares of the market's authority (Horagon's Authority PDA). A halt
+ * withdraws them all and closes the LpPosition, so a pool left with only other liquidity (the
+ * Clutch Window's team reserve, in the seconds before it leaves) is halted, never quoted.
+ */
+function assertTradable(
+  row: MarketRow,
+  account: MarketAccount,
+  now: number,
+  authorityShares: bigint,
+): void {
   if (account.resolved || now >= account.endTs) {
     throw new ApiError('MARKET_CLOSED', 'This market no longer accepts trades')
   }
-  if (row.status === 'halted' || account.totalLpShares === 0n) {
+  if (row.status === 'halted' || account.totalLpShares === 0n || authorityShares === 0n) {
     throw new ApiError('MARKET_HALTED', 'Trading on this market is halted')
   }
 }
@@ -82,7 +92,8 @@ export async function quote(ctx: Ctx, req: QuoteRequest) {
   const { row, account } = await horagonMarket(ctx, req.market)
   // The same effective time quoteSwap uses, so the answer's `now` and its numbers agree.
   const now = effectiveTime(ctx.deps.now(), account.lastAccrualTs)
-  assertTradable(row, account, now)
+  const shares = await ctx.chain.lpShares(new PublicKey(req.market), account.authority)
+  assertTradable(row, account, now, shares)
   const q = quoteSwap({
     pool: toPoolState(account),
     direction: swapDirectionFor(req.side, req.action),

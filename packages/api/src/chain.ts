@@ -1,4 +1,11 @@
-import { decodeMarketAccount, isHoragonError, type MarketAccount, redactUrls } from '@horagon/sdk'
+import {
+  decodeLpPosition,
+  decodeMarketAccount,
+  isHoragonError,
+  lpPositionAddress,
+  type MarketAccount,
+  redactUrls,
+} from '@horagon/sdk'
 import type { AccountInfo, Connection, PublicKey } from '@solana/web3.js'
 import { ApiError } from './problem'
 
@@ -65,6 +72,7 @@ interface Cached<T> {
 export class ChainReader {
   private readonly markets = new Map<string, Cached<MarketAccount>>()
   private readonly pending = new Map<string, Promise<MarketAccount>>()
+  private readonly shares = new Map<string, Cached<bigint>>()
   private hash: Cached<{ blockhash: string; lastValidBlockHeight: number }> | undefined
 
   constructor(
@@ -94,6 +102,21 @@ export class ChainReader {
       // Resolved: the cache holds it. Rejected: the next caller tries again.
       this.pending.delete(key)
     }
+  }
+
+  /**
+   * The LP shares `owner` holds in `market` (its pm-AMM LpPosition), 0n when the account is
+   * absent. Kept `ttlMs` like the market itself. A halt closes the Authority's LpPosition, so
+   * a pool without it is never quoted, whatever other liquidity is left (Clutch Window 9.2).
+   */
+  async lpShares(market: PublicKey, owner: PublicKey): Promise<bigint> {
+    const key = `${market.toBase58()}:${owner.toBase58()}`
+    const hit = this.shares.get(key)
+    if (hit && Date.now() - hit.at < this.ttlMs) return hit.value
+    const [info] = await this.accounts([lpPositionAddress(market, owner)])
+    const value = info ? decodeLpPosition(info.data).shares : 0n
+    this.shares.set(key, { at: Date.now(), value })
+    return value
   }
 
   /** Every key's account in input order, in slices of at most 100 keys per RPC call. */

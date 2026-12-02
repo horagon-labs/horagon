@@ -49,6 +49,11 @@ export interface ApiDeps {
   publicUrl: string
   /** Salt for hashing client IPs before they touch the DB or a log. */
   ipSalt: string
+  /**
+   * The VAPID public key (base64url) browsers subscribe with, from `VAPID_PUBLIC_KEY`. Absent:
+   * the push routes but `/push/unsubscribe` answer 404. The private key never reaches the API.
+   */
+  vapidPublicKey?: string
   version: string
   log: Logger
   /** Unix seconds; injected so tests can freeze time. */

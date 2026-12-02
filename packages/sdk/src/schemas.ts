@@ -233,12 +233,135 @@ export const GameSwapsQuerySchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
+/** How the Clutch Window's team liquidity left the pool (docs/clutch-window.md sections 5, 6). */
+export const ClutchWithdrawPathSchema = z.enum([
+  'halt',
+  'cli',
+  'ops',
+  'horn',
+  'watcher',
+  'split',
+  'late',
+])
+
+/**
+ * The Clutch Window on a game's winner market (docs/clutch-window.md 8.1): team liquidity added
+ * once when the game got close late, withdrawn when the market halted. Never counted as a fan.
+ */
+export const ClutchEventSchema = z.object({
+  state: z.enum(['active', 'withdrawn', 'collected', 'skipped', 'failed']),
+  skipReason: z.enum(['balance', 'sol', 'dry-run']).nullable(),
+  /** The trigger: when the detector fired. */
+  detectedAt: UnixSecondsSchema,
+  period: z.number().int().min(4),
+  clockSecs: z.number().int().nonnegative(),
+  homeScore: z.number().int(),
+  awayScore: z.number().int(),
+  amountUsdc: AmountSchema,
+  /** Deposit + guard swap, from the transaction meta. */
+  spentUsdc: AmountSchema.nullable(),
+  lpWallet: PubkeySchema,
+  depositSig: SignatureSchema.nullable(),
+  depositedAt: UnixSecondsSchema.nullable(),
+  /** Measured, never guessed: null when the after-read failed. */
+  depth: z
+    .object({
+      /** The fixed swap the measure quotes, e.g. "10". */
+      probeUsdc: AmountSchema,
+      impactBeforeBps: z.number().int().nonnegative(),
+      impactAfterBps: z.number().int().nonnegative(),
+      /** False: other trades landed between the reads; the after figure is then simulated at the same price. */
+      clean: z.boolean(),
+      measuredAt: UnixSecondsSchema,
+    })
+    .nullable(),
+  withdrawSig: SignatureSchema.nullable(),
+  withdrawnAt: UnixSecondsSchema.nullable(),
+  withdrawPath: ClutchWithdrawPathSchema.nullable(),
+  /** Seconds from the market's halt to the withdraw; null when no halt is known or it came first. */
+  withdrawLagSecs: z.number().int().nonnegative().nullable(),
+  withdrawRefused: z.boolean(),
+  collectSig: SignatureSchema.nullable(),
+  collectedUsdc: AmountSchema.nullable(),
+})
+
 export const GameDetailSchema = GameSchema.extend({
   /** The "Market rules" text, one rule per item (spec section 6.2). */
   rules: z.array(z.string()),
   resolutions: z.array(ResolutionSchema),
   activity: GameActivitySchema,
+  /** The Clutch Window on the winner market; null when none fired; absent on older builds. */
+  clutch: ClutchEventSchema.nullable().optional(),
 })
+
+export const TeamCodeSchema = z.string().regex(/^[A-Z]{2,5}$/, 'a team code such as MEM')
+
+/** The push services Horagon will POST to. The keeper never sends to any other host (SSRF). */
+const PUSH_HOSTS: ReadonlySet<string> = new Set([
+  'fcm.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+])
+const PUSH_HOST_SUFFIXES = ['.push.apple.com', '.notify.windows.com'] as const
+
+/**
+ * True for an `https:` URL on a known push service: no user info, no port but 443, and a host
+ * that is one of the allowed names or ends in an allowed suffix.
+ */
+export function isPushServiceUrl(raw: string): boolean {
+  if (raw.length > 1024) return false
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return false
+  if (url.port !== '' && url.port !== '443') return false
+  const host = url.hostname.toLowerCase()
+  return PUSH_HOSTS.has(host) || PUSH_HOST_SUFFIXES.some((s) => host.endsWith(s))
+}
+
+export const PushKeysSchema = z.strictObject({
+  p256dh: z.string().regex(/^[A-Za-z0-9_-]{86,88}={0,2}$/, 'a P-256 public key, base64url'),
+  auth: z.string().regex(/^[A-Za-z0-9_-]{21,24}={0,2}$/, 'a push auth secret, base64url'),
+})
+export const PushEndpointSchema = z
+  .url()
+  .max(1024)
+  .refine(isPushServiceUrl, 'not a known push service')
+/** Followed team codes, 1 to 30, deduplicated in order. */
+export const PushTeamsSchema = z
+  .array(TeamCodeSchema)
+  .min(1)
+  .max(30)
+  .transform((t) => [...new Set(t)])
+
+export const PushSubscribeRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  keys: PushKeysSchema,
+  teams: PushTeamsSchema,
+})
+export const PushTeamsRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  auth: PushKeysSchema.shape.auth,
+  teams: PushTeamsSchema,
+})
+export const PushUnsubscribeRequestSchema = z.strictObject({
+  endpoint: PushEndpointSchema,
+  auth: PushKeysSchema.shape.auth,
+})
+export const PushRotateRequestSchema = z.strictObject({
+  old: PushUnsubscribeRequestSchema,
+  endpoint: PushEndpointSchema,
+  keys: PushKeysSchema,
+})
+export const PushKeyResponseSchema = z.object({
+  /** The VAPID public key, base64url (an uncompressed P-256 point, 65 bytes). */
+  publicKey: z.string().regex(/^[A-Za-z0-9_-]{86,88}$/, 'a VAPID public key, base64url'),
+})
+export const PushStateResponseSchema = z.object({ teams: z.array(TeamCodeSchema) })
+export const PushRemovedResponseSchema = z.object({ removed: z.boolean() })
 
 export const GamesQuerySchema = z.strictObject({
   /**
@@ -728,6 +851,15 @@ export type Outcome = z.infer<typeof OutcomeSchema>
 export type MarketSummary = z.infer<typeof MarketSummarySchema>
 export type Game = z.infer<typeof GameSchema>
 export type GameDetail = z.infer<typeof GameDetailSchema>
+export type ClutchEvent = z.infer<typeof ClutchEventSchema>
+export type ClutchWithdrawPath = z.infer<typeof ClutchWithdrawPathSchema>
+export type PushSubscribeRequest = z.infer<typeof PushSubscribeRequestSchema>
+export type PushTeamsRequest = z.infer<typeof PushTeamsRequestSchema>
+export type PushUnsubscribeRequest = z.infer<typeof PushUnsubscribeRequestSchema>
+export type PushRotateRequest = z.infer<typeof PushRotateRequestSchema>
+export type PushKeyResponse = z.infer<typeof PushKeyResponseSchema>
+export type PushStateResponse = z.infer<typeof PushStateResponseSchema>
+export type PushRemovedResponse = z.infer<typeof PushRemovedResponseSchema>
 export type GameActivity = z.infer<typeof GameActivitySchema>
 /** One swap on a game's winner market and who sent it (`GameActivity.moves`). */
 export type GameMove = NonNullable<GameActivity['moves']>[number]

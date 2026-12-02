@@ -718,6 +718,49 @@ All are under `/api/v1/push/*`:
 - **Config:** `ApiDeps.vapidPublicKey?: string` from `VAPID_PUBLIC_KEY` (`packages/api/src/config.ts`),
   checked against the base64url pattern at load. The private key never reaches the API.
 
+### 9.4 As built by the foundation (deviations and additions)
+
+The foundation commit follows sections 7 to 9 with these changes, each for the reason given:
+
+- **`PUSH_FULL`** is `code: RATE_LIMITED`, `status: 503`, `reason: 'PUSH_FULL'`, with
+  `retry-after: 3600`. `HoragonErrorCode` is a closed set that `docs/errors.md` documents, so no
+  new code was added for one answer.
+- **Sponsor guard (9.2).** `sponsor/validate.ts` exports `swappedMarkets(tx)` (the markets of the
+  transaction's pm-AMM `swap` instructions; claims and redeems are no swaps and still pass). The
+  read lives in `sponsor/submit.ts`, as step 9 right before the simulation, so a refusal releases
+  the reservation like a failed simulation. It checks the Authority LpPosition only, not the
+  GameMarket status: `halt` withdraws every Authority share and closes that account in the same
+  instruction, so its absence is the halt as the pool sees it. The answer is `MARKET_HALTED`
+  (409, what the trade screen already explains) with `reason: 'SPONSOR_MARKET_CLOSED'`.
+- **Quote guard (9.2).** `ChainReader.lpShares(market, owner)` reads the LpPosition with its own
+  1 s cache (one `getMultipleAccountsInfo` per market per second), next to the market's own read.
+  An absent account counts as 0 shares: the quote fails closed with `MARKET_HALTED`.
+- **`withdrawLagSecs`** needs the halt's block time, which the detail did not carry. The route
+  reads it with the existing `haltTimeReader` (finalized only, 2 s timeout, kept for the app's
+  life), and only when a row has `withdrawn_at` and the winner market has a `halt_sig`.
+- **`depth.probeUsdc`** is `CLUTCH_DEFAULTS.depthProbeUsdc`: the row stores no probe size. A
+  keeper override of the probe must therefore not be used in production.
+- **`VAPID_PUBLIC_KEY`** that is set but malformed is logged by name and treated as unset (pings
+  off, 404); it never stops the API.
+- **DB additions:** `getPushSubscription(db, endpointHash)` (the API reads the row to compare
+  `auth` in constant time, then writes with the `hash + auth` predicate as well);
+  `rotatePushSubscription` returns the new row or null; `sweepPushSubscriptions` and
+  `prunePushRateLimits` take an optional `now` for tests; `PUSHED_MARKETS_KEPT = 16`.
+  `ClutchRow`, `NewClutch`, `ClutchPatch`, `PushSubscriptionRow`, `PushTarget` are exported types,
+  and `CLUTCH_STATES`, `CLUTCH_SKIP_REASONS`, `CLUTCH_WITHDRAW_PATHS` the value lists.
+- **SDK additions:** `ClutchWithdrawPathSchema`, `PushTeamsSchema`, `CLUTCH_MODES` /
+  `ClutchMode`, `DEPTH_PROBE_RAW`, and the inferred types (`ClutchEvent`, `Push*Request`,
+  `Push*Response`). `pm-amm/lp.ts` is exported from the root entry and the `./pm-amm` subpath;
+  `depthOf` / `withDeposit` from the root and `./math`. `buildDepositLiquidityIx` refuses an
+  amount of 0 or above u64. `LP_POSITION_DISCRIMINATOR` and `LP_POSITION_LEN` are exported.
+- **API layout:** the push routes are a sub-app (`pushRoutes(deps, clientIp)`) mounted at
+  `/api/v1/push`; the zod hook both apps use moved to `packages/api/src/validation.ts`. The
+  global CORS stays GET-only, so a cross-origin preflight for a POST gets no `POST` in
+  `access-control-allow-methods`.
+- **Rate-limit refunds:** a wrong `auth` (404) keeps its tokens spent; a 429 from a later bucket,
+  a 503 or a server fault gives the taken tokens back.
+- **`packages/db/test/db.test.ts`** lists the two new tables (its truncate and its table list).
+
 ## 10. The push sender (keeper)
 
 `apps/keeper/src/clutch/push.ts`, using `web-push` (exact pin, for example `3.6.7`, plus

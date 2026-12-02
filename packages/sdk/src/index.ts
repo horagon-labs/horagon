@@ -6,6 +6,7 @@ export * from './agent'
 export * from './amount'
 export * from './client'
 export * from './cluster'
+export * from './clutch'
 export * from './errors'
 export * from './et'
 export {
@@ -23,6 +24,9 @@ export {
 } from './evidence'
 export {
   DEFAULT_SLIPPAGE_BPS,
+  DEPTH_PROBE_RAW,
+  type Depth,
+  depthOf,
   effectiveTime,
   type PoolState,
   type QuoteSwapInput,
@@ -30,6 +34,7 @@ export {
   SWAP_DIRECTIONS,
   type SwapDirection,
   type SwapQuote,
+  withDeposit,
 } from './math'
 export * from './model'
 export * from './nights'
@@ -39,6 +44,7 @@ export * from './pm-amm/errors'
 export * from './pm-amm/instructions'
 export * from './pm-amm/ix'
 export * from './pm-amm/live'
+export * from './pm-amm/lp'
 export * from './pm-amm/market'
 export {
   deriveLpPosition,

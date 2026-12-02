@@ -5,7 +5,7 @@ import { connectPostgres, type Db } from '@horagon/db'
 import { DEVNET_MUSDC_MINT, HoragonError, HoragonProgram } from '@horagon/sdk'
 import { Connection, Keypair, PublicKey } from '@solana/web3.js'
 import bs58 from 'bs58'
-import pino from 'pino'
+import pino, { type Logger } from 'pino'
 import { z } from 'zod'
 import type { ApiDeps } from './deps'
 import { pmAmmFaucet } from './faucet'
@@ -113,6 +113,24 @@ function reserveAmount(env: Record<string, string | undefined>, cap: bigint): bi
   return BigInt(lamports)
 }
 
+/** A VAPID public key: an uncompressed P-256 point, base64url without padding. */
+export const VAPID_PUBLIC_KEY_PATTERN = /^[A-Za-z0-9_-]{86,88}$/
+
+/**
+ * `VAPID_PUBLIC_KEY`, or undefined when it is unset or malformed: pings are then off (the push
+ * routes answer 404) and the rest of the API runs. A malformed key is logged by name only.
+ */
+export function vapidPublicKeyFrom(
+  env: Record<string, string | undefined>,
+  log: Pick<Logger, 'warn'>,
+): string | undefined {
+  const raw = env.VAPID_PUBLIC_KEY?.trim()
+  if (!raw) return undefined
+  if (VAPID_PUBLIC_KEY_PATTERN.test(raw)) return raw
+  log.warn('VAPID_PUBLIC_KEY is not a base64url P-256 public key: pings are off')
+  return undefined
+}
+
 export function depsFromEnv(env: Record<string, string | undefined>, db?: Db): ApiDeps {
   const need = (k: string) => {
     const v = env[k]
@@ -135,6 +153,8 @@ export function depsFromEnv(env: Record<string, string | undefined>, db?: Db): A
       ? loadKeypairFile('SPONSOR_KEYPAIR', env.SPONSOR_KEYPAIR)
       : undefined
   const dailyCapLamports = sponsorKeypair ? solAmount(env, 'SPONSOR_DAILY_CAP_SOL', 2) : 0n
+  const log = pino({ level: env.LOG_LEVEL ?? 'info', base: { service: 'api' } })
+  const vapidPublicKey = vapidPublicKeyFrom(env, log)
   return {
     db: db ?? connectPostgres(need('DATABASE_URL')).db,
     connection: new Connection(rpcUrl, {
@@ -162,9 +182,10 @@ export function depsFromEnv(env: Record<string, string | undefined>, db?: Db): A
     faucet: pmAmmFaucet(env.HORAGON_FAUCET_URL),
     publicUrl: (env.HORAGON_PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
     ipSalt: need('IP_HASH_SALT'),
+    ...(vapidPublicKey ? { vapidPublicKey } : {}),
     // `||`, not `??`: a CLI deploy sets VERCEL_GIT_COMMIT_SHA to an empty string.
     version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || env.HORAGON_VERSION || 'dev',
-    log: pino({ level: env.LOG_LEVEL ?? 'info', base: { service: 'api' } }),
+    log,
     now: () => Math.floor(Date.now() / 1000),
   }
 }
