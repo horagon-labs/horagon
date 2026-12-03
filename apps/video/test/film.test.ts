@@ -116,7 +116,7 @@ describe('the pitch script', () => {
     expect(F.clutchFinal.value).toBe('ORL 104, DAL 96')
     expect(F.clutchOn.value).toBe('on')
     expect(`${F.clutchFired.value} of ${F.clutchNightGames.value}`).toBe('2 of 11')
-    // "Five more disclosed agents went live today. ... twenty-seven swaps from four wallets. ...
+    // "On December third, five more disclosed agents went live. ... twenty-seven swaps from four wallets. ...
     // still zero of a hundred."
     expect(F.fleetCountNow.value).toBe('5')
     expect(F.fleetSwapsNow.value).toBe('0')
@@ -127,6 +127,17 @@ describe('the pitch script', () => {
     expect(s6?.tts).toMatch(/Magic led the Mavericks by two with four fifty-seven left/)
     expect(s6?.tts).toMatch(/twenty-seven swaps from four wallets/)
     expect(s6?.tts).not.toMatch(/held back/)
+    // The depth is a quote from the pool's state: no trade is said to have moved the price.
+    expect(s6?.tts).toMatch(/a small trade would move the price/)
+    expect(s6?.tts).not.toMatch(/trade moved/)
+    expect(s6?.subtitle).not.toMatch(/trade moved/)
+    // Dates, never "today": the film is watched after the day it was cut.
+    expect(F.fleetLiveDate.value.slice(8)).toBe('03')
+    expect(s6?.tts).toMatch(/On December third, five more disclosed agents went live\./)
+    for (const t of [s6?.tts, s6?.subtitle]) expect(t).not.toMatch(/\btoday\b/i)
+    // Less came back than went in: the caption says why, from the README.
+    expect([F.clutchSpent.value, F.clutchCollected.value]).toEqual(['1,001', '791.118707'])
+    expect(F.clutchGap.value).toBe('part of the difference only moved between team wallets')
   })
 
   it('plans at most 3:00, and cuts to at most 3:00 on the voice recorded now', () => {

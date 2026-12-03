@@ -403,21 +403,29 @@ const s5: PitchScene = {
 const clutchDay = Number(F.clutchNight.value.slice(8))
 /** The same night in the captions' form: "ET 12-02". */
 const clutchEt = `ET ${F.clutchNight.value.slice(5)}`
+/** The day the fleet went live, as the voice says it ("December third"). */
+const fleetDay = Number(F.fleetLiveDate.value.slice(8))
+/** No-break spaces between a figure and its unit, so a caption never splits "13:30 UTC". */
+const units = (s: string) => s.replace(/(\d) (UTC|ET|mUSDC)\b/g, '$1\u00a0$2')
 
 const s6: PitchScene = {
   id: 'S6',
   title: 'So far, and this week',
-  tts: "Built during this hackathon: the Clutch Window. On December second, the Magic led the Mavericks by two with four fifty-seven left. The keeper added one thousand of team liquidity to that pool, once, so a small trade moved the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. Five more disclosed agents went live today. And fans have started: twenty-seven swaps from four wallets. Our pre-registered metric is still zero of a hundred. The next move can be yours, or your agent's. No agent counts as a fan.",
-  subtitle: `Built during this hackathon: the Clutch Window. On December ${clutchDay}, the Magic led the Mavericks by ${F.clutchLead.value} with ${F.clutchClock.value.replace(/^Q4 /, '')} left. The keeper added ${F.clutchAmount.value} mUSDC of team liquidity to that pool, once, so a small trade moved the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. ${F.fleetCountNow.value} more disclosed agents went live today. And fans have started: ${F.proofFansNow.value} swaps from ${F.fanWalletsNow.value} wallets. Our pre-registered metric is still ${F.fans3Now.value} of ${F.targetNow.value}. The next move can be yours, or your agent's. No agent counts as a fan.`,
+  tts: "Built during this hackathon: the Clutch Window. On December second, the Magic led the Mavericks by two with four fifty-seven left. The keeper added one thousand of team liquidity to that pool, once, so a small trade would move the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. On December third, five more disclosed agents went live. And fans have started: twenty-seven swaps from four wallets. Our pre-registered metric is still zero of a hundred. The next move can be yours, or your agent's. No agent counts as a fan.",
+  subtitle: `Built during this hackathon: the Clutch Window. On December ${clutchDay}, the Magic led the Mavericks by ${F.clutchLead.value} with ${F.clutchClock.value.replace(/^Q4 /, '')} left. The keeper added ${F.clutchAmount.value} mUSDC of team liquidity to that pool, once, so a small trade would move the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. On December ${fleetDay}, ${F.fleetCountNow.value} more disclosed agents went live. And fans have started: ${F.proofFansNow.value} swaps from ${F.fanWalletsNow.value} wallets. Our pre-registered metric is still ${F.fans3Now.value} of ${F.targetNow.value}. The next move can be yours, or your agent's. No agent counts as a fan.`,
   plannedSec: 35,
-  // Draft 6: two long breaths in the recording are shortened (1,577 ms after "the Clutch
-  // Window." and 1,346 ms after "the Magic won.", voice.json pausesMs), so the scene's speech
-  // stays inside 42 s with the 400 ms beat before the invitation kept.
-  beats: [
-    { before: 'On December second', ms: -700 },
-    { before: 'Five more disclosed', ms: -400 },
-    { before: 'The next move', ms: 400 },
-  ],
+  // Draft 7: the take of 2026-12-03 runs 39.9 s, so no breath is trimmed. Each cut lands on
+  // the end of the pause before its phrase, measured (voice.json pausesMs), not estimated.
+  marks: {
+    'On December second': 3634,
+    'so a small trade': 13277,
+    'At the final horn': 17192,
+    'On December third': 22939,
+    'And fans have started': 27152,
+    'Our pre-registered metric': 31393,
+    'The next move': 35446,
+  },
+  beats: [{ before: 'The next move', ms: 400 }],
   // Draft 6: the card of what was built opens the scene; the real game page shows the Clutch
   // Window's first event, pushed in onto its depth line; the depth before and after is drawn from
   // the same read; then /agent, the proof strip and the metric, each under its line.
@@ -436,7 +444,9 @@ const s6: PitchScene = {
           lenSec: 12,
           url: `${site}/game/${F.clutchGameId.value}`,
           captured: 'captured 2026-12-03 08:00 UTC (site db149dc)',
-          zoom: { to: 1.6, x: 0.36, y: 0.3 },
+          // Draft 7: the hold frames only the two team-liquidity blocks (page px 186-1123 by
+          // 112-639): no header, no side cards, no sliver of the chart.
+          zoom: { to: 2.05, x: 0.341, y: 0.348 },
         },
       },
       'On December second',
@@ -458,7 +468,7 @@ const s6: PitchScene = {
           zoom: { to: 1.3, x: 0.48, y: 0.55 },
         },
       },
-      'Five more disclosed',
+      'On December third',
     ),
     shot(
       'P6-05',
@@ -473,7 +483,8 @@ const s6: PitchScene = {
           lenSec: 6,
           url: `${site}/`,
           captured: 'captured 2026-12-03 08:01 UTC (site db149dc)',
-          zoom: { to: 1.667, x: 0.345, y: 0.5 },
+          // Draft 7: the view starts below the hero (page px 345 down), so no half line of it shows.
+          zoom: { to: 1.667, x: 0.345, y: 0.62 },
         },
       },
       'And fans have started',
@@ -483,38 +494,55 @@ const s6: PitchScene = {
   ],
   captions: [
     cap(
-      `Built during the hackathon, from ${F.windowFrom.value} · Clutch Window on since ${F.clutchOnSince.value}`,
+      units(
+        `Built during the hackathon, from ${F.windowFrom.value} · Clutch Window on since ${F.clutchOnSince.value}`,
+      ),
       [F.windowFrom, F.clutchOnSince, F.clutchOn],
       0,
       3.5,
     ),
     cap(
-      `${F.clutchGame.value}, ${clutchEt} · ${F.clutchClock.value}, ${F.clutchScore.value} · ${F.clutchAmount.value} mUSDC of team liquidity, once`,
+      units(
+        `${F.clutchGame.value}, ${clutchEt} · ${F.clutchClock.value}, ${F.clutchScore.value} · ${F.clutchAmount.value} mUSDC of team liquidity, once`,
+      ),
       [F.clutchGame, F.clutchNight, F.clutchClock, F.clutchScore, F.clutchAmount],
       3.5,
       10,
       { anchor: 'On December second' },
     ),
+    // Draft 7: the card above says the numbers; the caption says what they are.
     cap(
-      `A ${F.clutchProbe.value} mUSDC buy: ${F.impactBefore.value} points of price impact before, ${F.impactAfter.value} after, quoted from the pool`,
+      `Quoted from the pool's state, not a trade · after the deposit, ${F.impactShare.value} of the move before`,
       [F.clutchProbe, F.impactBefore, F.impactAfter, F.impactShare],
       10,
       14,
       { anchor: 'so a small trade' },
     ),
     cap(
-      `Out at the final horn, before the halt · ${F.clutchCollected.value} mUSDC back to the team · Final: ${F.clutchFinal.value}`,
-      [F.clutchWithdrawPath, F.clutchCollected, F.clutchFinal, F.clutchDepositSig],
+      units(
+        `Out at the final horn, before the halt · ${F.clutchSpent.value} mUSDC in, ${F.clutchCollected.value} back · ${F.clutchGap.value}`,
+      ),
+      [
+        F.clutchWithdrawPath,
+        F.clutchSpent,
+        F.clutchCollected,
+        F.clutchGap,
+        F.clutchFinal,
+        F.clutchDepositSig,
+      ],
       14,
       20,
       { anchor: 'At the final horn' },
     ),
+    // Draft 7: the board on screen says "built, with no swap yet"; the caption says why.
     cap(
-      `${F.fleetCountNow.value} fleet agents, live since ${F.fleetLiveDate.value} · ${F.fleetSwapsNow.value} swaps so far`,
-      [F.fleetCountNow, F.fleetLiveDate, F.fleetSwapsNow],
+      units(
+        `${F.fleetCountNow.value} fleet agents, live since ${F.fleetLiveSince.value} · no NBA market had opened when read, so no swap yet`,
+      ),
+      [F.fleetCountNow, F.fleetLiveSince, F.fleetSwapsNow],
       20,
       23,
-      { anchor: 'Five more disclosed' },
+      { anchor: 'On December third' },
     ),
     cap(
       `On chain so far: ${F.proofSwapsNow.value} swaps · ${F.proofFansNow.value} by ${F.fanWalletsNow.value} fan wallets`,

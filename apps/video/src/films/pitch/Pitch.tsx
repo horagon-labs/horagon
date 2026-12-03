@@ -763,13 +763,13 @@ function BuiltNow() {
       "Clutch Window: team liquidity for a close game's last minutes, out by the halt",
       `${F.clutchOn.value} · fired in ${F.clutchFired.value} of ${F.clutchNightGames.value}, ET ${F.clutchNight.value.slice(5)}`,
     ],
-    ["A Web Push ping when a followed team's game opens its window", 'on with the same flag'],
+    ["A Web Push ping when a followed team's game opens its window", F.pushLive.value],
     [
       `${F.fleetCountNow.value} fleet agents on the open agent kit`,
       `live since ${F.fleetLiveDate.value} · ${F.fleetSwapsNow.value} swaps`,
     ],
-    ['Proof strip and chain tape on the home page', 'live'],
-    ['Agents board with a calibration measure, /agent', 'live'],
+    ['Proof strip and chain tape on the home page', F.proofLive.value],
+    ['Agents board with a calibration measure, /agent', F.proofLive.value],
   ]
   return (
     <AbsoluteFill>
@@ -798,11 +798,16 @@ function BuiltNow() {
         </div>
       </Card>
       <Strip
-        text={`Read ${F.clutchOn.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/games?date=${F.clutchNight.value} and each game's .clutch, /api/v1/agents · ${F.fleetLiveDate.source}`}
+        text={`Read ${F.clutchOn.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/games?date=${F.clutchNight.value} and each game's .clutch, /api/v1/agents · README.md:231-234 @ ${F.fleetLiveDate.source.split(' @ ')[1]}`}
       />
     </AbsoluteFill>
   )
 }
+
+/** A signature cut on purpose: its first and last 8 characters. */
+const sigShort = (sig: string) => `${sig.slice(0, 8)}…${sig.slice(-8)}`
+/** The game page's own one-decimal form (apps/web/lib/chrono/clutch-reserve.ts:51, toFixed(1)). */
+const points1 = (v: string) => Number(v).toFixed(1)
 
 /**
  * P6-08 (draft 6): the Clutch Window's first event, ORL @ DAL. The depth the keeper measured
@@ -861,8 +866,8 @@ function ClutchDepth(p: { cut: FilmCut }) {
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: 28,
+            flexDirection: 'column',
+            gap: 22,
             marginTop: 38,
             paddingTop: 28,
             borderTop: `1.5px solid ${C.rule}`,
@@ -876,6 +881,7 @@ function ClutchDepth(p: { cut: FilmCut }) {
               borderRadius: 999,
               padding: '8px 22px',
               whiteSpace: 'nowrap',
+              alignSelf: 'flex-start',
             }}
           >
             Team liquidity, never counted as a fan
@@ -884,6 +890,7 @@ function ClutchDepth(p: { cut: FilmCut }) {
             style={{
               ...MACHINE,
               fontSize: 28,
+              whiteSpace: 'nowrap',
               opacity: out,
               transform: `translateY(${(1 - out) * 8}px)`,
             }}
@@ -893,7 +900,7 @@ function ClutchDepth(p: { cut: FilmCut }) {
         </div>
       </Card>
       <Strip
-        text={`Drawn from /api/v1/games/${F.clutchGameId.value} .clutch (depth: a quote from the pool, not a trade) · deposit ${F.clutchDepositSig.value}`}
+        text={`From /api/v1/games/${F.clutchGameId.value} .clutch · depth quoted from the pool, not a trade (page: ${points1(F.impactBefore.value)}, ${points1(F.impactAfter.value)}) · deposit ${sigShort(F.clutchDepositSig.value)}, in full in pitch-sources.srt`}
       />
     </AbsoluteFill>
   )

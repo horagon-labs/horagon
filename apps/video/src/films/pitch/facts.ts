@@ -341,6 +341,14 @@ const nowLine = (n: number, re: RegExp) => {
 const fleetLive = nowLine(231, /\*\*Live\*\* since (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2} UTC)/)
 const flagOn = nowLine(233, /`FLAG_CLUTCH` on since (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2} UTC)/)
 const fans3Now = nowLine(130, /has a target of (\d+) and stands at (\d+)/)
+// The other rows of the "built" card: the README's own state words (P6-07 cites lines 231-234).
+const proofLive = nowLine(232, /\| \*\*(Live)\*\*\s+\|/)
+const pushLive = nowLine(234, /\*\*(Live)\*\* (with the same flag)/)
+// Why less came back than went in: the README's words for the night's two events.
+const gapLine = nowLine(
+  66,
+  /each deposit with its (\d+) mUSDC guard swap\).*`horagon:bot` trades the same pools, so (part of the difference only moved between team wallets)/,
+)
 if (fans3Now[1] !== ((metrics.lines[20] as string).match(/at least (\d+)/)?.[1] ?? ''))
   throw new Error(`README.md:130 @ ${readmeNow.commit}: a target other than docs/metrics.md:21`)
 const fleetLamportsNow = fleetBalancesNow.balances.reduce((a, b) => a + b.lamports, 0)
@@ -618,6 +626,14 @@ export const PITCH_FACTS = {
     `${orlSrc}: withdrawPath (horn: at the keeper's read of the final horn, before the halt), withdrawn ${utcOfTs(ce.withdrawnAt ?? 0)}, ${ce.withdrawSig}`,
   ),
   clutchCollected: fact(ce.collectedUsdc ?? '', `${orlSrc}: collectedUsdc`),
+  clutchSpent: fact(
+    thousands(Number(ce.spentUsdc)),
+    `${orlSrc}: spentUsdc (amountUsdc ${ce.amountUsdc} and its ${gapLine[1]} mUSDC guard swap, README.md:66 @ ${readmeNow.commit})`,
+  ),
+  clutchGap: fact(
+    gapLine[2] as string,
+    `README.md:66 @ ${readmeNow.commit} (horagon:bot trades the same pools; the game page says so)`,
+  ),
   clutchFinal: fact(
     `${orlDal.body.away} ${orlDal.body.awayScore}, ${orlDal.body.home} ${orlDal.body.homeScore}`,
     orlFinalSrc,
@@ -643,6 +659,11 @@ export const PITCH_FACTS = {
   ),
   // S6 as of 2026-12-03: the fleet and the fans
   fleetLiveDate: fact(fleetLive[1] as string, `README.md:231 @ ${readmeNow.commit}`),
+  proofLive: fact((proofLive[1] as string).toLowerCase(), `README.md:232 @ ${readmeNow.commit}`),
+  pushLive: fact(
+    `${(pushLive[1] as string).toLowerCase()} ${pushLive[2]}`,
+    `README.md:234 @ ${readmeNow.commit}`,
+  ),
   fleetLiveSince: fact(`${fleetLive[1]} ${fleetLive[2]}`, `README.md:231 @ ${readmeNow.commit}`),
   fleetCountNow: fact(fleetNow.length, `${agentsNowSrc}: agents of kind fleet-agent`),
   fleetSwapsNow: fact(
