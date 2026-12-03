@@ -103,7 +103,11 @@ function serverClient(): HoragonClient {
   return client
 }
 
-/** Nothing to keep: the read failed or was late. Thrown, so the data cache keeps nothing. */
+/**
+ * Nothing to keep: the read failed or was late. Thrown, so the data cache keeps nothing. When a
+ * background refresh of a stale entry throws it, Next logs "revalidating cache with key: ..." once
+ * per refresh and keeps the stale entry: expected while the database or the API is down.
+ */
 class Missing extends Error {}
 
 /**
@@ -137,20 +141,100 @@ async function throughDataCache<T>(
 }
 
 /**
- * The held value at once; else one read (or the one in flight) within `capMs`; else, when that
- * read is late or failed, the last good value this process ever held, at any age. Each carries
- * its own `asOf`, which the page shows, so an older snapshot is dated, never passed off as new.
- * Null only when no read ever answered.
+ * The data cache alone, asked from inside a request, where a stale entry is served at once while
+ * it refreshes in the background: the checked answer, or null on a failed read or any cache error.
+ * Never reads directly. Null at once with the data cache off.
  */
-async function heldWithin<T>(cache: Peek<T>, capMs: number): Promise<T | null> {
+async function keptNow<T>(
+  kept: () => Promise<unknown>,
+  check: (raw: unknown) => T | null,
+): Promise<T | null> {
+  if (!dataCacheOn()) return null
+  try {
+    return check(await kept())
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The warm-up at server start runs outside any request: the data cache is not ready there (or
+ * rebuilds a stale entry in the foreground), so it reads the cold database directly and holds the
+ * one load slot. While it runs, a page asks the data cache itself (`keptNow`) beside it.
+ */
+interface BootWarm<T> {
+  cache: Peek<T>
+  /** The warm-up: `cache.warm()`, remembered while it runs. */
+  warm(): Promise<void>
+  /** True while the warm-up's read is still in flight. */
+  running(): boolean
+}
+
+function bootWarm<T>(cache: Peek<T>): BootWarm<T> {
+  let run: Promise<void> | null = null
+  return {
+    cache,
+    warm() {
+      const mine = cache.warm()
+      run = mine
+      void mine.finally(() => {
+        if (run === mine) run = null
+      })
+      return mine
+    },
+    running: () => run !== null,
+  }
+}
+
+/** The first non-null answer, or null once every read settled without one. */
+function firstOf<T>(reads: Promise<T | null>[]): Promise<T | null> {
+  return new Promise((resolve) => {
+    let left = reads.length
+    for (const read of reads) {
+      void read.then(
+        (v) => {
+          left -= 1
+          if (v !== null) resolve(v)
+          else if (left === 0) resolve(null)
+        },
+        () => {
+          left -= 1
+          if (left === 0) resolve(null)
+        },
+      )
+    }
+  })
+}
+
+/**
+ * The held value at once; else one read (or the one in flight) within `capMs`, raced, when given,
+ * against `kept` (the data cache asked from this request, whose answer is then held); else, when
+ * that read is late or failed, the last good value this process ever held, at any age. Each
+ * carries its own `asOf`, which the page shows, so an older snapshot is dated, never passed off as
+ * new. Null only when no read ever answered.
+ */
+async function heldWithin<T>(
+  cache: Peek<T>,
+  capMs: number,
+  kept?: () => Promise<T | null>,
+): Promise<T | null> {
   const held = cache.peek()
   if (held) return held
-  const fresh = await within(
-    cache.warm().then(() => cache.peek()),
-    capMs,
-  )
+  const reads = [cache.warm().then(() => cache.peek())]
+  if (kept) {
+    reads.push(
+      kept().then((v) => {
+        if (v !== null) cache.offer(v)
+        return v
+      }),
+    )
+  }
+  const fresh = await within(firstOf(reads), capMs)
   return fresh ?? cache.last()
 }
+
+/** A snapshot's own read time (unix seconds) in ms: its freshness is judged by that. */
+const asOfMs = (v: { asOf: number }) => v.asOf * 1000
 
 const boards = ttlCache<InitialBoard>(INITIAL_TTL_MS)
 const games = ttlCache<InitialGame>(INITIAL_TTL_MS)
@@ -333,23 +417,28 @@ const keptProof = unstable_cache(
  * background read starts, through the data cache (keptProof); a failed read is remembered for
  * 30 s. Held on globalThis so instrumentation.ts's warm-up fills the pages' cache.
  */
+const checkProof = (raw: unknown) => ProofSchema.safeParse(raw).data ?? null
 const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Proof> }
 sharedProof.__horagonProof ??= peekCache<Proof>(
   async () => {
     try {
-      return await throughDataCache(
-        keptProof,
-        (raw) => ProofSchema.safeParse(raw).data ?? null,
-        () => loadProof(serverClient(), PROOF_READ_MS),
+      return await throughDataCache(keptProof, checkProof, () =>
+        loadProof(serverClient(), PROOF_READ_MS),
       )
     } catch {
       // depsFromEnv throws without its environment (a local build): no counts.
       return null
     }
   },
-  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS },
+  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS, asOfMs },
 )
 const proofs = sharedProof.__horagonProof
+/** Held on globalThis beside the cache it warms: instrumentation.ts and the pages share both. */
+const sharedProofWarm = globalThis as typeof globalThis & { __horagonProofWarm?: BootWarm<Proof> }
+if (sharedProofWarm.__horagonProofWarm?.cache !== proofs) {
+  sharedProofWarm.__horagonProofWarm = bootWarm(proofs)
+}
+const proofWarm = sharedProofWarm.__horagonProofWarm
 
 /** The proof this process holds, or null (cold, or the last read failed). Never waits. */
 export function peekProof(): Proof | null {
@@ -358,17 +447,29 @@ export function peekProof(): Proof | null {
 
 /** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
 export function warmProof(): Promise<void> {
-  return proofs.warm()
+  return proofWarm.warm()
 }
 
 /**
  * The proof for one page: the held counts at once, else one read (or the one in flight) within
- * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers; when that read
- * is late or failed, the last counts ever held, dated by their read line (heldWithin). Null only
- * when no read ever answered: the strip then says it was not read in time. Never throws.
+ * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers; while the
+ * in-flight read is the start's warm-up (a direct read of a cold database), the data cache is
+ * asked from this request beside it, so the kept counts come at once. When every read is late or
+ * failed, the last counts ever held, dated by their read line (heldWithin). Null only when no read
+ * ever answered: the strip then says it was not read in time. Never throws.
  */
 export function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
-  return heldWithin(proofs, capMs)
+  return heldWithin(proofs, capMs, proofWarm.running() ? keptProofNow : undefined)
+}
+
+let keptProofRead: Promise<Proof | null> | null = null
+
+/** The data cache's proof for a page during the warm-up: one ask at a time, shared. */
+function keptProofNow(): Promise<Proof | null> {
+  keptProofRead ??= keptNow(keptProof, checkProof).finally(() => {
+    keptProofRead = null
+  })
+  return keptProofRead
 }
 
 /** GET /agents kept across server instances (Next's data cache), as keptProof. */
@@ -400,7 +501,7 @@ const boardsOfAgents = peekCache<AgentsBoard>(
       return null
     }
   },
-  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS },
+  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS, asOfMs },
 )
 
 /**

@@ -109,6 +109,54 @@ describe('peekCache keeps the last good value for a late read', () => {
     cache.last()
     expect(load).toHaveBeenCalledTimes(calls)
   })
+
+  it('a value already old by its own read time is asked for again after failMs, not freshMs', async () => {
+    let t = 1_000_000
+    let asOf = 0
+    const load = vi.fn(async () => ({ asOf }))
+    const cache = peekCache(load, {
+      freshMs: 60_000,
+      staleMs: 600_000,
+      failMs: 30_000,
+      asOfMs: (v) => v.asOf,
+      nowMs: () => t,
+    })
+    // A stale kept snapshot, read days ago, lands: still served, and checked again in 30 s.
+    await cache.warm()
+    expect(cache.peek()).toEqual({ asOf: 0 })
+    t += 29_999
+    cache.peek()
+    expect(load).toHaveBeenCalledTimes(1)
+    asOf = t + 1
+    t += 1
+    expect(cache.peek()).toEqual({ asOf: 0 })
+    expect(load).toHaveBeenCalledTimes(2)
+    await cache.warm()
+    // The newer snapshot is fresh by its own time: the usual 60 s again.
+    expect(cache.peek()).toEqual({ asOf: t })
+    t += 59_999
+    cache.peek()
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it('offer() holds a value read elsewhere, never an older one over a newer', () => {
+    const t = 1_000
+    const load = vi.fn(async () => null)
+    const cache = peekCache<{ asOf: number }>(load, {
+      freshMs: 60_000,
+      staleMs: 600_000,
+      failMs: 30_000,
+      asOfMs: (v) => v.asOf,
+      nowMs: () => t,
+    })
+    cache.offer({ asOf: 900 })
+    expect(cache.last()).toEqual({ asOf: 900 })
+    cache.offer({ asOf: 500 })
+    expect(cache.last()).toEqual({ asOf: 900 })
+    cache.offer({ asOf: 950 })
+    expect(cache.peek()).toEqual({ asOf: 950 })
+    expect(load).not.toHaveBeenCalled()
+  })
 })
 
 describe('a late fresh read shows the last good snapshot (in process)', () => {
@@ -218,6 +266,33 @@ describe('a cold instance starts from the snapshot kept across instances', () =>
     kept.read.mockRejectedValue(new Error('Invariant: incrementalCache missing'))
     expect(await down.api.initialAgents(50)).toEqual(BOARD)
     expect(down.loadAgents).toHaveBeenCalledTimes(1)
+  })
+
+  it('the first visit after the start warm-up gets the kept proof, not the cold database', async () => {
+    const { api, loadProof } = await coldInstance()
+    loadProof.mockImplementation(never)
+    // At server start (instrumentation.ts) no request runs yet: the data cache is not ready, so
+    // the warm-up reads the cold database directly. Inside the first request it answers.
+    kept.read.mockRejectedValueOnce(new Error('Invariant: incrementalCache missing'))
+    kept.read.mockImplementation(async () => JSON.parse(JSON.stringify(PROOF)))
+    void api.warmProof()
+    await settle()
+    expect(loadProof).toHaveBeenCalledTimes(1)
+    expect(await api.proofWithin(50)).toEqual(PROOF)
+    // Held for the next visitor too, while the warm-up's direct read is still out.
+    expect(api.peekProof()).toEqual(PROOF)
+    expect(loadProof).toHaveBeenCalledTimes(1)
+  })
+
+  it('without a warm-up in flight, a page joins the one read and asks nothing more', async () => {
+    const { api, loadProof } = await coldInstance()
+    loadProof.mockResolvedValue(PROOF)
+    void api.warmProof()
+    await settle()
+    await settle()
+    const asked = kept.read.mock.calls.length
+    expect(await api.proofWithin(50)).toEqual(PROOF)
+    expect(kept.read).toHaveBeenCalledTimes(asked)
   })
 
   it('a failed read keeps nothing and is not read twice', async () => {
