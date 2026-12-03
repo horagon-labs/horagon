@@ -2,8 +2,9 @@
 // ever waiting for it. `peek()` answers at once from what this process already holds: a fresh or
 // up-to-`staleMs` value, else nothing. When the value is past `freshMs`, or missing, it starts one
 // background load it does not await. A failed or empty load is remembered for `failMs`, so a down
-// API costs no route a timeout and is asked again at most once per `failMs`. Pure: the clock and
-// the loader come in, so the tests drive both.
+// API costs no route a timeout and is asked again at most once per `failMs`. `last()` is the last
+// good value at any age, for a page whose fresh read was late: never dropped by a failed load.
+// Pure: the clock and the loader come in, so the tests drive both.
 
 export interface PeekOptions {
   /** Younger than this, the value is served and no load starts. */
@@ -20,6 +21,11 @@ export interface Peek<T> {
   peek(): T | null
   /** Starts a load if one is due and resolves once it has settled: the warm-up at start. */
   warm(): Promise<void>
+  /**
+   * The last good value at any age, or null when no load has ever answered. Never starts a load:
+   * the fallback when a fresh read is late, so a page shows a dated snapshot, never an empty state.
+   */
+  last(): T | null
 }
 
 export function peekCache<T>(load: () => Promise<T | null>, opts: PeekOptions): Peek<T> {
@@ -61,6 +67,9 @@ export function peekCache<T>(load: () => Promise<T | null>, opts: PeekOptions): 
     warm() {
       if (due(nowMs())) return start()
       return inflight ?? Promise.resolve()
+    },
+    last() {
+      return held?.value ?? null
     },
   }
 }

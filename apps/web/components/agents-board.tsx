@@ -17,6 +17,7 @@ import {
   FLEET_LISTED_LEAD,
   FLEET_WAITING_MORE,
   fleetWaitingLead,
+  readLine,
   WALLETS_DOC,
 } from '../lib/proof'
 import { Glyph } from './glyph'
@@ -114,7 +115,14 @@ function Waiting({ rows, wallets }: { rows: BoardRow[]; wallets: readonly string
   )
 }
 
-export function AgentsBoard({ board }: { board: Board | undefined }) {
+export function AgentsBoard({
+  board,
+  now = Math.floor(Date.now() / 1000),
+}: {
+  board: Board | undefined
+  /** The reader's time (unix seconds): the read line gets a date when it is not today's (UTC). */
+  now?: number
+}) {
   if (!board) {
     return (
       <p
@@ -130,6 +138,11 @@ export function AgentsBoard({ board }: { board: Board | undefined }) {
   const [agent, strategy, swaps, games, volume, calibration] = BOARD_COLUMNS
   return (
     <div data-agents-board="ok">
+      {/* When the board was read, as the proof strip says it: a board kept from an earlier read
+          (a fresh one was late) is dated, never passed off as live. */}
+      <p className="ledger mb-2 text-12 text-ink-muted" data-agents-read>
+        {readLine(board.asOf, now)}
+      </p>
       {/* md and up: one table, numbers right-aligned in the machine voice. */}
       <table className="hidden w-full border-collapse text-left md:table">
         <thead>
