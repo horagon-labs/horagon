@@ -9,8 +9,12 @@ import { secsLeft } from '@horagon/sdk/replay'
 import { z } from 'zod'
 import { easternDate, type Feed, type FeedGame, type FeedSnapshot, type FeedStatus } from './types'
 
+// site.api.espn.com answers 403 (Akamai "Access Denied") to every client since 2026-12-02
+// 18:14 UTC; site.web.api.espn.com serves the same scoreboard JSON. ESPN_SCOREBOARD_URL
+// overrides it without a code change.
 export const ESPN_SCOREBOARD_URL =
-  'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'
+  process.env.ESPN_SCOREBOARD_URL ??
+  'https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'
 export const espnScoreboardUrl = (gameDate: string) =>
   `${ESPN_SCOREBOARD_URL}?dates=${gameDate.replaceAll('-', '')}`
 export const USER_AGENT = 'horagon-keeper/0.1'
