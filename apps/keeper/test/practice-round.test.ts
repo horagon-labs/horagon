@@ -30,7 +30,7 @@ import {
   type SkipInput,
 } from '../src/practice/round'
 import { PRACTICE_FIXTURES_DIR, PracticeFeed } from '../src/practice/runs'
-import { PRACTICE_FOOTPRINT_SECS } from '../src/practice/slots'
+import { PRACTICE_FOOTPRINT_SECS, PRACTICE_SPACING_SECS } from '../src/practice/slots'
 import { LAMPORTS_PER_MARKET } from '../src/treasury'
 import { account } from './chain-fixtures'
 import { createdMarketId, PracticeChain, program, STATUS } from './practice-chain'
@@ -153,8 +153,8 @@ async function roundsTo(until: number, step = 5): Promise<string[]> {
 
 const ID = 'practice-401910007p0'
 const TIP = SLOT + 600
-/** The next run's slot, back to back (K1): one footprint, 56 min, after the first one's. */
-const NEXT = SLOT + PRACTICE_FOOTPRINT_SECS
+/** The next run's slot (K1): one spacing, 42 min, after the first one's. */
+const NEXT = SLOT + PRACTICE_SPACING_SECS
 /** MEM@CLE went Final 9,173.8 recorded seconds after its tip-off, 9,293.8 here: 1,549 s at 6x. */
 const FINAL = TIP + 1_549
 
@@ -190,14 +190,8 @@ describe('a Practice round', () => {
       expect.objectContaining({ name: 'replay', url: `${BASE}/2026-11-18-MEM-at-CLE.json` }),
     ])
     expect(chain.market(ID)?.uri).toBe(`${PUBLIC}/api/v1/evidence/${ID}/winner`)
-    // The 900 s window, then finalize and recycle.
-    expect(await roundsTo(TIP + 1_800 + 900 + 10, 60)).toEqual([`finalize ${ID}`, `recycle ${ID}`])
-    expect((await getGame(h.db, ID))?.markets[0]?.status).toBe('recycled')
-    // The keeper's own pages stay off the guardian's chat: a Practice run needs nobody.
-    expect(alerts).toEqual([])
-    // The whole loop: 10 min to tip-off, 30 to end_ts, 15 of window, so 55 min from the slot.
-    expect(now - SLOT).toBeLessThanOrEqual(55 * 60 + 10)
-    // Back to back (K1): the next run is promised one footprint after the slot, and starts then.
+    // K1: the next run is promised one spacing after the slot, and starts then, while this one
+    // waits out its dispute window: the next market opens beside a run that only settles.
     expect((await arena.round()).nextAt).toBe(NEXT + 600)
     await roundsTo(NEXT - 5)
     expect(await getGame(h.db, 'practice-401910007p1')).toBeNull()
@@ -205,6 +199,18 @@ describe('a Practice round', () => {
     expect((await getGame(h.db, 'practice-401910007p1'))?.scheduledTipoff.getTime()).toBe(
       (NEXT + 600) * 1000,
     )
+    expect((await getGame(h.db, ID))?.markets[0]?.status).toBe('proposed')
+    // The 900 s window, then finalize and recycle; the next run's market opened meanwhile.
+    expect(await roundsTo(TIP + 1_800 + 900 + 10, 60)).toEqual([
+      'create practice-401910007p1',
+      `finalize ${ID}`,
+      `recycle ${ID}`,
+    ])
+    expect((await getGame(h.db, ID))?.markets[0]?.status).toBe('recycled')
+    // The keeper's own pages stay off the guardian's chat: a Practice run needs nobody.
+    expect(alerts).toEqual([])
+    // The whole loop: 10 min to tip-off, 30 to end_ts, 15 of window, so 55 min from the slot.
+    expect(now - SLOT).toBeLessThanOrEqual(55 * 60 + 10)
   })
 
   it('creates its market under a random id stored before the create is sent (R9)', async () => {
@@ -350,7 +356,7 @@ describe('a Practice round', () => {
     now += 30
     expect(await arena.round()).toMatchObject({
       started: ID,
-      nextAt: SLOT + 60 + PRACTICE_FOOTPRINT_SECS + 600,
+      nextAt: SLOT + 60 + PRACTICE_SPACING_SECS + 600,
     })
     // A balance that cannot be read changes nothing.
     arena = arenaOf({
@@ -363,11 +369,11 @@ describe('a Practice round', () => {
       },
     })
     now = SLOT + 1_800
-    expect((await arena.round()).nextAt).toBe(SLOT + 60 + PRACTICE_FOOTPRINT_SECS + 600)
+    expect((await arena.round()).nextAt).toBe(SLOT + 60 + PRACTICE_SPACING_SECS + 600)
   })
 
   it('promises no next tip-off with too little mUSDC, or under the SOL floor', async () => {
-    // A run in flight: no slot is due inside its footprint, only the promise is checked.
+    // A run in flight: no slot is due inside its spacing, only the promise is checked.
     expect((await arena.round()).started).toBe(ID)
     now = SLOT + 1_800
     funds = 0n
@@ -392,13 +398,14 @@ describe('a Practice round', () => {
         gameDate: '2026-12-06',
         home: 'BOS',
         away: 'NYK',
-        // 15:00 UTC: its window [14:00, 18:00] holds back every slot after 12:30 until 18:00.
-        scheduledTipoff: new Date(Date.parse('2026-12-06T15:00:00Z')),
+        // 14:30 UTC: its window [13:30, 17:30] holds back every slot after 12:30 until 17:30,
+        // the 12:42 one included: its run would not be finalized 4 min before 13:30.
+        scheduledTipoff: new Date(Date.parse('2026-12-06T14:30:00Z')),
         status: 'scheduled',
         p0: 0.5,
       },
     ])
-    expect((await arena.round()).nextAt).toBe(Date.parse('2026-12-06T18:10:00Z') / 1000)
+    expect((await arena.round()).nextAt).toBe(Date.parse('2026-12-06T17:40:00Z') / 1000)
   })
 })
 
@@ -449,15 +456,29 @@ describe('practiceSkip, the guards', () => {
     expect(practiceSkip({ ...ok, flagOn: false })).toBe('flag-off')
   })
 
-  it('skips while another Practice run is not settled', () => {
+  it('skips while the last Practice market trades, or two runs are not settled', () => {
     const market = (status: string) => [{ kind: 0, status }] as GameWithMarkets['markets']
-    for (const status of ['open', 'halted', 'proposed', 'challenged']) {
-      const practice = [game({ id: 'practice-x', league: 'PRACTICE', markets: market(status) })]
-      expect(practiceSkip({ ...ok, practice }), status).toBe('run-unsettled')
+    const run = (id: string, status: string) =>
+      game({ id, league: 'PRACTICE', markets: market(status) })
+    // A market that still trades, or waits for a guardian, holds the slot.
+    for (const status of ['open', 'challenged']) {
+      expect(practiceSkip({ ...ok, practice: [run('practice-x', status)] }), status).toBe(
+        'run-unsettled',
+      )
+    }
+    // K1: one run past its halt, waiting out end_ts or its dispute window, does not.
+    for (const status of ['halted', 'proposed']) {
+      expect(practiceSkip({ ...ok, practice: [run('practice-x', status)] }), status).toBeNull()
+      // Two unsettled runs do: the one before must be finalized first.
+      for (const other of ['halted', 'proposed']) {
+        const practice = [run('practice-w', other), run('practice-x', status)]
+        expect(practiceSkip({ ...ok, practice }), `${other}, ${status}`).toBe('run-unsettled')
+      }
     }
     for (const status of ['finalized', 'recycled']) {
-      const practice = [game({ id: 'practice-x', league: 'PRACTICE', markets: market(status) })]
-      expect(practiceSkip({ ...ok, practice }), status).toBeNull()
+      expect(practiceSkip({ ...ok, practice: [run('practice-x', status)] }), status).toBeNull()
+      const practice = [run('practice-w', status), run('practice-x', 'proposed')]
+      expect(practiceSkip({ ...ok, practice }), `${status}, proposed`).toBeNull()
     }
     // A run whose market is still to be created counts; one whose create window passed does not.
     const pending = game({ league: 'PRACTICE', scheduledTipoff: new Date((SLOT + 300) * 1000) })
@@ -466,13 +487,14 @@ describe('practiceSkip, the guards', () => {
     expect(practiceSkip({ ...ok, practice: [lapsed] })).toBeNull()
   })
 
-  it('skips when an NBA window [tip - 60 min, close] overlaps [start, start + 90 min]', () => {
-    // Tip-off 14:30: its window opens 13:30, exactly when the 12:00 run's 90 min end. No overlap.
+  it('skips when an NBA window [tip - 60 min, close] overlaps [start, start + 60 min]', () => {
+    // Tip-off 14:00: its window opens 13:00, exactly when the 12:00 run's 60 min end (its 56 min
+    // footprint and 4 min more). No overlap.
     expect(
-      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:30:00Z') })] }),
+      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:00:00Z') })] }),
     ).toBeNull()
     expect(
-      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:29:59Z') })] }),
+      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T13:59:59Z') })] }),
     ).toBe('nba-window')
     // A game that tipped off at 09:30 is open until its close, 12:30 at the latest.
     expect(
@@ -504,6 +526,7 @@ describe('practiceSkip, the guards', () => {
 
   it('promises no slot while a run waits for a guardian or is overdue, none inside a run in flight', () => {
     const F = PRACTICE_FOOTPRINT_SECS
+    const S = PRACTICE_SPACING_SECS
     const run = (status: string, start: number) =>
       game({
         id: 'practice-x',
@@ -516,11 +539,12 @@ describe('practiceSkip, the guards', () => {
     // No run behind: the next minute.
     expect(at(SLOT, [])).toBe(SLOT + 60)
     expect(at(SLOT + 30, [])).toBe(SLOT + 60)
-    // A run in flight since SLOT: one footprint after its slot.
-    expect(at(SLOT + 600, [run('open', SLOT)])).toBe(SLOT + F)
-    expect(at(SLOT + 600, [run('open', SLOT + 1_801)])).toBe(SLOT + 1_800 + F)
+    // A run in flight since SLOT: one spacing after its slot, inside its footprint.
+    expect(at(SLOT + 600, [run('open', SLOT)])).toBe(SLOT + S)
+    expect(at(SLOT + 600, [run('open', SLOT + 1_801)])).toBe(SLOT + 1_800 + S)
+    expect(at(SLOT + S - 60, [run('halted', SLOT)])).toBe(SLOT + S)
     // Settled early, the spacing still holds: the promise made during the run is kept.
-    expect(at(SLOT + 3_300, [run('finalized', SLOT)])).toBe(SLOT + F)
+    expect(at(SLOT + S - 60, [run('finalized', SLOT)])).toBe(SLOT + S)
     // Challenged: it waits for a guardian, so no slot is promised.
     expect(at(SLOT + 3_000, [run('challenged', SLOT)])).toBeNull()
     // Settling late: the next minute, a minute at a time, until 10 min past its footprint.
@@ -531,10 +555,10 @@ describe('practiceSkip, the guards', () => {
     // An NBA window holds slots back until it closes: tip-off 13:00 holds [12:00, 16:00].
     const nba = [game({ scheduledTipoff: tip('2026-12-06T13:00:00Z') })]
     expect(nextFreeSlot({ now: SLOT, nba, practice: [] })).toBe(SLOT + 14_400)
-    // Its window opens at 14:00: the last free slot is 12:30, 90 min before.
+    // Its window opens at 14:00: the last free slot is 13:00, 60 min before.
     const later = [game({ scheduledTipoff: tip('2026-12-06T15:00:00Z') })]
-    expect(nextFreeSlot({ now: SLOT + 1_740, nba: later, practice: [] })).toBe(SLOT + 1_800)
-    expect(nextFreeSlot({ now: SLOT + 1_800, nba: later, practice: [] })).toBe(SLOT + 21_600)
+    expect(nextFreeSlot({ now: SLOT + 3_540, nba: later, practice: [] })).toBe(SLOT + 3_600)
+    expect(nextFreeSlot({ now: SLOT + 3_600, nba: later, practice: [] })).toBe(SLOT + 21_600)
   })
 
   it("skips when the Authority's SOL would not cover the NBA reserve after the run's market", () => {
