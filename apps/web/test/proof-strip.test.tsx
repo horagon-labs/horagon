@@ -542,10 +542,10 @@ describe('the fleet is named where "our bot" alone would be untrue (4.8)', () =>
     expect(
       disclosure({ calls: { agent: 30, fans: 1, fanWallets: 1, others: 12, fleet: 10 } }),
     ).toBe(
-      "Our disclosed bot (horagon:bot) made 30 of the 43 calls on this dial, trading toward our win model; Horagon's fleet agents made 10; fans made 1, other bots 2. None of them counts as a fan.",
+      "Fans made 1 of the 43 calls on this dial. Our disclosed bot (horagon:bot) made 30, trading toward our win model; Horagon's disclosed fleet agents 10; other bots 2. No agent counts as a fan.",
     )
     expect(disclosure({ calls: { agent: 30, fans: 1, fanWallets: 1, others: 2 } })).toBe(
-      'Our disclosed bot (horagon:bot) made 30 of the 33 calls on this dial, trading toward our win model; fans made 1, other bots 2. It never counts as a fan.',
+      'Fans made 1 of the 33 calls on this dial. Our disclosed bot (horagon:bot) made 30, trading toward our win model; other bots 2. Bots never count as fans.',
     )
   })
 })

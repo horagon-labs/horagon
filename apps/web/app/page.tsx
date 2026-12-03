@@ -55,7 +55,6 @@ import {
 import {
   agentNoteHolds,
   firstScreen,
-  type ScreenState,
   screenState,
   type ToldNight,
   toldNight,
@@ -145,9 +144,11 @@ const boardLeft = (loads: Loads) =>
  * The CTA (§7.3): the page's Suspense shows the same-size fallback from the first paint, and the
  * real CTA streams into the same box when its data comes, up to CTA_LATE_MS after the request.
  * Data that never comes (or a board that did not answer) leaves the fallback settled: its static,
- * true line and a link to /practice, never a check that reads as still running.
+ * true line and a link to /practice, never a check that reads as still running. Its state is its
+ * own board's, not the tense's: a board later than CTA_CAP_MS leaves the tense at "nothing
+ * open", and the CTA must still lead to the markets that are open.
  */
-async function CtaSlot({ loads, state }: { loads: Loads; state: ScreenState }) {
+async function CtaSlot({ loads }: { loads: Loads }) {
   const left = Math.max(0, CTA_LATE_MS - (Date.now() - loads.started))
   const got = await within(Promise.all([loads.board, loads.practice]), left)
   if (!got || got[0].games === undefined) return <CtaFallback settled />
@@ -155,7 +156,7 @@ async function CtaSlot({ loads, state }: { loads: Loads; state: ScreenState }) {
   return (
     <CtaBlock
       cta={ctaOf({
-        state,
+        state: screenState(b.games, b.now),
         games: b.games,
         upcoming: b.upcoming,
         noneAhead: b.noneAhead,
@@ -288,7 +289,7 @@ export default async function TonightPage() {
         state={state}
         cta={
           <Suspense fallback={<CtaFallback />}>
-            <CtaSlot loads={loads} state={state} />
+            <CtaSlot loads={loads} />
           </Suspense>
         }
         check={

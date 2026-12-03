@@ -21,6 +21,7 @@ import { WalletProvider } from '../components/wallet'
 import { at, game, market } from '../lib/chrono/fixtures'
 import { initialBoard, initialLastNight, initialPractice, initialStory } from '../lib/server/api'
 import { firstScreen, storyNight } from '../lib/server/first-screen'
+import { CTA_CAP_MS, FAN_JOB } from '../lib/server/hero'
 import { type LastNight, rowsOfNight } from '../lib/server/last-night'
 import { storyOfNight } from '../lib/server/story'
 
@@ -432,8 +433,16 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
         hero: 'face',
       },
       {
+        // The next Practice run (1 h 45 min) tips off after NYK's game (1 h 2 min): the NBA night.
         s: 'S6 between runs',
         p: { games: friday(), now: S2_NOW, practice: BETWEEN },
+        tense: 'idle',
+        cta: 'tonight',
+        hero: 'face',
+      },
+      {
+        s: 'S6 between runs, Practice first',
+        p: { games: friday(), now: S2_NOW, practice: { ...BETWEEN, nextAt: S2_NOW + 47 * 60 } },
         tense: 'idle',
         cta: 'practice-next',
         hero: 'face',
@@ -454,7 +463,34 @@ describe('/ renders the layout firstScreen picks (§3, §7 page.tsx)', () => {
         expect(html, where).toContain('data-moment-chips')
         expect(html, where).toContain('data-disclosure')
       }
+      // The fan's job is the first line under the brand, in every tense, before the H1.
+      expect(html, where).toContain(`data-fan-job="true">${FAN_JOB}<`)
+      expect(html.indexOf('data-fan-job'), where).toBeLessThan(html.indexOf('id="hero-title"'))
     }
+  })
+
+  // The 23:55 UTC report: markets open, a Practice run on the court, and a board later than the
+  // tense's cap, so the tense says nothing is open. The CTA reads its own board when it comes and
+  // leads to the open game, never to Practice.
+  it('a board later than the tense cap still sends the CTA to the open market', async () => {
+    vi.mocked(initialBoard).mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () => resolve({ games: preopen(), upcoming: null, now: S3_NOW }),
+            CTA_CAP_MS + 200,
+          ),
+        ),
+    )
+    vi.mocked(initialLastNight).mockResolvedValue(LAST)
+    vi.mocked(initialPractice).mockResolvedValue(PRACTICE)
+    vi.mocked(initialStory).mockResolvedValue(STORY)
+    const { prelude } = await prerender(<WalletProvider>{await TonightPage()}</WalletProvider>)
+    const html = await new Response(prelude).text()
+    expect(html).toContain('data-tense="idle"')
+    expect(html).toContain('data-cta="open"')
+    expect(html).not.toContain('data-cta="practice-now"')
+    expect(html).toMatch(/data-cta="open"><a href="\/game\/nba-401909326"/)
   })
 
   it('between runs: no card, the full story, and the foot keeps the next tip-off line', async () => {
