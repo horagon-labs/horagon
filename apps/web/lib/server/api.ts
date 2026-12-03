@@ -7,6 +7,7 @@ import 'server-only'
 import { createApp, depsFromEnv } from '@horagon/api'
 import {
   type AgentsBoard,
+  AgentsBoardSchema,
   etNight,
   type Game,
   type Night,
@@ -14,6 +15,7 @@ import {
   NightSchema,
   type PracticeResponse,
   type Proof,
+  ProofSchema,
   type RecordResponse,
 } from '@horagon/sdk'
 import { HoragonClient } from '@horagon/sdk/client'
@@ -100,6 +102,139 @@ function serverClient(): HoragonClient {
       })
   return client
 }
+
+/**
+ * Nothing to keep: the read failed or was late. Thrown, so the data cache keeps nothing. When a
+ * background refresh of a stale entry throws it, Next logs "revalidating cache with key: ..." once
+ * per refresh and keeps the stale entry: expected while the database or the API is down.
+ */
+class Missing extends Error {}
+
+/**
+ * The data cache is for deploys: off in tests (no Next runtime), and for the local gates, whose
+ * loopback upstream changes its answers by scenario (scripts/lib/serve.mjs `--upstream`).
+ */
+const dataCacheOn = () =>
+  process.env.NEXT_RUNTIME !== undefined &&
+  localUpstream(process.env.HORAGON_LOCAL_UPSTREAM) === null
+
+/**
+ * A snapshot read through Next's data cache, which every server instance shares: a cold instance
+ * gets the last kept answer at once (a stale one is served while the cache reads again in the
+ * background) instead of waiting on a cold database. A kept answer comes back as JSON: it is
+ * checked again, never trusted as it is. `Missing` (the read failed or was late, nothing kept) is
+ * null; any other failure of the cache itself reads directly. Off in tests and the local gates.
+ */
+async function throughDataCache<T>(
+  kept: () => Promise<unknown>,
+  check: (raw: unknown) => T | null,
+  direct: () => Promise<T | null>,
+): Promise<T | null> {
+  if (!dataCacheOn()) return direct()
+  try {
+    const answer = check(await kept())
+    if (answer !== null) return answer
+  } catch (err) {
+    if (err instanceof Missing) return null
+  }
+  return direct()
+}
+
+/**
+ * The data cache alone, asked from inside a request, where a stale entry is served at once while
+ * it refreshes in the background: the checked answer, or null on a failed read or any cache error.
+ * Never reads directly. Null at once with the data cache off.
+ */
+async function keptNow<T>(
+  kept: () => Promise<unknown>,
+  check: (raw: unknown) => T | null,
+): Promise<T | null> {
+  if (!dataCacheOn()) return null
+  try {
+    return check(await kept())
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The warm-up at server start runs outside any request: the data cache is not ready there (or
+ * rebuilds a stale entry in the foreground), so it reads the cold database directly and holds the
+ * one load slot. While it runs, a page asks the data cache itself (`keptNow`) beside it.
+ */
+interface BootWarm<T> {
+  cache: Peek<T>
+  /** The warm-up: `cache.warm()`, remembered while it runs. */
+  warm(): Promise<void>
+  /** True while the warm-up's read is still in flight. */
+  running(): boolean
+}
+
+function bootWarm<T>(cache: Peek<T>): BootWarm<T> {
+  let run: Promise<void> | null = null
+  return {
+    cache,
+    warm() {
+      const mine = cache.warm()
+      run = mine
+      void mine.finally(() => {
+        if (run === mine) run = null
+      })
+      return mine
+    },
+    running: () => run !== null,
+  }
+}
+
+/** The first non-null answer, or null once every read settled without one. */
+function firstOf<T>(reads: Promise<T | null>[]): Promise<T | null> {
+  return new Promise((resolve) => {
+    let left = reads.length
+    for (const read of reads) {
+      void read.then(
+        (v) => {
+          left -= 1
+          if (v !== null) resolve(v)
+          else if (left === 0) resolve(null)
+        },
+        () => {
+          left -= 1
+          if (left === 0) resolve(null)
+        },
+      )
+    }
+  })
+}
+
+/**
+ * The held value at once; else one read (or the one in flight) within `capMs`, raced, when given,
+ * against `kept` (the data cache asked from this request, whose answer is then held); else, when
+ * that read is late or failed, the last good value this process ever held, at any age. Each
+ * carries its own `asOf`, which the page shows, so an older snapshot is dated, never passed off as
+ * new. Null only when no read ever answered.
+ */
+async function heldWithin<T>(
+  cache: Peek<T>,
+  capMs: number,
+  kept?: () => Promise<T | null>,
+): Promise<T | null> {
+  const held = cache.peek()
+  if (held) return held
+  const reads = [cache.warm().then(() => cache.peek())]
+  if (kept) {
+    reads.push(
+      kept().then((v) => {
+        if (v !== null) cache.offer(v)
+        return v
+      }),
+    )
+  }
+  const fresh = await within(firstOf(reads), capMs)
+  return fresh ?? cache.last()
+}
+
+/** A snapshot's own read time (unix seconds) in ms: its freshness is judged by that. */
+const asOfMs = (v: { asOf: number }) => v.asOf * 1000
 
 const boards = ttlCache<InitialBoard>(INITIAL_TTL_MS)
 const games = ttlCache<InitialGame>(INITIAL_TTL_MS)
@@ -261,26 +396,49 @@ export function warmRecord(): Promise<void> {
 }
 
 /**
+ * GET /proof kept across server instances (Next's data cache, 60 s like the API's own
+ * cache-control), so a cold instance shows the last kept counts, dated, while a newer read runs.
+ * Its own generous bound, not the page's: a read that lands after the page stopped waiting
+ * (proofWithin) is still kept for the next visitor.
+ */
+const keptProof = unstable_cache(
+  async (): Promise<Proof> => {
+    const proof = await loadProof(serverClient(), PROOF_READ_MS)
+    if (!proof) throw new Missing()
+    return proof
+  },
+  ['horagon-proof-v1'],
+  { revalidate: PROOF_TTL_MS / 1000 },
+)
+
+/**
  * GET /proof for the home page's proof strip and chain tape (docs/fleet-and-proof.md 4.6). A count
  * up to 6 h old is served (its read line says when, with the date off today's); past 60 s a
- * background read starts; a failed read is remembered for 30 s. Held on globalThis so
- * instrumentation.ts's warm-up fills the pages' cache.
+ * background read starts, through the data cache (keptProof); a failed read is remembered for
+ * 30 s. Held on globalThis so instrumentation.ts's warm-up fills the pages' cache.
  */
+const checkProof = (raw: unknown) => ProofSchema.safeParse(raw).data ?? null
 const sharedProof = globalThis as typeof globalThis & { __horagonProof?: Peek<Proof> }
 sharedProof.__horagonProof ??= peekCache<Proof>(
   async () => {
     try {
-      // Its own generous bound, not the page's: a read that lands after the page stopped
-      // waiting (proofWithin) is still kept for the next visitor.
-      return await loadProof(serverClient(), PROOF_READ_MS)
+      return await throughDataCache(keptProof, checkProof, () =>
+        loadProof(serverClient(), PROOF_READ_MS),
+      )
     } catch {
       // depsFromEnv throws without its environment (a local build): no counts.
       return null
     }
   },
-  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS },
+  { freshMs: PROOF_TTL_MS, staleMs: PROOF_STALE_MS, failMs: PROOF_FAIL_MS, asOfMs },
 )
 const proofs = sharedProof.__horagonProof
+/** Held on globalThis beside the cache it warms: instrumentation.ts and the pages share both. */
+const sharedProofWarm = globalThis as typeof globalThis & { __horagonProofWarm?: BootWarm<Proof> }
+if (sharedProofWarm.__horagonProofWarm?.cache !== proofs) {
+  sharedProofWarm.__horagonProofWarm = bootWarm(proofs)
+}
+const proofWarm = sharedProofWarm.__horagonProofWarm
 
 /** The proof this process holds, or null (cold, or the last read failed). Never waits. */
 export function peekProof(): Proof | null {
@@ -289,65 +447,78 @@ export function peekProof(): Proof | null {
 
 /** The warm-up (instrumentation.ts): one read at server start, settled before it resolves. */
 export function warmProof(): Promise<void> {
-  return proofs.warm()
+  return proofWarm.warm()
 }
 
 /**
  * The proof for one page: the held counts at once, else one read (or the one in flight) within
- * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers. Null when the
- * read is late or failed: the strip then says it was not read in time. Never throws.
+ * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers; while the
+ * in-flight read is the start's warm-up (a direct read of a cold database), the data cache is
+ * asked from this request beside it, so the kept counts come at once. When every read is late or
+ * failed, the last counts ever held, dated by their read line (heldWithin). Null only when no read
+ * ever answered: the strip then says it was not read in time. Never throws.
  */
-export async function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
-  const held = proofs.peek()
-  if (held) return held
-  return (
-    (await within(
-      proofs.warm().then(() => proofs.peek()),
-      capMs,
-    )) ?? null
-  )
+export function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
+  return heldWithin(proofs, capMs, proofWarm.running() ? keptProofNow : undefined)
 }
+
+let keptProofRead: Promise<Proof | null> | null = null
+
+/** The data cache's proof for a page during the warm-up: one ask at a time, shared. */
+function keptProofNow(): Promise<Proof | null> {
+  keptProofRead ??= keptNow(keptProof, checkProof).finally(() => {
+    keptProofRead = null
+  })
+  return keptProofRead
+}
+
+/** GET /agents kept across server instances (Next's data cache), as keptProof. */
+const keptAgents = unstable_cache(
+  async (): Promise<AgentsBoard> => {
+    const board = await loadAgents(serverClient(), AGENTS_READ_MS)
+    if (!board) throw new Missing()
+    return board
+  },
+  ['horagon-agents-v1'],
+  { revalidate: AGENTS_TTL_MS / 1000 },
+)
 
 /**
  * GET /agents for /agent: one read at a time per instance, bounded by AGENTS_READ_MS, never by a
  * page's wait, so a read that lands after a page stopped waiting fills the cache for the next
- * visitor. A failed read is remembered for AGENTS_FAIL_MS.
+ * visitor; through the data cache (keptAgents), so a cold instance starts from the last kept
+ * board. A failed read is remembered for AGENTS_FAIL_MS.
  */
 const boardsOfAgents = peekCache<AgentsBoard>(
   async () => {
     try {
-      return (await loadAgents(serverClient(), AGENTS_READ_MS)) ?? null
+      return await throughDataCache(
+        keptAgents,
+        (raw) => AgentsBoardSchema.safeParse(raw).data ?? null,
+        async () => (await loadAgents(serverClient(), AGENTS_READ_MS)) ?? null,
+      )
     } catch {
       return null
     }
   },
-  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS },
+  { freshMs: AGENTS_TTL_MS, staleMs: AGENTS_STALE_MS, failMs: AGENTS_FAIL_MS, asOfMs },
 )
 
 /**
  * The /agent board: the held board at once, else the read (or the one in flight) within the first
- * frame's budget. Undefined when the read failed or was late (the page says so). Never throws.
+ * frame's budget; when that read is late or failed, the last board ever held, dated by its read
+ * line (heldWithin). Undefined only when no read ever answered (the page says so). Never throws.
  */
 export async function initialAgents(
   capMs: number = INITIAL_TIMEOUT_MS,
 ): Promise<AgentsBoard | undefined> {
-  const held = boardsOfAgents.peek()
-  if (held) return held
-  return (
-    (await within(
-      boardsOfAgents.warm().then(() => boardsOfAgents.peek()),
-      capMs,
-    )) ?? undefined
-  )
+  return (await heldWithin(boardsOfAgents, capMs)) ?? undefined
 }
 
 type Story = { night: Night; game: NightGame } | null
 
 /** The shared /nights reads, one per date (STORY_READ_CAP_MS); only a found story is kept. */
 const stories = ttlCache<Story>(STORY_TTL_MS)
-
-/** No night to keep: the read failed or was late. Thrown, so the data cache keeps nothing. */
-class Missing extends Error {}
 
 /**
  * GET /nights/{date} kept across server instances (Next's data cache, 10 min like the API's own
@@ -364,14 +535,6 @@ const keptNight = unstable_cache(
   ['horagon-night-v1'],
   { revalidate: STORY_TTL_MS / 1000 },
 )
-
-/**
- * The data cache is for deploys: off in tests (no Next runtime), and for the local gates, whose
- * loopback upstream changes its answers by scenario (scripts/lib/serve.mjs `--upstream`).
- */
-const dataCacheOn = () =>
-  process.env.NEXT_RUNTIME !== undefined &&
-  localUpstream(process.env.HORAGON_LOCAL_UPSTREAM) === null
 
 /** How long / keeps last night per instance, and how often the data cache checks it again. */
 const LAST_NIGHT_TTL_MS = 60_000

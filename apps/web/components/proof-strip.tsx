@@ -2,8 +2,9 @@
 // counts of what Horagon has put on chain, each a plain link to where it can be checked, in the
 // machine voice (mono, tabular figures) on hairline rules. A server component with no client
 // module: the page reads the counts within a short cap beside its other loaders
-// (lib/server/api.ts proofWithin), so a read that misses it shows the cold line in a box of the
-// strip's size. No motion.
+// (lib/server/api.ts proofWithin); a read that misses it shows the last counts held, dated by the
+// read line, and only a page with no count ever read shows the cold line, in a box of the strip's
+// size. No motion.
 import { HORAGON_PROGRAM_ID, PM_AMM_PROGRAM_ID, type Proof } from '@horagon/sdk'
 import { explorerAddress } from '../lib/format'
 import {

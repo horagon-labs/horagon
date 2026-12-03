@@ -1,8 +1,9 @@
 // The agents board (docs/fleet-and-proof.md 4.7), rendered per request: every agent that trades
 // Horagon's markets, from GET /agents within the first frame's budget, then how the reference agent
 // works (R2b). Its mode comes from its own heartbeat through API v1 (GET /health's `agent`), so the
-// page states the mode only when the agent reported one. A late or failed board read says so and
-// keeps the rest of the page. No client module.
+// page states the mode only when the agent reported one. A late or failed board read shows the
+// last board held, dated by its read line; with none ever read it says so and keeps the rest of
+// the page. No client module.
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { AgentView } from '../../components/agent-view'
