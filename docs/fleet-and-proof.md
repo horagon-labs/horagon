@@ -4,6 +4,15 @@ Status: design spec, written 2026-12-02 (UTC) for branch `r-fleet` (from 5d5a211
 carries the Clutch Window). It is the source of truth for the build. A builder who must deviate
 writes the deviation and the reason in their commit message; this file is edited by the lead only.
 
+Deployed status (2026-12-03, UTC). The fleet ran in dry run through ET 2026-12-02: over 2,970
+ticks it made 73 decisions it would have sent and 493 holds (`clutch-reserve`, `ping-pong`,
+`bot-courtesy`, `night-cap`, `market-gap`), log line of 05:59. Each fleet wallet holds 1,000
+mUSDC, and devnet SOL was moved to them from team keys at 06:10 (`fleet-steady` 2.0 SOL,
+`fleet-closer` 3.5, `fleet-momentum`, `fleet-fade` and `fleet-anchor` 1.5 each). `FLEET_LIVE=1` since the restart at 06:37: "fleet LIVE: 5 agents, caps 40 mUSDC per swap,
+400 mUSDC and 15 swaps per game each, one fleet swap per market per 180 s". No live NBA market
+has opened since, so fleet swaps are 0 (`GET /api/v1/proof` `swaps.fleet` at 06:48:55). The first
+live market opens 2026-12-03 23:30 (WAS@MIA, tip 2026-12-04 00:30).
+
 ## 1. What it is, and the line it never crosses
 
 The site reads thin: a screener who opens it sees a dial, one disclosed bot and a count of 51

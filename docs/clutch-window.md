@@ -5,6 +5,9 @@ revision 2 after two adversarial reviews (section 17 lists what changed and what
 It is the source of truth for the build. A builder who must deviate updates the section of this
 file that their lane owns (section 13) in the same commit, and says why.
 
+Live since 2026-12-03 01:16 UTC (`FLAG_CLUTCH` on, keeper `CLUTCH_MODE=on`). It fired in two
+games of ET 2026-12-02; section 18 records both events.
+
 ## 1. What it is
 
 A pm-AMM pool thins out as the game ends: liquidity is `L_eff = L0 * sqrt(T - t)`, so it is at its
@@ -209,6 +212,9 @@ What the devnet rows show:
   0.40–0.60 band edge to about 1,303k, still under 1,400,000. The withdraw,
   the halt bundle and the collect were not simulated on devnet. To check on an NBA market:
   `pnpm --filter @horagon/keeper exec tsx scripts/clutch-devnet-sim.ts watch 100 out.jsonl`.
+  Measured since (section 18): on live NBA pools, 209 reads inside 0.40–0.60, 0 errors, at most
+  1,295,053 CU, under the 1,303k estimate; then the deposit, both withdraw paths and the collect
+  ran for real on devnet.
 
 ## 3. The detector
 
@@ -1606,7 +1612,8 @@ lead, who makes it on top.
    0.40–0.60, refusal on 6000, and the collector's plan (6.2). The devnet simulation of the
    deposit (2.1, 2026-12-02) then confirmed the 0.40–0.60 band. Still open: the deposit on an
    NBA pool, the withdraw, bundle and collect under devnet's runtime, and a pool with an outside
-   LP.
+   LP. On ET 2026-12-02 all but the last ran on real NBA pools: the deposit, the `horn` withdraw,
+   the halt bundle and the collect (section 18); a pool with an outside LP is still not measured.
 3. Generate VAPID keys locally: `npx web-push generate-vapid-keys`. The user puts the private key
    only in the keeper env on the VPS, and the public key in both Vercel and the keeper env.
    `VAPID_SUBJECT` is the site's https URL.
@@ -1615,6 +1622,10 @@ lead, who makes it on top.
    get real pings. Check the rows, the pushes, the copy and the watchdog check.
 6. Switch to `CLUTCH_MODE=on`. Keep the link of one past game with a real event for the
    submission, since a judge may never see a live ping.
+
+   Done: `FLAG_CLUTCH` on at 2026-12-03 01:16 UTC with the keeper at `CLUTCH_MODE=on`, after the
+   read-only simulation on live NBA pools. The two past games with a real event are in section
+   18.
 
 ## 17. Review log (revision 2)
 
@@ -1711,3 +1722,27 @@ privacy and performance.
 
 **Checked by the funds review, unchanged:** `recycle` cannot be broken by the reserve; fan counting
 (now with the guard swap, still a team wallet); bundle size; double-deposit protection.
+
+## 18. Live on NBA (ET 2026-12-02)
+
+Before the switch: a read-only simulation of the shipped deposit on that night's live NBA pools,
+209 reads inside 0.40–0.60, 0 errors, at most 1,295,053 CU of the 1,400,000 limit. `FLAG_CLUTCH`
+went on at 2026-12-03 01:16 UTC (`GET /api/v1/flags`, `true`, read again at 06:49 UTC). Then it
+fired in 2 of the night's 11 games. Both rows end `collected` in `GET /api/v1/games/{id}`
+`.clutch`; links are Solana Explorer, devnet.
+
+| Game                     | Fired (UTC), clock, score          | 10 mUSDC probe, before / after | Deposit                                                                                                                                             | Withdraw                                                                                                                                                                                                           | Collect, mUSDC back                                                                                                                                               | Final       |
+| ------------------------ | ---------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| ORL@DAL, `nba-401910079` | 03:18:55, Q4 4:57, ORL 91 DAL 89   | 85 / 23 bps                    | [59ru5g7q…](https://explorer.solana.com/tx/59ru5g7qsz8DwdTHMqPcacWFBHnUgp5DnQpF6nCEw2BtkAHmN51DgW2EBBXvAPrLinor4xhqetJ13h8osLbz5K6m?cluster=devnet) | path `horn`, 03:36:34, at the final read, 22 s before the halt: [Woik5i1b…](https://explorer.solana.com/tx/Woik5i1b7PocZaSFnJe3TUpgyjKET1pHwPbB2gxUSKdTEk73Syp4QZHxd33pWjSGmWZCNaWBeAGHACtUtSrGLqt?cluster=devnet) | [2FVxwG1f…](https://explorer.solana.com/tx/2FVxwG1fz2wcvXVqhKy6YX9nvGXKfvm51fRgBeypCbRaPYBGxtYAGppheqSNK6fR6k9trzLnDCFyrTwdP8Z6TmWk?cluster=devnet), 791.118707   | ORL 104–96  |
+| MIN@LAC, `nba-401910084` | 05:42:37, Q4 4:50, LAC 111 MIN 107 | 92 / 27 bps                    | [4xqoZv3R…](https://explorer.solana.com/tx/4xqoZv3RWsorKtbpDGHqogCL4bYmMZe5umCciNXYSWVYtieEghpBCYvh13KQ6Yiip1Vtyozdvn1NunRHRdGhBipj?cluster=devnet) | path `halt`, lag 0, 06:01:39, inside the halt transaction: [3aWw3xVd…](https://explorer.solana.com/tx/3aWw3xVdqpwdc7HgbhL1zcRbg9dH4bUB2RzuKy27oJhk3UphAMzKegvsdVdBWBvtYTBwJd7sgpduQitvvhghMo5h?cluster=devnet)     | [5o7j4MrD…](https://explorer.solana.com/tx/5o7j4MrDsfT2CyPUqr6mjBzCf7GUNHvqKeoHDmTAa6vRrnCATdRK7ks7yDV1BEM2NDjCodFvEq3HeKzgfGpmW5h5?cluster=devnet), 1,010.224289 | MIN 124–122 |
+
+The "Fired" time is the deposit's; the detector saw each game 9 s earlier. Each reserve spent
+1,001 mUSDC (1,000 deposited, 1 in the guard swap), so 2,002 went in and 1,801.34 came back.
+`horagon:bot` trades the same pools, so part of the difference only moved between team wallets;
+the game page says so. The two guard swaps show in `GET /api/v1/proof` as other-team swaps
+(`otherTeam` 3 to 5). Nobody had switched pings on: 0 rows in `push_subscriptions`, so both
+events had 0 push targets and sent 0 pings. `GET /api/v1/push/key` now answers 200.
+
+What this answers from section 16 step 2: the deposit on an NBA pool, the `horn` withdraw, the
+halt bundle and the collect all ran on devnet's runtime. Still not measured: a pool with an
+outside LP.
