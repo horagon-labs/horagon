@@ -6,6 +6,8 @@ export default defineConfig({
     environment: 'node',
     // The story test loads packages/api and replays the result checks: give it room on a busy box.
     testTimeout: 120_000,
+    // Its beforeAll derives the whole story; under --coverage that can pass the 10 s hook default.
+    hookTimeout: 120_000,
     coverage: {
       provider: 'v8',
       include: [
