@@ -443,7 +443,7 @@ const s6: PitchScene = {
           fromSec: 0,
           lenSec: 12,
           url: `${site}/game/${F.clutchGameId.value}`,
-          captured: 'captured 2026-12-03 08:00 UTC (site db149dc)',
+          captured: 'captured 2026-12-03 11:48 UTC (site e92bd25)',
           // Draft 7: the hold frames only the two team-liquidity blocks (page px 186-1123 by
           // 112-639): no header, no side cards, no sliver of the chart.
           zoom: { to: 2.05, x: 0.341, y: 0.348 },
@@ -464,7 +464,7 @@ const s6: PitchScene = {
           fromSec: 0,
           lenSec: 6,
           url: `${site}/agent`,
-          captured: 'captured 2026-12-03 08:01 UTC (site db149dc)',
+          captured: 'captured 2026-12-03 11:49 UTC (site e92bd25)',
           zoom: { to: 1.3, x: 0.48, y: 0.55 },
         },
       },
