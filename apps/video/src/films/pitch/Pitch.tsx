@@ -755,49 +755,145 @@ export function Built() {
   )
 }
 
-/** P6-08: the two pieces deployed and held back, and what holds each, as production reads now. */
-function Held() {
+/** P6-07 (draft 6): what was built during the hackathon window, as production reads it on 2026-12-03. */
+function BuiltNow() {
   const frame = useCurrentFrame()
-  const rows: Array<[string, string, string]> = [
+  const rows: Array<[string, string]> = [
     [
-      'Clutch Window',
-      `deployed · FLAG_CLUTCH ${F.clutchFlag.value}`,
-      'until its deposit is simulated on a live game',
+      "Clutch Window: team liquidity for a close game's last minutes, out by the halt",
+      `${F.clutchOn.value} · fired in ${F.clutchFired.value} of ${F.clutchNightGames.value}, ET ${F.clutchNight.value.slice(5)}`,
     ],
+    ["A Web Push ping when a followed team's game opens its window", 'on with the same flag'],
     [
-      `${F.fleetCount.value} fleet agents`,
-      `deployed in dry run · ${F.fleetSol.value} SOL · ${F.fleetSwaps.value} swaps`,
-      'until their wallets are funded',
+      `${F.fleetCountNow.value} fleet agents on the open agent kit`,
+      `live since ${F.fleetLiveDate.value} · ${F.fleetSwapsNow.value} swaps`,
     ],
+    ['Proof strip and chain tape on the home page', 'live'],
+    ['Agents board with a calibration measure, /agent', 'live'],
   ]
   return (
     <AbsoluteFill>
-      <Card width={1500}>
+      <Card width={1600}>
         <div style={{ ...MACHINE, fontSize: 26, color: C.muted, letterSpacing: '0.06em' }}>
-          DEPLOYED AND HELD BACK
+          {`BUILT DURING THE HACKATHON · FROM ${F.windowFrom.value}`}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
-          {rows.map(([what, state, until], i) => (
+          {rows.map(([what, state], i) => (
             <div
               key={what}
               style={{
                 display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                padding: '28px 0',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                gap: 40,
+                padding: '18px 0',
                 borderTop: `1.5px solid ${C.rule}`,
-                opacity: enter(frame, 6 + i * 8, 30),
+                opacity: enter(frame, 6 + i * 5, 30),
               }}
             >
-              <div style={{ ...big, fontSize: 56 }}>{what}</div>
-              <div style={{ ...MACHINE, fontSize: 32 }}>{state}</div>
-              <div style={{ fontSize: 32, color: C.muted }}>{until}</div>
+              <div style={{ ...big, fontSize: 38, lineHeight: 1.2 }}>{what}</div>
+              <div style={{ ...MACHINE, fontSize: 26, whiteSpace: 'nowrap' }}>{state}</div>
             </div>
           ))}
         </div>
       </Card>
       <Strip
-        text={`Read ${F.clutchFlag.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/agents, devnet getBalance of the fleet wallets`}
+        text={`Read ${F.clutchOn.readAt?.slice(0, 16).replace('T', ' ')}Z: /api/v1/flags, /api/v1/games?date=${F.clutchNight.value} and each game's .clutch, /api/v1/agents · ${F.fleetLiveDate.source}`}
+      />
+    </AbsoluteFill>
+  )
+}
+
+/**
+ * P6-08 (draft 6): the Clutch Window's first event, ORL @ DAL. The depth the keeper measured
+ * before and after its deposit, as the price impact of a 10 mUSDC buy (a quote from the pool's
+ * state, not a trade): two bars that grow to their values, then how the reserve left, as the
+ * voice says "At the final horn".
+ */
+function ClutchDepth(p: { cut: FilmCut }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const before = Number(F.impactBefore.value)
+  const after = Number(F.impactAfter.value)
+  const shotStart = spanOf(p.cut, 'P6-08')[0]
+  const horn = p.cut.scenes
+    .find((s) => s.id === 'S6')
+    ?.captions.find((c) => c.caption.anchor === 'At the final horn')?.span[0]
+  const hornAt = horn === undefined ? Math.round(fps * 5) : toFrame(horn - shotStart)
+  const a = enter(frame, Math.round(fps * 0.2), fps, 900)
+  const b = enter(frame, Math.round(fps * 1.1), fps, 900)
+  const out = enter(frame, hornAt, fps, 520)
+  const W = 1000
+  const bar = (label: string, value: number, grow: number, ink: string) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 28, height: 76 }}>
+      <span style={{ ...MACHINE, fontSize: 30, width: 150, color: C.muted }}>{label}</span>
+      <div
+        style={{
+          width: (W * value * grow) / before,
+          height: 46,
+          background: ink,
+          borderRadius: 4,
+        }}
+      />
+      <span style={{ ...MACHINE, fontSize: 40, opacity: grow }}>
+        {`${value.toFixed(2)} points`}
+      </span>
+    </div>
+  )
+  return (
+    <AbsoluteFill>
+      <Card width={1560}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <div style={{ ...MACHINE, fontSize: 26, color: C.muted, letterSpacing: '0.06em' }}>
+            {`TEAM LIQUIDITY · ${F.clutchGame.value} · ET ${F.clutchNight.value.slice(5)}`}
+          </div>
+          <div style={{ ...MACHINE, fontSize: 40 }}>
+            {`${F.clutchClock.value} · ${F.clutchScore.value}`}
+          </div>
+        </div>
+        <div style={{ ...big, fontSize: 52, lineHeight: 1.15, marginTop: 34 }}>
+          {`${F.clutchProbe.value} mUSDC buy, price impact: ${F.impactBefore.value} points before, ${F.impactAfter.value} after`}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 36 }}>
+          {bar('before', before, a, C.muted)}
+          {bar('after', after, b, C.ink)}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 28,
+            marginTop: 38,
+            paddingTop: 28,
+            borderTop: `1.5px solid ${C.rule}`,
+          }}
+        >
+          <div
+            style={{
+              ...MACHINE,
+              fontSize: 28,
+              border: `2px solid ${C.ink}`,
+              borderRadius: 999,
+              padding: '8px 22px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Team liquidity, never counted as a fan
+          </div>
+          <div
+            style={{
+              ...MACHINE,
+              fontSize: 28,
+              opacity: out,
+              transform: `translateY(${(1 - out) * 8}px)`,
+            }}
+          >
+            {`+${F.clutchAmount.value} mUSDC once · out at the final horn · Final: ${F.clutchFinal.value}`}
+          </div>
+        </div>
+      </Card>
+      <Strip
+        text={`Drawn from /api/v1/games/${F.clutchGameId.value} .clutch (depth: a quote from the pool, not a trade) · deposit ${F.clutchDepositSig.value}`}
       />
     </AbsoluteFill>
   )
@@ -825,7 +921,7 @@ function Sources() {
           Sources for every number: the video description and pitch-sources.srt
         </div>
         <div style={{ ...MACHINE, fontSize: 28, color: C.muted, marginTop: 30, lineHeight: 1.6 }}>
-          {`API reads ${F.apiRead.value} and ${F.proofAt.value} · devnet getTransaction · code at ${F.codeCommit.value} and afc48a6`}
+          {`API reads ${F.apiRead.value}, ${F.proofAt.value} and ${F.proofNowAt.value} · devnet getTransaction · code at ${F.codeCommit.value} and afc48a6`}
           <br />
           {`Upgrade key: ${F.upgradeKey.value}, read ${F.upgradeKey.readAt?.slice(0, 10)}`}
         </div>
@@ -834,7 +930,7 @@ function Sources() {
   )
 }
 
-function Draw(p: { id: string; d: PitchDraw; builtAtMs?: number }) {
+function Draw(p: { id: string; d: PitchDraw; builtAtMs?: number; cut: FilmCut }) {
   switch (p.d.draw) {
     case 'hero':
     case 'heroFinal':
@@ -868,9 +964,9 @@ function Draw(p: { id: string; d: PitchDraw; builtAtMs?: number }) {
     case 'agentKit':
       return <AgentKit />
     case 'built':
-      return <Built />
-    case 'held':
-      return <Held />
+      return <BuiltNow />
+    case 'clutch':
+      return <ClutchDepth cut={p.cut} />
     case 'code':
       return <Code />
     case 'sources':
@@ -889,7 +985,7 @@ export function Pitch(p: PitchProps) {
     <FilmFrame audio={p.audio} cut={cut} cornerTag={CORNER_TAG}>
       {shots.map((s) => (
         <ShotSpan key={s.id} span={spanOf(cut, s.id)}>
-          <Draw id={s.id} d={s.props} builtAtMs={builtAt} />
+          <Draw id={s.id} d={s.props} builtAtMs={builtAt} cut={cut} />
         </ShotSpan>
       ))}
       <Sequence

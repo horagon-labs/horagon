@@ -1,0 +1,30 @@
+{
+  "fetchedAt": "2026-12-03T08:03:36.478Z",
+  "balances": [
+    {
+      "wallet": "6GPvHNUycgW3G17DjhqhzkoSxBH42pLp8hznxM5TrQhg",
+      "lamports": 1999990000,
+      "slot": 528957905
+    },
+    {
+      "wallet": "3D3KrbJpXUbpN89BzpZX9rLzFpJLtcHHMV1fgrLUDk4i",
+      "lamports": 1500000000,
+      "slot": 528957907
+    },
+    {
+      "wallet": "9ynKGcDkxLSCUJePLASX3HGewb8vk4SPpAwBv8kn5VPs",
+      "lamports": 1500000000,
+      "slot": 528957907
+    },
+    {
+      "wallet": "CyKzPWjPXKyucr1DgxGeKCnid5Giaiq152ECMRAoM9wF",
+      "lamports": 3499995000,
+      "slot": 528957907
+    },
+    {
+      "wallet": "2oqfzBfXoD2qbLjTtKwYEpuZgvaSCAsYJRfuL65DSRXg",
+      "lamports": 1500000000,
+      "slot": 528957907
+    }
+  ]
+}

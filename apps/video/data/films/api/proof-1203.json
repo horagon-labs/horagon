@@ -1,0 +1,729 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/proof",
+  "fetchedAt": "2026-12-03T08:03:33.174Z",
+  "status": 200,
+  "body": {
+    "asOf": 1796285012,
+    "markets": {
+      "created": 64,
+      "final": 64
+    },
+    "nights": {
+      "count": 8,
+      "first": "2026-11-24",
+      "last": "2026-12-02"
+    },
+    "txs": {
+      "total": 2332,
+      "creates": 64,
+      "halts": 52,
+      "proposals": 64,
+      "finals": 64,
+      "recycles": 64,
+      "swaps": 2024
+    },
+    "swaps": {
+      "referenceAgent": 1992,
+      "fleet": 0,
+      "outsideAgents": 0,
+      "otherTeam": 5,
+      "bots": 0,
+      "fans": 27
+    },
+    "volumeUsdc": {
+      "total": "82793.229313",
+      "agents": "81596.229313",
+      "fans": "1135"
+    },
+    "fans": {
+      "wallets": 4
+    },
+    "agents": {
+      "trading": 1,
+      "fleet": 0,
+      "outside": 0
+    },
+    "tape": [
+      {
+        "sig": "uJegMmp3ZWNgUEoFBcqJ1wxXC7BqAqtPk5uKBihMhAtSjcEFvjKGbCFMLkJYZS959C8gVVN8J3soxV2UaifHP46",
+        "ts": 1796280333,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "finalize",
+        "actor": {
+          "kind": "keeper",
+          "name": null,
+          "wallet": null
+        },
+        "side": null,
+        "action": null,
+        "usdc": null,
+        "outcome": "away"
+      },
+      {
+        "sig": "3csyDCfMANkYPw9Hwroh326fXGesw4gfaTkKVd71DEb7ZFQ9S66d7oUbBJy4hzJYrvuW7K8yAsbsU9VJvPJ6iJwM",
+        "ts": 1796279421,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "propose",
+        "actor": {
+          "kind": "keeper",
+          "name": null,
+          "wallet": null
+        },
+        "side": null,
+        "action": null,
+        "usdc": null,
+        "outcome": "away"
+      },
+      {
+        "sig": "cTjn4cEc67Liy84C5PDvnfc1KYkhSjf9W1BECR4VDxPp81FhvXUSPXXPa732arj2etNH4oMkBGfBFgjP2wcNMD6",
+        "ts": 1796277461,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "33.71173",
+        "outcome": null
+      },
+      {
+        "sig": "4dKH1CE61Cv9anmksFAxA7tDwuPk1ZaYrGAagERjxFHzHsc5zYcy5GujeAWHS3pfsD5qRwrnBdXruey3Sj6VZqnw",
+        "ts": 1796277441,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "44.921804",
+        "outcome": null
+      },
+      {
+        "sig": "5sFCmdBic3XLnHWX9TSfs7oAsy3yEYyJgAcec6ePJuo6vjNfacyUBmztKxkvuUUzyjw3iY398U141afkLq6vhSFf",
+        "ts": 1796277422,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "100",
+        "outcome": null
+      },
+      {
+        "sig": "22UvqjnrKbAHjvnAFU7AVgsH1j4vAUoCBwdY9A7jhhURkKMCXuAZJ2eDR7SPfqBdTWavGywgsTmsU2mZcz9R4Lot",
+        "ts": 1796277221,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "50.839786",
+        "outcome": null
+      },
+      {
+        "sig": "8tBYMbZ44jb2zNqHN6nctvHrBcJbStEP4BMd11SapyVvhntzobFUyu8byfQKKvdsnFjtd1SoJyTUAd9N5p2HE8r",
+        "ts": 1796277181,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "39.453882",
+        "outcome": null
+      },
+      {
+        "sig": "3AnsME1XUjKd4sqcCQqjsAvwi3etvP4E7ET8vCbFvyyDV2CoFMAtcso5VFVTYAtE5unGf3Lggvomb7KTvkQWs1k6",
+        "ts": 1796277141,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "44.618912",
+        "outcome": null
+      },
+      {
+        "sig": "5FHcUAPdqFa7jJ66RjVwz6zpcPeZpeDuifWYddZXFhjtXZvE9z44eH4G1RkhHdmdc5oA1HV57UGor2uHcNUkX6QP",
+        "ts": 1796277041,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "21.350782",
+        "outcome": null
+      },
+      {
+        "sig": "3FRJSaP1dJejPDPqFLwj9BGzHZkfcGskXJC2GpgQ6Bq1j5eiRdbzivUZBJHWLnb6TVgpeAGNndeqjeqGWXNDYnzN",
+        "ts": 1796276981,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "41.173442",
+        "outcome": null
+      },
+      {
+        "sig": "67QzFT2RQt87squo6yozCEVpYW75qPocaxUrjShAZqjMD1UWMt86CrvmQp6gpBmvAbWvD2NRzY1m8SG8ceL6MvLu",
+        "ts": 1796276741,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "15.801418",
+        "outcome": null
+      },
+      {
+        "sig": "GUGuhwe4F3ApdH4xL3ycK3vTMtYWMCXqpUtcJoRPyaAKQrYex6WtkKF4G3VEqWG3ix3xde45w98DKs4qornSi2x",
+        "ts": 1796276661,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "29.311226",
+        "outcome": null
+      },
+      {
+        "sig": "4xqoZv3RWsorKtbpDGHqogCL4bYmMZe5umCciNXYSWVYtieEghpBCYvh13KQ6Yiip1Vtyozdvn1NunRHRdGhBipj",
+        "ts": 1796276556,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "team",
+          "name": null,
+          "wallet": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "1",
+        "outcome": null
+      },
+      {
+        "sig": "5stre49E9GMSFdEc8yULC6acngb6rQcaq45MveBD3kH8NA3opTePFNZzXCuUZY7Ps69FPWBbp9cj5Bu8RuakrJtY",
+        "ts": 1796276541,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "20.319342",
+        "outcome": null
+      },
+      {
+        "sig": "MjU9u9jwkA2sCkyLYkVF8sHRG5QocSEksSQpLB7tNrLRx48WEXzQYmCBqVaNWNtzLZgmFaTwtF3Y4Spii7ZSb99",
+        "ts": 1796276481,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "65.764746",
+        "outcome": null
+      },
+      {
+        "sig": "2ygdiro32E1VYdPuXn2LUUjcjsFMzf6pGqD4frdLtgYVTuEMGHJEWwMf7TVrt69UJHoAwqQdCQj2uoF76ew1owMv",
+        "ts": 1796276341,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "41.481812",
+        "outcome": null
+      },
+      {
+        "sig": "5qN5Xmx26BSxg7J9L7QGfoa9kk9ZnDGHuXBDrEfjhoAkyfqSL8ow8Hwf6jydVi5H1HroFk1NRnANU7FNfzrjSqkU",
+        "ts": 1796276101,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "24.524926",
+        "outcome": null
+      },
+      {
+        "sig": "65k272fdosrYMUEfYaaerJ3ax4LUCxgZCxiDvBjbUHxYU8HxkBnq81UyW1W9naYFVjw58oxQi1De6rfz35xzs312",
+        "ts": 1796275941,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "35.67283",
+        "outcome": null
+      },
+      {
+        "sig": "3KXFno796w2MxVWxJ1Xb1LHhu8ez4o3DbtdGiJT8Fph9ZhQyTgkviDieUcex1MT1WUQ58yfdL3tRGPP8FpyDQ4x8",
+        "ts": 1796275860,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "9.57467",
+        "outcome": null
+      },
+      {
+        "sig": "4bJt3A1HPyA2PgQwuStijTwiuQ4Cn9MCZCNMCuN7cFk89io9CHuT5yjf3Jxw1ZpKbn4xzR9JHHx7WPc7ks97ZTzK",
+        "ts": 1796275821,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "18.8001",
+        "outcome": null
+      },
+      {
+        "sig": "92JLA4XWoZdiP4wdModNJ8wf7LHM4xo1MjiFze3N42E6zUTW3pium4RFS9NsAohxNwKUMKz3gf7XUe1AHZMBcNA",
+        "ts": 1796275640,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "4.98535",
+        "outcome": null
+      },
+      {
+        "sig": "AJ9wRtMJFLSwXC33oDDHtTdRTPEnV5PhfuE6JHwtfBy4DnfTJkxugfUmgFDwejPGzeviWeeWBkyjUQAvYHZUeLJ",
+        "ts": 1796275620,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "21.711056",
+        "outcome": null
+      },
+      {
+        "sig": "4GYBB242nbA3RgAE5wfREkyvZDtSa737n8rB6CFbZZTLUgaFEgstQoGJuJ3gHbhLfghdQxsATnct1nAym2XCTwMn",
+        "ts": 1796275600,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "15.063002",
+        "outcome": null
+      },
+      {
+        "sig": "5N76FH7ij53ebcAqumabVVWUbaYQWKQqZ3N9xcSJHFg6aCHJ1pyBdwAiZLLXjmzuMBRhTSkk8FBiebXihxWqGj53",
+        "ts": 1796275541,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "30.642976",
+        "outcome": null
+      },
+      {
+        "sig": "2DHBdGWfbo7cCotFfcXek3NwhVgp4mmXM4WroJdhR5UGavMnwDjXSxEVmYMh7Q1jj7NjQuTeVXX6oJ2wWGZnF56P",
+        "ts": 1796275480,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "84.217899",
+        "outcome": null
+      },
+      {
+        "sig": "65ro8AUkCsDDBYNRv82C5ZVRYcHw88yZhyJ7fRd4xUXYq22pcMgCGUKsFN8sUubhbY6xPFeGccFZRs5p1Kr497MM",
+        "ts": 1796275400,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "away",
+        "action": "bought",
+        "usdc": "70.639503",
+        "outcome": null
+      },
+      {
+        "sig": "253E6zu5fobdkEUkwumfvgx2HYJZ7S8K3nqBNpHgUqFfNifRH5AvqSnK5vegPKGq8x3mUgmENAt5pFG3iUB562dw",
+        "ts": 1796274945,
+        "gameId": "nba-401910083",
+        "home": "PHX",
+        "away": "SAC",
+        "kind": "finalize",
+        "actor": {
+          "kind": "keeper",
+          "name": null,
+          "wallet": null
+        },
+        "side": null,
+        "action": null,
+        "usdc": null,
+        "outcome": "home"
+      },
+      {
+        "sig": "PhcST7vG4w1npkwjPd8Z6veMoPJ31mmc8vapUmZp3F52AoasQKyZL61r2Q75MLSY4i8yA1JG2iiPaUHLXdeaiFb",
+        "ts": 1796274760,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "45.548516",
+        "outcome": null
+      },
+      {
+        "sig": "2Xp5wjR9yGTFoFeKCtMLtj75xKS3uaC2Mkic8WEZiicS11Ju57PVdeVQRNuYph7t9pcCuqHgkUND9n7Mubx6kMQZ",
+        "ts": 1796274541,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "35.486554",
+        "outcome": null
+      },
+      {
+        "sig": "4Zojhbx5bzrMwPVUCysE8ZJaxLUDbCY8DstSoH1Zp2Vt39HdNZDZMWPcFTrbAkg58WMdVAcyvJV9ib6WfZKc312K",
+        "ts": 1796274400,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "32.379746",
+        "outcome": null
+      },
+      {
+        "sig": "3dtvHR9nEENmuKrd63Fzyi3aNEBCFRnyE7Y22b5VmmpNjLFfwBQG5YadN9vvbNtd6sDkYrCXcaMXWYf7pfhziuto",
+        "ts": 1796274300,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "34.866836",
+        "outcome": null
+      },
+      {
+        "sig": "2zGxdQcubFdN5Qf12nCeopvEhcbG6v7ZbA1nWq7cwLJjecEt31ZsAf53gbAYz1SRKVtz8vusB2vSPnFFhXMvtVyc",
+        "ts": 1796274030,
+        "gameId": "nba-401910083",
+        "home": "PHX",
+        "away": "SAC",
+        "kind": "propose",
+        "actor": {
+          "kind": "keeper",
+          "name": null,
+          "wallet": null
+        },
+        "side": null,
+        "action": null,
+        "usdc": null,
+        "outcome": "home"
+      },
+      {
+        "sig": "3F6JsgE5XFCkbyFGN1wE6ZzKbLvZy8LSQTb87r4RKTBppv2xd6wTcCdJqiwwK8k96q5Qnbf9vbNysiLK7sAVrumz",
+        "ts": 1796273940,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "29.141768",
+        "outcome": null
+      },
+      {
+        "sig": "38AiKWuHr9kmiBXfLXQW8mofMA1fqxyhdw4AsMw1kpN8hAi3JZUoQjVLo6DDpst1eT1RNdCyBWqwddH2ZW4LVVwj",
+        "ts": 1796273860,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "35.798302",
+        "outcome": null
+      },
+      {
+        "sig": "5FWq2SSYE8WcJ75KDgBQ97jWTgbJENVdxcQheCdD1oQZLZsJMDd8Utoi3EDoMiF4TSQjeJgKwXfTK1cGjZfE1w4r",
+        "ts": 1796273620,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "34.783714",
+        "outcome": null
+      },
+      {
+        "sig": "3iZ6tudTK8xRjePFZo4jTJ1YC9kSNGiMLVevyy8khL2s6orGD8TGiKYDV2AR4qtqbgduonmZ7q81kpQSy22xsVNz",
+        "ts": 1796273520,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "36.884416",
+        "outcome": null
+      },
+      {
+        "sig": "5ezTgYzbFRxCMTD5LrbV41WP5ib83aabyw3J4NtY4V9UKrrmNLJB14T7HGbPY3RbpGFYuCeRz68WRriS2rvLgJ7b",
+        "ts": 1796272459,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "33.336142",
+        "outcome": null
+      },
+      {
+        "sig": "5MUKzcPQvsJVhJbR57sZTPDikHbZojWJSHmZgEoKwNcbBv68nLqVahyhyp94zxFWZQgzjRUHxD8Wx7MqgrEX8nkY",
+        "ts": 1796272179,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "32.522442",
+        "outcome": null
+      },
+      {
+        "sig": "2s3atkRYn3MDHpaGXTniBBN6aFriESvj21WToXkFyh87CUW5sywirWGCRabpBCb7Vbch1X9vbfYQ3GT5ZYheo1Hh",
+        "ts": 1796272100,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "33.777228",
+        "outcome": null
+      },
+      {
+        "sig": "4riVUWoa37L5e6jHhgLgotE7SQTKtdTfTbGD2oiKfEPYvzSNo4Ue1TBfi5M1LysogUAbYxenFixKDuaScgBAtaLH",
+        "ts": 1796272000,
+        "gameId": "nba-401910084",
+        "home": "LAC",
+        "away": "MIN",
+        "kind": "swap",
+        "actor": {
+          "kind": "reference-agent",
+          "name": "horagon:bot",
+          "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z"
+        },
+        "side": "home",
+        "action": "bought",
+        "usdc": "33.373508",
+        "outcome": null
+      }
+    ]
+  }
+}

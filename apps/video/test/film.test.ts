@@ -95,6 +95,40 @@ describe('the pitch script', () => {
     expect(PITCH_FACTS.fanSolAfter.value).toBe('0')
   })
 
+  it('says in S6 only what the saved reads of 2026-12-03 hold', () => {
+    const s6 = scenes.find((s) => s.id === 'S6')
+    const F = PITCH_FACTS
+    // "On December second, the Magic led the Mavericks by two with four fifty-seven left."
+    expect(F.clutchNight.value).toBe('2026-12-02')
+    expect(F.clutchGame.value).toBe('ORL @ DAL')
+    expect(F.clutchClock.value).toBe('Q4 4:57')
+    expect(F.clutchScore.value).toBe('ORL 91 DAL 89')
+    expect(F.clutchLead.value).toBe('2')
+    // "one thousand of team liquidity", "about a quarter as much", "At the final horn", "the Magic won"
+    expect(F.clutchAmount.value).toBe('1,000')
+    expect([F.impactBefore.value, F.impactAfter.value, F.impactShare.value]).toEqual([
+      '0.85',
+      '0.23',
+      '27%',
+    ])
+    expect(F.clutchWithdrawPath.value).toBe('horn')
+    expect(F.clutchWinner.value).toBe('ORL')
+    expect(F.clutchFinal.value).toBe('ORL 104, DAL 96')
+    expect(F.clutchOn.value).toBe('on')
+    expect(`${F.clutchFired.value} of ${F.clutchNightGames.value}`).toBe('2 of 11')
+    // "Five more disclosed agents went live today. ... twenty-seven swaps from four wallets. ...
+    // still zero of a hundred."
+    expect(F.fleetCountNow.value).toBe('5')
+    expect(F.fleetSwapsNow.value).toBe('0')
+    expect(F.fleetLiveDate.value).toBe('2026-12-03')
+    expect(F.proofSwapsNow.value).toBe('2,024')
+    expect([F.proofFansNow.value, F.fanWalletsNow.value]).toEqual(['27', '4'])
+    expect([F.fans3Now.value, F.targetNow.value]).toEqual(['0', '100'])
+    expect(s6?.tts).toMatch(/Magic led the Mavericks by two with four fifty-seven left/)
+    expect(s6?.tts).toMatch(/twenty-seven swaps from four wallets/)
+    expect(s6?.tts).not.toMatch(/held back/)
+  })
+
   it('plans at most 3:00, and cuts to at most 3:00 on the voice recorded now', () => {
     expect(scenes.reduce((a, s) => a + s.plannedSec, 0)).toBeLessThanOrEqual(PITCH_MAX_SEC)
     expect(pitchCut().durationMs).toBeLessThanOrEqual(PITCH_MAX_SEC * 1000)

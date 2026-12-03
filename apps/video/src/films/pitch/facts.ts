@@ -8,16 +8,24 @@ import miaNykHistory from '../../../data/2026-11-27/history/nba-401909326.json'
 import atlBosHistory from '../../../data/2026-11-27/history/nba-401909330.json'
 import okcMilHistory from '../../../data/2026-11-28/history/nba-401910049.json'
 import agentsRead from '../../../data/films/api/agents.json'
+import agentsNowRead from '../../../data/films/api/agents-1203.json'
 import flagsRead from '../../../data/films/api/flags.json'
+import flagsNowRead from '../../../data/films/api/flags-1203.json'
 import marketsJson from '../../../data/films/api/markets-by-night.json'
 import atlBosApi from '../../../data/films/api/nba-401909330.json'
 import okcMilApi from '../../../data/films/api/nba-401910049.json'
 import bosDalApi from '../../../data/films/api/nba-401910065.json'
 import bosDalHistory from '../../../data/films/api/nba-401910065-history.json'
+import orlDalApi from '../../../data/films/api/nba-401910079.json'
+import minLacApi from '../../../data/films/api/nba-401910084.json'
+import clutchNight from '../../../data/films/api/night-2026-12-02-clutch.json'
 import proofRead from '../../../data/films/api/proof.json'
+import proofNowRead from '../../../data/films/api/proof-1203.json'
 import bosDalHalt from '../../../data/films/chain/4HM1piPif7axZrfRwm4sTrZwF4a87rA1y5426MtXr8LjJ3YtFYcGi4W7EARELG89N3Cj5AdciN1GkAVBY2jLpoXy.json'
 import fanTx from '../../../data/films/chain/33GtXxTFVS5f9xjCguAjxSUYFezLDyHvesh32VfedeLGLh8MKabquVygmSpxkG9zZHSMHpUzuDcKB4rAMF8U2JqB.json'
 import fleetBalances from '../../../data/films/chain/fleet-balances.json'
+import fleetBalancesNow from '../../../data/films/chain/fleet-balances-1203.json'
+import readmeNow from '../../../data/films/code/795d552-README_md.json'
 import planner from '../../../data/films/code/b70f44f-apps_keeper_src_planner_ts.json'
 import hold from '../../../data/films/code/b70f44f-apps_web_lib_chrono_hold_ts.json'
 import agentKit from '../../../data/films/code/b70f44f-packages_agent-kit_README_md.json'
@@ -269,6 +277,74 @@ if (sinceHalted !== marketsRead.proof.txs.halts)
   )
 const marketsSrc = `/api/v1/games?date=<ET date> and /games/{id}, ${marketsRead.nights.length} nights, read ${utc(marketsRead.fetchedAt)}`
 
+// ---- S6 as of 2026-12-03 (draft 6): the Clutch Window live, the fleet live, the fans so far -----
+// Read by `film:fetch -- --only clutch`. The earlier reads above stay for S5 and the technical film.
+
+interface ClutchEvent {
+  state: string
+  period: number
+  clockSecs: number
+  homeScore: number
+  awayScore: number
+  amountUsdc: string
+  spentUsdc: string
+  depositSig: string | null
+  depositedAt: number | null
+  depth: { probeUsdc: string; impactBeforeBps: number; impactAfterBps: number; clean: boolean }
+  withdrawSig: string | null
+  withdrawnAt: number | null
+  withdrawPath: string | null
+  collectedUsdc: string | null
+}
+interface ClutchGame {
+  id: string
+  away: string
+  home: string
+  status: string
+  homeScore: number
+  awayScore: number
+  clutch: ClutchEvent | null
+}
+const orlDal = orlDalApi as Saved<ClutchGame>
+const ce = orlDal.body.clutch
+if (ce?.state !== 'collected' || !ce.depositSig || !ce.depth.clean)
+  throw new Error('nba-401910079: no collected Clutch Window event with a clean depth read')
+const orlSrc = `/api/v1/games/${orlDal.body.id} .clutch, read ${utc(orlDal.fetchedAt)}`
+const orlFinalSrc = `/api/v1/games/${orlDal.body.id} status ${orlDal.body.status}, read ${utc(orlDal.fetchedAt)}`
+const clutchLead = ce.awayScore - ce.homeScore
+const orlWinner =
+  orlDal.body.awayScore > orlDal.body.homeScore ? orlDal.body.away : orlDal.body.home
+// The voice says the away side led and won: the read must still say so.
+if (clutchLead <= 0 || orlWinner !== orlDal.body.away || orlDal.body.status !== 'final')
+  throw new Error('nba-401910079: the read no longer has the away side leading and winning')
+const points2 = (bps: number) => (bps / 100).toFixed(2)
+const minLac = (minLacApi as Saved<ClutchGame>).body
+const nightRead = clutchNight as {
+  url: string
+  fetchedAt: string
+  games: Array<{ id: string; clutch: { state: string } | null }>
+}
+const fired = nightRead.games.filter((g) => g.clutch?.state === 'collected')
+const nightSrc = `${nightRead.url} and /games/{id} .clutch for each, read ${utc(nightRead.fetchedAt)}`
+const proofNow = (proofNowRead as Saved<ProofBody & { volumeUsdc: { fans: string } }>).body
+const proofNowSrc = `/api/v1/proof, read ${utc(proofNowRead.fetchedAt)}`
+const swapsNow = Object.values(proofNow.swaps).reduce((a, b) => a + b, 0)
+const agentsNow = (agentsNowRead as Saved<AgentsBody>).body
+const agentsNowSrc = `/api/v1/agents, read ${utc(agentsNowRead.fetchedAt)}`
+const fleetNow = agentsNow.agents.filter((a) => a.kind === 'fleet-agent')
+const flagsNow = (flagsNowRead as Saved<{ flags: Record<string, boolean> }>).body.flags
+const nowLine = (n: number, re: RegExp) => {
+  const m = (readmeNow.lines[n - 1] as string).match(re)
+  if (!m) throw new Error(`README.md:${n} @ ${readmeNow.commit} no longer matches ${re}`)
+  return m
+}
+const fleetLive = nowLine(231, /\*\*Live\*\* since (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2} UTC)/)
+const flagOn = nowLine(233, /`FLAG_CLUTCH` on since (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2} UTC)/)
+const fans3Now = nowLine(130, /has a target of (\d+) and stands at (\d+)/)
+if (fans3Now[1] !== ((metrics.lines[20] as string).match(/at least (\d+)/)?.[1] ?? ''))
+  throw new Error(`README.md:130 @ ${readmeNow.commit}: a target other than docs/metrics.md:21`)
+const fleetLamportsNow = fleetBalancesNow.balances.reduce((a, b) => a + b.lamports, 0)
+
 // ---- the export --------------------------------------------------------------------------------
 
 export const PITCH_FACTS = {
@@ -506,6 +582,94 @@ export const PITCH_FACTS = {
     `/api/v1/flags FLAG_CLUTCH ${clutchFlag}, read ${utc(flagsRead.fetchedAt)}`,
     flagsRead.fetchedAt,
   ),
+  // S6 as of 2026-12-03 (draft 6): the Clutch Window's first event, ORL @ DAL
+  clutchGame: fact(`${orlDal.body.away} @ ${orlDal.body.home}`, orlSrc, orlDal.fetchedAt),
+  clutchGameId: fact(orlDal.body.id, orlSrc),
+  clutchNight: fact(
+    (nightRead.url.match(/date=(\d{4}-\d{2}-\d{2})/) as RegExpMatchArray)[1] as string,
+    `${nightSrc} (the ET date the game was listed under)`,
+  ),
+  clutchClock: fact(clockOf(ce), `${orlSrc}: period ${ce.period}, clockSecs ${ce.clockSecs}`),
+  clutchScore: fact(
+    `${orlDal.body.away} ${ce.awayScore} ${orlDal.body.home} ${ce.homeScore}`,
+    `${orlSrc}: awayScore, homeScore at detection`,
+  ),
+  clutchLead: fact(clutchLead, `${orlSrc}: awayScore − homeScore at detection`),
+  clutchAmount: fact(thousands(Number(ce.amountUsdc)), `${orlSrc}: amountUsdc`),
+  clutchProbe: fact(ce.depth.probeUsdc, `${orlSrc}: depth.probeUsdc`),
+  impactBefore: fact(
+    points2(ce.depth.impactBeforeBps),
+    `${orlSrc}: depth.impactBeforeBps ${ce.depth.impactBeforeBps} (a quote from the pool's state, not a trade)`,
+  ),
+  impactAfter: fact(
+    points2(ce.depth.impactAfterBps),
+    `${orlSrc}: depth.impactAfterBps ${ce.depth.impactAfterBps} (a quote from the pool's state, not a trade)`,
+  ),
+  impactShare: fact(
+    `${Math.round((100 * ce.depth.impactAfterBps) / ce.depth.impactBeforeBps)}%`,
+    `${orlSrc}: impactAfterBps / impactBeforeBps (said as "about a quarter")`,
+  ),
+  clutchDepositSig: fact(
+    ce.depositSig,
+    `${orlSrc}: depositSig, deposited ${utcOfTs(ce.depositedAt ?? 0)}`,
+  ),
+  clutchWithdrawPath: fact(
+    ce.withdrawPath ?? '',
+    `${orlSrc}: withdrawPath (horn: at the keeper's read of the final horn, before the halt), withdrawn ${utcOfTs(ce.withdrawnAt ?? 0)}, ${ce.withdrawSig}`,
+  ),
+  clutchCollected: fact(ce.collectedUsdc ?? '', `${orlSrc}: collectedUsdc`),
+  clutchFinal: fact(
+    `${orlDal.body.away} ${orlDal.body.awayScore}, ${orlDal.body.home} ${orlDal.body.homeScore}`,
+    orlFinalSrc,
+  ),
+  clutchWinner: fact(orlWinner, orlFinalSrc),
+  clutchFired: fact(
+    fired.length,
+    `${nightSrc}: games with .clutch.state collected (${fired.map((g) => g.id).join(', ')})`,
+  ),
+  clutchNightGames: fact(nightRead.games.length, `${nightSrc}: games listed`),
+  minLacImpact: fact(
+    `${points2(minLac.clutch?.depth.impactBeforeBps ?? 0)} → ${points2(minLac.clutch?.depth.impactAfterBps ?? 0)}`,
+    `/api/v1/games/${minLac.id} .clutch, read ${utc((minLacApi as Saved<ClutchGame>).fetchedAt)}`,
+  ),
+  clutchOn: fact(
+    flagsNow.FLAG_CLUTCH ? 'on' : 'off',
+    `/api/v1/flags FLAG_CLUTCH ${flagsNow.FLAG_CLUTCH}, read ${utc(flagsNowRead.fetchedAt)}`,
+    flagsNowRead.fetchedAt,
+  ),
+  clutchOnSince: fact(
+    `${flagOn[1]} ${flagOn[2]}`,
+    `README.md:233 @ ${readmeNow.commit} (FLAG_CLUTCH turned on)`,
+  ),
+  // S6 as of 2026-12-03: the fleet and the fans
+  fleetLiveDate: fact(fleetLive[1] as string, `README.md:231 @ ${readmeNow.commit}`),
+  fleetLiveSince: fact(`${fleetLive[1]} ${fleetLive[2]}`, `README.md:231 @ ${readmeNow.commit}`),
+  fleetCountNow: fact(fleetNow.length, `${agentsNowSrc}: agents of kind fleet-agent`),
+  fleetSwapsNow: fact(
+    fleetNow.reduce((a, b) => a + b.swaps, 0),
+    `${agentsNowSrc}: swaps of the fleet agents; /proof swaps.fleet ${proofNow.swaps.fleet}`,
+  ),
+  fleetSolNow: fact(
+    Math.round(fleetLamportsNow / 1e7) / 100,
+    `devnet getBalance of the ${fleetBalancesNow.balances.length} fleetWallets, read ${utc(fleetBalancesNow.fetchedAt)}`,
+  ),
+  proofSwapsNow: fact(
+    thousands(swapsNow),
+    `${proofNowSrc} sum of swaps.* (${JSON.stringify(proofNow.swaps)})`,
+  ),
+  proofAgentNow: fact(
+    thousands(proofNow.swaps.referenceAgent),
+    `${proofNowSrc} swaps.referenceAgent`,
+  ),
+  proofFansNow: fact(proofNow.swaps.fans, `${proofNowSrc} swaps.fans`),
+  fanWalletsNow: fact(proofNow.fans.wallets, `${proofNowSrc} fans.wallets`),
+  fanVolumeNow: fact(thousands(Number(proofNow.volumeUsdc.fans)), `${proofNowSrc} volumeUsdc.fans`),
+  proofNowAt: fact(utc(proofNowRead.fetchedAt), proofNowSrc),
+  fans3Now: fact(
+    fans3Now[2] as string,
+    `README.md:130 @ ${readmeNow.commit} (3-Night Fans; one wallet on two nights, ET 11-27 and 12-02; official recount: scripts/count-fans.mjs)`,
+  ),
+  targetNow: fact(fans3Now[1] as string, `README.md:130 @ ${readmeNow.commit}; docs/metrics.md:21`),
   // S7
   codeCommit: fact(readme.commit, 'the commit the code shots quote'),
   readmeLines: fact(

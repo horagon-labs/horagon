@@ -1,0 +1,344 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games/nba-401910079",
+  "fetchedAt": "2026-12-03T08:03:11.305Z",
+  "status": 200,
+  "body": {
+    "id": "nba-401910079",
+    "league": "NBA",
+    "home": "DAL",
+    "away": "ORL",
+    "scheduledTipoff": "2026-12-03T01:00:00.000Z",
+    "status": "final",
+    "homeScore": 96,
+    "awayScore": 104,
+    "period": 4,
+    "clockSecs": null,
+    "featured": false,
+    "modelProb": 0,
+    "markets": [
+      {
+        "pubkey": "HFGjMLbi63YSi9FDEWy4qZZGXkB9h7FREP8XUd1d5jtw",
+        "kind": "winner",
+        "status": "recycled",
+        "endTs": 1796270400,
+        "initialPriceBps": 5396,
+        "seedUsdc": "1000",
+        "price": 0.423550902855382,
+        "priceTs": 1796269008,
+        "outcome": "no"
+      }
+    ],
+    "updatedAt": "2026-12-03T06:36:53.906Z",
+    "rules": [
+      "Winner market: YES if DAL (home) wins, overtime included. Buy ORL = buy NO.",
+      "This market closed with a halt, before its latest close 3 hours after the scheduled tip-off. The keeper also halts a market if it has not started 24 hours after the scheduled tip-off, if it is postponed or canceled, or if every score feed goes silent for more than 10 minutes in Q4 or overtime.",
+      "A guardian can also halt a market by hand, for example when the score feed is down near the close or shows something wrong. A halt cannot be undone.",
+      "Team liquidity: when a game is within 6 points with 5 minutes or less left in Q4 or overtime, the team may add liquidity once, to keep the pool deep. It is withdrawn when the market halts, or at the final horn, and it is never counted as a fan.",
+      "Postponed games: a makeup game within 7 days of the scheduled tip-off decides the market; otherwise it resolves NO. Redeeming a YES + NO pair for 1 mUSDC works at any time.",
+      "Results are proposed with public evidence and can be challenged by a guardian during the challenge window before they become final. The window is a setting in the program's Config that the admin key can change, from 60 s to 7 days. Play money on devnet: no real value, no prizes."
+    ],
+    "resolutions": [
+      {
+        "market": "HFGjMLbi63YSi9FDEWy4qZZGXkB9h7FREP8XUd1d5jtw",
+        "kind": "winner",
+        "status": "recycled",
+        "outcome": "no",
+        "evidenceHash": "a2ca616fe49de897303ce9a14b51d2466d9e6fe769c1c2789587f1a9c226cf5e",
+        "evidenceUrl": "https://www.horagon.xyz/api/v1/evidence/nba-401910079/winner",
+        "createSig": "3NvWeUKCkAfSWyjRKnsGAigXSbGVCddpihzjnkuXu7fAkHjL9aqYDxidLQJzcwfUncvGC4naBMVN5NKhgeFfiD5m",
+        "haltSig": "54SJ1tPBnW1zWZvzD8uHcznHyf3WxSmF75QmdbWqV4coYCW6aYyuRH48roSWrFkeCTX9SqL5VAqBBdBPvPZLKCLu",
+        "proposeSig": "4iAPPbJdVa9zsvqPr7dm2zL9kRp1L13APdDFXXWg2WWyY6pQrPm9os7k512PLj9HkN1QJwRbEv7ZLSCUnJDVPsoc",
+        "finalizeSig": "3z86suz2QEHf4mEKUmB5xJwcE1LgGA6MTwyJ7DKhRFbW4EjoriR5ECQbC4sZ8sAH5qCXThi5XjUn3PzChfX3b9An",
+        "recycleSig": "HUjJ369XL7KeLqDRmd3P9y6XAkFgZhHptsBR31ENDvMW9NbAL811xfbQLV1peKn9vVnjDF9ERaSpZXhSSaLc1Ji",
+        "externalLp": false,
+        "gameMarket": "64TUyQpU2bo2NX8QhTyPBJ5VCgV4YdczkEseXgBsBhZf",
+        "proposedAt": 1796270425,
+        "challengeEndsAt": null
+      }
+    ],
+    "activity": {
+      "agent": {
+        "swaps": 52,
+        "wallets": 1,
+        "volumeUsdc": "1746.770854",
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+        "cappedAt": null,
+        "capKind": null
+      },
+      "fans": {
+        "swaps": 5,
+        "wallets": 2,
+        "volumeUsdc": "175"
+      },
+      "others": {
+        "swaps": 1,
+        "wallets": 1,
+        "volumeUsdc": "1"
+      },
+      "lastFanTradeTs": 1796262990,
+      "lastAgentTradeTs": 1796268678,
+      "moves": [
+        {
+          "ts": 1796256727,
+          "by": "fan"
+        },
+        {
+          "ts": 1796256734,
+          "by": "fan"
+        },
+        {
+          "ts": 1796258207,
+          "by": "fan"
+        },
+        {
+          "ts": 1796258927,
+          "by": "fan"
+        },
+        {
+          "ts": 1796260463,
+          "by": "agent"
+        },
+        {
+          "ts": 1796260681,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261019,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261097,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261259,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261521,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261540,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261658,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261678,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261719,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261780,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261819,
+          "by": "agent"
+        },
+        {
+          "ts": 1796261978,
+          "by": "agent"
+        },
+        {
+          "ts": 1796262319,
+          "by": "agent"
+        },
+        {
+          "ts": 1796262678,
+          "by": "agent"
+        },
+        {
+          "ts": 1796262797,
+          "by": "agent"
+        },
+        {
+          "ts": 1796262990,
+          "by": "fan"
+        },
+        {
+          "ts": 1796263099,
+          "by": "agent"
+        },
+        {
+          "ts": 1796263318,
+          "by": "agent"
+        },
+        {
+          "ts": 1796264060,
+          "by": "agent"
+        },
+        {
+          "ts": 1796264098,
+          "by": "agent"
+        },
+        {
+          "ts": 1796265180,
+          "by": "agent"
+        },
+        {
+          "ts": 1796265199,
+          "by": "agent"
+        },
+        {
+          "ts": 1796265418,
+          "by": "agent"
+        },
+        {
+          "ts": 1796265879,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266080,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266098,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266439,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266759,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266780,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266801,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266959,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266978,
+          "by": "agent"
+        },
+        {
+          "ts": 1796266998,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267038,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267099,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267139,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267278,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267440,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267460,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267558,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267800,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267878,
+          "by": "agent"
+        },
+        {
+          "ts": 1796267935,
+          "by": "other"
+        },
+        {
+          "ts": 1796268119,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268138,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268245,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268479,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268499,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268518,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268538,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268598,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268658,
+          "by": "agent"
+        },
+        {
+          "ts": 1796268678,
+          "by": "agent"
+        }
+      ]
+    },
+    "clutch": {
+      "state": "collected",
+      "skipReason": null,
+      "detectedAt": 1796267926,
+      "period": 4,
+      "clockSecs": 297,
+      "homeScore": 89,
+      "awayScore": 91,
+      "amountUsdc": "1000",
+      "spentUsdc": "1001",
+      "lpWallet": "H6kzKfTP6Dq8YQmcGeL2tbNKmRSiXSpB3vpB1cyJ5jgx",
+      "depositSig": "59ru5g7qsz8DwdTHMqPcacWFBHnUgp5DnQpF6nCEw2BtkAHmN51DgW2EBBXvAPrLinor4xhqetJ13h8osLbz5K6m",
+      "depositedAt": 1796267935,
+      "depth": {
+        "probeUsdc": "10",
+        "impactBeforeBps": 85,
+        "impactAfterBps": 23,
+        "clean": true,
+        "measuredAt": 1796267935
+      },
+      "withdrawSig": "Woik5i1b7PocZaSFnJe3TUpgyjKET1pHwPbB2gxUSKdTEk73Syp4QZHxd33pWjSGmWZCNaWBeAGHACtUtSrGLqt",
+      "withdrawnAt": 1796268994,
+      "withdrawPath": "horn",
+      "withdrawLagSecs": null,
+      "withdrawRefused": false,
+      "collectSig": "2FVxwG1fz2wcvXVqhKy6YX9nvGXKfvm51fRgBeypCbRaPYBGxtYAGppheqSNK6fR6k9trzLnDCFyrTwdP8Z6TmWk",
+      "collectedUsdc": "791.118707"
+    }
+  }
+}

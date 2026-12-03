@@ -327,6 +327,65 @@ if (only === 'ci') {
   }
 }
 
+// The pitch's S6 as of 2026-12-03 (draft 6): the Clutch Window's first real events (ORL @ DAL and
+// MIN @ LAC, ET 12-02, each game's `clutch` block), every game of that night with its clutch
+// state, production's proof, agents and flags now, the fleet wallets' SOL, and the README at the
+// docs commit that states when the flag and the fleet went live. Kept apart from the earlier
+// reads, so S1 to S5 keep the numbers they were cut to.
+if (only === 'clutch') {
+  const tag = flagOf(args, '--tag') ?? '1203'
+  const night = flagOf(args, '--night') ?? '2026-12-02'
+  const docs = flagOf(args, '--docs') ?? '795d552'
+  for (const id of ['nba-401910079', 'nba-401910084'])
+    await save(`api/${id}.json`, await api(`/games/${id}`))
+  const list = await api(`/games?date=${night}`)
+  const games = []
+  for (const g of (list.body as { games: Array<{ id: string }> }).games) {
+    const one = await api(`/games/${g.id}`)
+    const b = one.body as {
+      id: string
+      away: string
+      home: string
+      status: string
+      clutch?: { state: string; skipReason: string | null } | null
+    }
+    games.push({
+      id: b.id,
+      away: b.away,
+      home: b.home,
+      status: b.status,
+      clutch: b.clutch ? { state: b.clutch.state, skipReason: b.clutch.skipReason } : null,
+      url: one.url,
+      fetchedAt: one.fetchedAt,
+    })
+  }
+  await save(`api/night-${night}-clutch.json`, {
+    url: list.url,
+    fetchedAt: list.fetchedAt,
+    status: list.status,
+    games,
+  })
+  await save(`api/proof-${tag}.json`, await api('/proof'))
+  const agents = await api('/agents')
+  await save(`api/agents-${tag}.json`, agents)
+  await save(`api/flags-${tag}.json`, await api('/flags'))
+  const wallets = (agents.body as { fleetWallets?: string[] }).fleetWallets ?? []
+  const balances = []
+  for (const w of wallets) {
+    const r = (await rpc('getBalance', [w])).result as { context: { slot: number }; value: number }
+    balances.push({ wallet: w, lamports: r.value, slot: r.context.slot })
+  }
+  await save(`chain/fleet-balances-${tag}.json`, { fetchedAt: new Date().toISOString(), balances })
+  const git = (a: string[]) => spawnSync('git', a, { cwd: repo, encoding: 'utf8' }).stdout
+  await save(`code/${docs}-README_md.json`, {
+    commit: docs,
+    full: git(['rev-parse', docs]).trim(),
+    committedAt: git(['show', '-s', '--format=%cI', docs]).trim(),
+    path: 'README.md',
+    lines: git(['show', `${docs}:README.md`]).split('\n'),
+  })
+}
+
 // The counted markets of the three nights, in one file the films read: each one's end, its
 // proposal, its cap and its LP, with the answer each value came from. The cap fields of ET 11-28
 // come from the fresh reads above (the night snapshot predates them).

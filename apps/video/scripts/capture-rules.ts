@@ -202,6 +202,9 @@ export const TARGETS: Record<string, Target> = {
   'the printed foot with the QR code': { css: '[data-print-sheet]' },
   'the printed foot': { css: '[data-print-sheet]' },
   'Resolution block': { css: 'section:has([data-mark])' },
+  // The Clutch Window on a game page (production db149dc): the team-liquidity brief, its detail
+  // line and the Tape below them, with the diamond that marks the deposit.
+  'Team liquidity and the Tape': { css: '[data-clutch-brief]', to: '[data-tape]' },
 }
 
 /** A target from the shot list's words: `css:` or `text:` as written, a known phrase, a quoted

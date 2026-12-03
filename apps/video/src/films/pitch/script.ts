@@ -24,7 +24,7 @@ export type PitchDraw =
   | { draw: 'quote' }
   | { draw: 'agentKit' }
   | { draw: 'built' }
-  | { draw: 'held' }
+  | { draw: 'clutch' }
   | { draw: 'code' }
   | { draw: 'sources' }
   | { draw: 'end' }
@@ -397,96 +397,141 @@ const s5: PitchScene = {
   ],
 }
 
-// ---- scene 6: so far, and what was built during the hackathon (revision 3.2) -------------------
+// ---- scene 6: so far, and this week (draft 6: what is true on 2026-12-03) ----------------------
+
+/** The ET night of the first Clutch Window, as the voice says it ("December second"). */
+const clutchDay = Number(F.clutchNight.value.slice(8))
+/** The same night in the captions' form: "ET 12-02". */
+const clutchEt = `ET ${F.clutchNight.value.slice(5)}`
 
 const s6: PitchScene = {
   id: 'S6',
   title: 'So far, and this week',
-  tts: "Built during this hackathon: our home page opens on counts read from the chain. Of one thousand six hundred twelve swaps, one came from a fan; our pre-registered metric stands at zero of a hundred, so far. Also new: five more disclosed agents, and a Clutch Window that adds team liquidity when a close game reaches its last minutes. Both are deployed and held back: the agents until their wallets are funded, the reserve until its deposit is simulated on a live game. The next move can be yours, or your agent's. No agent counts as a fan.",
-  subtitle: `Built during this hackathon: our home page opens on counts read from the chain. Of ${F.proofSwaps.value} swaps, ${F.proofFans.value} came from a fan; our pre-registered metric stands at ${F.fans3.value} of ${F.target.value}, so far. Also new: ${F.fleetCount.value} more disclosed agents, and a Clutch Window that adds team liquidity when a close game reaches its last minutes. Both are deployed and held back: the agents until their wallets are funded, the reserve until its deposit is simulated on a live game. The next move can be yours, or your agent's. No agent counts as a fan.`,
+  tts: "Built during this hackathon: the Clutch Window. On December second, the Magic led the Mavericks by two with four fifty-seven left. The keeper added one thousand of team liquidity to that pool, once, so a small trade moved the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. Five more disclosed agents went live today. And fans have started: twenty-seven swaps from four wallets. Our pre-registered metric is still zero of a hundred. The next move can be yours, or your agent's. No agent counts as a fan.",
+  subtitle: `Built during this hackathon: the Clutch Window. On December ${clutchDay}, the Magic led the Mavericks by ${F.clutchLead.value} with ${F.clutchClock.value.replace(/^Q4 /, '')} left. The keeper added ${F.clutchAmount.value} mUSDC of team liquidity to that pool, once, so a small trade moved the price about a quarter as much. At the final horn it came back out, every step on chain, and the Magic won. ${F.fleetCountNow.value} more disclosed agents went live today. And fans have started: ${F.proofFansNow.value} swaps from ${F.fanWalletsNow.value} wallets. Our pre-registered metric is still ${F.fans3Now.value} of ${F.targetNow.value}. The next move can be yours, or your agent's. No agent counts as a fan.`,
   plannedSec: 35,
-  beats: [{ before: 'The next move', ms: 400 }],
-  // Draft 4: the card of what was built opens the scene, under its line; the proof strip and
-  // /agent follow as its evidence, each pushed in onto the row the caption names.
+  // Draft 6: two long breaths in the recording are shortened (1,577 ms after "the Clutch
+  // Window." and 1,346 ms after "the Magic won.", voice.json pausesMs), so the scene's speech
+  // stays inside 42 s with the 400 ms beat before the invitation kept.
+  beats: [
+    { before: 'On December second', ms: -700 },
+    { before: 'Five more disclosed', ms: -400 },
+    { before: 'The next move', ms: 400 },
+  ],
+  // Draft 6: the card of what was built opens the scene; the real game page shows the Clutch
+  // Window's first event, pushed in onto its depth line; the depth before and after is drawn from
+  // the same read; then /agent, the proof strip and the metric, each under its line.
   shots: [
-    shot('P6-07', 'remotion', 0, 4, { draw: 'built' }),
+    shot('P6-07', 'remotion', 0, 3.5, { draw: 'built' }),
     shot(
-      'P6-05',
+      'P6-09',
       'site-clip',
-      5,
+      3.5,
       5,
       {
         draw: 'clip',
         clip: {
-          file: 'P6-05.mp4',
+          file: 'P6-09.mp4',
           fromSec: 0,
-          lenSec: 6,
-          url: `${site}/`,
-          captured: 'captured 2026-12-02 17:37 UTC (site afc48a6)',
-          zoom: { to: 1.667, x: 0.345, y: 0.5 },
+          lenSec: 12,
+          url: `${site}/game/${F.clutchGameId.value}`,
+          captured: 'captured 2026-12-03 08:00 UTC (site db149dc)',
+          zoom: { to: 1.6, x: 0.36, y: 0.3 },
         },
       },
-      'Of one thousand',
+      'On December second',
     ),
-    shot('P6-02', 'remotion', 9, 4, { draw: 'quote' }, 'our pre-registered metric'),
+    shot('P6-08', 'remotion', 10, 7, { draw: 'clutch' }, 'so a small trade'),
     shot(
       'P6-06',
       'site-clip',
-      14,
+      20,
+      3,
+      {
+        draw: 'clip',
+        clip: {
+          file: 'P6-06-1203.mp4',
+          fromSec: 0,
+          lenSec: 6,
+          url: `${site}/agent`,
+          captured: 'captured 2026-12-03 08:01 UTC (site db149dc)',
+          zoom: { to: 1.3, x: 0.48, y: 0.55 },
+        },
+      },
+      'Five more disclosed',
+    ),
+    shot(
+      'P6-05',
+      'site-clip',
+      23,
       4,
       {
         draw: 'clip',
         clip: {
-          file: 'P6-06.mp4',
+          file: 'P6-05-1203.mp4',
           fromSec: 0,
           lenSec: 6,
-          url: `${site}/agent`,
-          captured: 'captured 2026-12-02 17:38 UTC (site afc48a6)',
-          zoom: { to: 1.3, x: 0.48, y: 0.5 },
+          url: `${site}/`,
+          captured: 'captured 2026-12-03 08:01 UTC (site db149dc)',
+          zoom: { to: 1.667, x: 0.345, y: 0.5 },
         },
       },
-      'Also new',
+      'And fans have started',
     ),
-    shot('P6-08', 'remotion', 22, 5, { draw: 'held' }, 'Both are deployed'),
-    shot('P6-04', 'remotion', 32, 3, { draw: 'agentKit' }, 'The next move'),
+    shot('P6-02', 'remotion', 27, 3.5, { draw: 'quote' }, 'Our pre-registered metric'),
+    shot('P6-04', 'remotion', 31, 3, { draw: 'agentKit' }, 'The next move'),
   ],
   captions: [
     cap(
-      `Built during the hackathon, from ${F.windowFrom.value}: what production shows of each`,
-      [F.windowFrom],
+      `Built during the hackathon, from ${F.windowFrom.value} · Clutch Window on since ${F.clutchOnSince.value}`,
+      [F.windowFrom, F.clutchOnSince, F.clutchOn],
       0,
-      5,
+      3.5,
     ),
     cap(
-      `On chain so far: ${F.proofSwaps.value} swaps · ${F.proofFans.value} by a fan, ${F.proofTeamSwaps.value} by Horagon's own wallets`,
-      [F.proofSwaps, F.proofFans, F.proofTeamSwaps],
-      5,
-      9,
-      { anchor: 'Of one thousand' },
+      `${F.clutchGame.value}, ${clutchEt} · ${F.clutchClock.value}, ${F.clutchScore.value} · ${F.clutchAmount.value} mUSDC of team liquidity, once`,
+      [F.clutchGame, F.clutchNight, F.clutchClock, F.clutchScore, F.clutchAmount],
+      3.5,
+      10,
+      { anchor: 'On December second' },
     ),
     cap(
-      `3-Night Fans: ${F.fans3.value} of a target of ${F.target.value}`,
-      [F.fans3, F.target, F.metricsQuote],
-      9,
+      `A ${F.clutchProbe.value} mUSDC buy: ${F.impactBefore.value} points of price impact before, ${F.impactAfter.value} after, quoted from the pool`,
+      [F.clutchProbe, F.impactBefore, F.impactAfter, F.impactShare],
+      10,
       14,
-      { anchor: 'our pre-registered metric' },
+      { anchor: 'so a small trade' },
     ),
     cap(
-      `${F.fleetCount.value} fleet agents, listed as team wallets before any swap · ${F.fleetSwaps.value} swaps so far`,
-      [F.fleetCount, F.fleetSwaps],
+      `Out at the final horn, before the halt · ${F.clutchCollected.value} mUSDC back to the team · Final: ${F.clutchFinal.value}`,
+      [F.clutchWithdrawPath, F.clutchCollected, F.clutchFinal, F.clutchDepositSig],
       14,
-      22,
-      { anchor: 'Also new' },
+      20,
+      { anchor: 'At the final horn' },
     ),
     cap(
-      `Held back: FLAG_CLUTCH ${F.clutchFlag.value} · fleet wallets ${F.fleetSol.value} SOL`,
-      [F.clutchFlag, F.fleetSol],
-      22,
-      32,
-      { anchor: 'Both are deployed' },
+      `${F.fleetCountNow.value} fleet agents, live since ${F.fleetLiveDate.value} · ${F.fleetSwapsNow.value} swaps so far`,
+      [F.fleetCountNow, F.fleetLiveDate, F.fleetSwapsNow],
+      20,
+      23,
+      { anchor: 'Five more disclosed' },
+    ),
+    cap(
+      `On chain so far: ${F.proofSwapsNow.value} swaps · ${F.proofFansNow.value} by ${F.fanWalletsNow.value} fan wallets`,
+      [F.proofSwapsNow, F.proofFansNow, F.fanWalletsNow],
+      23,
+      27,
+      { anchor: 'And fans have started' },
+    ),
+    cap(
+      `3-Night Fans: ${F.fans3Now.value} of a target of ${F.targetNow.value}`,
+      [F.fans3Now, F.targetNow, F.metricsQuote],
+      27,
+      31,
+      { anchor: 'Our pre-registered metric' },
     ),
     withSource(
-      cap('Outside agents: dry run by default · counted as bots', [], 32, 38, {
+      cap('Outside agents: dry run by default · counted as bots', [], 31, 35, {
         anchor: 'The next move',
       }),
       'docs/agents.md; packages/agent-kit/src/runner.ts:59',

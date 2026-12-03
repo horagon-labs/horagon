@@ -1,0 +1,112 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/games?date=2026-12-02",
+  "fetchedAt": "2026-12-03T08:03:14.179Z",
+  "status": 200,
+  "games": [
+    {
+      "id": "nba-401910076",
+      "away": "MEM",
+      "home": "DET",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910076",
+      "fetchedAt": "2026-12-03T08:03:15.681Z"
+    },
+    {
+      "id": "nba-401910077",
+      "away": "DEN",
+      "home": "PHI",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910077",
+      "fetchedAt": "2026-12-03T08:03:17.511Z"
+    },
+    {
+      "id": "nba-401910078",
+      "away": "CHA",
+      "home": "BOS",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910078",
+      "fetchedAt": "2026-12-03T08:03:18.998Z"
+    },
+    {
+      "id": "nba-401910079",
+      "away": "ORL",
+      "home": "DAL",
+      "status": "final",
+      "clutch": {
+        "state": "collected",
+        "skipReason": null
+      },
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910079",
+      "fetchedAt": "2026-12-03T08:03:20.649Z"
+    },
+    {
+      "id": "nba-401910080",
+      "away": "NYK",
+      "home": "MIL",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910080",
+      "fetchedAt": "2026-12-03T08:03:22.299Z"
+    },
+    {
+      "id": "nba-401910081",
+      "away": "LAL",
+      "home": "NOP",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910081",
+      "fetchedAt": "2026-12-03T08:03:23.997Z"
+    },
+    {
+      "id": "nba-401910082",
+      "away": "BKN",
+      "home": "OKC",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910082",
+      "fetchedAt": "2026-12-03T08:03:25.490Z"
+    },
+    {
+      "id": "nba-401910085",
+      "away": "IND",
+      "home": "ATL",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910085",
+      "fetchedAt": "2026-12-03T08:03:27.428Z"
+    },
+    {
+      "id": "nba-401910088",
+      "away": "TOR",
+      "home": "SAS",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910088",
+      "fetchedAt": "2026-12-03T08:03:29.087Z"
+    },
+    {
+      "id": "nba-401910083",
+      "away": "SAC",
+      "home": "PHX",
+      "status": "final",
+      "clutch": null,
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910083",
+      "fetchedAt": "2026-12-03T08:03:30.586Z"
+    },
+    {
+      "id": "nba-401910084",
+      "away": "MIN",
+      "home": "LAC",
+      "status": "final",
+      "clutch": {
+        "state": "collected",
+        "skipReason": null
+      },
+      "url": "https://www.horagon.xyz/api/v1/games/nba-401910084",
+      "fetchedAt": "2026-12-03T08:03:32.220Z"
+    }
+  ]
+}

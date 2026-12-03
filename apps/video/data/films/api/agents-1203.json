@@ -1,0 +1,120 @@
+{
+  "url": "https://www.horagon.xyz/api/v1/agents",
+  "fetchedAt": "2026-12-03T08:03:35.201Z",
+  "status": 200,
+  "body": {
+    "asOf": 1796285013,
+    "method": "brier-before-after-v1",
+    "agents": [
+      {
+        "wallet": "7Da24CpktL9Cp4st1iQ3U4ZKHgsRYXXEJx5oGbgFWP1Z",
+        "name": "horagon:bot",
+        "kind": "reference-agent",
+        "title": "Win model",
+        "strategy": "Trades toward our win model, the average of its last 8 readings before the 4th quarter.",
+        "swaps": 1992,
+        "games": 52,
+        "volumeUsdc": "81596.229313",
+        "firstTs": 1795824873,
+        "lastTs": 1796277461,
+        "calibration": {
+          "scored": 1962,
+          "brierBefore": 0.221,
+          "brierAfter": 0.217
+        }
+      },
+      {
+        "wallet": null,
+        "name": "fleet-steady",
+        "kind": "fleet-agent",
+        "title": "Slow model",
+        "strategy": "Follows our win model, but its 5-minute average, so one basket does not move it.",
+        "swaps": 0,
+        "games": 0,
+        "volumeUsdc": "0",
+        "firstTs": null,
+        "lastTs": null,
+        "calibration": {
+          "scored": 0,
+          "brierBefore": null,
+          "brierAfter": null
+        }
+      },
+      {
+        "wallet": null,
+        "name": "fleet-momentum",
+        "kind": "fleet-agent",
+        "title": "Scoring runs",
+        "strategy": "Buys the team on a 7-point run when the price has not caught up yet.",
+        "swaps": 0,
+        "games": 0,
+        "volumeUsdc": "0",
+        "firstTs": null,
+        "lastTs": null,
+        "calibration": {
+          "scored": 0,
+          "brierBefore": null,
+          "brierAfter": null
+        }
+      },
+      {
+        "wallet": null,
+        "name": "fleet-fade",
+        "kind": "fleet-agent",
+        "title": "Fade the swing",
+        "strategy": "Buys the other side when the price jumps much further than the model in 5 minutes, periods 1 to 3.",
+        "swaps": 0,
+        "games": 0,
+        "volumeUsdc": "0",
+        "firstTs": null,
+        "lastTs": null,
+        "calibration": {
+          "scored": 0,
+          "brierBefore": null,
+          "brierAfter": null
+        }
+      },
+      {
+        "wallet": null,
+        "name": "fleet-closer",
+        "kind": "fleet-agent",
+        "title": "Late game",
+        "strategy": "Trades only the last 6 minutes and overtime, toward the model, which knows most then.",
+        "swaps": 0,
+        "games": 0,
+        "volumeUsdc": "0",
+        "firstTs": null,
+        "lastTs": null,
+        "calibration": {
+          "scored": 0,
+          "brierBefore": null,
+          "brierAfter": null
+        }
+      },
+      {
+        "wallet": null,
+        "name": "fleet-anchor",
+        "kind": "fleet-agent",
+        "title": "Pregame anchor",
+        "strategy": "In the first half, holds the price halfway between our model and the price it first saw after tip-off.",
+        "swaps": 0,
+        "games": 0,
+        "volumeUsdc": "0",
+        "firstTs": null,
+        "lastTs": null,
+        "calibration": {
+          "scored": 0,
+          "brierBefore": null,
+          "brierAfter": null
+        }
+      }
+    ],
+    "fleetWallets": [
+      "6GPvHNUycgW3G17DjhqhzkoSxBH42pLp8hznxM5TrQhg",
+      "3D3KrbJpXUbpN89BzpZX9rLzFpJLtcHHMV1fgrLUDk4i",
+      "9ynKGcDkxLSCUJePLASX3HGewb8vk4SPpAwBv8kn5VPs",
+      "CyKzPWjPXKyucr1DgxGeKCnid5Giaiq152ECMRAoM9wF",
+      "2oqfzBfXoD2qbLjTtKwYEpuZgvaSCAsYJRfuL65DSRXg"
+    ]
+  }
+}
