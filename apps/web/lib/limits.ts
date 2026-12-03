@@ -70,6 +70,25 @@ export const CHECK_SENTENCES: Readonly<Record<CheckId, string>> = {
 /** The dispute window as set up, from the SDK: "15 min". */
 export const CHALLENGE_WINDOW = `${Math.round(DEFAULT_DISPUTE_WINDOW_SECS / 60)} min`
 
+/**
+ * The keeper's auto-propose (apps/keeper/src/planner.ts DEFAULT_TIMINGS, runbook K): it proposes
+ * once ESPN has held the Final this long, and proposes unchecked when the second source has stayed
+ * silent this long past that. The web app cannot import the keeper; limits.test.tsx reads both
+ * values from the planner's source, so a change there fails the test until this page follows.
+ */
+export const AUTO_PROPOSE = { finalStableSecs: 60, secondSourceWaitSecs: 600 } as const
+
+/** /limits' sentences on who proposes an NBA result, from AUTO_PROPOSE and the challenge window. */
+export function proposingSentences(): string[] {
+  const wait = `${AUTO_PROPOSE.secondSourceWaitSecs / 60} min`
+  return [
+    `The keeper proposes each NBA result itself, ${AUTO_PROPOSE.finalStableSecs} s after ESPN shows the final, once the market's end time has passed.`,
+    'It first checks the score against a second source, balldontlie: if they agree, it proposes; if not, it proposes nothing and pages a guardian, who checks the box score and proposes by hand.',
+    `If the second source is silent ${wait} later, the keeper proposes without it and pages a guardian to check.`,
+    `Then a ${CHALLENGE_WINDOW} challenge window runs; after a challenge, a guardian proposes again.`,
+  ]
+}
+
 /** One entry of "Check errors": its code, what happened, and what to do. */
 export interface CheckError {
   code: string

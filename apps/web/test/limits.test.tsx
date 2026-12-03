@@ -13,7 +13,17 @@ import LimitsPage from '../app/limits/page'
 import { GET } from '../app/verify/route'
 import { limitsAnchor } from '../components/chrono/call-result'
 import { LongId } from '../components/long-id'
-import { botFacts, CHECK_ERRORS, CHECK_SENTENCES, LIMITS_TITLE, REPO, SOURCES } from '../lib/limits'
+import {
+  AUTO_PROPOSE,
+  botFacts,
+  CHALLENGE_WINDOW,
+  CHECK_ERRORS,
+  CHECK_SENTENCES,
+  LIMITS_TITLE,
+  proposingSentences,
+  REPO,
+  SOURCES,
+} from '../lib/limits'
 import { latestStory, peekRecord } from '../lib/server/api'
 import { NO_RESULT_TARGET, verifyIndexTarget } from '../lib/server/verify-index'
 
@@ -118,6 +128,32 @@ describe('/limits (§5.2)', () => {
     expect(cold).not.toContain('final on chain')
     expect(cold).not.toContain('markets created')
     expect(cold).toContain('data-checks')
+  })
+
+  it('says what the keeper does: it auto-proposes after a second-source check, never "by hand" or "dry run"', async () => {
+    const html = text(await page({ markets: 14, final: 12 }))
+    expect(html).toContain(proposingSentences().join(' '))
+    expect(html).toContain('The keeper proposes each NBA result itself')
+    expect(html).toContain('balldontlie')
+    expect(html).toContain('if not, it proposes nothing and pages a guardian')
+    expect(html).toContain('60 s after ESPN shows the final')
+    expect(html).toContain('silent 10 min later, the keeper proposes without it')
+    expect(html).toContain(`Then a ${CHALLENGE_WINDOW} challenge window runs`)
+    expect(html).not.toMatch(/NBA results are proposed by hand|dry-run mode|sends nothing/)
+  })
+
+  it("takes the auto-propose timings from the keeper's planner (DEFAULT_TIMINGS)", () => {
+    const src = readFileSync(join(ROOT, 'apps', 'keeper', 'src', 'planner.ts'), 'utf8')
+    const block = src.slice(src.indexOf('export const DEFAULT_TIMINGS'))
+    const value = (key: string) =>
+      Number(new RegExp(`\\b${key}: ([\\d_]+),`).exec(block)?.[1]?.replace(/_/g, ''))
+    expect(value('finalStableSecs')).toBe(AUTO_PROPOSE.finalStableSecs)
+    expect(value('secondSourceWaitSecs')).toBe(AUTO_PROPOSE.secondSourceWaitSecs)
+    // The planner's propose decisions the sentences name: match proposes, mismatch holds,
+    // a silent second source proposes unchecked.
+    expect(src).toContain("case 'mismatch':\n      return {\n        type: 'hold',")
+    expect(src).toContain("check: 'unchecked', reason: 'pending'")
+    expect(src).toContain("check: 'match', reason: 'match'")
   })
 
   it("lists the 7 checks in lib/verify.ts's order and every error code by id", async () => {
