@@ -1,7 +1,7 @@
 # User unit: ~/.config/systemd/user/horagon-practice.service on the VPS (user horagon).
-# The Practice process (R8, K1): replays a recorded game at 6x as league PRACTICE back to back,
-# one footprint (56 min) apart at any hour of the UTC day, skipping every start an NBA market
-# window blocks (open, or opening within 90 min), with its own keeper for PRACTICE games only.
+# The Practice process (R8, K1): replays a recorded game at 6x as league PRACTICE, one spacing
+# (42 min) apart at any hour of the UTC day, skipping every start an NBA market window blocks
+# (open, or opening within 66 min), with its own keeper for PRACTICE games only.
 # Same env file and attestor as the keeper; nothing counts a PRACTICE market.
 # ops/deploy-keeper.sh installs this unit and restarts it only once it is enabled: enable and
 # start it by hand the first time (docs/runbook.md, "Practice"). It refuses to start without

@@ -1,6 +1,6 @@
 // One round of the Practice process (R8), every 5 s: its own Keeper ticks the PRACTICE games
 // (create, halt at the buzzer, draft, auto-propose with `replay` evidence, finalize, recycle),
-// and at each slot (slots.ts: a minute clear of the last run's footprint) a new run starts once
+// and at each slot (slots.ts: a minute one spacing after the last run's slot) a new run starts once
 // its guards pass. A failed guard skips the slot, says why once, and the next minute tries
 // again. FLAG_PRACTICE off starts no run; a run in flight still settles.
 import {
@@ -53,8 +53,8 @@ const PRACTICE_BACK_SECS = 8 * 86_400
  */
 const PRACTICE_RECENT_SECS = 6 * 3600
 /**
- * The older games (PRACTICE_BACK_SECS to PRACTICE_RECENT_SECS back), about 26 a day back to
- * back, are read once this often and only their unsettled runs kept: a settled run there
+ * The older games (PRACTICE_BACK_SECS to PRACTICE_RECENT_SECS back), up to 35 a day, one
+ * spacing apart, are read once this often and only their unsettled runs kept: a settled run there
  * changes no guard. The older read reaches 2 of these past the recent one's start, so a run
  * moving from one stretch to the other is never missed between two older reads.
  */
@@ -172,6 +172,20 @@ function unsettled(g: GameWithMarkets, now: number): boolean {
   return g.status === 'scheduled' && now < tip + PRACTICE_TIMINGS.createGraceSecs
 }
 
+/** A run past its trading: halted at the Final, or proposed, waiting out end_ts or the window. */
+const SETTLING: ReadonlySet<string> = new Set(['halted', 'proposed'])
+
+/**
+ * The Practice runs hold the next one back: more than one unsettled, or an unsettled one whose
+ * market still trades, is still to be created, or was challenged. One run that is only settling
+ * (`SETTLING`) does not: the next market opens beside it, never beside an open one (K1).
+ */
+function runsHoldBack(practice: readonly GameWithMarkets[], now: number): boolean {
+  const pending = practice.filter((g) => unsettled(g, now))
+  if (pending.length > 1) return true
+  return pending.some((g) => !SETTLING.has(g.markets.find((x) => x.kind === 0)?.status ?? ''))
+}
+
 /**
  * An NBA game's window [tip - 60 min, close], the close being its Final, or end_ts at the
  * latest. A game not played has none.
@@ -187,8 +201,9 @@ export function nbaWindow(g: GameWithMarkets): [number, number] | null {
 }
 
 /**
- * The latest close of the NBA windows that overlap [start, start + 90 min], or null when none
- * does. A run's footprint (56 min) ends inside those 90 min, so it settles before the window.
+ * The latest close of the NBA windows that overlap [start, start + 66 min], or null when none
+ * does. A run's footprint (56 min) and its 10 min grace end inside those 66 min, so it settles
+ * before the window.
  */
 export function nbaBlockEnd(nba: readonly GameWithMarkets[], start: number): number | null {
   const end = start + PRACTICE_NBA_CLEAR_SECS
@@ -200,7 +215,7 @@ export function nbaBlockEnd(nba: readonly GameWithMarkets[], start: number): num
   return close
 }
 
-/** True when an NBA window overlaps [start, start + 90 min]: real nights come first. */
+/** True when an NBA window overlaps [start, start + 66 min]: real nights come first. */
 export function nbaBlocks(nba: readonly GameWithMarkets[], start: number): boolean {
   return nbaBlockEnd(nba, start) !== null
 }
@@ -208,7 +223,7 @@ export function nbaBlocks(nba: readonly GameWithMarkets[], start: number): boole
 /** Why the run of this slot must not start, or null when every guard holds. Pure. */
 export function practiceSkip(i: SkipInput): SkipReason | null {
   if (!i.flagOn) return 'flag-off'
-  if (i.practice.some((g) => unsettled(g, i.now))) return 'run-unsettled'
+  if (runsHoldBack(i.practice, i.now)) return 'run-unsettled'
   if (nbaBlocks(i.nba, i.start)) return 'nba-window'
   if (i.attestorLamports === null || i.authorityLamports === null || i.seedFunds === null)
     return 'balance-unread'
@@ -244,7 +259,7 @@ export interface NextInput {
 /**
  * The first slot after the one holding `now` that the run guards will not skip, as far as the
  * games tell (the balances are the caller's), within PROMISE_HORIZON_SECS, else null: one
- * footprint after the last run's slot, past every NBA block. A challenged run holds back every
+ * spacing after the last run's slot, past every NBA block. A challenged run holds back every
  * later run until a guardian proposes it again, and so does a run still unsettled
  * PRACTICE_SLOT_GRACE_SECS past its footprint: no slot is promised while either waits. Pure.
  */
@@ -268,8 +283,8 @@ export function nextFreeSlot(i: NextInput): number | null {
 
 const SKIP_TEXT: Readonly<Record<SkipReason, string>> = {
   'flag-off': 'FLAG_PRACTICE is off',
-  'run-unsettled': 'another Practice run is not settled',
-  'nba-window': 'an NBA market is open or opens within 90 min',
+  'run-unsettled': 'the last Practice market still trades, or an earlier run is not settled',
+  'nba-window': 'an NBA market is open or opens within 66 min',
   'balance-unread': 'a balance could not be read',
   'sol-floor': 'the attestor holds less SOL than PRACTICE_SOL_FLOOR',
   'sol-authority': 'the Authority holds less SOL than 2 NBA nights of markets plus one',
@@ -395,7 +410,7 @@ export class PracticeArena {
     }
 
     let started: string | null = null
-    // A run started before a restart moves the slot past its footprint: never two for one slot.
+    // A run started before a restart moves the slot one spacing on: never two for one slot.
     const slot = dueSlot(now, startsOf(practice))
     if (slot !== null && slot !== this.tried) {
       this.tried = slot
