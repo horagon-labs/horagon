@@ -339,6 +339,9 @@ describe('the proof line follows the resolution (C12)', () => {
       <StoryCard story={{ night: REAL, game: open }} now={S2_NOW} />,
     )
     expect(text(html)).toContain(STORY_PENDING)
+    // The keeper proposes once a second source agrees (/limits): no box-score check on every result.
+    expect(text(html)).toContain('once a second score source agrees, or a guardian checks it')
+    expect(text(html)).not.toContain('box-score check')
     expect(html).not.toContain('href="/verify/')
   })
 })

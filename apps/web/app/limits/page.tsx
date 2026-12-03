@@ -11,12 +11,12 @@ import { LongId } from '../../components/long-id'
 import { explorerAddress } from '../../lib/format'
 import {
   botFacts,
-  CHALLENGE_WINDOW,
   CHECK_ERRORS,
   CHECK_SENTENCES,
   etDateLabel,
   gapWords,
   LIMITS_TITLE,
+  proposingSentences,
   SOURCES,
   type Source,
 } from '../../lib/limits'
@@ -162,11 +162,7 @@ export default async function LimitsPage() {
             </p>
           </Fact>
           <Fact source={SOURCES.proposing}>
-            <p>
-              NBA results are proposed by hand after a box-score check, then a {CHALLENGE_WINDOW}{' '}
-              challenge window runs. Auto-propose runs in dry-run mode: it says what it would
-              propose and sends nothing.
-            </p>
+            <p data-proposing>{proposingSentences().join(' ')}</p>
           </Fact>
           <Fact source={SOURCES.practice}>
             <p>Practice results are proposed by the keeper from the recording.</p>

@@ -70,6 +70,37 @@ export const CHECK_SENTENCES: Readonly<Record<CheckId, string>> = {
 /** The dispute window as set up, from the SDK: "15 min". */
 export const CHALLENGE_WINDOW = `${Math.round(DEFAULT_DISPUTE_WINDOW_SECS / 60)} min`
 
+/**
+ * The keeper's auto-propose (apps/keeper/src/planner.ts DEFAULT_TIMINGS, runbook K): it proposes
+ * once ESPN has held the Final this long, and proposes unchecked when the second source has stayed
+ * silent this long past that. The web app cannot import the keeper; limits.test.tsx reads both
+ * values from the planner's source, so a change there fails the test until this page follows.
+ */
+export const AUTO_PROPOSE = { finalStableSecs: 60, secondSourceWaitSecs: 600 } as const
+
+/**
+ * The day the keeper's auto-propose went live. The web app cannot read the keeper's mode
+ * (KEEPER_AUTO_PROPOSE may be on, dry or off), so the claim carries its date and the runbook link.
+ */
+export const AUTO_PROPOSE_AS_OF = '2026-11-28'
+
+/**
+ * /limits' sentences on who proposes an NBA result, from AUTO_PROPOSE and the challenge window.
+ * They follow planner.ts autoPropose and autoBlock: a match proposes, a mismatch holds for a
+ * guardian, a silent second source proposes unchecked (at once when none is set up), and a
+ * postponed result or a round after a challenge is a guardian's.
+ */
+export function proposingSentences(): string[] {
+  const wait = `${AUTO_PROPOSE.secondSourceWaitSecs / 60} min`
+  return [
+    `As of ${AUTO_PROPOSE_AS_OF}, the keeper proposes each final NBA result itself, ${AUTO_PROPOSE.finalStableSecs} s after ESPN shows the final, once the market's end time has passed.`,
+    'It first checks the score against a second source, balldontlie: if they agree, it proposes; if not, it proposes nothing and pages a guardian, who checks the box score and proposes by hand.',
+    `If the second source is silent ${wait} later, the keeper proposes without it and pages a guardian to check; with no second source set up, it does so at once.`,
+    "A postponed game's result is proposed by a guardian.",
+    `Then a ${CHALLENGE_WINDOW} challenge window runs; after a challenge, a guardian proposes again.`,
+  ]
+}
+
 /** One entry of "Check errors": its code, what happened, and what to do. */
 export interface CheckError {
   code: string

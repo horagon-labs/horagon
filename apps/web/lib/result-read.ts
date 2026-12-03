@@ -71,8 +71,12 @@ export interface SentenceFacts {
   /** The market's end_ts and the scheduled tip-off: the earliest a result can go on chain. */
   endTs: number | null
   tipoff: number | null
-  /** NBA results are proposed by hand; Practice ones by the keeper (/limits). */
-  byHand: boolean
+  /**
+   * Who can have proposed it (/limits): "the keeper" for Practice; for NBA "the keeper or a
+   * guardian", since the keeper auto-proposes and a guardian proposes a held or challenged result.
+   * The page cannot tell which before the run; the run's proposer check names the role.
+   */
+  proposer: string
   /** Checks that passed in this browser's run. */
   passed: number
   /** Why the run found a mismatch: "the evidence does not hash to the hash on chain". */
@@ -173,7 +177,7 @@ export function openingSentence(
       return `Our record says this result is under review. Nothing is settled until a guardian proposes again. ${tail(run)}`
     }
     case 'proposed': {
-      const by = f.byHand ? 'by hand' : 'by the keeper'
+      const by = `by ${f.proposer}`
       const until =
         f.challengeEndsAt !== null
           ? `A guardian can challenge it until ${etClock(f.challengeEndsAt)} (${utcClock(f.challengeEndsAt)}); after that it can be finalized.`
@@ -185,7 +189,7 @@ export function openingSentence(
       return `Our record says a result has been proposed ${by}: ${r}. ${until} ${tail(run)}`
     }
     case 'window-ended': {
-      const by = f.byHand ? 'by hand' : 'by the keeper'
+      const by = `by ${f.proposer}`
       const ended =
         f.challengeEndsAt !== null
           ? `The challenge window ended at ${etClock(f.challengeEndsAt)} with no challenge, so anyone can now finalize it on chain.`
@@ -265,6 +269,24 @@ export function chainStatus(
   return status
 }
 
+/** Who can propose a result of this league: the keeper alone for Practice (/limits). */
+export const proposerOf = (league: string): string =>
+  league === 'PRACTICE' ? 'the keeper' : 'the keeper or a guardian'
+
+/**
+ * Who proposed it, once this browser's proposer check passed: the role lib/verify.ts found in the
+ * Config ("automated attestor" is the keeper's key). Null before or without a passing check, so
+ * the sentence keeps proposerOf's words.
+ */
+export function proposerFromRun(checks: readonly Check[] | undefined): string | null {
+  const c = checks?.find((k) => k.id === 'proposer')
+  if (c?.state !== 'pass') return null
+  const value = c.values.find((v) => v.name === 'Proposer')?.value ?? ''
+  if (value.endsWith('(automated attestor)')) return 'the keeper'
+  if (value.endsWith('(guardian)')) return 'a guardian'
+  return null
+}
+
 /** The sentence's facts from our record; the run adds `passed`, `failure` and `stopped`. */
 export function sentenceFacts(d: ResultSeed): SentenceFacts {
   const w = winnerOf(d)
@@ -274,7 +296,7 @@ export function sentenceFacts(d: ResultSeed): SentenceFacts {
     challengeEndsAt: d.resolution.challengeEndsAt,
     endTs: market?.endTs ?? null,
     tipoff: tipOf(d.game),
-    byHand: d.game.league !== 'PRACTICE',
+    proposer: proposerOf(d.game.league),
     passed: 0,
     failure: null,
     stopped: null,
@@ -476,7 +498,7 @@ export function movement(d: ResultData, now: number): Milestone[] {
     },
     {
       key: 'proposed',
-      label: g.league === 'PRACTICE' ? 'Proposed by the keeper' : 'Proposed by hand',
+      label: `Proposed by ${proposerOf(g.league)}`,
       time: r.proposedAt !== null ? bothClocks(r.proposedAt) : null,
       note: null,
       href: link(r.proposeSig),
@@ -651,7 +673,7 @@ export const GLOSSARY: ReadonlyArray<{ term: string; gloss: string }> = [
   {
     term: 'keeper',
     gloss:
-      'Our service that reads the score every 15 seconds and closes each market on its first read of the final.',
+      'Our service that reads the score every 15 seconds, closes each market on its first read of the final, and proposes the result, checked against a second score source when that source answers. The check calls its key the attestor.',
   },
   {
     term: 'first read of the final',

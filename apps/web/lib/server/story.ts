@@ -9,9 +9,12 @@ import { COMEBACK_MAX, type Story } from '../chrono/story'
 import { periodLabel } from '../chrono/tape'
 import { percent } from '../format'
 
-/** Culture review string 19: the result is not on chain yet. */
+/**
+ * Culture review string 19: the result is not on chain yet. The keeper proposes once balldontlie
+ * agrees with ESPN; a guardian checks the rest (apps/keeper/src/planner.ts, /limits).
+ */
 export const STORY_PENDING =
-  'The result goes on-chain after a box-score check. The morning read is ready at 6:00 AM ET.'
+  'The result goes on-chain once a second score source agrees, or a guardian checks it. The morning read is ready at 6:00 AM ET.'
 
 /** Whose model the ▲ and the dashed line are (fresh-eyes note 2). */
 export const HORAGON_MODEL = 'Horagon model'

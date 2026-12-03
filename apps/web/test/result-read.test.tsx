@@ -18,6 +18,8 @@ import {
   movement,
   openingSentence,
   openingSentences,
+  proposerFromRun,
+  proposerOf,
   RUN_STATES,
   type RunState,
   reachable,
@@ -211,10 +213,10 @@ describe('the sentence matrix (§6.1)', () => {
       'Our record says ATL won 87–86, and the result is final on chain. Your browser is checking that now.',
     )
     expect(openingSentence('proposed', 'not-run', 'unchecked', FACTS)).toBe(
-      'Our record says a result has been proposed by hand: ATL won 87–86. A guardian can challenge it until 11:56 PM ET (04:56 UTC); after that it can be finalized. The check below runs in your browser.',
+      'Our record says a result has been proposed by the keeper or a guardian: ATL won 87–86. A guardian can challenge it until 11:56 PM ET (04:56 UTC); after that it can be finalized. The check below runs in your browser.',
     )
     expect(openingSentence('window-ended', 'done', 'match', FACTS)).toBe(
-      'ATL won 87–86, proposed by hand, and your browser just checked it: 7 of 7. The challenge window ended at 11:56 PM ET with no challenge, so anyone can now finalize it on chain.',
+      'ATL won 87–86, proposed by the keeper or a guardian, and your browser just checked it: 7 of 7. The challenge window ended at 11:56 PM ET with no challenge, so anyone can now finalize it on chain.',
     )
     expect(openingSentence('challenged', 'done', 'unchecked', FACTS)).toBe(
       'This result is under review. Nothing is settled until a guardian proposes again.',
@@ -227,10 +229,47 @@ describe('the sentence matrix (§6.1)', () => {
     )
   })
 
-  it('names Practice results as proposed by the keeper, not by hand', () => {
-    const practice = { ...FACTS, byHand: false }
+  it('names Practice results as proposed by the keeper, and never says NBA ones are by hand', () => {
+    const practice = { ...FACTS, proposer: proposerOf('PRACTICE') }
     expect(openingSentence('proposed', 'running', 'unchecked', practice)).toContain(
-      'proposed by the keeper',
+      'proposed by the keeper:',
+    )
+    // The keeper auto-proposes NBA results since 2026-11-28 (apps/keeper/src/planner.ts); a
+    // guardian proposes a held or challenged one. Neither is "by hand" alone.
+    expect(FACTS.proposer).toBe('the keeper or a guardian')
+    for (const [c, r, v] of cells) {
+      if (reachable(c, r, v)) expect(openingSentence(c, r, v, FACTS)).not.toContain('by hand')
+    }
+    // The glossary's keeper proposes too, as /limits says, and its key is the check's attestor.
+    const keeper = GLOSSARY.find((g) => g.term === 'keeper')?.gloss
+    expect(keeper).toContain('proposes the result')
+    expect(keeper).toContain('The check calls its key the attestor.')
+  })
+
+  it("names who proposed once the run's proposer check passed, and hedges before or without it", () => {
+    const KEY = 'AtTeStoR1111111111111111111111111111111111'
+    const proposer = (state: Check['state'], role: string): Check[] => [
+      {
+        id: 'proposer',
+        label: 'proposer',
+        state,
+        values: [
+          { name: 'Allowed', value: 'the attestor or a guardian, as Config names them' },
+          { name: 'Proposer', value: `${KEY} (${role})` },
+        ],
+      },
+    ]
+    expect(proposerFromRun(proposer('pass', 'automated attestor'))).toBe('the keeper')
+    expect(proposerFromRun(proposer('pass', 'guardian'))).toBe('a guardian')
+    expect(proposerFromRun(proposer('fail', 'not the attestor or a guardian'))).toBeNull()
+    expect(
+      proposerFromRun(proposer('unchecked', 'the Config account could not be read')),
+    ).toBeNull()
+    expect(proposerFromRun([])).toBeNull()
+    expect(proposerFromRun(undefined)).toBeNull()
+    const byKeeper = { ...FACTS, proposer: 'the keeper' }
+    expect(openingSentence('window-ended', 'done', 'match', byKeeper)).toBe(
+      'ATL won 87–86, proposed by the keeper, and your browser just checked it: 7 of 7. The challenge window ended at 11:56 PM ET with no challenge, so anyone can now finalize it on chain.',
     )
   })
 })
@@ -328,7 +367,7 @@ describe('the movement, from our record (§6 item 6)', () => {
       ['Scheduled tip-off', '8:00 PM ET · 01:00:00 UTC', null, 'done'],
       ['Our first read of the final', '10:24 PM ET · 03:24:36 UTC', '(our score feed)', 'done'],
       ['Closed on chain', '10:24 PM ET · 03:24:40 UTC', '4 s later', 'done'],
-      ['Proposed by hand', '11:41 PM ET · 04:41:08 UTC', null, 'done'],
+      ['Proposed by the keeper or a guardian', '11:41 PM ET · 04:41:08 UTC', null, 'done'],
       ['Final on chain, after the challenge window', null, null, 'done'],
       ['House seed returned', null, null, 'now'],
     ])

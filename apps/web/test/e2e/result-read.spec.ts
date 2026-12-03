@@ -168,7 +168,9 @@ test('checking: the proposed record while the chain read is on its way', async (
   await expect(read).toHaveAttribute('data-result-read', 'proposed')
   await expect(page.locator('[data-status]')).toHaveText(/^Checking\s1\sof\s7$/)
   await expect(page.locator('[data-check-pending]').first()).toBeAttached()
-  await expect(page.locator('h1[data-opening]')).toContainText('proposed by hand')
+  await expect(page.locator('h1[data-opening]')).toContainText(
+    'proposed by the keeper or a guardian',
+  )
   await expect(page.locator('h1[data-opening]')).not.toContainText(/\bfinal\b/)
   await expectAxeClean(page, 'proposed-running', 'proposed, running')
 })

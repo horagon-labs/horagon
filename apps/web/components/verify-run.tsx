@@ -41,6 +41,7 @@ import {
   hasProposal,
   openingSentence,
   openingSentences,
+  proposerFromRun,
   type ResultSeed,
   type RunRead,
   reachable,
@@ -88,9 +89,19 @@ const NOT_RUN: RunRead = {
   stopped: null,
 }
 
-/** The sentence of a cell; a cell no page should reach falls back to our record's words. */
-function sentence(chain: ChainStatus, r: RunRead, seed: ResultSeed): string {
-  const facts = { ...sentenceFacts(seed), passed: r.passed, failure: r.failure, stopped: r.stopped }
+/**
+ * The sentence of a cell; a cell no page should reach falls back to our record's words. Once the
+ * run's proposer check passed, it names who proposed (the keeper or a guardian), not both.
+ */
+function sentence(chain: ChainStatus, r: RunRead, seed: ResultSeed, checks?: Check[]): string {
+  const record = sentenceFacts(seed)
+  const facts = {
+    ...record,
+    proposer: proposerFromRun(checks) ?? record.proposer,
+    passed: r.passed,
+    failure: r.failure,
+    stopped: r.stopped,
+  }
   const cell = reachable(chain, r.run, r.verdict) ? r : NOT_RUN
   return glue(openingSentence(chain, cell.run, cell.verdict, facts))
 }
@@ -462,7 +473,7 @@ export function VerifyRun(p: VerifyRunProps) {
   const published = rows.find((c) => c.id === 'canonical')?.values[0]?.value
   const evidence = published ? evidenceView(published) : null
   const curl = result?.curl ?? null
-  const opening = sentence(chain, read, seed)
+  const opening = sentence(chain, read, seed, result?.checks)
   const held = openingSentences(seed.resolution.status, seed.game, sentenceFacts(seed))
     .map(glue)
     .filter((s) => s !== opening)
