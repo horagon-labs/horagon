@@ -201,8 +201,9 @@ export function nbaWindow(g: GameWithMarkets): [number, number] | null {
 }
 
 /**
- * The latest close of the NBA windows that overlap [start, start + 60 min], or null when none
- * does. A run's footprint (56 min) ends inside those 60 min, so it settles before the window.
+ * The latest close of the NBA windows that overlap [start, start + 66 min], or null when none
+ * does. A run's footprint (56 min) and its 10 min grace end inside those 66 min, so it settles
+ * before the window.
  */
 export function nbaBlockEnd(nba: readonly GameWithMarkets[], start: number): number | null {
   const end = start + PRACTICE_NBA_CLEAR_SECS
@@ -214,7 +215,7 @@ export function nbaBlockEnd(nba: readonly GameWithMarkets[], start: number): num
   return close
 }
 
-/** True when an NBA window overlaps [start, start + 60 min]: real nights come first. */
+/** True when an NBA window overlaps [start, start + 66 min]: real nights come first. */
 export function nbaBlocks(nba: readonly GameWithMarkets[], start: number): boolean {
   return nbaBlockEnd(nba, start) !== null
 }
@@ -283,7 +284,7 @@ export function nextFreeSlot(i: NextInput): number | null {
 const SKIP_TEXT: Readonly<Record<SkipReason, string>> = {
   'flag-off': 'FLAG_PRACTICE is off',
   'run-unsettled': 'the last Practice market still trades, or an earlier run is not settled',
-  'nba-window': 'an NBA market is open or opens within 60 min',
+  'nba-window': 'an NBA market is open or opens within 66 min',
   'balance-unread': 'a balance could not be read',
   'sol-floor': 'the attestor holds less SOL than PRACTICE_SOL_FLOOR',
   'sol-authority': 'the Authority holds less SOL than 2 NBA nights of markets plus one',

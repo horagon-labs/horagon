@@ -398,14 +398,14 @@ describe('a Practice round', () => {
         gameDate: '2026-12-06',
         home: 'BOS',
         away: 'NYK',
-        // 14:30 UTC: its window [13:30, 17:30] holds back every slot after 12:30 until 17:30,
-        // the 12:42 one included: its run would not be finalized 4 min before 13:30.
-        scheduledTipoff: new Date(Date.parse('2026-12-06T14:30:00Z')),
+        // 14:45 UTC: its window [13:45, 17:45] holds back every slot after 12:39 until 17:45,
+        // the 12:42 one included: its 56 min footprint and 10 min grace end at 13:48.
+        scheduledTipoff: new Date(Date.parse('2026-12-06T14:45:00Z')),
         status: 'scheduled',
         p0: 0.5,
       },
     ])
-    expect((await arena.round()).nextAt).toBe(Date.parse('2026-12-06T17:40:00Z') / 1000)
+    expect((await arena.round()).nextAt).toBe(Date.parse('2026-12-06T17:55:00Z') / 1000)
   })
 })
 
@@ -487,14 +487,14 @@ describe('practiceSkip, the guards', () => {
     expect(practiceSkip({ ...ok, practice: [lapsed] })).toBeNull()
   })
 
-  it('skips when an NBA window [tip - 60 min, close] overlaps [start, start + 60 min]', () => {
-    // Tip-off 14:00: its window opens 13:00, exactly when the 12:00 run's 60 min end (its 56 min
-    // footprint and 4 min more). No overlap.
+  it('skips when an NBA window [tip - 60 min, close] overlaps [start, start + 66 min]', () => {
+    // Tip-off 14:06: its window opens 13:06, exactly when the 12:00 run's 66 min end (its 56 min
+    // footprint and the 10 min grace). No overlap.
     expect(
-      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:00:00Z') })] }),
+      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:06:00Z') })] }),
     ).toBeNull()
     expect(
-      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T13:59:59Z') })] }),
+      practiceSkip({ ...ok, nba: [game({ scheduledTipoff: tip('2026-12-06T14:05:59Z') })] }),
     ).toBe('nba-window')
     // A game that tipped off at 09:30 is open until its close, 12:30 at the latest.
     expect(
@@ -555,10 +555,10 @@ describe('practiceSkip, the guards', () => {
     // An NBA window holds slots back until it closes: tip-off 13:00 holds [12:00, 16:00].
     const nba = [game({ scheduledTipoff: tip('2026-12-06T13:00:00Z') })]
     expect(nextFreeSlot({ now: SLOT, nba, practice: [] })).toBe(SLOT + 14_400)
-    // Its window opens at 14:00: the last free slot is 13:00, 60 min before.
+    // Its window opens at 14:00: the last free slot is 12:54, 66 min before.
     const later = [game({ scheduledTipoff: tip('2026-12-06T15:00:00Z') })]
-    expect(nextFreeSlot({ now: SLOT + 3_540, nba: later, practice: [] })).toBe(SLOT + 3_600)
-    expect(nextFreeSlot({ now: SLOT + 3_600, nba: later, practice: [] })).toBe(SLOT + 21_600)
+    expect(nextFreeSlot({ now: SLOT + 3_180, nba: later, practice: [] })).toBe(SLOT + 3_240)
+    expect(nextFreeSlot({ now: SLOT + 3_240, nba: later, practice: [] })).toBe(SLOT + 21_600)
   })
 
   it("skips when the Authority's SOL would not cover the NBA reserve after the run's market", () => {

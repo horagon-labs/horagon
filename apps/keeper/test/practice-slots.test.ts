@@ -37,9 +37,11 @@ describe('Practice slots', () => {
     expect(2 * PRACTICE_SPACING_SECS).toBeGreaterThan(PRACTICE_FOOTPRINT_SECS)
   })
 
-  it('clears an NBA window by a whole footprint and a margin: 60 min', () => {
-    expect(PRACTICE_NBA_MARGIN_SECS).toBe(240)
-    expect(PRACTICE_NBA_CLEAR_SECS).toBe(3_600)
+  it('clears an NBA window by a whole footprint and the grace: 66 min', () => {
+    // A run the grace still counts as on time is finalized before the night's first NBA create.
+    expect(PRACTICE_NBA_MARGIN_SECS).toBe(600)
+    expect(PRACTICE_NBA_MARGIN_SECS).toBeGreaterThanOrEqual(PRACTICE_SLOT_GRACE_SECS)
+    expect(PRACTICE_NBA_CLEAR_SECS).toBe(3_960)
     // A run settles inside the NBA clearance, so the NBA skip covers its whole footprint.
     expect(PRACTICE_FOOTPRINT_SECS).toBeLessThan(PRACTICE_NBA_CLEAR_SECS)
   })

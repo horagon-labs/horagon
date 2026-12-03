@@ -1025,16 +1025,26 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   after the last one halts, while that run still waits out end_ts and its dispute window: two
   runs settle at once, two markets are never open at once, and a day with no NBA game has no
   minute without a market open or opening within 10 min. On such a day that is 35 runs, 00:00
-  to 23:48 UTC. On an NBA day the last run starts by 60 min before the first NBA create, so it
-  is finalized 4 min before it, and runs come back the minute the night's last NBA window
-  closes. The run-up to the first create is the one stretch left with nothing open or opening
-  within 10 min: up to 69 min once a night (53 min on UTC 11-28 in the simulation, against 80
-  with the 90 min lead and 56 min spacing before 2026-12-03). Closing it would put a Practice
-  market beside an NBA market or open two Practice markets at once.
+  to 23:48 UTC. On an NBA day the last run starts by 66 min before the first NBA create (the
+  56 min footprint and the 10 min grace, PRACTICE_SLOT_GRACE_SECS), so even a run that settles
+  as late as the grace allows is finalized before it, and runs come back the minute the night's
+  last NBA window closes. The run-up to the first create is the one stretch left short, once a
+  night. From the constants, the last run may start up to 107 min before the create and its
+  market halt 33.1 min after its start: up to about 74 min with no market open at all, and up to
+  about 64 min with nothing open or opening within 10 min (the NBA create counting as an
+  opening). The simulation of UTC 11-28 to 11-30 measures 67 and 57 min, on UTC 11-29; before
+  2026-12-03 (90 min lead, 56 min spacing) it measured up to 80 min with no Practice market open
+  or opening within 10 min. Closing it would put a Practice market beside an NBA market or open
+  two Practice markets at once.
+- **Pages.** `/practice` and the strip on `/` show the newest run whose tip-off is at most
+  15 min ahead or 90 min behind (`packages/api/src/practice.ts`), so they move to the next run
+  as soon as its market opens, 2.5 to 8.9 min after the last one halts. The last run then
+  proposes (about 40 min after its start) and finalizes (about 55 min) on its own
+  `/game/<id>` page while the next one trades, not on `/practice`.
 - **Guards.** Before a run starts, in this order: FLAG_PRACTICE on (else `flag-off`), the last
   Practice market halted and no earlier run unsettled (`run-unsettled`: one run halted or
   proposed may still settle beside the new one), no NBA market open or opening between the start
-  and 60 min after it (`nba-window`: real nights first), every balance read (`balance-unread`), the
+  and 66 min after it (`nba-window`: real nights first), every balance read (`balance-unread`), the
   attestor at or over PRACTICE_SOL_FLOOR for fees (`sol-floor`, pages `practice-sol-floor`),
   the Authority PDA, which pays each market's rent, still holding the `sol-authority` reserve
   (2 NBA nights of markets) after the run's own market (`sol-authority`, pages
@@ -1043,8 +1053,8 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   reason changes; the next minute tries again.
 - **Budget.** Worst case, every seed lost and nothing back at the recycle: 35 runs a day x 300 =
   10,500 mUSDC a day, 84,000 for 12-08..12-15. The keeper's hourly faucet claim (1,000 mUSDC)
-  brings up to 24,000 a day, 192,000 for those 8 days; an NBA day holds fewer runs (21 on UTC
-  11-29), and those plus a 15-game NBA night at 1,000 a game are 21,300. Practice alone needs
+  brings up to 24,000 a day, 192,000 for those 8 days; an NBA day holds fewer runs (20 on UTC
+  11-29), and those plus a 15-game NBA night at 1,000 a game are 21,000. Practice alone needs
   11 successful claims a day; with fewer, `seed-short` pauses it before an NBA seed is touched.
   SOL has no automatic refill: 35 markets a day x 0.036 SOL of rent is 1.26 SOL a day from the
   Authority, 10.1 SOL for the 8 days, so top it up (`horagon-ops fund-authority`) or
@@ -1052,16 +1062,23 @@ only, so neither ever touches the other's markets. The main keeper's indexer ind
   fees at the default priorities) and, when missing, the Authority's YES and NO ATAs at the halt
   or the recycle: at most 0.0044 SOL a run, 0.155 SOL a day, 1.24 SOL for the 8 days, on top of
   PRACTICE_SOL_FLOOR (1.0 SOL). Rent and fees together: 1.42 SOL on a day with no NBA game,
-  0.85 SOL on an NBA day like UTC 11-29, 11.3 SOL for the 8 days if none had an NBA game. The
+  0.81 SOL on an NBA day like UTC 11-29, 11.3 SOL for the 8 days if none had an NBA game. The
   reference agent with AGENT_PRACTICE=1 could put AGENT_MAX_PER_GAME (2,000 mUSDC) into each of
   35 markets a day, 70,000 against its own 24,000 a day of hourly claims, plus its fees and ATA
   rent: that does not close, so AGENT_PRACTICE stays 0 at this cadence. The numbers come from
   the code's constants: `pnpm --filter @horagon/keeper exec vitest run
   test/practice-cadence.test.ts --silent=false` prints them with the day simulations.
-- **Before 12-08.** Fund the Authority with about 10.5 SOL (`horagon-ops fund-authority 10.5`)
-  on top of its 2-night NBA reserve, and keep the attestor 1.5 SOL over PRACTICE_SOL_FLOOR, so
-  Practice does not pause on `sol-authority` or `sol-floor` during 12-08..12-15. Without that it
-  pauses quietly, the NBA reserve kept.
+- **Before 12-08.** Fund the Authority with about 10.5 SOL on top of its 2-night NBA reserve,
+  and keep the attestor 1.5 SOL over PRACTICE_SOL_FLOOR, so Practice does not pause on
+  `sol-authority` or `sol-floor` during 12-08..12-15. Without that it pauses quietly, the NBA
+  reserve kept. The 10.5 SOL come from the admin wallet: `fund-authority` signs with
+  `.keys/deployer.json`, never the attestor, and sends at most 10 SOL a call. Check the deployer
+  holds over 10.5 SOL (`solana balance --url devnet <deployer pubkey>`), run
+  `horagon-ops fund-authority 10`, check the Authority's balance at the address it prints
+  (`solana balance --url devnet <address>`, as in G), then `horagon-ops fund-authority 0.5`. The
+  attestor is not touched by it: on 12-08 it should hold 2.5 SOL or more (the floor plus 1.5).
+  Practice spends at most 1.24 SOL of that by 12-15 and starts no run under the 1.0 SOL floor,
+  so about 1.0 SOL stays for the NBA nights' fees and ATA rent (`sol-keeper` pages under 0.2).
 - **Against the spec.** 35 runs a day (10,500 play mUSDC, 1.26 SOL of rent) is about three times
   what Q2 put up for approval (about 12 runs a day at 300 play mUSDC): playable at any hour, as
   K1 now asks, needs the extra runs. The 2026-11-30 ruling accepted 22.9 min with no market

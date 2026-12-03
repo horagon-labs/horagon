@@ -4,9 +4,9 @@
 // finalized after the dispute window. It covers a UTC day with no NBA game and the UTC days of
 // ET 11-28 and ET 11-29 (their real scheduled tip-offs, test/fixtures/nba-tipoffs-2026-11-28-29.json,
 // plus ET 11-27's late games from tests/fixtures/nights). It prints the longest stretch with no
-// open market and the minutes with no market open or opening within 10 min while no NBA market
-// is open, proves no two markets are open at once, at most two runs settle at once, and no run
-// starts inside an NBA window or its 60 min lead, and prints the worst-case seed and SOL budget.
+// open market and the minutes with no market of either league open or opening within 10 min,
+// proves no two markets are open at once, at most two runs settle at once, and no run starts
+// inside an NBA window or its 66 min lead, and prints the worst-case seed and SOL budget.
 import { readFile } from 'node:fs/promises'
 import type { GameWithMarkets } from '@horagon/db'
 import {
@@ -52,7 +52,7 @@ const CONFIRM = 5
 /** The first round of the simulation, 4 s into the minute: a run starts a little after its slot. */
 const PHASE = 4
 const DAY = 86_400
-/** The target: a market open, or opening within 10 min, whenever no NBA market is open. */
+/** The target: a market of either league open, or opening within 10 min. */
 const TARGET = 10 * 60
 const at = (iso: string) => Date.parse(iso) / 1000
 const hm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16)
@@ -204,7 +204,7 @@ function gapsOf(sim: Sim, from: number, to: number, nba: readonly GameWithMarket
 }
 
 interface Idle {
-  /** Minutes of [from, to) with no NBA market open, no Practice market open, none within 10 min. */
+  /** Minutes of [from, to) with no market of either league open or opening within 10 min. */
   minutes: number
   /** The longest run of such minutes. */
   longest: number
@@ -214,7 +214,7 @@ interface Idle {
   bare: number
 }
 
-/** What a visitor finds, minute by minute, outside the NBA windows of `nba`. */
+/** What a visitor finds, minute by minute: an NBA window opening counts as a market opening. */
 function idleOf(sim: Sim, from: number, to: number, nba: readonly GameWithMarkets[]): Idle {
   const windows = nba.map(nbaWindow).filter((w): w is [number, number] => w !== null)
   const idle: Idle = { minutes: 0, longest: 0, at: from, bare: 0 }
@@ -222,9 +222,10 @@ function idleOf(sim: Sim, from: number, to: number, nba: readonly GameWithMarket
   let bare = 0
   for (let t = from; t < to; t += 60) {
     const nbaOpen = windows.some(([a, b]) => a <= t && t < b)
+    const nbaSoon = windows.some(([a]) => a > t && a - t <= TARGET)
     const open = sim.runs.some((r) => r.open <= t && t < r.halt)
     const next = sim.runs.find((r) => r.open > t)
-    if (!nbaOpen && !open && (next === undefined || next.open - t > TARGET)) {
+    if (!nbaOpen && !nbaSoon && !open && (next === undefined || next.open - t > TARGET)) {
       idle.minutes++
       run++
       if (run > idle.longest) {
@@ -240,7 +241,7 @@ function idleOf(sim: Sim, from: number, to: number, nba: readonly GameWithMarket
 
 /**
  * Every run is spaced from the one before, opens after its market halted, starts after the one
- * before that is finalized, and is clear of every NBA window and its 60 min lead.
+ * before that is finalized, and is clear of every NBA window and its 66 min lead.
  */
 function checkRuns(sim: Sim, nba: readonly GameWithMarkets[]) {
   const windows = nba.map(nbaWindow).filter((w): w is [number, number] => w !== null)
@@ -255,7 +256,7 @@ function checkRuns(sim: Sim, nba: readonly GameWithMarkets[]) {
     // At most two runs settle at once: the one two back is finalized first.
     if (before) expect(r.start, `run ${k}`).toBeGreaterThanOrEqual(before.settled)
     for (const [open, close] of windows) {
-      // No slot inside an NBA window or the 60 min before it opens...
+      // No slot inside an NBA window or the 66 min before it opens...
       const slot = slotOf(r.start)
       const inLead = slot > open - PRACTICE_NBA_CLEAR_SECS && slot < close
       expect(inLead, `run ${k} at ${hm(r.start)} vs window ${hm(open)}`).toBe(false)
@@ -303,7 +304,7 @@ beforeAll(async () => {
 const worstGapOf = (r: Recording) => PRACTICE_SPACING_SECS - PRACTICE_LEAD_SECS - r.haltSecs
 
 describe('the Practice cadence (K1)', () => {
-  it('measures the recordings: 22.9 to 29.3 min of play at 6x, inside end_ts', () => {
+  it('measures the recordings: 22.9 to 29.3 min of play, halting 23.1 to 29.5 min after tip-off at 6x, inside end_ts', () => {
     const rows = recordings.map((r) => ({
       recording: r.name,
       'halt after tip-off (min)': min(r.haltSecs),
@@ -433,7 +434,7 @@ describe('the Practice cadence (K1)', () => {
     const idle = idleOf(sim, from, to, nba)
     lines.push(
       `  longest stretch with no open market outside NBA-held periods: ${min(longest.to - longest.from)} min`,
-      `  minutes with no NBA market open and no Practice market open or opening within 10 min: ${idle.minutes}, at most ${idle.longest} in a row (from ${hm(idle.at)}Z)`,
+      `  minutes with no market of either league open or opening within 10 min: ${idle.minutes}, at most ${idle.longest} in a row (from ${hm(idle.at)}Z)`,
       `  longest stretch with no market of either league open: ${idle.bare} min`,
       `  promises checked against the next start: ${kept}`,
     )
@@ -442,33 +443,40 @@ describe('the Practice cadence (K1)', () => {
       Math.max(...recordings.map(worstGapOf)) + 1,
     )
     // Only the run-up to a night's first NBA create is left: the last run must be finalized
-    // 4 min before it, so it starts by the create - 60 min, up to one spacing earlier, and its
-    // market halts 33 to 40 min after its start. Before (90 min lead, one footprint apart): 533
-    // such minutes over these 2.5 days, up to 80 in a row.
-    expect(idle.minutes).toBeLessThanOrEqual(90)
-    expect(idle.longest * 60).toBeLessThanOrEqual(
-      PRACTICE_NBA_CLEAR_SECS + PRACTICE_SPACING_SECS - PRACTICE_LEAD_SECS - 22.9 * 60,
-    )
+    // 10 min before it, so it starts by the create - 66 min, up to one spacing earlier, and its
+    // market halts 33 to 40 min after its start. From the constants, at the worst: no market
+    // open for the clearance and the spacing less the lead and the shortest play (about 74 min),
+    // and 10 min less with nothing open or opening within 10 min (about 64 min), once a night:
+    // two run-ups in these 2.5 days. Before (90 min lead, one footprint apart): 533 minutes with
+    // no NBA market open and no Practice market open or opening within 10 min, up to 80 in a row.
+    const shortest = Math.min(...recordings.map((r) => r.haltSecs))
+    const bareBound =
+      PRACTICE_NBA_CLEAR_SECS + PRACTICE_SPACING_SECS - PRACTICE_LEAD_SECS - shortest
+    expect(bareBound / 60).toBeLessThan(75)
+    expect(idle.bare * 60).toBeLessThanOrEqual(bareBound)
+    expect(idle.longest * 60).toBeLessThanOrEqual(bareBound - TARGET)
+    expect(idle.minutes * 60).toBeLessThanOrEqual(2 * (bareBound - TARGET))
     // Tonight-style: the first windows open at 21:00Z (11-28) and 19:30Z (11-29), so a run may
-    // start up to 60 min before them and no later.
-    for (const iso of ['2026-11-28T20:01:00Z', '2026-11-29T18:31:00Z']) {
+    // start up to 66 min before them and no later.
+    for (const iso of ['2026-11-28T19:55:00Z', '2026-11-29T18:25:00Z']) {
       expect(practiceSkip({ ...FUNDS_OK, start: at(iso), now: at(iso), nba, practice: [] })).toBe(
         'nba-window',
       )
     }
-    for (const iso of ['2026-11-28T20:00:00Z', '2026-11-29T18:30:00Z']) {
+    for (const iso of ['2026-11-28T19:54:00Z', '2026-11-29T18:24:00Z']) {
       expect(
         practiceSkip({ ...FUNDS_OK, start: at(iso), now: at(iso), nba, practice: [] }),
       ).toBeNull()
     }
-    // Each night's last run starts by 60 min before the first window, and runs come back once
+    // Each night's last run starts by 66 min before the first window, and runs come back once
     // the night's last window closes (05:00Z the next morning).
     const last = (iso: string) =>
       slotOf(sim.runs.filter((r) => r.start < at(iso)).at(-1)?.start ?? 0)
-    expect(last('2026-11-28T21:00:00Z')).toBeLessThanOrEqual(at('2026-11-28T20:00:00Z'))
-    expect(last('2026-11-28T21:00:00Z')).toBeGreaterThan(at('2026-11-28T20:00:00Z') - 2_520)
-    expect(last('2026-11-29T19:30:00Z')).toBeLessThanOrEqual(at('2026-11-29T18:30:00Z'))
-    expect(last('2026-11-29T19:30:00Z')).toBeGreaterThan(at('2026-11-29T18:30:00Z') - 2_520)
+    for (const iso of ['2026-11-28T21:00:00Z', '2026-11-29T19:30:00Z']) {
+      const latest = at(iso) - PRACTICE_NBA_CLEAR_SECS
+      expect(last(iso)).toBeLessThanOrEqual(latest)
+      expect(last(iso)).toBeGreaterThan(latest - PRACTICE_SPACING_SECS)
+    }
     const resume = sim.runs.find((r) => r.start > at('2026-11-30T00:00:00Z'))?.start ?? 0
     expect(slotOf(resume)).toBe(at('2026-11-30T05:00:00Z'))
   })

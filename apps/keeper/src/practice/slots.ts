@@ -37,19 +37,24 @@ export const PRACTICE_FOOTPRINT_SECS =
  * open two markets at once; longer would leave 10 min or more after the shortest recording.
  */
 export const PRACTICE_SPACING_SECS = 42 * 60
-/** A run is finalized this long before an NBA window opens, at the latest: room for a late send. */
-export const PRACTICE_NBA_MARGIN_SECS = 4 * 60
-/**
- * No run starts while an NBA market is open or opens within this long (real nights first): the
- * run's whole footprint and the margin, 60 min, so a Practice market is finalized before the
- * night's first NBA create and never lives beside an NBA market.
- */
-export const PRACTICE_NBA_CLEAR_SECS = PRACTICE_FOOTPRINT_SECS + PRACTICE_NBA_MARGIN_SECS
 /**
  * A run still unsettled this long past its footprint is stuck: no slot is promised until it
  * settles. Within it, the next slot is promised a minute at a time, as the run settles late.
  */
 export const PRACTICE_SLOT_GRACE_SECS = 600
+/**
+ * A run is finalized this long before an NBA window opens, at the latest: the grace itself, so a
+ * run that settles as late as the grace still counts as on time is finalized before the night's
+ * first NBA create. It also absorbs a dispute window raised in `Config` up to 10 min over the
+ * SDK default the footprint uses.
+ */
+export const PRACTICE_NBA_MARGIN_SECS = PRACTICE_SLOT_GRACE_SECS
+/**
+ * No run starts while an NBA market is open or opens within this long (real nights first): the
+ * run's whole footprint and the margin, 66 min, so a Practice market is finalized before the
+ * night's first NBA create and never lives beside an NBA market.
+ */
+export const PRACTICE_NBA_CLEAR_SECS = PRACTICE_FOOTPRINT_SECS + PRACTICE_NBA_MARGIN_SECS
 
 /** The slot (minute) that holds `t` (unix seconds). */
 export const slotOf = (t: number): number => Math.floor(t / PRACTICE_SLOT_SECS) * PRACTICE_SLOT_SECS
