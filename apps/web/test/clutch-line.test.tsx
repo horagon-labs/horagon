@@ -56,7 +56,7 @@ const withdrawn = (patch: Partial<ClutchEvent>): ClutchEvent => ({
 })
 
 const LINE1 = `Team liquidity · Q4${NBSP}4:51 · 1,000${NBSP}mUSDC from the team wallet, never counted as a fan`
-const DEPTH = `A 10${NBSP}mUSDC buy would move the price 2.4 percentage points before it, 0.9 after.`
+const DEPTH = `A 10${NBSP}mUSDC buy would move the price 2.4 percentage points before it, 0.90 after.`
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 
@@ -111,7 +111,7 @@ describe('the words (11.3 table)', () => {
       depth: { ...(ACTIVE.depth as NonNullable<ClutchEvent['depth']>), clean: false },
     }
     expect(clutchView(sim)?.lines[1]).toBe(
-      `A 10${NBSP}mUSDC buy would move the price 2.4 percentage points before it, 0.9 after (simulated at the same price; other trades landed between the reads). It is withdrawn when the market halts.`,
+      `A 10${NBSP}mUSDC buy would move the price 2.4 percentage points before it, 0.90 after (simulated at the same price; other trades landed between the reads). It is withdrawn when the market halts.`,
     )
     expect(clutchView({ ...ACTIVE, depth: null })?.lines[1]).toBe(
       'Depth not measured. It is withdrawn when the market halts.',
@@ -156,7 +156,10 @@ describe('the words (11.3 table)', () => {
     expect(clutchClock(5, 121)).toBe(`OT${NBSP}2:01`)
     expect(clutchClock(6, 59)).toBe(`2OT${NBSP}0:59`)
     expect(points(240)).toBe('2.4')
-    expect(points(5)).toBe('0.1')
+    expect(points(245)).toBe('2.5')
+    expect(points(5)).toBe('0.05')
+    expect(points(85)).toBe('0.85')
+    expect(points(23)).toBe('0.23')
   })
 
   it('quotes the probe the keeper measured with', () => {
@@ -167,7 +170,7 @@ describe('the words (11.3 table)', () => {
 describe('the brief', () => {
   it('active: "now"; withdrawn and collected: "after it"', () => {
     expect(clutchView(ACTIVE)?.brief).toBe(
-      `Team liquidity +1,000${NBSP}mUSDC at Q4${NBSP}4:51 · a 10${NBSP}mUSDC buy now would move the price 0.9 percentage points, 2.4 before`,
+      `Team liquidity +1,000${NBSP}mUSDC at Q4${NBSP}4:51 · a 10${NBSP}mUSDC buy now would move the price 0.90 percentage points, 2.4 before`,
     )
     expect(clutchView(withdrawn({}))?.brief).toContain('buy after it would move')
     expect(clutchView(withdrawn({ state: 'collected' }))?.brief).toContain(

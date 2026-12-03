@@ -47,8 +47,13 @@ function amountText(a: string): string {
 
 const mUsdc = (a: string): string => `${amountText(a)}${NBSP}mUSDC`
 
-/** Percentage points from basis points, one decimal: 240 -> "2.4". */
-export const points = (bps: number): string => (bps / 100).toFixed(1)
+/**
+ * Percentage points from basis points, rounded half up in integer steps (never toFixed on a binary
+ * fraction, which printed 85 bps as "0.8"): two decimals under one point, 85 -> "0.85", 5 -> "0.05";
+ * one decimal from one point up, 240 -> "2.4", 245 -> "2.5".
+ */
+export const points = (bps: number): string =>
+  bps < 100 ? (Math.round(bps) / 100).toFixed(2) : (Math.round(bps / 10) / 10).toFixed(1)
 
 /** Liquidity that landed: the states with a deposit behind them. */
 const LANDED = new Set<ClutchEvent['state']>(['active', 'withdrawn', 'collected'])

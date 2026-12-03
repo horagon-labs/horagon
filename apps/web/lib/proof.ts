@@ -282,7 +282,7 @@ export const BOARD_FOOTNOTE =
 export const CALIBRATION_HINT = 'Brier score; lower is closer; a 50/50 price scores 0.250'
 /** The fleet agents with no swap yet, folded into one row (4.7). */
 export const fleetWaitingLead = (n: number) =>
-  `${n} Horagon fleet ${n === 1 ? 'agent is' : 'agents are'} built, with no swap yet`
+  `${n} Horagon fleet ${n === 1 ? 'agent has' : 'agents have'} no swap yet`
 export const FLEET_WAITING_MORE = 'Their strategies'
 export const FLEET_LISTED_LEAD = 'Listed as team wallets in docs/metrics-wallets.json, never fans:'
 export const WALLETS_DOC = `${REPO_BLOB}/docs/metrics-wallets.json`

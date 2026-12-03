@@ -806,8 +806,6 @@ function BuiltNow() {
 
 /** A signature cut on purpose: its first and last 8 characters. */
 const sigShort = (sig: string) => `${sig.slice(0, 8)}…${sig.slice(-8)}`
-/** The game page's own one-decimal form (apps/web/lib/chrono/clutch-reserve.ts:51, toFixed(1)). */
-const points1 = (v: string) => Number(v).toFixed(1)
 
 /**
  * P6-08 (draft 6): the Clutch Window's first event, ORL @ DAL. The depth the keeper measured
@@ -900,7 +898,7 @@ function ClutchDepth(p: { cut: FilmCut }) {
         </div>
       </Card>
       <Strip
-        text={`From /api/v1/games/${F.clutchGameId.value} .clutch · depth quoted from the pool, not a trade (page: ${points1(F.impactBefore.value)}, ${points1(F.impactAfter.value)}) · deposit ${sigShort(F.clutchDepositSig.value)}, in full in pitch-sources.srt`}
+        text={`From /api/v1/games/${F.clutchGameId.value} .clutch · depth quoted from the pool, not a trade · deposit ${sigShort(F.clutchDepositSig.value)}, in full in pitch-sources.srt`}
       />
     </AbsoluteFill>
   )

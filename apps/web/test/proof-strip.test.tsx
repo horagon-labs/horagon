@@ -441,7 +441,7 @@ describe('the agents board (4.7)', () => {
     expect(at('horagon:bot')).toBeLessThan(at('my-agent'))
     expect(at('my-agent')).toBeLessThan(at('data-fleet-waiting'))
     // One folded row, never a row of zeros per agent.
-    expect(text).toContain('1 Horagon fleet agent is built, with no swap yet.')
+    expect(text).toContain('1 Horagon fleet agent has no swap yet.')
     expect(text).toContain('Their strategies')
     expect(html).toMatch(/<details[^>]*>/)
     // No listed wallet in this answer: no wallet line.
