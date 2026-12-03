@@ -18,6 +18,7 @@ import {
   movement,
   openingSentence,
   openingSentences,
+  proposerFromRun,
   proposerOf,
   RUN_STATES,
   type RunState,
@@ -239,8 +240,37 @@ describe('the sentence matrix (§6.1)', () => {
     for (const [c, r, v] of cells) {
       if (reachable(c, r, v)) expect(openingSentence(c, r, v, FACTS)).not.toContain('by hand')
     }
-    // The glossary's keeper proposes too, as /limits says.
-    expect(GLOSSARY.find((g) => g.term === 'keeper')?.gloss).toContain('proposes the result')
+    // The glossary's keeper proposes too, as /limits says, and its key is the check's attestor.
+    const keeper = GLOSSARY.find((g) => g.term === 'keeper')?.gloss
+    expect(keeper).toContain('proposes the result')
+    expect(keeper).toContain('The check calls its key the attestor.')
+  })
+
+  it("names who proposed once the run's proposer check passed, and hedges before or without it", () => {
+    const KEY = 'AtTeStoR1111111111111111111111111111111111'
+    const proposer = (state: Check['state'], role: string): Check[] => [
+      {
+        id: 'proposer',
+        label: 'proposer',
+        state,
+        values: [
+          { name: 'Allowed', value: 'the attestor or a guardian, as Config names them' },
+          { name: 'Proposer', value: `${KEY} (${role})` },
+        ],
+      },
+    ]
+    expect(proposerFromRun(proposer('pass', 'automated attestor'))).toBe('the keeper')
+    expect(proposerFromRun(proposer('pass', 'guardian'))).toBe('a guardian')
+    expect(proposerFromRun(proposer('fail', 'not the attestor or a guardian'))).toBeNull()
+    expect(
+      proposerFromRun(proposer('unchecked', 'the Config account could not be read')),
+    ).toBeNull()
+    expect(proposerFromRun([])).toBeNull()
+    expect(proposerFromRun(undefined)).toBeNull()
+    const byKeeper = { ...FACTS, proposer: 'the keeper' }
+    expect(openingSentence('window-ended', 'done', 'match', byKeeper)).toBe(
+      'ATL won 87–86, proposed by the keeper, and your browser just checked it: 7 of 7. The challenge window ended at 11:56 PM ET with no challenge, so anyone can now finalize it on chain.',
+    )
   })
 })
 

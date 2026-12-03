@@ -15,6 +15,7 @@ import { limitsAnchor } from '../components/chrono/call-result'
 import { LongId } from '../components/long-id'
 import {
   AUTO_PROPOSE,
+  AUTO_PROPOSE_AS_OF,
   botFacts,
   CHALLENGE_WINDOW,
   CHECK_ERRORS,
@@ -133,11 +134,15 @@ describe('/limits (§5.2)', () => {
   it('says what the keeper does: it auto-proposes after a second-source check, never "by hand" or "dry run"', async () => {
     const html = text(await page({ markets: 14, final: 12 }))
     expect(html).toContain(proposingSentences().join(' '))
-    expect(html).toContain('The keeper proposes each NBA result itself')
+    expect(html).toContain(
+      `As of ${AUTO_PROPOSE_AS_OF}, the keeper proposes each final NBA result itself`,
+    )
     expect(html).toContain('balldontlie')
     expect(html).toContain('if not, it proposes nothing and pages a guardian')
     expect(html).toContain('60 s after ESPN shows the final')
     expect(html).toContain('silent 10 min later, the keeper proposes without it')
+    expect(html).toContain('with no second source set up, it does so at once')
+    expect(html).toContain("A postponed game's result is proposed by a guardian.")
     expect(html).toContain(`Then a ${CHALLENGE_WINDOW} challenge window runs`)
     expect(html).not.toMatch(/NBA results are proposed by hand|dry-run mode|sends nothing/)
   })
@@ -154,6 +159,11 @@ describe('/limits (§5.2)', () => {
     expect(src).toContain("case 'mismatch':\n      return {\n        type: 'hold',")
     expect(src).toContain("check: 'unchecked', reason: 'pending'")
     expect(src).toContain("check: 'match', reason: 'match'")
+    // No second source set up proposes unchecked at once; a postponed result is a guardian's.
+    expect(src).toContain("check: 'unchecked', reason: 'off'")
+    expect(src).toContain(
+      "if (draft.status !== 'final') return 'a postponed result is proposed by hand'",
+    )
   })
 
   it("lists the 7 checks in lib/verify.ts's order and every error code by id", async () => {

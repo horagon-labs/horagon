@@ -273,6 +273,20 @@ export function chainStatus(
 export const proposerOf = (league: string): string =>
   league === 'PRACTICE' ? 'the keeper' : 'the keeper or a guardian'
 
+/**
+ * Who proposed it, once this browser's proposer check passed: the role lib/verify.ts found in the
+ * Config ("automated attestor" is the keeper's key). Null before or without a passing check, so
+ * the sentence keeps proposerOf's words.
+ */
+export function proposerFromRun(checks: readonly Check[] | undefined): string | null {
+  const c = checks?.find((k) => k.id === 'proposer')
+  if (c?.state !== 'pass') return null
+  const value = c.values.find((v) => v.name === 'Proposer')?.value ?? ''
+  if (value.endsWith('(automated attestor)')) return 'the keeper'
+  if (value.endsWith('(guardian)')) return 'a guardian'
+  return null
+}
+
 /** The sentence's facts from our record; the run adds `passed`, `failure` and `stopped`. */
 export function sentenceFacts(d: ResultSeed): SentenceFacts {
   const w = winnerOf(d)
@@ -659,7 +673,7 @@ export const GLOSSARY: ReadonlyArray<{ term: string; gloss: string }> = [
   {
     term: 'keeper',
     gloss:
-      'Our service that reads the score every 15 seconds, closes each market on its first read of the final, and proposes the result, checked against a second score source when that source answers.',
+      'Our service that reads the score every 15 seconds, closes each market on its first read of the final, and proposes the result, checked against a second score source when that source answers. The check calls its key the attestor.',
   },
   {
     term: 'first read of the final',

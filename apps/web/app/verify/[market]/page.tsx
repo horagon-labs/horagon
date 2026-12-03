@@ -4,11 +4,13 @@
 // against the chain in the viewer's browser. It reads only public data and adds no API route, so
 // it is not behind FLAG_VERIFY. Nothing on / imports it. The URL stays: posts and the on-chain
 // record point at it. The printed sheet's QR code to this URL (S11b) is drawn here, on the
-// server, and handed to the island as markup, so its encoder never reaches the browser.
+// server, and handed to the island as markup, so its encoder never reaches the browser. An
+// address that names no market answers 404 (not-found.tsx).
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ResultQr } from '../../../components/result-qr'
-import { ResultMissing, resultSlots } from '../../../components/result-read'
+import { resultSlots } from '../../../components/result-read'
 import { VerifyRun } from '../../../components/verify-run'
 import { fullTitle, verifyMeta } from '../../../lib/meta'
 import { verifyHref } from '../../../lib/print-sheet'
@@ -41,10 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function VerifyPage({ params }: Props) {
   const market = marketOf((await params).market)
   await connection()
-  if (!market) return <ResultMissing kind="not-found" />
+  if (!market) notFound()
   // The same cached lookup as the metadata above: one API read for both.
   const target = await verifyTarget(market)
-  if (target === null) return <ResultMissing kind="not-found" />
+  // Our record says no market has this address: a real 404. A late read (undefined) is not.
+  if (target === null) notFound()
   const now = Math.floor(Date.now() / 1000)
   // The printed sheet's code to this page: it needs only the address, never our record, so the
   // island gets it even when it has to read the record itself.

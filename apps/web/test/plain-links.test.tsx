@@ -19,6 +19,7 @@ const read = (f: string) => readFileSync(join(WEB, f), 'utf8')
 /** The /verify route and the views it renders; the result read (S11) once it exists. */
 const VERIFY_FILES = [
   'app/verify/[market]/page.tsx',
+  'app/verify/[market]/not-found.tsx',
   'components/verify-run.tsx',
   ...readdirSync(join(WEB, 'components'), { recursive: true, encoding: 'utf8' })
     .map((f) => `components/${f.replaceAll('\\', '/')}`)
@@ -29,6 +30,12 @@ const HEADER_FILES = ['app/layout.tsx', 'components/chrono/wordmark.tsx']
 /** next/link, or the router it navigates with. */
 const ROUTER =
   /from ['"]next\/link['"]|from ['"]next\/navigation['"]|\buseRouter\b|\brouter\.(push|replace|prefetch)\(/
+
+/**
+ * notFound() alone may come from next/navigation: it answers the request with a 404 on the server
+ * and navigates nowhere. Any other import from there still fails the test.
+ */
+const NOT_FOUND_ONLY = /^import \{ notFound \} from 'next\/navigation'$/m
 
 /** Every opening <a …> tag, and every element that names an href. */
 const anchors = (html: string) => html.match(/<a\s[^>]*>/g) ?? []
@@ -41,7 +48,9 @@ describe('plain links out of /verify and from the wordmark (R33)', () => {
   })
 
   it('never imports next/link or the router there', () => {
-    for (const f of [...VERIFY_FILES, ...HEADER_FILES]) expect(read(f), f).not.toMatch(ROUTER)
+    for (const f of [...VERIFY_FILES, ...HEADER_FILES]) {
+      expect(read(f).replace(NOT_FOUND_ONLY, ''), f).not.toMatch(ROUTER)
+    }
   })
 
   it('puts the wordmark in the header through HomeMark, a plain <a> home', () => {

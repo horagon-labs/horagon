@@ -128,7 +128,7 @@ describe('storyLines on the synthetic moved night (C8 moved, C8t)', () => {
       expect(at(status)).toMatchObject({ kind: 'pending', text: STORY_PENDING })
     }
     expect(STORY_PENDING).toBe(
-      'The result goes on-chain after a box-score check. The morning read is ready at 6:00 AM ET.',
+      'The result goes on-chain once a second score source agrees, or a guardian checks it. The morning read is ready at 6:00 AM ET.',
     )
     expect(at('finalized').kind).toBe('final')
     expect(at('recycled').kind).toBe('final')
