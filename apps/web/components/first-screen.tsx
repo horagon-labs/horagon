@@ -17,6 +17,7 @@ import {
   type Cta,
   checkLine,
   disclosure,
+  FAN_JOB,
   faceLabel,
   HERO_EMPTY_TITLE,
   heroEmptyLine,
@@ -81,6 +82,12 @@ export function HeroHead({ state }: { state: ScreenState }) {
   const open = isOpenState(state)
   return (
     <>
+      {/* The fan's job, the first line under the brand in every tense: one 16 px line at 375,
+          smaller than the H1, so the H1 stays the LCP element and §7.2 still ends above the
+          banner's two-line top (y 755). */}
+      <p className="mb-1 text-13 leading-4 font-medium text-ink lg:mb-2" data-fan-job>
+        {FAN_JOB}
+      </p>
       <h1
         id="hero-title"
         className="text-display font-medium text-balance text-ink"

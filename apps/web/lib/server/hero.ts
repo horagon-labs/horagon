@@ -5,7 +5,7 @@
 // screen on the server (0 client JS, R18, R30, R31).
 import 'server-only'
 import type { Game, NightGame, PracticeResponse } from '@horagon/sdk'
-import { boardModel, type Upcoming } from '../chrono/board'
+import { boardItem, boardModel, listOrder, openNow, type Upcoming } from '../chrono/board'
 import type { FaceInput } from '../chrono/face'
 import { faceFromNight, NIGHT_FRAMES, type NightFrame } from '../chrono/face-data'
 import { PRACTICE_MINUTES, PRACTICE_RECORDINGS, PRACTICE_SPEED } from '../chrono/practice'
@@ -22,10 +22,18 @@ export const H1_OPEN = "What is your team's chance right now?"
 /** The fresh-eyes candidate the human 10 s test weighs against H1_IDLE (§7.1). Not rendered. */
 export const H1_ALTERNATE = "What did last night's score mean?"
 
+/**
+ * The first line under the brand, in every tense: the fan's job in plain words. "0 SOL" is true
+ * of every fan: the API sponsors the devnet fee of each allowed call, and the one tap is the
+ * faucet's, which funds the play wallet. The H1 stays the question and the LCP element.
+ */
+export const FAN_JOB = `Second screen: back your team live, 0${NB}SOL, one tap.`
+
 /** The lead (§7.2): what, why trust, how; then the one-sentence lead of S3/S4 (R26). */
 export const LEAD_IDLE = [
   "One market per NBA game: its price is the home team's chance to win, beside the score.",
-  'Each result goes on chain with its evidence hash, for your own browser to check.',
+  // One line at 375, so the fan's job above the H1 costs the fold nothing (§7.2, y 755).
+  'Each result goes on chain, for you to check.',
   'Get free play money, then hold to call.',
 ] as const
 export const LEAD_OPEN = `Get free play money on Solana${NB}devnet, then hold to call your team.`
@@ -52,7 +60,7 @@ export interface Cta {
   kind: 'open' | 'practice-now' | 'practice-next' | 'tonight' | 'rest'
   label: string
   href: string
-  /** Up to two lines under the button; null in S3/S4. */
+  /** Up to two lines under the button; null only when nothing true is known to say. */
   sub: string | null
 }
 
@@ -87,12 +95,17 @@ const tipOf = (g: Pick<Game, 'scheduledTipoff'>): number =>
 
 const REPLAYED = `a real NBA game from earlier this season, replayed ${PRACTICE_SPEED}×${NB}faster`
 
-/** The run that "Play along now" leads to: live, or tipping off within PLAY_ALONG_LEAD_SECS. */
+/**
+ * The run that "Play along now" leads to: live, its winner market open, or tipping off within
+ * PLAY_ALONG_LEAD_SECS.
+ */
 export function practiceNow(p: PracticeResponse | null, now: number): Game | null {
   const c = p?.current
   if (!c) return null
   if (c.status === 'live') return c
-  return c.status === 'scheduled' && tipOf(c) - now <= PLAY_ALONG_LEAD_SECS ? c : null
+  if (c.status !== 'scheduled') return null
+  const open = c.markets.some((m) => m.kind === 'winner' && m.status === 'open')
+  return open || tipOf(c) - now <= PLAY_ALONG_LEAD_SECS ? c : null
 }
 
 /** The next Practice tip-off still ahead: the run not yet on, else the process's next slot. */
@@ -111,6 +124,29 @@ function firstOpening(games: readonly Game[], now: number): number | null {
     .filter((t) => t > now)
     .sort((a, b) => a - b)
   return opens[0] ?? null
+}
+
+/**
+ * The NBA games whose winner market is open (GET /games `markets[].status === 'open'`) and still
+ * trades, in the board's own order (`listOrder`): live games first, the soonest close on top, then
+ * games not started, by tip-off. Practice never counts here. Read from the games themselves, never
+ * from the page's tense, which a board later than CTA_CAP_MS leaves at "nothing open".
+ */
+export function openGames(games: readonly Game[] | undefined, now: number): Game[] {
+  return (games ?? [])
+    .filter((g) => g.league !== 'PRACTICE')
+    .map((g) => boardItem(g, undefined, now))
+    .filter((i) => i.market?.status === 'open' && openNow(i))
+    .sort(listOrder)
+    .map((i) => i.game)
+}
+
+/** "MIA @ NYK is on the court, Q1 5:22", or "MIA @ NYK tips off 7:00 PM ET". */
+function gameNow(g: Game): string {
+  const teams = `${g.away}${NB}@${NB}${g.home}`
+  return g.status === 'live'
+    ? `${teams} is on the court, ${gameClock(g)}`
+    : `${teams} tips off ${etClock(tipOf(g)).replace(' ET', `${NB}ET`)}`
 }
 
 export interface CtaData {
@@ -149,17 +185,24 @@ export function nextNight(
 /** Said only when the board saw no game ahead on any day it asked (`nextNight` null). */
 export const NONE_AHEAD = 'No game night is on the schedule yet.'
 
-/** The CTA block by state (§7.3, R30), first match wins. */
+/**
+ * The CTA block (§7.3, R30), first match wins: an open NBA market, straight to the first live or
+ * soonest game of those open; else a Practice run that is on (live, its market open, or about to
+ * tip off); else the next tip-off in ET: the Practice run's when it comes first, else the NBA
+ * night's. The open count comes from the games, so a late board never hides an open market.
+ */
 export function ctaOf(d: CtaData): Cta {
   const games = d.games ?? []
-  const model = boardModel(d.games ? [...d.games] : undefined, undefined, d.now, [], d.upcoming)
-  if (isOpenState(d.state) && model.openNow > 0) {
-    const n = model.openNow
+  const open = openGames(d.games, d.now)
+  const first = open[0]
+  if (first) {
+    const n = open.length
+    const more = n > 1 ? `${n - 1} more on the board` : 'hold to call your team'
     return {
       kind: 'open',
-      label: `${n} ${n === 1 ? 'market' : 'markets'} open now · Pick a game`,
-      href: '#first-open',
-      sub: null,
+      label: `${n} ${n === 1 ? 'market' : 'markets'} open now · ${first.away}${NB}@${NB}${first.home}`,
+      href: `/game/${first.id}`,
+      sub: `${gameNow(first)} · ${more}`,
     }
   }
   const run = practiceNow(d.practice, d.now)
@@ -175,8 +218,10 @@ export function ctaOf(d: CtaData): Cta {
       sub: `${what} · a real NBA game at ${PRACTICE_SPEED}× · ${when}`,
     }
   }
+  const ahead = nextNight(d)
   const next = practiceNext(d.practice, d.now)
-  if (next !== null) {
+  // A Practice run leads only when it tips off no later than the next NBA game does.
+  if (next !== null && (ahead == null || next <= ahead.tip)) {
     return {
       kind: 'practice-next',
       label: `Play along at ${etClock(next).replace(' ET', `${NB}ET`)}`,
@@ -184,6 +229,7 @@ export function ctaOf(d: CtaData): Cta {
       sub: `${inMinutes(next - d.now)} · ${REPLAYED} · about ${PRACTICE_MINUTES}${NB}min of play`,
     }
   }
+  const model = boardModel(d.games ? [...d.games] : undefined, undefined, d.now, [], d.upcoming)
   // The board's headed list (model.list: tonight's ET night, or the next night's when tonight
   // has none), so the CTA's count is the one the board heads, not every night the window touches.
   const tonight = model.list.map((i) => i.game).filter((g) => g.league !== 'PRACTICE')
@@ -194,16 +240,15 @@ export function ctaOf(d: CtaData): Cta {
       kind: 'tonight',
       label: `See tonight's ${n} ${n === 1 ? 'game' : 'games'}`,
       href: '#tonight',
-      sub: `First market opens ${etClock(opens)} · ${inMinutes(opens - d.now)}`,
+      sub: `First tip-off ${etClock(opens + PRE_OPEN_SECS)} · its market opens ${inMinutes(opens - d.now)}`,
     }
   }
-  const ahead = nextNight(d)
   return {
     kind: 'rest',
     label: 'See the next game night',
     href: '#tonight',
     sub: ahead
-      ? `Next chance to call: ${etDayLabel(ahead.tip)}, first market opens ${etClock(ahead.tip - PRE_OPEN_SECS)}`
+      ? `Next tip-off ${etDayLabel(ahead.tip)}, ${etClock(ahead.tip)} · market opens ${etClock(ahead.tip - PRE_OPEN_SECS)}`
       : ahead === null
         ? NONE_AHEAD
         : null,
@@ -322,10 +367,12 @@ export function disclosure(g: Pick<NightGame, 'calls'>, short = false): string {
   if (fans === 0 && others === 0) {
     return `Every move on this dial was our disclosed bot's (horagon:bot), trading toward our win model${until}. It never counts as a fan.`
   }
-  const rest = others - fleet > 0 ? `, other bots ${others - fleet}` : ''
-  const ours = fleet > 0 ? `; Horagon's fleet agents made ${fleet}` : ''
-  const never = fleet > 0 ? 'None of them counts as a fan.' : 'It never counts as a fan.'
-  return `Our disclosed bot (horagon:bot) made ${agent} of the ${agent + fans + others} calls on this dial, trading toward our win model${ours}; fans made ${fans}${rest}. ${never}`
+  // Fans first: a fan count is never outranked by the agents' (the lane's fan-first rule), and
+  // every agent stays named as one.
+  const rest = others - fleet > 0 ? `; other bots ${others - fleet}` : ''
+  const ours = fleet > 0 ? `; Horagon's disclosed fleet agents ${fleet}` : ''
+  const never = fleet > 0 ? 'No agent counts as a fan.' : 'Bots never count as fans.'
+  return `Fans made ${fans} of the ${agent + fans + others} calls on this dial. Our disclosed bot (horagon:bot) made ${agent}, trading toward our win model${ours}${rest}. ${never}`
 }
 
 /**

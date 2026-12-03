@@ -149,8 +149,12 @@ describe("the disclosure, right after the price, from the night's own call count
 
   it('counts the calls when fans or other bots called, and says so when no one did', () => {
     expect(disclosure({ calls: { agent: 10, fans: 3, fanWallets: 2, others: 2 } })).toBe(
-      'Our disclosed bot (horagon:bot) made 10 of the 15 calls on this dial, trading toward our win model; fans made 3, other bots 2. It never counts as a fan.',
+      'Fans made 3 of the 15 calls on this dial. Our disclosed bot (horagon:bot) made 10, trading toward our win model; other bots 2. Bots never count as fans.',
     )
+    // Fans first, even when the agents made more: the fan count is never outranked.
+    const d = disclosure({ calls: { agent: 40, fans: 1, fanWallets: 1, others: 0 } })
+    expect(d.indexOf('Fans made 1')).toBe(0)
+    expect(d).toContain('Our disclosed bot (horagon:bot) made 40')
     expect(disclosure({ calls: { agent: 0, fans: 0, fanWallets: 0, others: 0 } })).toMatch(
       /^No call moved this market/,
     )
@@ -219,13 +223,106 @@ describe('the CTA block by state, first match wins (§7.3)', () => {
     rest: cta({ noneAhead: true }),
   }
 
-  it('S3/S4: the count of open markets, to the first open row', () => {
-    expect(all.open).toEqual({
-      kind: 'open',
-      label: '1 market open now · Pick a game',
-      href: '#first-open',
-      sub: null,
+  it('S3/S4: the count of open markets, straight to the open game', () => {
+    expect(all.open.kind).toBe('open')
+    expect(sp(all.open.label)).toBe('1 market open now · MEM @ CLE')
+    expect(all.open.href).toBe('/game/nba-1')
+    expect(sp(all.open.sub)).toBe('MEM @ CLE is on the court, Q3 4:12 · hold to call your team')
+  })
+
+  // The 23:55 UTC report: three NBA markets open, a Practice run on the court, and the page's
+  // tense still "later" (a board past CTA_CAP_MS). The CTA reads the games, so it leads to them.
+  const opening = (now: number): Game[] => [
+    game({
+      id: 'nba-a',
+      away: 'MIA',
+      home: 'NYK',
+      status: 'scheduled',
+      period: 0,
+      clockSecs: null,
+      scheduledTipoff: tip(now + 35 * 60),
+      markets: [market({ status: 'open', priceTs: now - 5, endTs: now + 4 * 3600 })],
+    }),
+    game({
+      id: 'nba-b',
+      away: 'MIL',
+      home: 'DET',
+      status: 'scheduled',
+      period: 0,
+      clockSecs: null,
+      scheduledTipoff: tip(now + 5 * 60),
+      markets: [market({ status: 'open', priceTs: now - 5, endTs: now + 4 * 3600 })],
+    }),
+    game({
+      id: 'nba-c',
+      away: 'BOS',
+      home: 'ATL',
+      status: 'scheduled',
+      period: 0,
+      clockSecs: null,
+      scheduledTipoff: tip(now + 50 * 60),
+      markets: [market({ status: 'open', priceTs: now - 5, endTs: now + 4 * 3600 })],
+    }),
+  ]
+
+  it('three NBA markets open: the count, to the soonest game, whatever the tense or Practice says', () => {
+    const c = cta({
+      state: 'later',
+      games: opening(NOW),
+      practice: practice({ current: RUN(NOW, 'live') }),
     })
+    expect(c.kind).toBe('open')
+    expect(sp(c.label)).toBe('3 markets open now · MIL @ DET')
+    expect(c.href).toBe('/game/nba-b')
+    expect(sp(c.sub)).toBe('MIL @ DET tips off 10:05 AM ET · 2 more on the board')
+  })
+
+  it('a live game leads the open ones; a Practice market or a stopped one never counts', () => {
+    const games = [
+      ...opening(NOW),
+      game({
+        id: 'nba-live',
+        away: 'PHX',
+        home: 'LAL',
+        scheduledTipoff: tip(NOW - 1800),
+        markets: [market({ priceTs: NOW - 5, endTs: NOW + 3 * 3600 })],
+      }),
+      game({ ...RUN(NOW, 'live'), markets: [market({ priceTs: NOW - 5, endTs: NOW + 3600 })] }),
+      game({
+        id: 'nba-halted',
+        status: 'scheduled',
+        scheduledTipoff: tip(NOW + 20 * 60),
+        markets: [market({ status: 'halted', priceTs: NOW - 5, endTs: NOW + 4 * 3600 })],
+      }),
+    ]
+    const c = cta({ state: 'live', games })
+    expect(sp(c.label)).toBe('4 markets open now · PHX @ LAL')
+    expect(c.href).toBe('/game/nba-live')
+    expect(sp(c.sub)).toMatch(/^PHX @ LAL is on the court, Q3 4:12 · 3 more on the board$/)
+  })
+
+  it('no NBA market open: a Practice run whose market is open leads, before its tip-off', () => {
+    const run = {
+      ...RUN(NOW, 'scheduled', 40 * 60),
+      markets: [market({ status: 'open' as const })],
+    }
+    const c = cta({ games: slate(NOW), practice: practice({ current: run }) })
+    expect(c.kind).toBe('practice-now')
+    expect(c.href).toBe('/game/practice-401910007p0')
+    expect(c.sub).toMatch(/tip-off in 40 min$/)
+    // Its market not open yet, and 40 min out: not on, so the next tip-off leads instead.
+    const closed = { ...RUN(NOW, 'scheduled', 40 * 60), markets: [] }
+    const later = cta({ games: slate(NOW), practice: practice({ current: closed }) })
+    expect(later.kind).toBe('practice-next')
+  })
+
+  it('nothing on: the next tip-off in ET, the Practice run only when it tips off first', () => {
+    // The NBA slate tips off in 9 h; a Practice run in 47 min comes first.
+    expect(all.practiceNext.kind).toBe('practice-next')
+    // A Practice run after the NBA game's tip-off gives way to the NBA night.
+    const nbaFirst = cta({ games: slate(NOW), practice: practice({ nextAt: NOW + 10 * 3600 }) })
+    expect(nbaFirst.kind).toBe('tonight')
+    expect(sp(nbaFirst.sub)).toBe('First tip-off 7:00 PM ET · its market opens in 8 h')
   })
 
   it('a run on the court (or within 10 min of tip-off): "Play along now", to its game page', () => {
@@ -247,10 +344,13 @@ describe('the CTA block by state, first match wins (§7.3)', () => {
     )
   })
 
-  it("no practice: tonight's games and when the first market opens, else the next game night", () => {
+  it("no practice: tonight's games and the first tip-off in ET, else the next game night", () => {
     expect(all.tonight.kind).toBe('tonight')
     expect(all.tonight.label).toBe("See tonight's 1 game")
-    expect(sp(all.tonight.sub)).toBe('First market opens 6:00 PM ET · in 8 h')
+    expect(sp(all.tonight.sub)).toBe('First tip-off 7:00 PM ET · its market opens in 8 h')
+    const ahead = cta({ upcoming: { tip: NOW + 33 * 3600, count: 4 } })
+    expect(ahead.kind).toBe('rest')
+    expect(sp(ahead.sub)).toBe('Next tip-off Sun, Nov 29, 7:00 PM ET · market opens 6:00 PM ET')
     expect(all.rest).toEqual({
       kind: 'rest',
       label: 'See the next game night',
