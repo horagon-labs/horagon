@@ -139,7 +139,9 @@ describe('/limits (§5.2)', () => {
     )
     expect(html).toContain('balldontlie')
     expect(html).toContain('if not, it proposes nothing and pages a guardian')
-    expect(html).toContain("once the market's end time, 3 h after the scheduled tip-off, has passed")
+    expect(html).toContain(
+      "once the market's end time, 3 h after the scheduled tip-off, has passed",
+    )
     expect(html).toContain('ESPN has shown the final for 60 s')
     expect(html).toContain('silent 10 min later, the keeper proposes without it')
     expect(html).toContain('with no second source set up, it does so at once')
