@@ -23,6 +23,7 @@ import { isPractice } from '../lib/chrono/practice'
 import { fullTitle, gameMeta } from '../lib/meta'
 import type { InitialGame } from '../lib/server/initial'
 import { usePoll } from '../lib/use-poll'
+import { BeforeOpen } from './chrono/before-open'
 import { GameLoading, GameScreen, NoGame } from './chrono/game-screen'
 import { GamePositions, MarketBlock, MarketPart } from './chrono/market-block'
 import { PracticeNote, PracticePlate } from './chrono/practice-plate'
@@ -148,7 +149,10 @@ export function GameView({
           {screen(<MarketPart part="crown" />, <MarketPart part="positionCard" />)}
         </MarketBlock>
       ) : (
-        screen(null, <GamePositions game={game} canSell={false} onSell={() => {}} />)
+        screen(
+          <BeforeOpen game={game} now={now} />,
+          <GamePositions game={game} canSell={false} onSell={() => {}} />,
+        )
       )}
       <ErrorText error={health.error} />
     </div>
