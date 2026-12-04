@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next'
 
-/** The API errors table on the public repository; the browser keeps the code's fragment. */
-export const API_ERRORS_DOC = 'https://github.com/horagon-labs/horagon/blob/main/docs/errors.md'
+/** The table of API error codes: /docs, one row per code, its id the code's fragment. */
+export const API_ERRORS_DOC = '/docs'
 
 /** The headers of /sw.js (docs/clutch-window.md 11.2), pinned by test/csp.test.ts. */
 export const SW_HEADERS = [
@@ -36,8 +36,8 @@ const config: NextConfig = {
       },
     ]
   },
-  // An API error's `type` (packages/api/src/problem.ts) is /docs/errors#<code> on this origin:
-  // docs/errors.md, the table of codes, is the documentation, so the path sends a reader there.
+  // An API error's `type` (packages/api/src/problem.ts) is /docs/errors#<code> on this origin.
+  // The path sends a reader to /docs, and the browser keeps the fragment: the code's own row.
   async redirects() {
     return [{ source: '/docs/errors', destination: API_ERRORS_DOC, permanent: false }]
   },

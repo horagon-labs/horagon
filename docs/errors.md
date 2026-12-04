@@ -1,6 +1,6 @@
 # API errors
 
-Every API v1 error is an RFC 9457 problem (`application/problem+json`) with Horagon's `code`, a `detail` and a `hint` that says what to do next ([`problem.ts`](../packages/api/src/problem.ts)). Its `type` is `https://www.horagon.xyz/docs/errors#<code>`, which redirects here ([`next.config.ts`](../apps/web/next.config.ts)).
+Every API v1 error is an RFC 9457 problem (`application/problem+json`) with Horagon's `code`, a `detail` and a `hint` that says what to do next ([`problem.ts`](../packages/api/src/problem.ts)). Its `type` is `https://www.horagon.xyz/docs/errors#<code>`, which opens that code's row on [horagon.xyz/docs](https://www.horagon.xyz/docs) ([`next.config.ts`](../apps/web/next.config.ts)).
 
 | Code                    | HTTP | Means                                                            |
 | ----------------------- | ---- | ---------------------------------------------------------------- |

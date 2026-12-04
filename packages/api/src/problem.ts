@@ -20,7 +20,7 @@ export const STATUS_BY_CODE: Readonly<Record<HoragonErrorCode, number>> = {
 
 /**
  * The base of every problem `type` (RFC 9457): the site's own origin. It redirects `/docs/errors`
- * to the API errors table in docs/errors.md (apps/web/next.config.ts); the fragment names the code.
+ * to /docs (apps/web/next.config.ts), where the fragment is the id of the code's row.
  */
 export const PROBLEM_TYPE_BASE = 'https://www.horagon.xyz/docs/errors'
 

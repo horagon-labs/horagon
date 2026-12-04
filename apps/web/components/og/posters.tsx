@@ -4,10 +4,11 @@
 // with no needle, never a guessed number.
 import type { Proof } from '@horagon/sdk'
 import { PRACTICE_SPEED } from '../../lib/chrono/practice'
+import { ROLES } from '../../lib/chrono/roles'
 import { etDayLabel } from '../../lib/chrono/time'
 import type { VerifyTarget } from '../../lib/verify-target'
 import { HERO_LINE } from '../chrono/hero'
-import { Poster, PosterCount, PosterGauge, PosterScore } from './poster'
+import { MONO, MUTED, Poster, PosterCount, PosterGauge, PosterScore, RAISED } from './poster'
 
 /** The brand needle of app/icon.svg points at 45 degrees: two thirds of the scale. */
 export const BRAND_PRICE = 2 / 3
@@ -102,6 +103,53 @@ export function LimitsPoster({ host }: { host: string | null }) {
       headline={['Where the', 'guarantee', 'stops.']}
       sub="What you can check on chain yourself, and what you still trust us for."
       picture={<PosterGauge price={0.75} stop />}
+      host={host}
+    />
+  )
+}
+
+/** What /docs offers, in the machine voice: two routes, a trade, and the MCP server's check. */
+export const DOCS_LINES = [
+  ['GET', '/games'],
+  ['GET', '/nights/{date}'],
+  ['POST', '/tx/trade'],
+  ['MCP', 'verify_resolution'],
+] as const
+
+/** /docs: a card of what a builder can call, on a raised sheet. No data. */
+export function DocsPoster({ host }: { host: string | null }) {
+  return (
+    <Poster
+      tag="DOCS"
+      headline={['Build on', 'Horagon.']}
+      sub="One open API, an MCP server and an agent kit. Every result checks from chain alone."
+      picture={
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 26,
+            position: 'absolute',
+            left: 8,
+            top: 118,
+            width: 488,
+            padding: '40px 40px',
+            background: RAISED,
+            border: `2px solid ${ROLES['rule-faint']}`,
+            borderRadius: 28,
+            fontFamily: MONO,
+          }}
+        >
+          {DOCS_LINES.map(([method, path]) => (
+            <div key={path} style={{ display: 'flex', alignItems: 'baseline', fontSize: 30 }}>
+              <div style={{ display: 'flex', width: 104, fontSize: 22, color: MUTED }}>
+                {method}
+              </div>
+              <div style={{ display: 'flex' }}>{path}</div>
+            </div>
+          ))}
+        </div>
+      }
       host={host}
     />
   )
