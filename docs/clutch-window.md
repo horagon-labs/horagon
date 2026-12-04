@@ -1723,25 +1723,29 @@ privacy and performance.
 **Checked by the funds review, unchanged:** `recycle` cannot be broken by the reserve; fan counting
 (now with the guard swap, still a team wallet); bundle size; double-deposit protection.
 
-## 18. Live on NBA (ET 2026-12-02)
+## 18. Live on NBA (ET 2026-12-02 and 12-03)
 
 Before the switch: a read-only simulation of the shipped deposit on that night's live NBA pools,
 209 reads inside 0.40–0.60, 0 errors, at most 1,295,053 CU of the 1,400,000 limit. `FLAG_CLUTCH`
 went on at 2026-12-03 01:16 UTC (`GET /api/v1/flags`, `true`, read again at 06:49 UTC). Then it
-fired in 2 of the night's 11 games. Both rows end `collected` in `GET /api/v1/games/{id}`
+fired in 2 of the night's 11 games, and in 1 of 3 on ET 12-03. Every row ends `collected` in `GET /api/v1/games/{id}`
 `.clutch`; links are Solana Explorer, devnet.
 
 | Game                     | Fired (UTC), clock, score          | 10 mUSDC probe, before / after | Deposit                                                                                                                                             | Withdraw                                                                                                                                                                                                           | Collect, mUSDC back                                                                                                                                               | Final       |
 | ------------------------ | ---------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | ORL@DAL, `nba-401910079` | 03:18:55, Q4 4:57, ORL 91 DAL 89   | 85 / 23 bps                    | [59ru5g7q…](https://explorer.solana.com/tx/59ru5g7qsz8DwdTHMqPcacWFBHnUgp5DnQpF6nCEw2BtkAHmN51DgW2EBBXvAPrLinor4xhqetJ13h8osLbz5K6m?cluster=devnet) | path `horn`, 03:36:34, at the final read, 22 s before the halt: [Woik5i1b…](https://explorer.solana.com/tx/Woik5i1b7PocZaSFnJe3TUpgyjKET1pHwPbB2gxUSKdTEk73Syp4QZHxd33pWjSGmWZCNaWBeAGHACtUtSrGLqt?cluster=devnet) | [2FVxwG1f…](https://explorer.solana.com/tx/2FVxwG1fz2wcvXVqhKy6YX9nvGXKfvm51fRgBeypCbRaPYBGxtYAGppheqSNK6fR6k9trzLnDCFyrTwdP8Z6TmWk?cluster=devnet), 791.118707   | ORL 104–96  |
 | MIN@LAC, `nba-401910084` | 05:42:37, Q4 4:50, LAC 111 MIN 107 | 92 / 27 bps                    | [4xqoZv3R…](https://explorer.solana.com/tx/4xqoZv3RWsorKtbpDGHqogCL4bYmMZe5umCciNXYSWVYtieEghpBCYvh13KQ6Yiip1Vtyozdvn1NunRHRdGhBipj?cluster=devnet) | path `halt`, lag 0, 06:01:39, inside the halt transaction: [3aWw3xVd…](https://explorer.solana.com/tx/3aWw3xVdqpwdc7HgbhL1zcRbg9dH4bUB2RzuKy27oJhk3UphAMzKegvsdVdBWBvtYTBwJd7sgpduQitvvhghMo5h?cluster=devnet)     | [5o7j4MrD…](https://explorer.solana.com/tx/5o7j4MrDsfT2CyPUqr6mjBzCf7GUNHvqKeoHDmTAa6vRrnCATdRK7ks7yDV1BEM2NDjCodFvEq3HeKzgfGpmW5h5?cluster=devnet), 1,010.224289 | MIN 124–122 |
+| WAS@MIA, `nba-401910086` | 02:43:46, Q4 4:46, WAS 105 MIA 102 | 220 / 28 bps                   | [4TZM3ENj…](https://explorer.solana.com/tx/4TZM3ENjs9Y4kmHxV86cupryZQishAvLn4Uqs8CS5i7qhxLB1aVQpRYX9gQZZM1Vxuvi6MnbEhbHBgCHt3GBAQLL?cluster=devnet) | path `halt`, lag 0, 03:06:50, inside the halt transaction: [M6eaBHyy…](https://explorer.solana.com/tx/M6eaBHyyrxQmf7dFpbZyAKeZ15AT6TGio1ggN8DqaYjBezks4TeCYHHMRbBqwLwd3GeeUiTEogxw5eTeSkikVd1?cluster=devnet)      | [2cyTjJxi…](https://explorer.solana.com/tx/2cyTjJxiSd1GUk6cyFd2eT3mkPKEWpRarKTgs4JZcRgPzFARr94LFknQYagfCwov9aVBLrpyX9hxiRaemx18XVAr?cluster=devnet), 551.65636    | MIA 125–121 |
 
-The "Fired" time is the deposit's; the detector saw each game 9 s earlier. Each reserve spent
-1,001 mUSDC (1,000 deposited, 1 in the guard swap), so 2,002 went in and 1,801.34 came back.
+The "Fired" time is the deposit's; the detector saw each game 9 to 10 s earlier. Each reserve spent
+1,001 mUSDC (1,000 deposited, 1 in the guard swap), so 2,002 went in and 1,801.34 came back on
+ET 12-02, and 3,003 in and 2,353.00 back over both nights. WAS@MIA cost the most: every swap while
+its reserve sat in the pool was `horagon:bot` buying MIA as MIA came back (13 swaps, 736.22 mUSDC),
+so the reserve came out holding more of the losing side.
 `horagon:bot` trades the same pools, so part of the difference only moved between team wallets;
 the game page says so. The two guard swaps show in `GET /api/v1/proof` as other-team swaps
 (`otherTeam` 3 to 5). Nobody had switched pings on: 0 rows in `push_subscriptions`, so both
-events had 0 push targets and sent 0 pings. `GET /api/v1/push/key` now answers 200.
+events had 0 push targets and sent 0 pings (WAS@MIA too: `clutch push` targets 0). `GET /api/v1/push/key` now answers 200.
 
 What this answers from section 16 step 2: the deposit on an NBA pool, the `horn` withdraw, the
 halt bundle and the collect all ran on devnet's runtime. Still not measured: a pool with an
