@@ -105,6 +105,17 @@ export function proofCells(p: Proof): ProofCell[] {
   const fanPart = fans === 1 ? '1 by a fan' : `${int(fans)} by fans`
   const agentPart =
     agentSwaps === 1 ? '1 by a disclosed agent' : `${int(agentSwaps)} by disclosed agents`
+  // Every group of senders is named, so the parts add up to the total; an empty one is left out.
+  const team = p.swaps.otherTeam
+  const bots = p.swaps.bots
+  const swapsSub = [
+    agentPart,
+    team > 0 ? `${int(team)} by the team` : null,
+    bots > 0 ? (bots === 1 ? '1 by a bot' : `${int(bots)} by bots`) : null,
+    fanPart,
+  ]
+    .filter((x): x is string => x !== null)
+    .join(' · ')
   return [
     {
       value: int(p.markets.final),
@@ -115,7 +126,7 @@ export function proofCells(p: Proof): ProofCell[] {
     {
       value: int(p.txs.swaps),
       label: plural(p.txs.swaps, 'swap', 'swaps'),
-      sub: `${agentPart} · ${fanPart}`,
+      sub: swapsSub,
       href: '/agent',
     },
     {

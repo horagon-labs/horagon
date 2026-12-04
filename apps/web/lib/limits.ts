@@ -8,6 +8,7 @@ import {
   HORAGON_ERROR_CODES,
   type Night,
 } from '@horagon/sdk'
+import { NBSP } from './glue'
 import type { CheckId } from './verify'
 
 /** The page's H1 (§5.2). */
@@ -93,7 +94,8 @@ export const AUTO_PROPOSE_AS_OF = '2026-11-28'
 export function proposingSentences(): string[] {
   const wait = `${AUTO_PROPOSE.secondSourceWaitSecs / 60} min`
   return [
-    `As of ${AUTO_PROPOSE_AS_OF}, the keeper proposes each final NBA result itself, ${AUTO_PROPOSE.finalStableSecs} s after ESPN shows the final, once the market's end time has passed.`,
+    // The end time comes first: it is what a reader sees on /verify (planner.ts endOffsetSecs).
+    `As of ${AUTO_PROPOSE_AS_OF}, the keeper proposes each final NBA result itself once the market's end time, 3${NBSP}h after the scheduled tip-off, has passed and ESPN has shown the final for ${AUTO_PROPOSE.finalStableSecs}${NBSP}s.`,
     'It first checks the score against a second source, balldontlie: if they agree, it proposes; if not, it proposes nothing and pages a guardian, who checks the box score and proposes by hand.',
     `If the second source is silent ${wait} later, the keeper proposes without it and pages a guardian to check; with no second source set up, it does so at once.`,
     "A postponed game's result is proposed by a guardian.",

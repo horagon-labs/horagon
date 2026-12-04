@@ -330,7 +330,7 @@ describe('the CTA block by state, first match wins (§7.3)', () => {
     expect(all.practiceNow.label).toBe('Play along now')
     expect(all.practiceNow.href).toBe('/game/practice-401910007p0')
     expect(sp(all.practiceNow.sub)).toBe(
-      'MEM @ CLE, recorded Nov 18 · a real NBA game at 6× · on the court now',
+      'MEM @ CLE, recorded Nov 18 · replayed 6× faster · on the court now',
     )
     expect(all.practiceSoon.sub).toMatch(/tip-off in 5 min$/)
   })

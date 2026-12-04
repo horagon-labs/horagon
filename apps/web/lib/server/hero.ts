@@ -27,7 +27,7 @@ export const H1_ALTERNATE = "What did last night's score mean?"
  * of every fan: the API sponsors the devnet fee of each allowed call, and the one tap is the
  * faucet's, which funds the play wallet. The H1 stays the question and the LCP element.
  */
-export const FAN_JOB = `Second screen: back your team live, 0${NB}SOL, one tap.`
+export const FAN_JOB = `Watching the game? Back your team live, 0${NB}SOL.`
 
 /** The lead (§7.2): what, why trust, how; then the one-sentence lead of S3/S4 (R26). */
 export const LEAD_IDLE = [
@@ -215,7 +215,7 @@ export function ctaOf(d: CtaData): Cta {
       kind: 'practice-now',
       label: 'Play along now',
       href: `/game/${run.id}`,
-      sub: `${what} · a real NBA game at ${PRACTICE_SPEED}× · ${when}`,
+      sub: `${what} · replayed ${PRACTICE_SPEED}×${NB}faster · ${when}`,
     }
   }
   const ahead = nextNight(d)

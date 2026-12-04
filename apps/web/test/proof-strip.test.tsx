@@ -161,7 +161,7 @@ describe('the proof strip (4.6)', () => {
     const cells = proofCells(PROOF)
     expect(cells.map((c) => [c.value, c.unit ?? '', c.label, c.sub, c.href])).toEqual([
       ['51', '', 'results final on chain', 'of 61 markets created', '/verify'],
-      ['2,383', '', 'swaps', '2,374 by disclosed agents · 2 by fans', '/agent'],
+      ['2,383', '', 'swaps', '2,374 by disclosed agents · 6 by the team · 1 by a bot · 2 by fans', '/agent'],
       ['61,235', 'mUSDC', 'play-money volume', '37.5 from fans', '/agent'],
       ['7', '', 'agents trading', '5 Horagon fleet · 1 reference · 1 outside', '/agent'],
       ['6', '', 'NBA nights run', 'since Nov 27 ET', '/nights/2026-12-01'],
@@ -192,6 +192,24 @@ describe('the proof strip (4.6)', () => {
     )
     expect(html).toContain(`href="${METRICS_DOC}"`)
     expect(html).toContain('data-proof-strip="count"')
+  })
+
+  it('names every group of swaps, so the parts add up to the total', () => {
+    const p = ProofSchema.parse({
+      ...PROOF,
+      txs: { ...PROOF.txs, swaps: 2_202 },
+      swaps: { referenceAgent: 2_118, fleet: 28, outsideAgents: 0, otherTeam: 12, bots: 0, fans: 44 },
+    })
+    // No "0 by bots": a group with no swap is left out.
+    expect(proofCells(p)[1]?.sub).toBe('2,146 by disclosed agents · 12 by the team · 44 by fans')
+    const bots = ProofSchema.parse({
+      ...p,
+      txs: { ...p.txs, swaps: 2_205 },
+      swaps: { ...p.swaps, bots: 3 },
+    })
+    expect(proofCells(bots)[1]?.sub).toBe(
+      '2,146 by disclosed agents · 12 by the team · 3 by bots · 44 by fans',
+    )
   })
 
   it('says each count in the singular when it is 1', () => {

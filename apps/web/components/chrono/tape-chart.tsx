@@ -201,6 +201,10 @@ const fullRange = () => ({ priceRange: { minValue: 0, maxValue: 1 } })
 // Room after the last point, so the last " ET" tick label is not cut off at the right edge: about
 // half the widest label, in pixels, since fitContent folds a bar offset into the fit (N4).
 const RIGHT_OFFSET_PX = 40
+// fitContent never squeezes a bar under minBarSpacing (the library's default is 0.5 px), so a
+// whole game, an hour before tip-off to the final at a price every few seconds (about 2,000
+// slots), would open on its last part only. A game must fit a phone's ~300 px pane.
+export const TAPE_MIN_BAR_SPACING = 0.01
 
 /** The family next/font resolved for JetBrains Mono (set on <html>, app/layout.tsx). */
 const monoFamily = (): string =>
@@ -248,6 +252,7 @@ export function TapeChart(props: TapeProps) {
         secondsVisible: false,
         borderColor: TAPE_FRAME.grid,
         rightOffsetPixels: RIGHT_OFFSET_PX,
+        minBarSpacing: TAPE_MIN_BAR_SPACING,
         // The one fit holds across a resize (a rotated phone, a wider window), and so does a
         // range the user panned or zoomed to.
         lockVisibleTimeRangeOnResize: true,
