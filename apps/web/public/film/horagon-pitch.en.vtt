@@ -1,0 +1,97 @@
+WEBVTT
+
+00:00.200 --> 00:03.463
+Down 12 in the third: what was your team's chance?
+
+00:03.463 --> 00:13.062
+The market on that game, priced by our own disclosed trading bot, not by a fan, fell to 6%.
+
+00:13.062 --> 00:15.063
+They won by 1.
+
+00:15.063 --> 00:24.490
+This is Horagon: play money on Solana devnet, one pm-AMM pool for every NBA game, one deposit, no market maker.
+
+00:25.040 --> 00:28.761
+With 2:37 left, our bot hit its budget.
+
+00:28.761 --> 00:32.696
+The game kept going; the price did not.
+
+00:32.696 --> 00:38.266
+The next day we paced it by the game clock, and in the 15 games after, it never hit a cap.
+
+00:38.816 --> 00:42.255
+An order book needs a maker quoting every game.
+
+00:42.255 --> 00:44.128
+This pool needs one deposit.
+
+00:44.128 --> 00:54.387
+Its liquidity shrinks with the square root of the time left, so it pays informed traders at an even rate, not all in the minutes that decide the game.
+
+00:54.387 --> 01:02.056
+Its end is fixed at creation, so we timed real games and set it 3 hours after tip-off.
+
+01:02.056 --> 01:06.074
+At our first read of the final, we pull the deposit, and trading stops.
+
+01:07.224 --> 01:14.350
+For a fan: free play money, a wallet in your browser, and you hold to call your team.
+
+01:14.350 --> 01:20.712
+The button only says what is true: sending, recording, then a receipt once the chain confirms.
+
+01:20.712 --> 01:26.223
+On Solana, our sponsor pays the fee, so a wallet holding 0 SOL can call.
+
+01:26.773 --> 01:37.315
+3 hours after tip-off, when the pool's clock runs out, the keeper checks the final against a second score source and proposes it on chain with its evidence hash.
+
+01:37.315 --> 01:44.020
+On its first two nights: 15 of 15 results, all matching the official box score.
+
+01:44.020 --> 01:47.372
+A guardian has 15 minutes to challenge.
+
+01:47.372 --> 01:53.004
+Check it yourself: in your browser, or with any AI agent through our MCP server.
+
+01:54.354 --> 01:57.988
+Built during this hackathon: the Clutch Window.
+
+01:57.988 --> 02:03.304
+On December 2, the Magic led the Mavericks by 2 with 4:57 left.
+
+02:03.304 --> 02:11.546
+The keeper added 1,000 mUSDC of team liquidity to that pool, once, so a small trade would move the price about a quarter as much.
+
+02:11.546 --> 02:17.293
+At the final horn it came back out, every step on chain, and the Magic won.
+
+02:17.293 --> 02:21.506
+On December 3, 5 more disclosed agents went live.
+
+02:21.506 --> 02:25.747
+And fans have started: 27 swaps from 4 wallets.
+
+02:25.747 --> 02:30.200
+Our pre-registered metric is still 0 of 100.
+
+02:30.200 --> 02:33.241
+The next move can be yours, or your agent's.
+
+02:33.241 --> 02:34.685
+No agent counts as a fan.
+
+02:35.235 --> 02:39.692
+Where we are going: prices moved by the people watching.
+
+02:39.692 --> 02:46.415
+One builder and an AI coding agent built this; the limits are in the README.
+
+02:46.415 --> 02:49.042
+horagon.xyz.
+
+02:49.042 --> 02:50.681
+Game time, kept.

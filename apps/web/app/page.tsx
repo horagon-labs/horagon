@@ -38,6 +38,7 @@ import {
   HeroStrip,
 } from '../components/first-screen'
 import { LastNightStrip } from '../components/last-night'
+import { PitchFilm } from '../components/pitch-film'
 import { ProofRail } from '../components/proof-rail'
 import { ProofStrip } from '../components/proof-strip'
 import { IdleFoot, StoryCard } from '../components/story-card'
@@ -305,6 +306,9 @@ export default async function TonightPage() {
           )
         }
       />
+      {/* The pitch film (components/pitch-film.tsx): right under the first screen while nothing is
+          on the court; after the live board while a market is open. */}
+      {!open && <PitchFilm />}
       <ProofStrip proof={proof} />
       {/* Shorter while a market is open, so the live board stays near the fold. */}
       <ChainTape proof={proof} rows={open ? TAPE_ROWS_OPEN : TAPE_ROWS} />
@@ -314,6 +318,7 @@ export default async function TonightPage() {
           <BoardSlot loads={loads} hero={!open} />
         </Suspense>
       </div>
+      {open && <PitchFilm className="mt-8" />}
     </>
   )
 }

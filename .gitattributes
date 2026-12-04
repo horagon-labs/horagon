@@ -2,3 +2,5 @@
 *.gz binary
 *.so binary
 *.woff2 binary
+*.mp4 binary
+*.webp binary

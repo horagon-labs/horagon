@@ -1,6 +1,6 @@
 // The one glyph set (first screen v2 §8.3): ◆ entry, ▲ model, the arrows, the caret, ● live,
 // check, cross, the board's dash and dot, the follow stars, the tape's two line keys and its
-// hollow team-liquidity diamond (docs/clutch-window.md 11.3), drawn as
+// hollow team-liquidity diamond (docs/clutch-window.md 11.3) and the film's play mark, drawn as
 // SVG on a 16 grid with a 1.5 stroke. None of these characters is in the self-hosted latin fonts
 // (app/fonts), so a typed ◆ would fall to a system font; message strings carry none of them
 // (test/glyphs.test.ts). The paths live once, in the same-origin sprite public/glyphs.svg, so a
@@ -26,6 +26,7 @@ export type GlyphName =
   | 'line'
   | 'line-dotted'
   | 'clutch'
+  | 'play'
 
 /** The sprite every glyph draws from (same origin: CSP img-src and default-src are 'self'). */
 export const GLYPH_SPRITE = '/glyphs.svg'
