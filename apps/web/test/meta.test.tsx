@@ -1,7 +1,7 @@
 import { PLAY_MONEY_NOTICE } from '@horagon/sdk'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { ShareCard, ShareGauge } from '../components/share-card'
+import { ShareGauge } from '../components/share-card'
 import { detail, market, NOW } from '../lib/chrono/fixtures'
 import { fullTitle, gameCard, gameMeta, SITE_DESCRIPTION, siteUrl, verifyMeta } from '../lib/meta'
 import { shareAction, shareEnv, shareLabel } from '../lib/share'
@@ -87,16 +87,13 @@ describe('ShareCard (R5)', () => {
     expect(none).not.toContain('data-arc')
   })
 
-  it('carries the matchup, the line, the headline and the play-money line', () => {
+  it('gives the game card the matchup, the line and the headline', () => {
     const c = gameCard(detail(), NOW)
-    const html = renderToStaticMarkup(
-      <ShareCard title={c.matchup} line={c.line} headline={c.headline} price={c.price} />,
-    )
-    for (const words of ['MEM @ CLE', 'MEM 78–84 CLE · Q3 4:12', 'CLE to win · 77%']) {
-      expect(html).toContain(words)
-    }
-    expect(html).toContain(PLAY_MONEY_NOTICE)
-    expect(html).not.toContain('NaN')
+    expect([c.matchup, c.line, c.headline]).toEqual([
+      'MEM @ CLE',
+      'MEM 78–84 CLE · Q3 4:12',
+      'CLE to win · 77%',
+    ])
   })
 })
 

@@ -29,17 +29,24 @@ const text = (html: string) =>
     .trim()
 
 describe('the home share image (R4)', () => {
-  const card = homeImage() as unknown as { element: ReactElement; options: unknown }
-  const html = renderToStaticMarkup(card.element)
+  const drawn = async () => {
+    const card = (await homeImage()) as unknown as {
+      element: ReactElement
+      options: { width: number; height: number }
+    }
+    return { card, html: renderToStaticMarkup(card.element) }
+  }
 
-  it('draws the replacement hero line and the play-money line, at the card size', () => {
-    expect(card.options).toEqual(size)
+  it('draws the replacement hero line and the play-money line, at the card size', async () => {
+    const { card, html } = await drawn()
+    expect({ width: card.options.width, height: card.options.height }).toEqual(size)
     expect(text(html)).toContain(HERO_LINE)
     expect(text(html)).toContain('Open until our first read of the final.')
     expect(html).toContain(PLAY_MONEY_NOTICE)
   })
 
-  it('claims no buzzer close and no price that moves with every run', () => {
+  it('claims no buzzer close and no price that moves with every run', async () => {
+    const { html } = await drawn()
     expect(html).not.toMatch(/buzzer|every run|follows the game/i)
   })
 

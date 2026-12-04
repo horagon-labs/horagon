@@ -8,9 +8,10 @@
 // the page names.
 import { etToday } from '@horagon/sdk'
 import { ImageResponse } from 'next/og'
-import { HERO_LINE } from '../../../components/chrono/hero'
 import { KeptCardImage } from '../../../components/og/kept-card'
-import { CARD_SIZE, ShareCard } from '../../../components/share-card'
+import { cardHost } from '../../../components/og/poster'
+import { UnreadPoster } from '../../../components/og/posters'
+import { CARD_SIZE } from '../../../components/share-card'
 import { cardCacheControl, gameCardOf, UNREAD_CACHE_CONTROL } from '../../../lib/og-card'
 import { initialGame, initialStory } from '../../../lib/server/api'
 import { OG_READ_MS } from '../../../lib/server/initial'
@@ -32,10 +33,11 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   ])
   if (!game) {
     // The API did not answer in time, or there is no such game: the brand card, no needle.
-    return new ImageResponse(
-      <ShareCard title="Game-day NBA markets" line={HERO_LINE} price={null} />,
-      { ...size, fonts, headers: { 'cache-control': UNREAD_CACHE_CONTROL } },
-    )
+    return new ImageResponse(<UnreadPoster host={cardHost()} />, {
+      ...size,
+      fonts,
+      headers: { 'cache-control': UNREAD_CACHE_CONTROL },
+    })
   }
   // Only a final game reads its night: the night lists final games alone.
   const tip = Math.floor(Date.parse(game.scheduledTipoff) / 1000)
@@ -45,7 +47,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   // A final game drawn without its night (the read failed, was late, or the night does not list
   // it yet: a found night is kept 10 min per instance) lacks its Final frame: nobody keeps it.
   const unread = final && !story?.night.games.some((x) => x.id === game.id)
-  return new ImageResponse(<KeptCardImage card={card} />, {
+  return new ImageResponse(<KeptCardImage card={card} host={cardHost()} />, {
     ...size,
     fonts,
     headers: { 'cache-control': unread ? UNREAD_CACHE_CONTROL : cardCacheControl(card) },

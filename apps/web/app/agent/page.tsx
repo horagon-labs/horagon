@@ -8,19 +8,14 @@ import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { AgentView } from '../../components/agent-view'
 import { AgentsBoard } from '../../components/agents-board'
-import { CARD_SIZE } from '../../components/share-card'
 import { fullTitle, SITE_NAME } from '../../lib/meta'
 import { BOARD_DESCRIPTION, BOARD_TITLE } from '../../lib/proof'
 import { initialAgent, initialAgents } from '../../lib/server/api'
-import { alt as CARD_ALT } from '../opengraph-image'
 
 const TITLE = BOARD_TITLE
 const DESCRIPTION = BOARD_DESCRIPTION
 
-// This page's openGraph and twitter replace the layout's, file images included, so they name the
-// site's card (app/opengraph-image.tsx, app/twitter-image.tsx) themselves: no image route here.
-const card = { width: CARD_SIZE.width, height: CARD_SIZE.height, alt: CARD_ALT }
-
+// The share image is this folder's own (opengraph-image.tsx, twitter-image.tsx).
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -29,13 +24,11 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     type: 'website',
     siteName: SITE_NAME,
-    images: [{ url: '/opengraph-image', ...card }],
   },
   twitter: {
     title: fullTitle(TITLE),
     description: DESCRIPTION,
     card: 'summary_large_image',
-    images: [{ url: '/twitter-image', ...card }],
   },
 }
 

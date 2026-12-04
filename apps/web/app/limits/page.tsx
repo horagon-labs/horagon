@@ -20,13 +20,20 @@ import {
   SOURCES,
   type Source,
 } from '../../lib/limits'
+import { fullTitle, SITE_NAME } from '../../lib/meta'
 import { latestStory, peekRecord } from '../../lib/server/api'
 import { LAST_NIGHT_DAYS } from '../../lib/server/last-night'
 
+const DESCRIPTION =
+  'What you can check on chain yourself, where our guarantee stops, and what each check error means.'
+const SHARED = { title: fullTitle('Limits'), description: DESCRIPTION }
+
+// The share image is this folder's own (opengraph-image.tsx, twitter-image.tsx).
 export const metadata: Metadata = {
   title: 'Limits',
-  description:
-    'What you can check on chain yourself, where our guarantee stops, and what each check error means.',
+  description: DESCRIPTION,
+  openGraph: { ...SHARED, type: 'website', siteName: SITE_NAME },
+  twitter: { ...SHARED, card: 'summary_large_image' },
 }
 
 const LINK = 'text-ink underline underline-offset-4'

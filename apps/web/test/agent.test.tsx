@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { BOT_RATE as COUNT_FANS_BOT_RATE } from '../../../scripts/count-fans.mjs'
 import AgentPage, { metadata } from '../app/agent/page'
-import { alt as ogAlt } from '../app/opengraph-image'
 import { AgentView } from '../components/agent-view'
 import { AgentLine, AgentNote, WhoMoved } from '../components/chrono/agent-line'
 import {
@@ -325,14 +324,14 @@ describe('/agent: how the reference agent works (R2b)', () => {
     expect(text).toContain('How horagon:bot works')
   })
 
-  it("keeps the site's share image, which its own preview would otherwise drop", () => {
-    // A page's openGraph and twitter replace the layout's, file images included, so /agent names
-    // the root card (app/opengraph-image.tsx, app/twitter-image.tsx) itself. No route of its own.
-    const card = { width: 1200, height: 630, alt: ogAlt }
-    expect(metadata.openGraph?.images).toEqual([{ url: '/opengraph-image', ...card }])
-    expect(metadata.twitter?.images).toEqual([{ url: '/twitter-image', ...card }])
-    expect(existsSync(join(WEB, 'app', 'agent', 'opengraph-image.tsx'))).toBe(false)
-    expect(existsSync(join(WEB, 'app', 'agent', 'twitter-image.tsx'))).toBe(false)
+  it('has a share image of its own, which its metadata does not override', () => {
+    // A page's openGraph and twitter replace the layout's, the root card included, so /agent draws
+    // its own (app/agent/opengraph-image.tsx, twitter-image.tsx): Next adds a segment's own image
+    // files to its metadata, and none named here may take their place.
+    expect(metadata.openGraph?.images).toBeUndefined()
+    expect(metadata.twitter?.images).toBeUndefined()
+    expect(existsSync(join(WEB, 'app', 'agent', 'opengraph-image.tsx'))).toBe(true)
+    expect(existsSync(join(WEB, 'app', 'agent', 'twitter-image.tsx'))).toBe(true)
   })
 
   it('shows the full wallet, linked to the explorer', () => {

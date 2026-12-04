@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CrownSheet } from '../components/chrono/crown-sheet'
 import { CostLine, HeroHead } from '../components/first-screen'
+import { CardStrip } from '../components/og/poster'
 import { PlayMoneyBanner } from '../components/play-money-banner'
-import { ShareCard } from '../components/share-card'
 import { COLORS, contrast } from '../lib/chrono/tokens'
 
 const noop = () => {}
@@ -64,15 +64,19 @@ describe('the play-money line (light branding review §4.1)', () => {
   })
 
   it('ends the share card in ink on a white strip under a 2 px brass hairline', () => {
-    const html = renderToStaticMarkup(<ShareCard title="Horagon" line="x" price={null} />)
+    const html = renderToStaticMarkup(<CardStrip host="horagon.xyz" />)
     const at = html.indexOf(PLAY_MONEY_NOTICE)
     const tag = html.slice(html.lastIndexOf('<div', at), at)
     expect(tag).toContain('font-size:24px')
     expect(tag).toContain('font-weight:600')
     expect(tag).toContain(`color:${COLORS['ivory-100']}`)
-    expect(tag).toContain(`background:${COLORS['enamel-900']}`)
-    expect(tag).toContain(`border-top:2px solid ${COLORS['brass-700']}`)
     expect(tag).not.toContain(COLORS.live)
+    // The strip: white under a 2 px brass hairline.
+    expect(html).toMatch(
+      new RegExp(
+        `^<div style="[^"]*background:${COLORS['enamel-900']};border-top:2px solid ${COLORS['brass-700']}`,
+      ),
+    )
   })
 
   it('keeps brass off the first screen: the old hero sub hairline is gone (v2 §8.1, R36)', () => {

@@ -3,8 +3,8 @@
 // as a PNG. An empty `fonts` list makes next/og throw "No fonts are loaded".
 import { ImageResponse } from 'next/og'
 import { describe, expect, it, vi } from 'vitest'
-import { HERO_LINE } from '../components/chrono/hero'
-import { CARD_SIZE, ShareCard } from '../components/share-card'
+import { HomePoster } from '../components/og/posters'
+import { CARD_SIZE } from '../components/share-card'
 
 const read = vi.hoisted(() => vi.fn(async () => Promise.reject(new Error('ENOENT'))))
 vi.mock('node:fs/promises', async (orig) => ({
@@ -40,12 +40,7 @@ describe('the share images with no font files', () => {
 
   it("still draws a 1200 × 630 PNG in next/og's own font", async () => {
     const fonts = await ogFonts()
-    await isCard(
-      new ImageResponse(<ShareCard title="Game-day NBA markets" line={HERO_LINE} price={null} />, {
-        ...CARD_SIZE,
-        fonts,
-      }),
-    )
+    await isCard(new ImageResponse(<HomePoster host="horagon.xyz" />, { ...CARD_SIZE, fonts }))
     server.nightStory.mockResolvedValue({ kind: 'unknown' })
     await isCard(
       (await nightImage({ params: Promise.resolve({ date: '2026-11-27' }) })) as Response,
@@ -53,7 +48,7 @@ describe('the share images with no font files', () => {
   })
 
   it('fails on an empty list, which is why ogFonts never gives one', async () => {
-    const empty = new ImageResponse(<ShareCard title="t" line="l" price={null} />, {
+    const empty = new ImageResponse(<HomePoster host={null} />, {
       ...CARD_SIZE,
       fonts: [],
     })

@@ -146,7 +146,7 @@ function summary(card: KeptCard) {
 
 /** The visible text of a card's markup. */
 const text = (card: KeptCard) =>
-  renderToStaticMarkup(<KeptCardImage card={card} />)
+  renderToStaticMarkup(<KeptCardImage card={card} host={null} />)
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#x27;/g, "'")
     .replace(/&amp;/g, '&')

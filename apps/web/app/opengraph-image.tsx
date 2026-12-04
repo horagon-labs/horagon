@@ -1,18 +1,15 @@
-// The link preview of / (R5): the brand gauge and what Horagon is. No data, so it is built once.
+// The link preview of / (R5), in the poster frame: what Horagon is, in three short lines, and the
+// brand gauge. No data, so it is built once, in the site's own fonts.
 import { ImageResponse } from 'next/og'
-import { HERO_LINE } from '../components/chrono/hero'
-import { CARD_SIZE, ShareCard } from '../components/share-card'
+import { cardHost } from '../components/og/poster'
+import { HomePoster } from '../components/og/posters'
+import { CARD_SIZE } from '../components/share-card'
+import { ogFonts } from '../lib/server/og-fonts'
 
 export const alt = 'Horagon: game-day NBA markets, play money on Solana devnet'
 export const size = CARD_SIZE
 export const contentType = 'image/png'
 
-// The brand needle of app/icon.svg points at 45 degrees: two thirds of the scale.
-const BRAND_PRICE = 2 / 3
-
-export default function Image() {
-  return new ImageResponse(
-    <ShareCard title="Game-day NBA markets" line={HERO_LINE} price={BRAND_PRICE} />,
-    size,
-  )
+export default async function Image() {
+  return new ImageResponse(<HomePoster host={cardHost()} />, { ...size, fonts: await ogFonts() })
 }

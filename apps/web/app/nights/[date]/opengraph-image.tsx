@@ -7,9 +7,10 @@
 // there. One that answers for the night (no final game yet, or no such date) is kept a minute.
 // The reads share one OG_READ_MS budget, past a cold read's 2-5 s.
 import { ImageResponse } from 'next/og'
-import { HERO_LINE } from '../../../components/chrono/hero'
 import { KeptCardImage } from '../../../components/og/kept-card'
-import { CARD_SIZE, ShareCard } from '../../../components/share-card'
+import { cardHost } from '../../../components/og/poster'
+import { UnreadPoster } from '../../../components/og/posters'
+import { CARD_SIZE } from '../../../components/share-card'
 import { cardCacheControl, nightCard, UNREAD_CACHE_CONTROL } from '../../../lib/og-card'
 import { nightStory } from '../../../lib/server/api'
 import { OG_READ_MS } from '../../../lib/server/initial'
@@ -35,12 +36,13 @@ export default async function Image({ params }: { params: Promise<{ date: string
   if (!card) {
     const cacheControl =
       read.kind === 'unknown' ? UNREAD_CACHE_CONTROL : cardCacheControl({ settled: false })
-    return new ImageResponse(
-      <ShareCard title="Game-day NBA markets" line={HERO_LINE} price={null} />,
-      { ...size, fonts, headers: { 'cache-control': cacheControl } },
-    )
+    return new ImageResponse(<UnreadPoster host={cardHost()} />, {
+      ...size,
+      fonts,
+      headers: { 'cache-control': cacheControl },
+    })
   }
-  return new ImageResponse(<KeptCardImage card={card} />, {
+  return new ImageResponse(<KeptCardImage card={card} host={cardHost()} />, {
     ...size,
     fonts,
     headers: { 'cache-control': cardCacheControl(card) },

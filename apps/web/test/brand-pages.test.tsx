@@ -1,5 +1,5 @@
 // Brand and pages in light (light branding review §4.10-§4.12, commit 6): one mark everywhere (white
-// face, brass case, live needle, ink hub), the share card on paper inside a brass hairline, and
+// face, brass case, live needle, ink hub), the share card on paper over a white strip under a brass hairline, and
 // light 404 and error pages that keep the play-money line, so no dark default page is left.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,7 +11,8 @@ import GlobalError from '../app/global-error'
 import NotFound from '../app/not-found'
 import { DialMark, HomeIcon } from '../components/chrono/dial-mark'
 import { Wordmark } from '../components/chrono/wordmark'
-import { ShareCard, ShareGauge } from '../components/share-card'
+import { Poster } from '../components/og/poster'
+import { ShareGauge } from '../components/share-card'
 import { COLORS } from '../lib/chrono/tokens'
 import { ICON_COLORS } from '../lib/icons'
 import { SOMETHING_WRONG } from '../lib/wallet-copy'
@@ -60,33 +61,31 @@ describe('the mark (review §4.10)', () => {
   })
 })
 
-describe('the share card (review §4.11)', () => {
-  const card = (live?: boolean) =>
+describe('the share card (review §4.11, the poster frame)', () => {
+  const card = () =>
     renderToStaticMarkup(
-      <ShareCard
-        title="MEM @ CLE"
-        line="MEM 78–84 CLE · Q3 4:12"
-        headline="CLE to win · 77%"
-        price={0.77}
-        live={live}
+      <Poster
+        tag="AGENTS"
+        headline={['Agents trade', 'in the open.']}
+        sub="x"
+        picture={null}
+        host="horagon.xyz"
       />,
     )
 
-  it('sits on paper inside a 2 px brass hairline inset 20 px, not a 6 px border', () => {
+  it('sits on paper, full bleed, and ends on a white strip under a 2 px brass hairline', () => {
     const html = card()
-    expect(html).toMatch(new RegExp(`^<div style="[^"]*padding:20px;[^"]*background:${PAPER}`))
-    expect(html).toMatch(new RegExp(`<div style="[^"]*border:2px solid ${BRASS}`))
+    expect(html).toMatch(new RegExp(`^<div style="[^"]*background:${PAPER}`))
+    expect(html).toMatch(new RegExp(`background:${SHEET};border-top:2px solid ${BRASS}`))
     expect(html).not.toContain('6px solid')
   })
 
-  it('names HORAGON in ink after the mark, and sets the headline in ink, open or stopped', () => {
-    for (const live of [undefined, false]) {
-      const html = card(live)
-      expect(html).toMatch(new RegExp(`color:${INK}[^"]*"><svg[^>]*data-mark`))
-      expect(html).toContain('>HORAGON</div>')
-      const at = html.indexOf('CLE to win · 77%')
-      expect(html.slice(html.lastIndexOf('<div', at), at)).toContain(`color:${INK}`)
-    }
+  it('names HORAGON in ink after the mark, and sets the headline in ink', () => {
+    const html = card()
+    expect(html).toMatch(/<svg[^>]*data-mark/)
+    expect(html).toMatch(new RegExp(`color:${INK}[^"]*">HORAGON</div>`))
+    expect(html).toContain('Agents trade')
+    expect(html).toMatch(new RegExp(`^<div style="[^"]*color:${INK}`))
     // No ink-named old key left in the card: the codemod-safe spelling (review §8 risk 2).
     expect(read('components', 'share-card.tsx')).not.toMatch(
       /COLORS\['(?:lume-300|amber-400|brass-500|brass-400)'\]/,

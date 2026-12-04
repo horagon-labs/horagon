@@ -17,14 +17,9 @@ import { verifyHref } from '../../../lib/print-sheet'
 import { seedOf } from '../../../lib/result-read'
 import { verifyTarget } from '../../../lib/server/api'
 import { siteOrigin } from '../../../lib/server/site-origin'
+import { marketOf } from './market'
 
 type Props = { params: Promise<{ market: string }> }
-
-/** A base58 Solana address, or null: anything else never reaches the API. */
-function marketOf(raw: string): string | null {
-  const m = decodeURIComponent(raw)
-  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m) ? m : null
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const market = marketOf((await params).market)

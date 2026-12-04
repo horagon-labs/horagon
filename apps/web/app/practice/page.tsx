@@ -18,11 +18,18 @@ import {
   PRACTICE_NEVER_COUNTS,
   practicePage,
 } from '../../lib/chrono/practice'
+import { fullTitle, SITE_NAME } from '../../lib/meta'
 import { practiceRead } from '../../lib/server/api'
 
+const DESCRIPTION = `${PRACTICE_LINE}. A recorded NBA game replayed on Solana devnet, one after another, held back around NBA games.`
+const SHARED = { title: fullTitle('Practice'), description: DESCRIPTION }
+
+// The share image is this folder's own (opengraph-image.tsx, twitter-image.tsx).
 export const metadata: Metadata = {
   title: 'Practice',
-  description: `${PRACTICE_LINE}. A recorded NBA game replayed on Solana devnet, one after another, held back around NBA games.`,
+  description: DESCRIPTION,
+  openGraph: { ...SHARED, type: 'website', siteName: SITE_NAME },
+  twitter: { ...SHARED, card: 'summary_large_image' },
 }
 
 const LINK =

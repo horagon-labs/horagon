@@ -3,13 +3,10 @@
 // SVG is drawn as an image, so the face here is `faceModel`'s own layers with their colours as
 // attributes, and its text (the numerals, the big number, "6×") is laid over it as HTML in the
 // card's own fonts (assets/fonts, served from this site). Server only: a share image ships no JS.
-import { PLAY_MONEY_NOTICE } from '@horagon/sdk/notice'
 import { FACE_C, type FaceModel, faceModel, rotateAt } from '../../lib/chrono/face'
 import { ROLES } from '../../lib/chrono/roles'
-import { MARK_COLORS } from '../../lib/icons'
 import { CARD_FACE_PX, CARD_SURFACE, type KeptCard } from '../../lib/og-card'
-import { DialMark } from '../chrono/dial-mark'
-import { CARD_NOTICE_STYLE } from '../share-card'
+import { BrandRow, CardStrip } from './poster'
 
 const C = FACE_C
 
@@ -205,7 +202,14 @@ export function OgFace(p: { input: KeptCard['input']; caption: string | null; px
   const k = px / 200
   return (
     <div
-      style={{ position: 'relative', display: 'flex', width: px, height: px, flexShrink: 0 }}
+      style={{
+        position: 'relative',
+        display: 'flex',
+        width: px,
+        height: px,
+        minWidth: px,
+        flexShrink: 0,
+      }}
       data-og-face={f.row}
     >
       <FaceLayers f={f} px={px} />
@@ -269,101 +273,90 @@ export function OgFace(p: { input: KeptCard['input']; caption: string | null; px
   )
 }
 
-/** A whole share image: the face on the left, the words on the right, the play-money line last. */
-export function KeptCardImage({ card }: { card: KeptCard }) {
+/**
+ * A whole share image in the poster frame's look: the face on the left; on the right the brand
+ * row, the eyebrow, the matchup and at most four short lines (the result, the winner's low, who
+ * moved the price, and a night's results final on chain); the play-money strip last. The counts
+ * (`tally`) and the bot's cap line stay on the page: a card read in a feed carries one story.
+ */
+export function KeptCardImage({ card, host }: { card: KeptCard; host: string | null }) {
   const [head, ...rest] = card.lines
+  const proof = card.night[0]
   return (
     <div
       style={{
         width: '100%',
         height: '100%',
         display: 'flex',
-        alignItems: 'center',
-        gap: 52,
-        padding: '40px 56px 40px 48px',
+        flexDirection: 'column',
         background: PAPER,
         color: INK,
         fontFamily: SANS,
         fontWeight: 500,
       }}
     >
-      <OgFace input={card.input} caption={card.caption} />
       <div
         style={{
           display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
           flex: 1,
-          height: '100%',
+          alignItems: 'center',
+          gap: 52,
+          padding: '0 64px 0 48px',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <OgFace input={card.input} caption={card.caption} />
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 14 }}>
+          <BrandRow tag={null} />
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
-              gap: 12,
+              marginTop: 18,
               fontFamily: MONO,
-              fontSize: 18,
+              fontSize: 20,
               letterSpacing: 1,
               color: MUTED,
             }}
           >
-            <DialMark size={28} {...MARK_COLORS} />
-            <span style={{ color: INK, letterSpacing: 5 }}>HORAGON</span>
-            <span>{card.eyebrow}</span>
+            {card.eyebrow}
           </div>
           <div
             style={{
               display: 'flex',
-              fontSize: 60,
+              fontSize: 76,
               fontWeight: 600,
-              lineHeight: 1.05,
-              letterSpacing: -1,
+              lineHeight: 1.02,
+              letterSpacing: -2.5,
             }}
           >
             {card.title}
           </div>
           {head && (
-            <div style={{ display: 'flex', fontSize: 26, lineHeight: 1.3, color: INK }}>{head}</div>
+            <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.3, color: INK }}>{head}</div>
           )}
-          {rest.map((line) => (
+          {rest.slice(0, 2).map((line) => (
             <div
               key={line}
-              style={{ display: 'flex', fontSize: 21, lineHeight: 1.35, color: MUTED }}
+              style={{ display: 'flex', fontSize: 22, lineHeight: 1.35, color: MUTED }}
             >
               {line}
             </div>
           ))}
-          {card.tally && (
-            <div style={{ display: 'flex', fontFamily: MONO, fontSize: 17, color: MUTED }}>
-              {card.tally}
-            </div>
-          )}
-          {card.night.length > 0 && (
+          {proof && (
             <div
               style={{
                 display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-                marginTop: 4,
-                paddingTop: 12,
-                borderTop: `1px solid ${RULE_FAINT}`,
+                marginTop: 6,
                 fontFamily: MONO,
-                fontSize: 17,
-                color: INK,
+                fontSize: 18,
+                color: MUTED,
               }}
             >
-              {card.night.map((line) => (
-                <div key={line} style={{ display: 'flex' }}>
-                  {line}
-                </div>
-              ))}
+              {proof}
             </div>
           )}
         </div>
-        <div style={{ ...CARD_NOTICE_STYLE, display: 'flex' }}>{PLAY_MONEY_NOTICE}</div>
       </div>
+      <CardStrip host={host} />
     </div>
   )
 }
