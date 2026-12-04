@@ -113,7 +113,7 @@ describe('the poster cards: words, one picture, the strip', () => {
     const t = text(cards.agent)
     expect(t).toContain('Agents trade in the open.')
     expect(t).toContain('2,146 swaps by disclosed agents')
-    expect(t).toContain('6 agent wallets traded in the last 7 days')
+    expect(t).toContain('6 agent wallets traded in 7 days')
   })
 
   it('counts one opening price on chain per NBA market created', () => {
@@ -186,6 +186,7 @@ describe('the poster routes: drawn by next/og at 1200 × 630', () => {
     server.verifyTarget.mockResolvedValue(target('recycled'))
     let res = (await verifyImage(params(MARKET))) as Response
     await isCard(res)
+    expect(server.verifyTarget).toHaveBeenCalledWith(MARKET, OG_READ_MS)
     expect(res.headers.get('cache-control')).toContain('immutable')
     server.verifyTarget.mockResolvedValue(undefined)
     res = (await verifyImage(params(MARKET))) as Response

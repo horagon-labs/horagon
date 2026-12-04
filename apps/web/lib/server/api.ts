@@ -322,16 +322,21 @@ export async function gamesOn(date: string): Promise<Game[] | undefined> {
 const targets = ttlCache<VerifyTarget | null | undefined>(INITIAL_TTL_MS)
 
 /**
- * /verify/[market]'s lookup on the server (R6 part B), for its title and first frame. Null when no
+ * /verify/[market]'s lookup on the server (R6 part B), for its title and first frame, within
+ * `timeoutMs` (the share image waits OG_READ_MS: three reads in a row, past a first frame's). Null when no
  * Horagon market has that address; undefined when the API failed or was slow (the view asks again
  * from the browser). Never throws.
  */
-export function verifyTarget(market: string): Promise<VerifyTarget | null | undefined> {
+export function verifyTarget(
+  market: string,
+  timeoutMs: number = INITIAL_TIMEOUT_MS,
+): Promise<VerifyTarget | null | undefined> {
+  // A wait of its own per budget: a share image's longer wait never ends at a page's 1.5 s.
   return targets(
-    `verify:${market}`,
+    `verify:${timeoutMs}:${market}`,
     async () => {
       try {
-        return await within(lookupTarget(serverClient(), market), INITIAL_TIMEOUT_MS)
+        return await within(lookupTarget(serverClient(), market), timeoutMs)
       } catch (err) {
         return isHoragonError(err) && (err.code === 'NOT_FOUND' || err.code === 'INVALID_INPUT')
           ? null

@@ -59,7 +59,7 @@ export function AgentPoster({ proof, host }: { proof: Proof | null; host: string
           <PosterCount
             value={int(swaps)}
             label={plural(swaps, 'swap by disclosed agents', 'swaps by disclosed agents')}
-            note={`${int(wallets)} agent ${plural(wallets, 'wallet', 'wallets')} traded in the last 7 days`}
+            note={`${int(wallets)} agent ${plural(wallets, 'wallet', 'wallets')} traded in 7 days`}
           />
         ) : (
           <PosterGauge price={null} />
