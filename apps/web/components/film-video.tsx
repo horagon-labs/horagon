@@ -51,7 +51,7 @@ export function FilmVideo({
           className="group absolute inset-0 grid place-items-center rounded-card"
           data-film-play
         >
-          <span className="grid size-16 place-items-center rounded-full border-2 border-ink bg-surface text-brass shadow-sm transition-transform duration-150 group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none sm:size-20">
+          <span className="grid size-16 place-items-center rounded-full border-2 border-ink bg-surface text-ink shadow-sm transition-transform duration-150 group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none sm:size-20">
             <Glyph name="play" className="translate-x-0.5 text-[1.75rem] sm:text-[2rem]" />
           </span>
         </button>
