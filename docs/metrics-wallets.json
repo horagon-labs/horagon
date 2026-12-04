@@ -80,6 +80,11 @@
       "pubkey": "2oqfzBfXoD2qbLjTtKwYEpuZgvaSCAsYJRfuL65DSRXg",
       "role": "team-burner",
       "addedAt": "2026-12-02"
+    },
+    {
+      "pubkey": "3eWp2BwKSL2kTQEi3LqA779UMGK8c42CxGnxWDzqoP4U",
+      "role": "team-burner",
+      "addedAt": "2026-12-04"
     }
   ],
   "excludedMarkets": []
