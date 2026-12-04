@@ -40,6 +40,8 @@ export interface Peek<T> {
    * is no older by its read time than the value held. Starts no load, clears no remembered failure.
    */
   offer(value: T): void
+  /** True while a load is in flight; false when none is, as in the `failMs` after a failed one. */
+  busy(): boolean
 }
 
 export function peekCache<T>(load: () => Promise<T | null>, opts: PeekOptions<T>): Peek<T> {
@@ -97,5 +99,6 @@ export function peekCache<T>(load: () => Promise<T | null>, opts: PeekOptions<T>
       const asOf = opts.asOfMs
       if (held === null || (asOf !== undefined && asOf(value) >= asOf(held.value))) hold(value)
     },
+    busy: () => inflight !== null,
   }
 }

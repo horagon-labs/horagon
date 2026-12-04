@@ -212,16 +212,21 @@ function firstOf<T>(reads: Promise<T | null>[]): Promise<T | null> {
  * that read is late or failed, the last good value this process ever held, at any age. Each
  * carries its own `asOf`, which the page shows, so an older snapshot is dated, never passed off as
  * new. Null only when no read ever answered.
+ *
+ * `kept` is asked while `booting` (the start's warm-up reads the cold database directly), and
+ * whenever no read is in flight at all: a failed read is remembered for `failMs`, and without the
+ * data cache a cold instance whose warm-up failed would show no counts for that long.
  */
 async function heldWithin<T>(
   cache: Peek<T>,
   capMs: number,
   kept?: () => Promise<T | null>,
+  booting = false,
 ): Promise<T | null> {
   const held = cache.peek()
   if (held) return held
   const reads = [cache.warm().then(() => cache.peek())]
-  if (kept) {
+  if (kept && (booting || !cache.busy())) {
     reads.push(
       kept().then((v) => {
         if (v !== null) cache.offer(v)
@@ -453,13 +458,14 @@ export function warmProof(): Promise<void> {
 /**
  * The proof for one page: the held counts at once, else one read (or the one in flight) within
  * `capMs`, so a judge's visit to a cold or long-idle instance still gets numbers; while the
- * in-flight read is the start's warm-up (a direct read of a cold database), the data cache is
- * asked from this request beside it, so the kept counts come at once. When every read is late or
+ * in-flight read is the start's warm-up (a direct read of a cold database), or no read is in flight
+ * (the last one failed), the data cache is asked from this request beside it, so the kept counts
+ * come at once. When every read is late or
  * failed, the last counts ever held, dated by their read line (heldWithin). Null only when no read
  * ever answered: the strip then says it was not read in time. Never throws.
  */
 export function proofWithin(capMs: number = PROOF_CAP_MS): Promise<Proof | null> {
-  return heldWithin(proofs, capMs, proofWarm.running() ? keptProofNow : undefined)
+  return heldWithin(proofs, capMs, keptProofNow, proofWarm.running())
 }
 
 let keptProofRead: Promise<Proof | null> | null = null

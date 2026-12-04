@@ -295,6 +295,21 @@ describe('a cold instance starts from the snapshot kept across instances', () =>
     expect(kept.read).toHaveBeenCalledTimes(asked)
   })
 
+  it('in the 30 s after a failed warm-up, a page still gets the kept proof', async () => {
+    const { api, loadProof } = await coldInstance()
+    // The warm-up at server start: no data cache yet, so it reads the database directly, and that
+    // read fails (a cold or busy database). The failure is remembered for PROOF_FAIL_MS.
+    kept.read.mockRejectedValueOnce(new Error('Invariant: incrementalCache missing'))
+    loadProof.mockResolvedValueOnce(null)
+    await api.warmProof()
+    expect(loadProof).toHaveBeenCalledTimes(1)
+    // The first visitor's request: the data cache holds the last kept counts.
+    kept.read.mockImplementation(async () => JSON.parse(JSON.stringify(PROOF)))
+    expect(await api.proofWithin(50)).toEqual(PROOF)
+    expect(api.peekProof()).toEqual(PROOF)
+    expect(loadProof).toHaveBeenCalledTimes(1)
+  })
+
   it('a failed read keeps nothing and is not read twice', async () => {
     const { api, loadProof } = await coldInstance()
     loadProof.mockResolvedValue(null)
