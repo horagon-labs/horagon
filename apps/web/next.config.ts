@@ -16,6 +16,11 @@ const config: NextConfig = {
   // Server-only dependencies with native or dynamic requires stay outside the bundle.
   serverExternalPackages: ['pino', 'postgres', '@electric-sql/pglite'],
   poweredByHeader: false,
+  // The stylesheet rides inside each page's HTML as a <style> tag rather than as a second request:
+  // a phone on a weak network once got the page but not /_next/static/…css and drew bare HTML
+  // (Dec 2026, a reload fixed it). One response now carries the page and its look, and the first
+  // paint waits on no extra round trip. The cost: about 13 KB more per document load.
+  experimental: { inlineCss: true },
   // The cluster name (not a secret) reaches the browser, so explorer links match the cluster.
   env: { NEXT_PUBLIC_HORAGON_CLUSTER: process.env.HORAGON_CLUSTER ?? 'devnet' },
   async headers() {
