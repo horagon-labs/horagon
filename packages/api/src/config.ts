@@ -9,6 +9,7 @@ import pino, { type Logger } from 'pino'
 import { z } from 'zod'
 import type { ApiDeps } from './deps'
 import { pmAmmFaucet } from './faucet'
+import { houseFaucet, withHouseFallback } from './house-faucet'
 import { RPC_TIMEOUT_MS, timeoutFetch } from './rpc-fetch'
 
 /** Base58 or a JSON byte array. A parse error never carries the value: JSON.parse quotes it. */
@@ -155,12 +156,31 @@ export function depsFromEnv(env: Record<string, string | undefined>, db?: Db): A
   const dailyCapLamports = sponsorKeypair ? solAmount(env, 'SPONSOR_DAILY_CAP_SOL', 2) : 0n
   const log = pino({ level: env.LOG_LEVEL ?? 'info', base: { service: 'api' } })
   const vapidPublicKey = vapidPublicKeyFrom(env, log)
+  const theDb = db ?? connectPostgres(need('DATABASE_URL')).db
+  const connection = new Connection(rpcUrl, {
+    commitment: 'confirmed',
+    fetch: timeoutFetch(RPC_TIMEOUT_MS),
+  })
+  const upstream = pmAmmFaucet(env.HORAGON_FAUCET_URL)
+  // HOUSE_FAUCET_PER_DAY=0 turns the house faucet off; without a sponsor there is none.
+  const housePerDay = wholeNumber(env, 'HOUSE_FAUCET_PER_DAY', 150, 0)
+  const faucet =
+    sponsorKeypair && housePerDay > 0
+      ? withHouseFallback(
+          upstream,
+          houseFaucet({
+            db: theDb,
+            connection,
+            sponsor: sponsorKeypair,
+            mint: collateralMint,
+            perDay: housePerDay,
+            log,
+          }),
+        )
+      : upstream
   return {
-    db: db ?? connectPostgres(need('DATABASE_URL')).db,
-    connection: new Connection(rpcUrl, {
-      commitment: 'confirmed',
-      fetch: timeoutFetch(RPC_TIMEOUT_MS),
-    }),
+    db: theDb,
+    connection,
     cluster,
     program: new HoragonProgram({ collateralMint }),
     collateralMint,
@@ -179,7 +199,7 @@ export function depsFromEnv(env: Record<string, string | undefined>, db?: Db): A
           },
         }
       : {}),
-    faucet: pmAmmFaucet(env.HORAGON_FAUCET_URL),
+    faucet,
     publicUrl: (env.HORAGON_PUBLIC_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
     ipSalt: need('IP_HASH_SALT'),
     ...(vapidPublicKey ? { vapidPublicKey } : {}),

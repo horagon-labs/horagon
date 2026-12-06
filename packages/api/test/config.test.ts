@@ -193,6 +193,7 @@ describe('depsFromEnv', () => {
     ['SPONSOR_TX_PER_HOUR', 'abc', perHour],
     ['SPONSOR_TX_PER_HOUR', '0', perHour],
     ['SPONSOR_TX_PER_HOUR', '1.5', perHour],
+    ['HOUSE_FAUCET_PER_DAY', '-1', 'HOUSE_FAUCET_PER_DAY must be a whole number of 0 or more'],
     [
       'SPONSOR_ATAS_PER_WALLET_DAY',
       '-1',

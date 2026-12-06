@@ -28,6 +28,13 @@ export const KEEPER_MIN_LAMPORTS = 200_000_000n
  */
 export const SPONSOR_MIN_LAMPORTS = 1_000_000_000n
 
+/**
+ * The keeper asks the pm-AMM faucet only while its own wallet holds less than this (base units).
+ * That faucet has one daily cap for all of devnet; a keeper holding 200,000 mUSDC that claimed
+ * every hour helped use it up before fans arrived (Dec 2026).
+ */
+export const KEEPER_FAUCET_UNDER = 50_000_000_000n
+
 /** Next night's seeds + 20%, rounded up to whole mUSDC. */
 export function topUpTarget(seeds: readonly bigint[]): bigint {
   const total = seeds.reduce((a, b) => a + b, 0n)
@@ -111,10 +118,21 @@ export async function treasuryTick(deps: TreasuryDeps): Promise<{ moved: bigint;
   const conn = deps.sender.connection
   const keeper = deps.attestor.publicKey
   const mint = deps.program.collateralMint
-  try {
-    await deps.faucet(keeper.toBase58())
-  } catch (err) {
-    deps.log.info({ error: errorSummary(err).message }, 'faucet skipped')
+  const keeperAta = getAssociatedTokenAddressSync(mint, keeper)
+  // The faucet's daily cap is shared by every devnet wallet, fans included: ask only when low. An
+  // unread balance asks, as before.
+  const heldBefore = await conn.getTokenAccountBalance(keeperAta, 'confirmed').then(
+    (r) => BigInt(r.value.amount),
+    (err: unknown) => (isMissingAccount(err) ? 0n : null),
+  )
+  if (heldBefore !== null && heldBefore >= KEEPER_FAUCET_UNDER) {
+    deps.log.info({ musdc: Number(heldBefore) / 1e6 }, 'faucet not needed')
+  } else {
+    try {
+      await deps.faucet(keeper.toBase58())
+    } catch (err) {
+      deps.log.info({ error: errorSummary(err).message }, 'faucet skipped')
+    }
   }
   const games = await upcomingGames(deps)
   const seeds = games.map((g) => (g.featured ? deps.seeds.featured : deps.seeds.regular))
@@ -168,7 +186,6 @@ export async function treasuryTick(deps: TreasuryDeps): Promise<{ moved: bigint;
     }
   }
 
-  const keeperAta = getAssociatedTokenAddressSync(mint, keeper)
   const balance = (ata: typeof keeperAta) =>
     conn.getTokenAccountBalance(ata, 'confirmed').then(
       (r) => BigInt(r.value.amount),

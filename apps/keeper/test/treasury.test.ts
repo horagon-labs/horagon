@@ -15,6 +15,7 @@ import { DEFAULT_SEEDS } from '../src/planner'
 import {
   authorityReserve,
   isMissingAccount,
+  KEEPER_FAUCET_UNDER,
   KEEPER_MIN_LAMPORTS,
   LAMPORTS_PER_MARKET,
   SPONSOR_MIN_LAMPORTS,
@@ -157,6 +158,16 @@ describe('treasury', () => {
       DEFAULT_SEEDS.featured, // nba-1, featured
       DEFAULT_SEEDS.regular, // nba-3; nba-2 has a market, nba-4 is live, 5 and 6 are outside
     ])
+  })
+
+  it('leaves the shared faucet alone while the keeper holds KEEPER_FAUCET_UNDER or more', async () => {
+    f.tokens.set(keeperAta.toBase58(), KEEPER_FAUCET_UNDER)
+    await treasuryTick(f.deps(h.db))
+    expect(f.faucetCalls).toEqual([])
+    expect(f.logs.some(([l, m]) => l === 'info' && m === 'faucet not needed')).toBe(true)
+    f.tokens.set(keeperAta.toBase58(), KEEPER_FAUCET_UNDER - 1n)
+    await treasuryTick(f.deps(h.db))
+    expect(f.faucetCalls).toEqual([attestor.publicKey.toBase58()])
   })
 
   it('tops up what is missing with an ATA create and a 6-decimal transferChecked', async () => {

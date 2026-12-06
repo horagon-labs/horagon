@@ -18,6 +18,7 @@ import { Keypair, type PublicKey } from '@solana/web3.js'
 import pino from 'pino'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
+  AGENT_FAUCET_UNDER,
   type AgentDeps,
   ANOMALY_HELD_MSG,
   CHAIN_CHECK_FAILED_MSG,
@@ -1064,6 +1065,16 @@ describe('balances, faucet and claims', () => {
     faucetError = null
     await a.round()
     expect(faucetCalls).toHaveLength(2)
+  })
+
+  it('leaves the shared faucet alone while the wallet holds AGENT_FAUCET_UNDER or more', async () => {
+    chain.musdc = AGENT_FAUCET_UNDER
+    await agentWith().round()
+    expect(faucetCalls).toEqual([])
+    expect(logs.some((l) => l.msg === 'agent: faucet not needed')).toBe(true)
+    chain.musdc = AGENT_FAUCET_UNDER - 1n
+    await agentWith().round()
+    expect(faucetCalls).toEqual([agent.publicKey.toBase58()])
   })
 
   /**

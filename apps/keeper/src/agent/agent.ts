@@ -54,6 +54,14 @@ import { agentClaimInstructions, agentSwapInstructions, CLAIM_COMPUTE_UNITS } fr
 export const AGENT_HOURLY_SECS = 3_600
 
 /**
+ * The agent asks the faucet only while its wallet holds less than this (base units, 6 decimals).
+ * The pm-AMM faucet has one daily cap shared by every wallet on devnet, fans included: an agent
+ * holding 230,000 mUSDC that claimed every hour used it up by the afternoon (Dec 2026), and a new
+ * fan then got "try again in 2 h" on the first tap.
+ */
+export const AGENT_FAUCET_UNDER = 20_000_000_000n
+
+/**
  * Rounds in a row cut before their first decision (a read slower than half an interval: the
  * RPC or the database is degraded) before the agent logs SLOW_READS_MSG, and how often at most.
  */
@@ -692,13 +700,27 @@ export class ReferenceAgent {
     })
   }
 
-  /** The faucet into the agent wallet; a refusal (rate limit) is expected and only logged. */
+  /**
+   * The faucet into the agent wallet, only while it holds under AGENT_FAUCET_UNDER; a refusal
+   * (rate limit) or a failed balance read is only logged.
+   */
   private async fund(): Promise<void> {
     if (this.d.dryRun) {
       this.d.log.info('agent: dry run, no faucet claim')
       return
     }
     try {
+      const held = await this.conn.getTokenAccountBalance(this.usdcAta, 'confirmed').then(
+        (r) => BigInt(r.value.amount),
+        (err: unknown) => {
+          if (isMissingAccount(err)) return 0n
+          throw err
+        },
+      )
+      if (held >= AGENT_FAUCET_UNDER) {
+        this.d.log.info({ musdc: musdcText(held) }, 'agent: faucet not needed')
+        return
+      }
       await this.d.faucet(this.d.wallet.toBase58())
       this.d.log.info('agent: faucet claimed')
     } catch (err) {
