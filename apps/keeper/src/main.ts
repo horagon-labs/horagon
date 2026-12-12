@@ -224,6 +224,8 @@ async function main(): Promise<void> {
   const tickStreak = new FailureStreak('tick')
   const indexStreak = new FailureStreak('index')
   const step = <T>(name: string, fn: () => Promise<T>) => runStep(log, name, fn, guard)
+  /** The archive retention pass in flight, if any (it runs beside the round). */
+  let archiveRun: Promise<void> | null = null
 
   // The index loop's lines do not feed the tick's stall guard; its own liveness is
   // INDEX_STALL_SECS without a read answering or failing (IndexReads `onRead`).
@@ -284,18 +286,33 @@ async function main(): Promise<void> {
               ...(cfg.sponsor ? { sponsor: cfg.sponsor } : {}),
             }),
           )),
+        // Beside the round, not in it: one game date's raw archive reached 2 GB (Dec 2026), its
+        // gzip ran past KEEPER_STALL_SECS, and the stall guard restarted the keeper every two
+        // minutes, each restart starting the gzip over, ticks and heartbeat stopped meanwhile.
+        // The pass is outside the stall guard (the index loop's way); one runs at a time.
         archive: async () => {
-          if (!archiveDir) return
-          const pruned = await step('archive', () => pruneArchive(archiveDir, t))
-          if (pruned.ok && (pruned.value.gzipped.length > 0 || pruned.value.deleted.length > 0)) {
-            log.info(pruned.value, 'ESPN archive retention')
-          }
-          if (!pruned.ok) {
-            await alerts.send(
-              'archive',
-              `ESPN archive retention failed: ${errorSummary(pruned.error).message}`,
+          if (!archiveDir || archiveRun) return
+          archiveRun = (async () => {
+            const pruned = await runStep(log, 'archive', () => pruneArchive(archiveDir, t))
+            if (pruned.ok && (pruned.value.gzipped.length > 0 || pruned.value.deleted.length > 0)) {
+              log.info(pruned.value, 'ESPN archive retention')
+            }
+            if (!pruned.ok) {
+              await alerts.send(
+                'archive',
+                `ESPN archive retention failed: ${errorSummary(pruned.error).message}`,
+              )
+            }
+          })()
+            .catch((err: unknown) =>
+              log.warn(
+                { error: errorSummary(err).message },
+                'ESPN archive retention: alert failed',
+              ),
             )
-          }
+            .finally(() => {
+              archiveRun = null
+            })
         },
       }
       // The gates are read at the start of the round; a stop skips what has not started.
